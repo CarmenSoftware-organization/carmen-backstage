@@ -1,0 +1,148 @@
+{
+  "emp": [
+    {
+      "dept": "Engineering",
+      "team": "T1",
+      "emp": "Emp 01",
+      "salary": 30000
+    },
+    {
+      "dept": "Finance",
+      "team": "T2",
+      "emp": "Emp 02",
+      "salary": 33719
+    },
+    {
+      "dept": "Operations",
+      "team": "T3",
+      "emp": "Emp 03",
+      "salary": 37438
+    },
+    {
+      "dept": "Sales",
+      "team": "T1",
+      "emp": "Emp 04",
+      "salary": 32157
+    },
+    {
+      "dept": "Engineering",
+      "team": "T2",
+      "emp": "Emp 05",
+      "salary": 35876
+    },
+    {
+      "dept": "Finance",
+      "team": "T3",
+      "emp": "Emp 06",
+      "salary": 30595
+    },
+    {
+      "dept": "Operations",
+      "team": "T1",
+      "emp": "Emp 07",
+      "salary": 34314
+    },
+    {
+      "dept": "Sales",
+      "team": "T2",
+      "emp": "Emp 08",
+      "salary": 38033
+    },
+    {
+      "dept": "Engineering",
+      "team": "T3",
+      "emp": "Emp 09",
+      "salary": 32752
+    },
+    {
+      "dept": "Finance",
+      "team": "T1",
+      "emp": "Emp 10",
+      "salary": 36471
+    },
+    {
+      "dept": "Operations",
+      "team": "T2",
+      "emp": "Emp 11",
+      "salary": 31190
+    },
+    {
+      "dept": "Sales",
+      "team": "T3",
+      "emp": "Emp 12",
+      "salary": 34909
+    },
+    {
+      "dept": "Engineering",
+      "team": "T1",
+      "emp": "Emp 13",
+      "salary": 38628
+    },
+    {
+      "dept": "Finance",
+      "team": "T2",
+      "emp": "Emp 14",
+      "salary": 33347
+    },
+    {
+      "dept": "Operations",
+      "team": "T3",
+      "emp": "Emp 15",
+      "salary": 37066
+    },
+    {
+      "dept": "Sales",
+      "team": "T1",
+      "emp": "Emp 16",
+      "salary": 31785
+    },
+    {
+      "dept": "Engineering",
+      "team": "T2",
+      "emp": "Emp 17",
+      "salary": 35504
+    },
+    {
+      "dept": "Finance",
+      "team": "T3",
+      "emp": "Emp 18",
+      "salary": 30223
+    },
+    {
+      "dept": "Operations",
+      "team": "T1",
+      "emp": "Emp 19",
+      "salary": 33942
+    },
+    {
+      "dept": "Sales",
+      "team": "T2",
+      "emp": "Emp 20",
+      "salary": 37661
+    },
+    {
+      "dept": "Engineering",
+      "team": "T3",
+      "emp": "Emp 21",
+      "salary": 32380
+    },
+    {
+      "dept": "Finance",
+      "team": "T1",
+      "emp": "Emp 22",
+      "salary": 36099
+    },
+    {
+      "dept": "Operations",
+      "team": "T2",
+      "emp": "Emp 23",
+      "salary": 30818
+    },
+    {
+      "dept": "Sales",
+      "team": "T3",
+      "emp": "Emp 24",
+      "salary": 34537
+    }
+  ]
+}

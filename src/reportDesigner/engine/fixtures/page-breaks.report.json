@@ -1,0 +1,502 @@
+{
+  "id": "fx_page-breaks",
+  "name": "page-breaks",
+  "version": "1.0.0",
+  "pageSettings": {
+    "width": 794,
+    "height": 400,
+    "orientation": "portrait",
+    "marginTop": 40,
+    "marginBottom": 40,
+    "marginLeft": 40,
+    "marginRight": 40,
+    "columns": 1,
+    "columnGap": 0
+  },
+  "bands": [
+    {
+      "id": "b_ti",
+      "type": "title",
+      "height": 40,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "ti"
+      ],
+      "newPageAfter": true
+    },
+    {
+      "id": "b_rh",
+      "type": "reportHeader",
+      "height": 30,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "rh"
+      ]
+    },
+    {
+      "id": "b_gh",
+      "type": "groupHeader",
+      "height": 24,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "gh"
+      ],
+      "groupExpression": "{cat}",
+      "dataSourceId": "pb",
+      "newPageBefore": true
+    },
+    {
+      "id": "b_data",
+      "type": "data",
+      "height": 20,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "d_i",
+        "d_n"
+      ],
+      "dataSourceId": "pb",
+      "sortExpressions": [
+        "cat",
+        "n"
+      ]
+    },
+    {
+      "id": "b_gf",
+      "type": "groupFooter",
+      "height": 24,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "gf"
+      ],
+      "groupExpression": "{cat}",
+      "dataSourceId": "pb",
+      "newPageAfter": true
+    },
+    {
+      "id": "b_rf",
+      "type": "reportFooter",
+      "height": 24,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "rf"
+      ]
+    }
+  ],
+  "elements": {
+    "ti": {
+      "id": "ti",
+      "type": "text",
+      "x": 0,
+      "y": 4,
+      "width": 600,
+      "height": 30,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "ti",
+      "zOrder": 161,
+      "content": "Cover title (newPageAfter)",
+      "font": {
+        "family": "helvetica",
+        "size": 18,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "rh": {
+      "id": "rh",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 600,
+      "height": 22,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "rh",
+      "zOrder": 162,
+      "content": "Report header after the cover",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "gh": {
+      "id": "gh",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 400,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "gh",
+      "zOrder": 163,
+      "content": "Category {cat} (newPageBefore)",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_i": {
+      "id": "d_i",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_i",
+      "zOrder": 164,
+      "content": "{item}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_n": {
+      "id": "d_n",
+      "type": "text",
+      "x": 200,
+      "y": 0,
+      "width": 80,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_n",
+      "zOrder": 165,
+      "content": "{n}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "right",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "gf": {
+      "id": "gf",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 400,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "gf",
+      "zOrder": 166,
+      "content": "=Concat('End of ', {cat}, ': ', Count('n', 'group'), ' rows (newPageAfter)')",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "rf": {
+      "id": "rf",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 400,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "rf",
+      "zOrder": 167,
+      "content": "Report footer",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    }
+  },
+  "dataSources": [
+    {
+      "id": "pb",
+      "name": "pb",
+      "type": "json",
+      "fields": [
+        {
+          "name": "cat",
+          "type": "string"
+        },
+        {
+          "name": "item",
+          "type": "string"
+        },
+        {
+          "name": "n",
+          "type": "number"
+        }
+      ]
+    }
+  ],
+  "parameters": [],
+  "styles": [],
+  "variables": {}
+}

@@ -1,0 +1,455 @@
+{
+  "id": "fx_thai-wrap",
+  "name": "thai-wrap",
+  "version": "1.0.0",
+  "pageSettings": {
+    "width": 794,
+    "height": 1123,
+    "orientation": "portrait",
+    "marginTop": 40,
+    "marginBottom": 40,
+    "marginLeft": 40,
+    "marginRight": 40,
+    "columns": 1,
+    "columnGap": 0
+  },
+  "bands": [
+    {
+      "id": "b_rh",
+      "type": "reportHeader",
+      "height": 70,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "rh",
+        "rh2"
+      ]
+    },
+    {
+      "id": "b_data",
+      "type": "data",
+      "height": 24,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "d_no",
+        "d_note",
+        "d_en",
+        "d_mix",
+        "d_below"
+      ],
+      "dataSourceId": "th"
+    }
+  ],
+  "elements": {
+    "rh": {
+      "id": "rh",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 714,
+      "height": 40,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "rh",
+      "zOrder": 140,
+      "content": "รายงานฉบับนี้จัดทำขึ้นเพื่อสรุปผลการดำเนินงานประจำไตรมาสที่หนึ่ง โดยครอบคลุมยอดขาย ต้นทุน และกำไรสุทธิของทุกสาขาทั่วประเทศไทย รวมถึงข้อเสนอแนะเพื่อปรับปรุงการดำเนินงานในไตรมาสถัดไป",
+      "font": {
+        "family": "Tahoma",
+        "size": 12,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": true
+    },
+    "rh2": {
+      "id": "rh2",
+      "type": "text",
+      "x": 0,
+      "y": 44,
+      "width": 714,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "rh2",
+      "zOrder": 141,
+      "content": "ข้อความไม่ตัดบรรทัด (wordWrap=false) ภาษาไทยยาวมากมายก่อนจะถึงขอบกล่องข้อความนี้แน่นอน",
+      "font": {
+        "family": "Tahoma",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": false,
+      "autoSize": true
+    },
+    "d_no": {
+      "id": "d_no",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 40,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_no",
+      "zOrder": 142,
+      "content": "{no}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_note": {
+      "id": "d_note",
+      "type": "text",
+      "x": 40,
+      "y": 0,
+      "width": 220,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_note",
+      "zOrder": 143,
+      "content": "{note}",
+      "font": {
+        "family": "Tahoma",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": true
+    },
+    "d_en": {
+      "id": "d_en",
+      "type": "text",
+      "x": 270,
+      "y": 0,
+      "width": 200,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_en",
+      "zOrder": 144,
+      "content": "{en}",
+      "font": {
+        "family": "helvetica",
+        "size": 10,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": true
+    },
+    "d_mix": {
+      "id": "d_mix",
+      "type": "text",
+      "x": 480,
+      "y": 0,
+      "width": 120,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_mix",
+      "zOrder": 145,
+      "content": "ทดสอบ test ผสม mix\nบรรทัดสอง",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": true
+    },
+    "d_below": {
+      "id": "d_below",
+      "type": "text",
+      "x": 610,
+      "y": 0,
+      "width": 90,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_below",
+      "zOrder": 146,
+      "content": "ล่าง",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    }
+  },
+  "dataSources": [
+    {
+      "id": "th",
+      "name": "th",
+      "type": "json",
+      "fields": [
+        {
+          "name": "no",
+          "type": "number"
+        },
+        {
+          "name": "note",
+          "type": "string"
+        },
+        {
+          "name": "en",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "parameters": [],
+  "styles": [],
+  "variables": {}
+}

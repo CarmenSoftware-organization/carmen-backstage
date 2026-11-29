@@ -1,0 +1,474 @@
+{
+  "id": "fx_broken-assets",
+  "name": "broken-assets",
+  "version": "1.0.0",
+  "pageSettings": {
+    "width": 794,
+    "height": 1123,
+    "orientation": "portrait",
+    "marginTop": 40,
+    "marginBottom": 40,
+    "marginLeft": 40,
+    "marginRight": 40,
+    "columns": 1,
+    "columnGap": 0
+  },
+  "bands": [
+    {
+      "id": "b_rh",
+      "type": "reportHeader",
+      "height": 28,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "rh"
+      ]
+    },
+    {
+      "id": "b_data",
+      "type": "data",
+      "height": 24,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "d_a"
+      ],
+      "dataSourceId": "ok"
+    },
+    {
+      "id": "b_unknown",
+      "type": "data",
+      "height": 24,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "d_ghost"
+      ],
+      "dataSourceId": "does_not_exist"
+    },
+    {
+      "id": "b_missing_el",
+      "type": "groupFooter",
+      "height": 24,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "d_a",
+        "element_that_is_not_defined"
+      ],
+      "dataSourceId": "ok",
+      "groupExpression": "{a}"
+    },
+    {
+      "id": "b_assets",
+      "type": "reportFooter",
+      "height": 120,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "im_404",
+        "ch_bad",
+        "tb_bad",
+        "bc_bad",
+        "d_dup"
+      ]
+    }
+  ],
+  "elements": {
+    "rh": {
+      "id": "rh",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 600,
+      "height": 22,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "rh",
+      "zOrder": 153,
+      "content": "Broken references must not crash",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_a": {
+      "id": "d_a",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_a",
+      "zOrder": 154,
+      "content": "{a}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_ghost": {
+      "id": "d_ghost",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_ghost",
+      "zOrder": 155,
+      "content": "from unknown data source",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "im_404": {
+      "id": "im_404",
+      "type": "image",
+      "x": 220,
+      "y": 0,
+      "width": 60,
+      "height": 60,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "im_404",
+      "zOrder": 156,
+      "src": "https://example.invalid/nope.png",
+      "objectFit": "contain"
+    },
+    "ch_bad": {
+      "id": "ch_bad",
+      "type": "chart",
+      "x": 300,
+      "y": 0,
+      "width": 200,
+      "height": 100,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "ch_bad",
+      "zOrder": 157,
+      "chartData": {
+        "chartType": "pie",
+        "title": "Mismatched",
+        "categories": [
+          "A",
+          "B",
+          "C"
+        ],
+        "series": [
+          {
+            "name": "S",
+            "data": [
+              1
+            ]
+          }
+        ]
+      },
+      "backgroundColor": "#ffffff"
+    },
+    "tb_bad": {
+      "id": "tb_bad",
+      "type": "table",
+      "x": 0,
+      "y": 70,
+      "width": 200,
+      "height": 40,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "tb_bad",
+      "zOrder": 158,
+      "repeatHeader": true,
+      "tableData": {
+        "columns": [
+          {
+            "id": "tb_bad_c0",
+            "width": 100
+          },
+          {
+            "id": "tb_bad_c1",
+            "width": 100
+          }
+        ],
+        "rows": [
+          {
+            "id": "tb_bad_r0",
+            "height": 20,
+            "isHeader": true
+          },
+          {
+            "id": "tb_bad_r1",
+            "height": 20,
+            "isHeader": false
+          }
+        ],
+        "cells": [
+          [
+            {
+              "id": "x00",
+              "rowSpan": 1,
+              "colSpan": 1,
+              "content": "only one cell",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "solid",
+                  "width": 1,
+                  "color": "#999999"
+                },
+                "right": {
+                  "style": "solid",
+                  "width": 1,
+                  "color": "#999999"
+                },
+                "bottom": {
+                  "style": "solid",
+                  "width": 1,
+                  "color": "#999999"
+                },
+                "left": {
+                  "style": "solid",
+                  "width": 1,
+                  "color": "#999999"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "diagonalLine": false,
+              "wordWrap": true,
+              "autoGrow": false,
+              "mask": "",
+              "format": ""
+            }
+          ],
+          []
+        ]
+      }
+    },
+    "bc_bad": {
+      "id": "bc_bad",
+      "type": "barcode",
+      "x": 520,
+      "y": 0,
+      "width": 150,
+      "height": 50,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "bc_bad",
+      "zOrder": 159,
+      "format": "EAN13",
+      "value": "not-a-valid-ean",
+      "showText": true
+    },
+    "d_dup": {
+      "id": "d_dup",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 100,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_dup",
+      "zOrder": 160,
+      "content": "dup",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    }
+  },
+  "dataSources": [
+    {
+      "id": "ok",
+      "name": "ok",
+      "type": "json",
+      "fields": [
+        {
+          "name": "a",
+          "type": "string"
+        },
+        {
+          "name": "n",
+          "type": "number"
+        }
+      ]
+    }
+  ],
+  "parameters": [],
+  "styles": [],
+  "variables": {}
+}

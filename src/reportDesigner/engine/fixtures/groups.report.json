@@ -1,0 +1,685 @@
+{
+  "id": "fx_groups",
+  "name": "groups",
+  "version": "1.0.0",
+  "pageSettings": {
+    "width": 794,
+    "height": 600,
+    "orientation": "portrait",
+    "marginTop": 40,
+    "marginBottom": 40,
+    "marginLeft": 40,
+    "marginRight": 40,
+    "columns": 1,
+    "columnGap": 0
+  },
+  "bands": [
+    {
+      "id": "b_ph",
+      "type": "pageHeader",
+      "height": 24,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "ph_t"
+      ]
+    },
+    {
+      "id": "b_gh1",
+      "type": "groupHeader",
+      "height": 26,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "gh_dept"
+      ],
+      "groupExpression": "{dept}",
+      "dataSourceId": "emp",
+      "repeatOnEveryPage": true
+    },
+    {
+      "id": "b_gh2",
+      "type": "groupHeader",
+      "height": 24,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "gh_team"
+      ],
+      "groupExpression": "{team}",
+      "dataSourceId": "emp",
+      "keepTogether": true
+    },
+    {
+      "id": "b_data",
+      "type": "data",
+      "height": 20,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "d_emp",
+        "d_sal",
+        "d_rn"
+      ],
+      "dataSourceId": "emp",
+      "sortExpressions": [
+        "dept",
+        "team",
+        "emp"
+      ]
+    },
+    {
+      "id": "b_gf",
+      "type": "groupFooter",
+      "height": 44,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "gf_sum",
+        "gf_run"
+      ],
+      "groupExpression": "{dept}",
+      "dataSourceId": "emp"
+    },
+    {
+      "id": "b_rf",
+      "type": "reportFooter",
+      "height": 26,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "rf_t"
+      ]
+    },
+    {
+      "id": "b_pf",
+      "type": "pageFooter",
+      "height": 24,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "pf_pn"
+      ]
+    }
+  ],
+  "elements": {
+    "gh_dept": {
+      "id": "gh_dept",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 400,
+      "height": 22,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "gh_dept",
+      "zOrder": 17,
+      "content": "Department: {dept}",
+      "font": {
+        "family": "helvetica",
+        "size": 12,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "#e0e7ff",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "gh_team": {
+      "id": "gh_team",
+      "type": "text",
+      "x": 20,
+      "y": 2,
+      "width": 400,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "gh_team",
+      "zOrder": 18,
+      "content": "Team: {team}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": true,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_emp": {
+      "id": "d_emp",
+      "type": "text",
+      "x": 40,
+      "y": 0,
+      "width": 300,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_emp",
+      "zOrder": 19,
+      "content": "{emp}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_sal": {
+      "id": "d_sal",
+      "type": "text",
+      "x": 340,
+      "y": 0,
+      "width": 120,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_sal",
+      "zOrder": 20,
+      "content": "{salary}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "right",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_rn": {
+      "id": "d_rn",
+      "type": "text",
+      "x": 480,
+      "y": 0,
+      "width": 80,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_rn",
+      "zOrder": 21,
+      "content": "=RowIndex",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "right",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "gf_sum": {
+      "id": "gf_sum",
+      "type": "text",
+      "x": 40,
+      "y": 2,
+      "width": 500,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "gf_sum",
+      "zOrder": 22,
+      "content": "=Concat('Subtotal ', {dept}, ': ', Sum('salary', 'group'), '  (', Count('salary', 'group'), ' people, avg ', Round(Avg('salary', 'group'), 1), ', min ', Min('salary', 'group'), ', max ', Max('salary', 'group'), ')')",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "gf_run": {
+      "id": "gf_run",
+      "type": "text",
+      "x": 40,
+      "y": 22,
+      "width": 500,
+      "height": 18,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "gf_run",
+      "zOrder": 23,
+      "content": "=Concat('Running: ', RunningSum('salary', 'report'), ' / n=', RunningCount('report'))",
+      "font": {
+        "family": "helvetica",
+        "size": 9,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "ph_t": {
+      "id": "ph_t",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 600,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "ph_t",
+      "zOrder": 24,
+      "content": "Payroll by department",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "rf_t": {
+      "id": "rf_t",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 600,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "rf_t",
+      "zOrder": 25,
+      "content": "=Concat('Grand total: ', Sum('salary', 'report'))",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "pf_pn": {
+      "id": "pf_pn",
+      "type": "text",
+      "x": 540,
+      "y": 2,
+      "width": 170,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "pf_pn",
+      "zOrder": 26,
+      "content": "=Concat('Page ', PageNumber, ' of ', TotalPages)",
+      "font": {
+        "family": "helvetica",
+        "size": 9,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "right",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    }
+  },
+  "dataSources": [
+    {
+      "id": "emp",
+      "name": "emp",
+      "type": "json",
+      "fields": [
+        {
+          "name": "dept",
+          "type": "string"
+        },
+        {
+          "name": "team",
+          "type": "string"
+        },
+        {
+          "name": "emp",
+          "type": "string"
+        },
+        {
+          "name": "salary",
+          "type": "number"
+        }
+      ]
+    }
+  ],
+  "parameters": [],
+  "styles": [],
+  "variables": {}
+}
