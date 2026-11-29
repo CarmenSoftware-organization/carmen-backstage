@@ -40,4 +40,42 @@ export default [
       'react/no-unescaped-entities': 'off',
     },
   },
+  // Report Designer (copied from carmen-report-designer): a pointer-driven canvas editor whose
+  // drag surfaces, inline editors and band rows are deliberately non-native elements. Its own
+  // keyboard model lives in useDragEngine / Ribbon shortcuts. Rewriting them to satisfy these
+  // rules would change editor behaviour, so they are off for this folder only.
+  {
+    files: ['src/reportDesigner/**/*.{ts,tsx}'],
+    rules: {
+      'jsx-a11y/no-static-element-interactions': 'off',
+      'jsx-a11y/click-events-have-key-events': 'off',
+      'jsx-a11y/interactive-supports-focus': 'off',
+      'jsx-a11y/no-noninteractive-tabindex': 'off',
+      'jsx-a11y/no-autofocus': 'off',
+      'jsx-a11y/label-has-associated-control': 'off',
+    },
+  },
+  // The report engine also runs in Node as micro-report's report-render.mjs: no DOM, no React,
+  // no designer UI. A browser-only call here breaks server rendering, not the build.
+  {
+    files: ['src/reportDesigner/engine/**/*.ts', 'src/reportDesigner/cli/**/*.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...['document', 'window', 'localStorage', 'sessionStorage', 'navigator', 'HTMLElement', 'Image', 'HTMLCanvasElement', 'OffscreenCanvas'].map((name) => ({
+          name,
+          message: 'The report engine runs in Node too (report-render): no DOM.',
+        })),
+      ],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['react', 'react-dom', 'react/*', 'html2canvas', 'jsbarcode'], message: 'The report engine runs in Node too: no React / DOM libraries.' },
+            { group: ['**/lib/**', '**/lib', '**/components/**', '**/hooks/**', '**/pages/**', '@/*'], message: 'Engine code must not import designer UI or app code.' },
+          ],
+        },
+      ],
+    },
+  },
 ];

@@ -1,0 +1,25 @@
+.rd-root {
+  .element-renderer {
+    position: absolute;
+    box-sizing: border-box;
+  }
+
+  /* Design-mode data-binding badge (top-right corner) */
+  .element-bound-badge {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    width: 14px;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    color: var(--c-accent);
+    background: var(--c-bg-sunken);
+    border: 1px solid var(--c-line-strong);
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 2;
+  }
+}

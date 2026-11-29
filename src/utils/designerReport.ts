@@ -1,5 +1,5 @@
 // ช่อง `content` ของ report template เก็บได้สองแบบ: FastReport XML (.frx) แบบเดิม
-// หรือ report JSON ของ @carmen/report-designer ยังไม่มีช่องบอก format ฝั่ง backend
+// หรือ report JSON ของ Report Designer (src/reportDesigner) ยังไม่มีช่องบอก format ฝั่ง backend
 // จึงแยกจากเนื้อหาเอง: ว่าง = ยังไม่มี template, ขึ้นต้นด้วย `{` และ parse ได้ object ที่มี
 // `bands` เป็น array = JSON ของ designer, นอกนั้นถือเป็น XML
 // The `content` column holds either FastReport XML or a designer report JSON; with no format

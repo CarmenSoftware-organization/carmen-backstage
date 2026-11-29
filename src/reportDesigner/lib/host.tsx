@@ -1,0 +1,40 @@
+import { createContext, useContext, type ReactNode } from "react";
+import type { DataField, Report } from "../types";
+
+export interface HostDataSource {
+  key: string;
+  name: string;
+  fields: DataField[];
+  sample: Record<string, unknown>[] | (() => Promise<Record<string, unknown>[]>);
+}
+
+export interface HostConfig {
+  embedded: boolean;
+  dataSources?: HostDataSource[];
+  onSave?: (r: Report) => void;
+  resolveHostData: (key: string) => Promise<Record<string, unknown>[]>;
+}
+
+const DEFAULT_HOST: HostConfig = { embedded: false, resolveHostData: async () => [] };
+
+const HostContext = createContext<HostConfig>(DEFAULT_HOST);
+
+export function HostProvider({ value, children }: { value: HostConfig; children: ReactNode }) {
+  return <HostContext.Provider value={value}>{children}</HostContext.Provider>;
+}
+
+export function useHost(): HostConfig {
+  return useContext(HostContext);
+}
+
+/** Copy of `report` whose host data sources carry no `data` key (the host owns those rows). */
+export function stripHost(report: Report): Report {
+  return {
+    ...report,
+    dataSources: report.dataSources.map((ds) => {
+      if (ds.type !== "host") return ds;
+      const { data: _data, ...rest } = ds;
+      return rest;
+    }),
+  };
+}

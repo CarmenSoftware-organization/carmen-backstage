@@ -1,0 +1,81 @@
+/**
+ * Public embeddable designer. Owns one store per instance, the host config and the locale.
+ * Providers nest Host -> Locale -> DesignerStore inside the `.rd-root` element.
+ */
+import { useEffect, useMemo, useRef, useState } from "react";
+import { configureAssets } from "../core/reportCore";
+import { syncPages } from "../utils/reportPages";
+import type { Locale } from "../i18n/locale";
+import type { Report } from "../types";
+import { Designer } from "./components/Designer/Designer";
+import { HostProvider, stripHost, type HostConfig, type HostDataSource } from "./host";
+import { LocaleProvider } from "./i18n";
+import { RootRefContext } from "./root";
+import { DesignerStoreProvider, createDesignerStore } from "./store";
+import "../index.css";
+
+export interface ReportDesignerProps {
+  /** Initial report only: later changes are ignored; remount with `key` to load another. */
+  report?: Report;
+  onSave?: (r: Report) => void;
+  /** Fires with host rows stripped whenever the report changes. */
+  onChange?: (r: Report) => void;
+  dataSources?: HostDataSource[];
+  /** Controlled locale. Omit to let the designer keep its own (the ribbon then shows a language toggle). */
+  locale?: Locale;
+  /** Where `fonts/sarabun/` (the Sarabun TTFs the PDF embeds) is served from. */
+  assetBaseUrl: string;
+  className?: string;
+  /** Dev playground only: keep reports in localStorage and use `/api/*`. Hosts leave this off (embedded). */
+  standalone?: boolean;
+}
+
+export function ReportDesigner(props: ReportDesignerProps) {
+  const { onSave, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false } = props;
+  useState(() => configureAssets(assetBaseUrl));
+  const [store] = useState(() => createDesignerStore(props.report));
+  const [ownLocale, setOwnLocale] = useState<Locale>("th");
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // onChange: only when `report` identity changes; always calls the latest callback.
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  useEffect(() => {
+    let prev = store.getState().report;
+    return store.subscribe((s) => {
+      if (s.report === prev) return;
+      prev = s.report;
+      onChangeRef.current?.(stripHost(syncPages(s.report)));
+    });
+  }, [store]);
+
+  const sourcesRef = useRef(dataSources);
+  sourcesRef.current = dataSources;
+  const host = useMemo<HostConfig>(
+    () => ({
+      embedded: !standalone,
+      dataSources,
+      onSave,
+      resolveHostData: async (key) => {
+        const sample = sourcesRef.current?.find((d) => d.key === key)?.sample;
+        return (typeof sample === "function" ? await sample() : sample) ?? [];
+      },
+    }),
+    [onSave, dataSources],
+  );
+
+  const locale = localeProp ?? ownLocale;
+  return (
+    <div ref={rootRef} className={`rd-root${className ? ` ${className}` : ""}`} data-locale={locale}>
+      <RootRefContext.Provider value={rootRef}>
+        <HostProvider value={host}>
+          <LocaleProvider locale={locale} onLocaleChange={localeProp === undefined ? setOwnLocale : undefined}>
+            <DesignerStoreProvider store={store}>
+              <Designer />
+            </DesignerStoreProvider>
+          </LocaleProvider>
+        </HostProvider>
+      </RootRefContext.Provider>
+    </div>
+  );
+}

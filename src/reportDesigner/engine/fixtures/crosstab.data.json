@@ -1,0 +1,184 @@
+{
+  "cs": [
+    {
+      "region": "North",
+      "product": "Widget",
+      "sales": 20
+    },
+    {
+      "region": "South",
+      "product": "Widget",
+      "sales": 73
+    },
+    {
+      "region": "East",
+      "product": "Widget",
+      "sales": 126
+    },
+    {
+      "region": "West",
+      "product": "Widget",
+      "sales": 179
+    },
+    {
+      "region": "North",
+      "product": "Gadget",
+      "sales": 232
+    },
+    {
+      "region": "South",
+      "product": "Gadget",
+      "sales": 285
+    },
+    {
+      "region": "East",
+      "product": "Gadget",
+      "sales": 338
+    },
+    {
+      "region": "West",
+      "product": "Gadget",
+      "sales": 391
+    },
+    {
+      "region": "North",
+      "product": "Gizmo",
+      "sales": 44
+    },
+    {
+      "region": "South",
+      "product": "Gizmo",
+      "sales": 97
+    },
+    {
+      "region": "East",
+      "product": "Gizmo",
+      "sales": 150
+    },
+    {
+      "region": "West",
+      "product": "Gizmo",
+      "sales": 203
+    },
+    {
+      "region": "North",
+      "product": "Widget",
+      "sales": 256
+    },
+    {
+      "region": "South",
+      "product": "Widget",
+      "sales": 309
+    },
+    {
+      "region": "East",
+      "product": "Widget",
+      "sales": 362
+    },
+    {
+      "region": "West",
+      "product": "Widget",
+      "sales": 415
+    },
+    {
+      "region": "North",
+      "product": "Gadget",
+      "sales": 68
+    },
+    {
+      "region": "South",
+      "product": "Gadget",
+      "sales": 121
+    },
+    {
+      "region": "East",
+      "product": "Gadget",
+      "sales": 174
+    },
+    {
+      "region": "West",
+      "product": "Gadget",
+      "sales": 227
+    },
+    {
+      "region": "North",
+      "product": "Gizmo",
+      "sales": 280
+    },
+    {
+      "region": "South",
+      "product": "Gizmo",
+      "sales": 333
+    },
+    {
+      "region": "East",
+      "product": "Gizmo",
+      "sales": 386
+    },
+    {
+      "region": "West",
+      "product": "Gizmo",
+      "sales": 39
+    },
+    {
+      "region": "North",
+      "product": "Widget",
+      "sales": 92
+    },
+    {
+      "region": "South",
+      "product": "Widget",
+      "sales": 145
+    },
+    {
+      "region": "East",
+      "product": "Widget",
+      "sales": 198
+    },
+    {
+      "region": "West",
+      "product": "Widget",
+      "sales": 251
+    },
+    {
+      "region": "North",
+      "product": "Gadget",
+      "sales": 304
+    },
+    {
+      "region": "South",
+      "product": "Gadget",
+      "sales": 357
+    },
+    {
+      "region": "East",
+      "product": "Gadget",
+      "sales": 410
+    },
+    {
+      "region": "West",
+      "product": "Gadget",
+      "sales": 63
+    },
+    {
+      "region": "North",
+      "product": "Gizmo",
+      "sales": 116
+    },
+    {
+      "region": "South",
+      "product": "Gizmo",
+      "sales": 169
+    },
+    {
+      "region": "East",
+      "product": "Gizmo",
+      "sales": 222
+    },
+    {
+      "region": "West",
+      "product": "Gizmo",
+      "sales": 275
+    }
+  ]
+}

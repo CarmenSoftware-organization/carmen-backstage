@@ -1,0 +1,1033 @@
+/**
+ * Report rendering pipeline.
+ *
+ * Turns a report template plus data into rendered bands / pages:
+ *   data resolution -> sort & filter -> grouping -> band expansion
+ *   -> printIf -> pagination (header/footer repetition) -> variables
+ *   -> per-element layout (expressions, auto-grow) and conditional formatting.
+ */
+
+/** Inline style map for conditional formatting (framework-neutral). */
+type CSSProperties = Record<string, string | number>;
+import type {
+  Report,
+  Band,
+  ReportElement,
+  RenderContext,
+  TextElement,
+  TableElement,
+  PageSettings,
+} from "../types";
+import { evaluateExpression } from "../utils/elementFactory";
+import { getDataSourceData } from "../utils/dataRegistry";
+import { listPages, reportForPage } from "../utils/reportPages";
+
+// ─── Public types ────────────────────────────────────────────────
+
+export interface RenderedBand {
+  bandId: string;
+  bandType: string;
+  height: number;
+  backgroundColor: string;
+  elements: ReportElement[];
+  dataRow?: Record<string, any>;
+  renderContext: RenderContext;
+  dataIndex?: number;
+  groupKey?: string;
+  isGroupBoundary?: boolean;
+  /** If true, this band starts a new page */
+  pageBreakBefore?: boolean;
+  /** If true, this band ends with a new page */
+  pageBreakAfter?: boolean;
+  /** If true, this group header repeats on every page */
+  repeatOnEveryPage?: boolean;
+  /** If true, this band should stay on the same page as the next band */
+  keepTogether?: boolean;
+  /** Column index for multi-column layout (0-based) */
+  columnIndex?: number;
+}
+
+export interface RenderedPage {
+  bands: RenderedBand[];
+  pageNumber: number;
+  totalContentHeight: number;
+  /** Paper of the design page this output page came from (pages can differ). */
+  pageSettings?: PageSettings;
+}
+
+/** Continuous numbering when several design pages render into one output. */
+interface PageNumbering {
+  /** Output pages produced by earlier design pages. */
+  offset: number;
+  /** Output pages across the whole report. */
+  total: number;
+}
+
+export interface RenderedReport {
+  pages: RenderedPage[];
+  totalPages: number;
+}
+
+export interface DataGroup {
+  key: string;
+  startIndex: number;
+  endIndex: number;
+  rows: Record<string, any>[];
+}
+
+export interface CrossTabResult {
+  rowHeaders: string[];
+  columnHeaders: string[];
+  values: (number | string)[][];
+  rowTotals: (number | string)[];
+  columnTotals: (number | string)[];
+  grandTotal: number | string;
+}
+
+/** Progress callback for async rendering */
+export type RenderProgressCallback = (stage: string, current: number, total: number) => void;
+
+type Row = Record<string, any>;
+
+// ─── Data resolution ─────────────────────────────────────────────
+
+const DATA_BAND_TYPES = new Set(["data", "groupHeader", "groupFooter"]);
+
+function dataSourceFor(band: Band, report: Report) {
+  return band.dataSourceId
+    ? report.dataSources.find((d) => d.id === band.dataSourceId)
+    : report.dataSources[0];
+}
+
+/** Rows of the band's data source, from inline data only (sync). */
+export function resolveBandData(band: Band, report: Report): Row[] {
+  if (!DATA_BAND_TYPES.has(band.type)) return [];
+  return dataSourceFor(band, report)?.data || [];
+}
+
+/** Like resolveBandData, but API / database sources go through the data registry. */
+export async function resolveBandDataAsync(band: Band, report: Report): Promise<Row[]> {
+  if (!DATA_BAND_TYPES.has(band.type)) return [];
+  const ds = dataSourceFor(band, report);
+  if (!ds) return [];
+  if (ds.type === "json") return ds.data || [];
+  return getDataSourceData(ds.id);
+}
+
+// ─── Sort & filter ───────────────────────────────────────────────
+
+/**
+ * Filter rows with `filterExpression` (errors keep the row), then sort by each
+ * sort expression ("field" ascending, "-field" descending). Expressions are
+ * applied last-to-first with a stable sort so the first one dominates.
+ */
+export function sortAndFilterData(
+  data: Row[],
+  sortExpressions?: string[],
+  filterExpression?: string,
+): Row[] {
+  let rows = data;
+
+  if (filterExpression && rows.length > 0) {
+    rows = rows.filter((row) => {
+      try {
+        return !!evaluateExpression(filterExpression, row);
+      } catch {
+        return true;
+      }
+    });
+  }
+
+  if (sortExpressions && sortExpressions.length > 0) {
+    rows = [...rows];
+    for (const expr of [...sortExpressions].reverse()) {
+      const desc = expr.startsWith("-");
+      const field = desc ? expr.slice(1) : expr;
+      rows.sort((a, b) => {
+        const va = a[field];
+        const vb = b[field];
+        if (va == null && vb == null) return 0;
+        if (va == null) return 1; // nulls always last
+        if (vb == null) return -1;
+        const cmp = va < vb ? -1 : va > vb ? 1 : 0;
+        return desc ? -cmp : cmp;
+      });
+    }
+  }
+
+  return rows;
+}
+
+// ─── Grouping ────────────────────────────────────────────────────
+
+const stripBraces = (s: string) => s.replace(/^\{|\}$/g, "");
+
+/**
+ * Split rows into runs of equal group-field value (after sorting by it).
+ * Without an expression everything lands in one "__all__" group.
+ */
+export function computeGroups(data: Row[], groupExpression?: string): DataGroup[] {
+  if (!groupExpression || data.length === 0) {
+    return [{ key: "__all__", startIndex: 0, endIndex: data.length - 1, rows: data }];
+  }
+
+  const field = stripBraces(groupExpression);
+  const sorted = [...data].sort((a, b) => {
+    const va = a[field];
+    const vb = b[field];
+    return va < vb ? -1 : va > vb ? 1 : 0;
+  });
+
+  const groups: DataGroup[] = [];
+  let key: string | null = null;
+  let start = 0;
+  sorted.forEach((row, i) => {
+    const v = String(row[field] ?? "");
+    if (key === null) {
+      key = v;
+      start = i;
+    } else if (v !== key) {
+      groups.push({ key, startIndex: start, endIndex: i - 1, rows: sorted.slice(start, i) });
+      key = v;
+      start = i;
+    }
+  });
+  if (key !== null) {
+    groups.push({ key, startIndex: start, endIndex: sorted.length - 1, rows: sorted.slice(start) });
+  }
+  return groups;
+}
+
+// ─── Aggregates ──────────────────────────────────────────────────
+
+/** sum / count / avg / min / max of `field` over rows (0 when empty or no field). */
+export function computeAggregate(
+  func: "sum" | "count" | "avg" | "min" | "max",
+  data: Row[],
+  field?: string,
+): number {
+  if (data.length === 0) return 0;
+  if (func === "count") return data.length;
+  if (!field) return 0;
+
+  const name = stripBraces(field);
+  const read = (row: any): number => {
+    if (row == null) return 0;
+    if (row[name] !== undefined) return Number(row[name]) || 0;
+    let cur = row;
+    for (const part of name.split(".")) {
+      if (cur == null) return 0;
+      cur = cur[part.replace(/\[(\w+)\]/g, ".$1").replace(/^\./, "")];
+    }
+    return Number(cur) || 0;
+  };
+
+  const nums = data.map(read);
+  const total = nums.reduce((a, b) => a + b, 0);
+  switch (func) {
+    case "sum":
+      return total;
+    case "avg":
+      return total / nums.length;
+    case "min":
+      return Math.min(...nums);
+    case "max":
+      return Math.max(...nums);
+    default:
+      return 0;
+  }
+}
+
+// ─── Band conditions ─────────────────────────────────────────────
+
+/** printIf check; a missing condition or an evaluation error prints the band. */
+function shouldPrintBand(band: Band, dataRow?: Row): boolean {
+  if (!band.printIf) return true;
+  try {
+    return !!evaluateExpression(band.printIf, dataRow);
+  } catch {
+    return true;
+  }
+}
+
+const elementsOf = (report: Report, band: Band): ReportElement[] =>
+  (band.elements || []).map((id) => report.elements[id]).filter(Boolean);
+
+// ─── Band expansion ──────────────────────────────────────────────
+
+function expandBands(report: Report, _globalData: Row[], totalPages: number): RenderedBand[] {
+  const out: RenderedBand[] = [];
+
+  const titleBand = report.bands.find((b) => b.type === "title");
+  const headerBand = report.bands.find((b) => b.type === "reportHeader");
+  const footerBand = report.bands.find((b) => b.type === "reportFooter");
+  const dataBand = report.bands.find((b) => b.type === "data");
+  const groupHeaders = report.bands.filter((b) => b.type === "groupHeader");
+  const groupFooters = report.bands.filter((b) => b.type === "groupFooter");
+
+  const dataRows = dataBand
+    ? sortAndFilterData(resolveBandData(dataBand, report), dataBand.sortExpressions, dataBand.filterExpression)
+    : [];
+
+  const makeContext = (pageNumber: number, extra?: Partial<RenderContext>): RenderContext => ({
+    pageNumber,
+    totalPages,
+    allData: dataRows,
+    reportName: report.name,
+    ...extra,
+  });
+
+  /** Natural height of a data band: lowest element edge, at least 20. */
+  const naturalHeight = (band: Band): number => {
+    let bottom = 0;
+    for (const el of elementsOf(report, band)) bottom = Math.max(bottom, el.y + el.height);
+    return Math.max(20, bottom);
+  };
+
+  /** Fields every rendered band copies from its template band. */
+  const base = (band: Band, bandType: string, elements: ReportElement[]) => ({
+    bandId: band.id,
+    bandType,
+    height: band.height,
+    backgroundColor: band.backgroundColor,
+    elements,
+    pageBreakBefore: band.newPageBefore,
+    pageBreakAfter: band.newPageAfter,
+    keepTogether: band.keepTogether,
+  });
+
+  /** Title / report header: once, only when visible, printable and non-empty. */
+  const pushSingle = (band: Band | undefined, type: string, extra?: Partial<RenderedBand>, ctx?: RenderContext) => {
+    if (!band || !band.visible || !shouldPrintBand(band)) return;
+    const els = elementsOf(report, band);
+    if (els.length === 0) return;
+    out.push({ ...base(band, type, els), renderContext: ctx ?? makeContext(1), ...extra });
+  };
+
+  pushSingle(titleBand, "title");
+  pushSingle(headerBand, "reportHeader");
+
+  if (dataRows.length > 0) {
+    const primaryExpr = groupHeaders[0]?.groupExpression;
+    const groups: DataGroup[] = primaryExpr
+      ? computeGroups(dataRows, primaryExpr)
+      : [{ key: "__all__", startIndex: 0, endIndex: dataRows.length - 1, rows: dataRows }];
+
+    const headerFor = (gh: Band, ghEls: ReportElement[], g: DataGroup): RenderedBand => ({
+      ...base(gh, "groupHeader", ghEls),
+      dataRow: g.rows[0],
+      groupKey: g.key,
+      isGroupBoundary: true,
+      renderContext: makeContext(1, { groupData: g.rows, rowIndices: [g.startIndex, g.endIndex] }),
+      repeatOnEveryPage: gh.repeatOnEveryPage,
+    });
+
+    for (const group of groups) {
+      for (const gh of groupHeaders) {
+        if (!gh.visible || !shouldPrintBand(gh, group.rows[0])) continue;
+        const ghEls = elementsOf(report, gh);
+        if (ghEls.length === 0) continue;
+
+        if (gh.groupExpression && gh.groupExpression !== primaryExpr) {
+          // nested header with its own expression: one header per sub-group
+          for (const sub of computeGroups(group.rows, gh.groupExpression)) {
+            out.push(headerFor(gh, ghEls, sub));
+          }
+        } else {
+          out.push(headerFor(gh, ghEls, group));
+        }
+      }
+
+      if (dataBand && dataBand.visible) {
+        group.rows.forEach((row, i) => {
+          if (!shouldPrintBand(dataBand, row)) return;
+          const index = group.startIndex + i;
+          out.push({
+            ...base(dataBand, "data", elementsOf(report, dataBand)),
+            height: Math.max(dataBand.height, naturalHeight(dataBand)),
+            dataRow: { ...row, __rowIndex: index },
+            dataIndex: index,
+            renderContext: makeContext(1),
+          });
+        });
+      }
+
+      const lastRow = group.rows[group.rows.length - 1];
+      for (const gf of groupFooters) {
+        if (!gf.visible || !shouldPrintBand(gf, lastRow)) continue;
+        const gfEls = elementsOf(report, gf);
+        if (gfEls.length === 0) continue;
+        out.push({
+          ...base(gf, "groupFooter", gfEls),
+          dataRow: lastRow,
+          groupKey: group.key,
+          isGroupBoundary: true,
+          renderContext: makeContext(1, { groupData: group.rows, rowIndices: [group.startIndex, group.endIndex] }),
+        });
+      }
+    }
+  }
+
+  pushSingle(
+    footerBand,
+    "reportFooter",
+    { dataRow: dataRows.length > 0 ? dataRows[dataRows.length - 1] : undefined },
+    makeContext(1, { allData: dataRows }),
+  );
+
+  // Band level expressions (height / backgroundColor / visible), per row.
+  const templateById = new Map(report.bands.map((b) => [b.id, b]));
+  const bound = out.flatMap((rb) => {
+    const exprs = templateById.get(rb.bandId)?.expressions;
+    if (!exprs) return [rb];
+    const props = { expressions: exprs, height: rb.height, backgroundColor: rb.backgroundColor, visible: true };
+    applyPropertyExpressions(props, rb.dataRow, rb.renderContext);
+    if (!props.visible) return [];
+    return [{ ...rb, height: Math.max(0, props.height), backgroundColor: props.backgroundColor }];
+  });
+
+  return bound.map((rb) => {
+    const layout = layoutBandElements(rb.elements, rb.dataRow, rb.renderContext);
+    return { ...rb, elements: layout.elements, height: Math.max(rb.height, layout.height) };
+  });
+}
+
+// ─── Pagination ──────────────────────────────────────────────────
+
+function paginateBands(expanded: RenderedBand[], report: Report, numbering?: PageNumbering): RenderedPage[] {
+  const { height, marginTop, marginBottom } = report.pageSettings;
+  const contentHeight = height - marginTop - marginBottom;
+
+  const headerTpl = report.bands.find((b) => b.type === "pageHeader");
+  const footerTpl = report.bands.find((b) => b.type === "pageFooter");
+
+  const headerActive = !!headerTpl?.visible && shouldPrintBand(headerTpl);
+  const footerActive = !!footerTpl?.visible && shouldPrintBand(footerTpl);
+  const pageHeaderHeight = headerActive ? headerTpl!.height : 0;
+  const pageFooterHeight = footerActive ? footerTpl!.height : 0;
+
+  /** Build the page header/footer band for page `pn` (null when not printed). */
+  const makeFurniture = (
+    tpl: Band | undefined,
+    active: boolean,
+    type: "pageHeader" | "pageFooter",
+    pn: number,
+    totalPages: number,
+  ): RenderedBand | null => {
+    if (!tpl || !active) return null;
+    const ctx: RenderContext = { pageNumber: pn, totalPages, allData: [], reportName: report.name };
+    const layout = layoutBandElements(elementsOf(report, tpl), undefined, ctx);
+    return {
+      bandId: tpl.id,
+      bandType: type,
+      height: Math.max(tpl.height, layout.height),
+      backgroundColor: tpl.backgroundColor,
+      elements: layout.elements,
+      renderContext: ctx,
+    };
+  };
+  const makePageHeaderBand = (pn: number, total: number) =>
+    makeFurniture(headerTpl, headerActive, "pageHeader", pn, total);
+  const makePageFooterBand = (pn: number, total: number) =>
+    makeFurniture(footerTpl, footerActive, "pageFooter", pn, total);
+
+  const pages: RenderedPage[] = [];
+  let bands: RenderedBand[] = [];
+  let used = 0;
+  let pageNum = 1;
+  let openGroupHeaders: RenderedBand[] = [];
+
+  const add = (b: RenderedBand | null) => {
+    if (!b) return;
+    bands.push(b);
+    used += b.height;
+  };
+
+  /** Footer + page-wide data on the current page, then push it onto `pages`. */
+  const closePage = () => {
+    add(makePageFooterBand(pageNum, 0));
+    const pageData = bands.filter((b) => b.bandType === "data" && b.dataRow).map((b) => b.dataRow!);
+    for (const b of bands) (b.renderContext as any).pageData = pageData;
+    pages.push({ bands, pageNumber: pageNum, totalContentHeight: used });
+  };
+
+  const startNewPage = (initiator?: RenderedBand) => {
+    if (bands.length > 0) closePage();
+    pageNum++;
+    bands = [];
+    used = 0;
+
+    add(makePageHeaderBand(pageNum, 0));
+
+    for (const gh of openGroupHeaders) {
+      if (gh.repeatOnEveryPage && gh.bandId !== initiator?.bandId) {
+        add({ ...gh, renderContext: { ...gh.renderContext, pageNumber: pageNum } });
+      }
+    }
+  };
+
+  let headerPlaced = false;
+  const usableHeight = contentHeight - pageHeaderHeight - pageFooterHeight;
+
+  for (let i = 0; i < expanded.length; i++) {
+    const band = expanded[i];
+    const h = band.height;
+    const hasNext = i + 1 < expanded.length;
+
+    // track which group headers are currently open
+    if (band.bandType === "groupHeader") {
+      openGroupHeaders = openGroupHeaders.filter((gh) => gh.bandId !== band.bandId);
+      openGroupHeaders.push(band);
+    } else if (band.bandType === "groupFooter") {
+      openGroupHeaders = openGroupHeaders.filter((gh) => gh.groupKey !== band.groupKey);
+    }
+
+    if (band.pageBreakBefore && bands.length > 0) startNewPage(band);
+
+    // room left once the first page's (not yet placed) header is accounted for
+    const pendingHeader = headerPlaced ? 0 : pageHeaderHeight;
+    if (h > contentHeight - used - pendingHeader - pageFooterHeight && bands.length > 0) {
+      startNewPage(band);
+    }
+
+    // the page header goes right after a title band on the first page
+    if (!headerPlaced && band.bandType === "title") {
+      band.renderContext = { ...band.renderContext, pageNumber: pageNum };
+      add(band);
+      add(makePageHeaderBand(pageNum, 0));
+      headerPlaced = true;
+      if (band.pageBreakAfter && hasNext) startNewPage(band);
+      continue;
+    }
+
+    if (!headerPlaced) {
+      add(makePageHeaderBand(pageNum, 0));
+      headerPlaced = true;
+    }
+
+    band.renderContext = { ...band.renderContext, pageNumber: pageNum };
+    add(band);
+
+    // keepTogether: the following band must fit on this page too, else move this one
+    if (band.keepTogether && hasNext) {
+      const next = expanded[i + 1];
+      if (!(used - pageHeaderHeight + next.height <= usableHeight)) {
+        bands.pop();
+        used -= h;
+        startNewPage(band);
+        band.renderContext.pageNumber = pageNum;
+        add(band);
+      }
+    }
+
+    if (band.pageBreakAfter && hasNext) startNewPage(band);
+  }
+
+  if (bands.length > 0) closePage();
+
+  // Final numbering (continuous across design pages) and TotalPages.
+  const offset = numbering?.offset ?? 0;
+  const totalPages = numbering?.total ?? pages.length;
+  for (const page of pages) {
+    page.pageNumber += offset;
+    page.pageSettings = report.pageSettings;
+    for (const b of page.bands) {
+      // fresh object: contexts can be shared between bands
+      b.renderContext = { ...b.renderContext, pageNumber: page.pageNumber, totalPages };
+    }
+  }
+
+  // Page header/footer were laid out before the page count was known:
+  // lay them out again so TotalPages resolves (heights stay the same).
+  for (const page of pages) {
+    page.bands = page.bands.map((b) => {
+      const rebuild =
+        b.bandType === "pageHeader" ? makePageHeaderBand : b.bandType === "pageFooter" ? makePageFooterBand : null;
+      const fresh = rebuild?.(b.renderContext.pageNumber ?? page.pageNumber, totalPages);
+      return fresh ? { ...b, elements: fresh.elements, renderContext: fresh.renderContext } : b;
+    });
+  }
+
+  return pages;
+}
+
+// ─── Variables ───────────────────────────────────────────────────
+
+/** Evaluate "="-prefixed report variables into every banded data row. */
+function computeVariables(report: Report, pages: RenderedPage[]): void {
+  const entries = Object.entries(report.variables || {}).filter(
+    ([, expr]) => typeof expr === "string" && expr.startsWith("="),
+  );
+  if (entries.length === 0) return;
+
+  for (const page of pages) {
+    for (const band of page.bands) {
+      if (!band.dataRow) continue;
+      for (const [key, expr] of entries) {
+        try {
+          band.dataRow[key] = evaluateExpression(expr as string, band.dataRow, band.renderContext);
+        } catch {
+          /* keep the previous value */
+        }
+      }
+    }
+  }
+}
+
+// ─── Conditional formatting ──────────────────────────────────────
+
+/** CSS overrides from every conditional format of the element whose condition holds. */
+export function applyConditionalFormatting(
+  element: ReportElement,
+  dataRow?: Row,
+  _allData?: Row[],
+): CSSProperties {
+  if (!element.conditionalFormats || !dataRow) return {};
+  const css: CSSProperties = {};
+
+  for (const cf of element.conditionalFormats) {
+    if (!cf.condition) continue;
+    try {
+      if (!evaluateExpression(cf.condition, dataRow, { pageNumber: 1, totalPages: 1 })) continue;
+      if (cf.backgroundColor) css.backgroundColor = cf.backgroundColor;
+      if (cf.font?.color) css.color = cf.font.color;
+      if (cf.font?.bold) css.fontWeight = "bold";
+      if (cf.font?.italic) css.fontStyle = "italic";
+      if (cf.font?.underline) css.textDecoration = "underline";
+    } catch {
+      /* ignore broken condition */
+    }
+  }
+  return css;
+}
+
+// ─── Cross tab ───────────────────────────────────────────────────
+
+/** Pivot rows by rowField x columnField, aggregating valueField per cell. */
+export function computeCrossTab(
+  data: Row[],
+  rowField: string,
+  columnField: string,
+  valueField: string,
+  valueFunction: "sum" | "count" | "avg" | "min" | "max",
+): CrossTabResult {
+  const key = (row: Row, field: string) => String(row[field] ?? "");
+
+  const rowHeaders = Array.from(new Set(data.map((r) => key(r, rowField)))).sort();
+  const columnHeaders = Array.from(new Set(data.map((r) => key(r, columnField)))).sort();
+
+  const cells = new Map<string, number[]>();
+  for (const row of data) {
+    const k = `${key(row, rowField)}|${key(row, columnField)}`;
+    const list = cells.get(k) ?? [];
+    list.push(Number(row[valueField]) || 0);
+    cells.set(k, list);
+  }
+
+  const values: (number | string)[][] = [];
+  const rowTotals: (number | string)[] = [];
+  let grandTotal = 0;
+
+  for (const rh of rowHeaders) {
+    let rowTotal = 0;
+    const line = columnHeaders.map((ch) => {
+      const nums = cells.get(`${rh}|${ch}`) || [];
+      const v = computeAggregate(valueFunction, nums.map((n) => ({ [valueField]: n })), valueField);
+      rowTotal += typeof v === "number" ? v : 0;
+      return v;
+    });
+    values.push(line);
+    rowTotals.push(rowTotal);
+    grandTotal += rowTotal;
+  }
+
+  const columnTotals: (number | string)[] = columnHeaders.map((_, ci) =>
+    values.reduce((sum, line) => sum + (typeof line[ci] === "number" ? (line[ci] as number) : 0), 0),
+  );
+
+  return { rowHeaders, columnHeaders, values, rowTotals, columnTotals, grandTotal };
+}
+
+// ─── Entry points ────────────────────────────────────────────────
+
+/** Rows the report's data band shows (after filter/sort), or the first source's rows. */
+function globalDataOf(report: Report): Row[] {
+  const dataBand = report.bands.find((b) => b.type === "data");
+  return dataBand
+    ? sortAndFilterData(resolveBandData(dataBand, report), dataBand.sortExpressions, dataBand.filterExpression)
+    : report.dataSources[0]?.data || [];
+}
+
+/** Expanded bands without pagination (inline preview). JSON sources only. */
+export function renderReport(report: Report): RenderedBand[] {
+  return expandBands(report, globalDataOf(report), 1);
+}
+
+/** Full pipeline with pagination. Design pages render one after another. */
+export function renderReportPaginated(report: Report): RenderedReport {
+  const designPages = listPages(report);
+  if (designPages.length === 1) return renderDesignPage(report);
+
+  // pass 1 counts the output pages of each design page, pass 2 numbers them
+  const sections = designPages.map((p) => reportForPage(report, p));
+  const counts = sections.map((r) => renderDesignPage(r).pages.length);
+  const total = counts.reduce((a, b) => a + b, 0);
+  let offset = 0;
+  const pages: RenderedPage[] = [];
+  sections.forEach((r, i) => {
+    pages.push(...renderDesignPage(r, { offset, total }).pages);
+    offset += counts[i];
+  });
+  return { pages, totalPages: pages.length };
+}
+
+function renderDesignPage(report: Report, numbering?: PageNumbering): RenderedReport {
+  const expanded = expandBands(report, globalDataOf(report), 1);
+  const pages = paginateBands(expanded, report, numbering);
+  computeVariables(report, pages);
+  return { pages, totalPages: pages.length };
+}
+
+/** Resolves API / database sources through the registry, then renders. */
+export async function renderReportAsync(
+  report: Report,
+  onProgress?: RenderProgressCallback,
+): Promise<RenderedReport> {
+  const notify = (stage: string, current: number, total: number) => onProgress?.(stage, current, total);
+  const sources = report.dataSources;
+
+  notify("resolving", 0, sources.length);
+  for (let i = 0; i < sources.length; i++) {
+    // patch the resolved rows in so the sync pipeline can read them
+    sources[i].data = await getDataSourceData(sources[i].id);
+    notify("resolving", i + 1, sources.length);
+  }
+
+  notify("rendering", 0, 1);
+  const result = renderReportPaginated(report);
+  notify("rendering", 1, 1);
+  return result;
+}
+
+/** Renders large data sets chunk by chunk, yielding pages as they are produced. */
+export async function* renderReportProgressive(
+  report: Report,
+  chunkSize: number = 100,
+): AsyncGenerator<RenderedPage, void, unknown> {
+  const dataBand = report.bands.find((b) => b.type === "data");
+  if (!dataBand) return;
+
+  const allData = sortAndFilterData(
+    await resolveBandDataAsync(dataBand, report),
+    dataBand.sortExpressions,
+    dataBand.filterExpression,
+  );
+  if (allData.length === 0) return;
+
+  const sourceId = dataBand.dataSourceId || report.dataSources[0]?.id;
+  const chunks = Math.ceil(allData.length / chunkSize);
+
+  for (let c = 0; c < chunks; c++) {
+    const chunk = allData.slice(c * chunkSize, Math.min((c + 1) * chunkSize, allData.length));
+    const partial: Report = {
+      ...report,
+      dataSources: report.dataSources.map((ds) => (ds.id === sourceId ? { ...ds, data: chunk } : ds)),
+    };
+
+    const offset = c * 1000; // coarse, keeps numbers unique across chunks
+    for (const page of renderReportPaginated(partial).pages) {
+      page.pageNumber += offset;
+      for (const band of page.bands) band.renderContext.pageNumber += offset;
+      yield page;
+    }
+  }
+}
+
+// ─── Text measurement & layout ───────────────────────────────────
+
+/**
+ * Estimate the height of wrapped text: characters above code 255 count as a
+ * full em, others as 0.55 em; lines break when the width (minus 6px padding)
+ * is exceeded or at "\n".
+ */
+export function measureTextHeight(
+  text: string,
+  width: number,
+  fontSize: number,
+  _fontFamily: string = "helvetica",
+  _bold: boolean = false,
+  wordWrap: boolean = true,
+): number {
+  if (!text || !wordWrap) return fontSize * 1.3;
+
+  const maxW = Math.max(10, width - 6);
+  let lines = 1;
+  let lineW = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "\n") {
+      lines++;
+      lineW = 0;
+      continue;
+    }
+    const w = ch.charCodeAt(0) > 255 ? fontSize : fontSize * 0.55;
+    if (lineW + w > maxW) {
+      lines++;
+      lineW = w;
+    } else {
+      lineW += w;
+    }
+  }
+  return Math.ceil(lines * fontSize * 1.35) + 4;
+}
+
+/**
+ * Coerce an expression result to the type of the property it replaces:
+ * booleans ("false"/"0"/""/"no" are false), numbers (NaN rejected), else string.
+ * undefined means "ignore the result".
+ */
+function coerceLike(current: unknown, value: unknown): unknown {
+  if (value === undefined || value === null) return undefined;
+  if (typeof current === "boolean") {
+    if (typeof value === "string") {
+      const v = value.trim().toLowerCase();
+      return !(v === "" || v === "false" || v === "0" || v === "no");
+    }
+    return Boolean(value);
+  }
+  if (typeof current === "number") {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : undefined;
+  }
+  return String(value);
+}
+
+const UNSAFE_KEYS = new Set(["__proto__", "prototype", "constructor"]);
+
+/**
+ * Evaluate `el.expressions` (dotted property path -> expression) for one row and
+ * write the coerced results onto `el` (a clone). Missing intermediate objects
+ * are created; prototype-reaching paths are refused; failures keep the old value.
+ */
+export function applyPropertyExpressions(
+  el: { expressions?: Record<string, string> },
+  dataRow: Record<string, unknown> | undefined,
+  renderContext: RenderContext,
+): void {
+  const exprs = el.expressions;
+  if (!exprs) return;
+
+  for (const [path, expr] of Object.entries(exprs)) {
+    if (!expr || !expr.trim()) continue;
+    const keys = path.split(".");
+    if (keys.some((k) => !k || UNSAFE_KEYS.has(k))) continue;
+
+    let target = el as unknown as Record<string, unknown>;
+    for (let i = 0; i < keys.length - 1; i++) {
+      const existing = Object.prototype.hasOwnProperty.call(target, keys[i]) ? target[keys[i]] : undefined;
+      if (existing == null || typeof existing !== "object") target[keys[i]] = {};
+      target = target[keys[i]] as Record<string, unknown>;
+    }
+    const last = keys[keys.length - 1];
+    try {
+      const value = coerceLike(target[last], evaluateExpression(expr, dataRow, renderContext));
+      if (value !== undefined) target[last] = value;
+    } catch {
+      /* keep the static value */
+    }
+  }
+}
+
+/** Display text for a text element / table cell source. */
+function displayText(source: string, dataRow: Row | undefined, ctx: RenderContext): string {
+  const v = evaluateExpression(source, dataRow, ctx);
+  return v !== undefined && v !== null ? String(v) : "";
+}
+
+/**
+ * Lay out a band's elements for one row: clone, apply property expressions,
+ * resolve text, grow auto-size text / auto-grow table rows / subreports, and push
+ * everything below a grown element down. Hidden elements are dropped.
+ */
+export function layoutBandElements(
+  elements: ReportElement[],
+  dataRow: Row | undefined,
+  renderContext: RenderContext,
+): { elements: ReportElement[]; height: number } {
+  const cloned = elements.map((el) => JSON.parse(JSON.stringify(el)) as ReportElement);
+  cloned.forEach((el) => applyPropertyExpressions(el, dataRow, renderContext));
+
+  type Item = { el: ReportElement; originalY: number; originalHeight: number; embedded?: ReportElement[] };
+  const items: Item[] = cloned.map((el) => ({ el, originalY: el.y, originalHeight: el.height }));
+  items.sort((a, b) => a.originalY - b.originalY);
+
+  items.forEach((item, i) => {
+    const el = item.el;
+
+    if (el.type === "text") {
+      const t = el as TextElement;
+      const text = displayText(t.expression || t.content || t.dataField || "", dataRow, renderContext);
+      t.content = text;
+      if (t.autoSize) {
+        const h = measureTextHeight(text, t.width, t.font?.size || 11, t.font?.family, t.font?.bold, t.wordWrap);
+        if (h > item.originalHeight) el.height = h;
+      }
+    } else if (el.type === "table") {
+      const { tableData } = el as TableElement;
+      let growth = 0;
+      tableData.rows.forEach((row, ri) => {
+        let rowH = row.height;
+        tableData.columns.forEach((col, ci) => {
+          const cell = tableData.cells[ri]?.[ci];
+          if (!cell || !cell.autoGrow) return;
+          const text = displayText(cell.expression || cell.content || cell.dataField || "", dataRow, renderContext);
+          const h = measureTextHeight(
+            text,
+            col?.width || 120,
+            cell.font?.size || 11,
+            cell.font?.family,
+            cell.font?.bold,
+            cell.wordWrap !== false,
+          );
+          if (h > rowH) rowH = h;
+        });
+        if (rowH > row.height) {
+          growth += rowH - row.height;
+          row.height = rowH;
+        }
+      });
+      if (growth > 0) el.height = item.originalHeight + growth;
+    } else if (el.type === "subreport") {
+      const sub = el as any;
+      const template = getSubreportTemplate();
+
+      const params: Record<string, any> = {};
+      if (sub.parameters) {
+        for (const [key, expr] of Object.entries(sub.parameters)) {
+          try {
+            params[key] = evaluateExpression(expr as string, dataRow, renderContext);
+          } catch {
+            params[key] = expr;
+          }
+        }
+      }
+
+      const subData = template.dataSources[0]?.data || [];
+      let offsetY = 0;
+      const embedded: ReportElement[] = [];
+
+      for (const band of expandBands(template, subData, 1)) {
+        band.renderContext.parameters = params;
+        const layout = layoutBandElements(band.elements, band.dataRow, band.renderContext);
+        for (const child of layout.elements) {
+          const copy = JSON.parse(JSON.stringify(child)) as ReportElement;
+          copy.x = el.x + copy.x;
+          copy.y = el.y + offsetY + copy.y;
+          copy.id = `${el.id}_sub_${copy.id}`;
+          embedded.push(copy);
+        }
+        offsetY += Math.max(band.height, layout.height);
+      }
+
+      if (offsetY > 0) el.height = offsetY;
+      item.embedded = embedded;
+    }
+
+    // growth pushes everything that started below this element's old bottom
+    const delta = el.height - item.originalHeight;
+    if (delta > 0) {
+      const oldBottom = item.originalY + item.originalHeight;
+      items.forEach((other, j) => {
+        if (j !== i && other.originalY >= oldBottom - 2) {
+          other.el.y += delta;
+          other.originalY += delta;
+        }
+      });
+    }
+  });
+
+  let maxBottom = 0;
+  for (const item of items) maxBottom = Math.max(maxBottom, item.el.y + item.el.height);
+
+  const result: ReportElement[] = [];
+  for (const item of items) {
+    if (item.el.visible === false) continue;
+    result.push(item.el);
+    if (item.embedded) result.push(...item.embedded);
+  }
+  return { elements: result, height: Math.max(20, maxBottom) };
+}
+
+// ─── Subreport template ──────────────────────────────────────────
+
+const subText = (id: string, name: string, x: number, content: string, font: Record<string, any>) =>
+  ({
+    id,
+    type: "text",
+    x,
+    y: 0,
+    width: 200,
+    height: 18,
+    name,
+    content,
+    font: { family: "helvetica", size: 9, underline: false, ...font },
+    backgroundColor: "transparent",
+    borders: {},
+    padding: { top: 0, right: 0, bottom: 0, left: 0 },
+    horizontalAlign: "left",
+    verticalAlign: "middle",
+  }) as any;
+
+/** Built-in placeholder subreport: a title line plus one "Param: [SubParam]" row. */
+export function getSubreportTemplate(): Report {
+  return {
+    id: "sub_test",
+    name: "Subreport",
+    version: "1.0.0",
+    pageSettings: {
+      width: 500,
+      height: 300,
+      orientation: "portrait",
+      marginTop: 20,
+      marginBottom: 20,
+      marginLeft: 20,
+      marginRight: 20,
+      columns: 1,
+      columnGap: 0,
+    },
+    bands: [
+      {
+        id: "sub_header",
+        type: "reportHeader",
+        height: 25,
+        backgroundColor: "transparent",
+        visible: true,
+        elements: ["sub_txt_title"],
+      },
+      {
+        id: "sub_data",
+        type: "data",
+        height: 20,
+        backgroundColor: "transparent",
+        visible: true,
+        elements: ["sub_txt_val"],
+      },
+    ],
+    elements: {
+      sub_txt_title: subText("sub_txt_title", "SubTitle", 0, "--- Subreport Header ---", {
+        bold: true,
+        italic: true,
+        color: "#1e3a8a",
+      }),
+      sub_txt_val: subText("sub_txt_val", "SubValue", 10, "Param: [SubParam]", {
+        bold: false,
+        italic: false,
+        color: "#334155",
+      }),
+    },
+    dataSources: [{ id: "sub_ds", name: "sub_ds", type: "json", data: [{}], fields: [] }],
+    parameters: [{ id: "p1", name: "SubParam", type: "string" }],
+    styles: [],
+    variables: {},
+  };
+}

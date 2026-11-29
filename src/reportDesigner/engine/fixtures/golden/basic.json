@@ -1,0 +1,5972 @@
+{
+  "pages": [
+    {
+      "bands": [
+        {
+          "bandId": "b_title",
+          "bandType": "title",
+          "height": 44,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "t_title",
+              "type": "text",
+              "x": 0,
+              "y": 4,
+              "width": 400,
+              "height": 30,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "t_title",
+              "zOrder": 1,
+              "content": "Parts Sales Report",
+              "font": {
+                "family": "helvetica",
+                "size": 20,
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "color": "#1e3a8a"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "l_title",
+              "type": "line",
+              "x": 0,
+              "y": 36,
+              "width": 714,
+              "height": 1,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "l_title",
+              "zOrder": 2,
+              "direction": "horizontal",
+              "color": "#333333",
+              "lineWidth": 1,
+              "style": "solid"
+            }
+          ],
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_ph",
+          "bandType": "pageHeader",
+          "height": 24,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "ph_id",
+              "type": "text",
+              "x": 0,
+              "y": 2,
+              "width": 50,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "ph_id",
+              "zOrder": 5,
+              "content": "ID",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "ph_name",
+              "type": "text",
+              "x": 50,
+              "y": 2,
+              "width": 250,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "ph_name",
+              "zOrder": 6,
+              "content": "Name",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "ph_qty",
+              "type": "text",
+              "x": 300,
+              "y": 2,
+              "width": 80,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "ph_qty",
+              "zOrder": 7,
+              "content": "Qty",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "ph_price",
+              "type": "text",
+              "x": 380,
+              "y": 2,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "ph_price",
+              "zOrder": 8,
+              "content": "Price",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "ph_amt",
+              "type": "text",
+              "x": 480,
+              "y": 2,
+              "width": 120,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "ph_amt",
+              "zOrder": 9,
+              "content": "Amount",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [],
+            "reportName": "basic"
+          }
+        },
+        {
+          "bandId": "b_rh",
+          "bandType": "reportHeader",
+          "height": 28,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "r_hdr",
+              "type": "rectangle",
+              "x": 600,
+              "y": 2,
+              "width": 100,
+              "height": 22,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "r_hdr",
+              "zOrder": 4,
+              "fillColor": "#dbeafe",
+              "borderColor": "#333333",
+              "borderWidth": 1,
+              "borderRadius": 4,
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              }
+            },
+            {
+              "id": "t_hdr",
+              "type": "text",
+              "x": 0,
+              "y": 4,
+              "width": 714,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "t_hdr",
+              "zOrder": 3,
+              "content": "Basic report: text, line, rectangle, sorting, filtering",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": true,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_id",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 50,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_id",
+              "zOrder": 10,
+              "content": "4",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_name",
+              "type": "text",
+              "x": 50,
+              "y": 0,
+              "width": 250,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_name",
+              "zOrder": 11,
+              "content": "Dowel 4",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_qty",
+              "type": "text",
+              "x": 300,
+              "y": 0,
+              "width": 80,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_qty",
+              "zOrder": 12,
+              "content": "11",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_price",
+              "type": "text",
+              "x": 380,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_price",
+              "zOrder": 13,
+              "content": "7.75",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 480,
+              "y": 0,
+              "width": 120,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 14,
+              "content": "85.25",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "expression": "=Round({qty} * {price}, 2)"
+            }
+          ],
+          "dataRow": {
+            "id": 4,
+            "name": "Dowel 4",
+            "qty": 11,
+            "price": 7.75,
+            "__rowIndex": 0
+          },
+          "dataIndex": 0,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_id",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 50,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_id",
+              "zOrder": 10,
+              "content": "7",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_name",
+              "type": "text",
+              "x": 50,
+              "y": 0,
+              "width": 250,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_name",
+              "zOrder": 11,
+              "content": "Anchor 7",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_qty",
+              "type": "text",
+              "x": 300,
+              "y": 0,
+              "width": 80,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_qty",
+              "zOrder": 12,
+              "content": "10",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_price",
+              "type": "text",
+              "x": 380,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_price",
+              "zOrder": 13,
+              "content": "13",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 480,
+              "y": 0,
+              "width": 120,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 14,
+              "content": "130",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "expression": "=Round({qty} * {price}, 2)"
+            }
+          ],
+          "dataRow": {
+            "id": 7,
+            "name": "Anchor 7",
+            "qty": 10,
+            "price": 13,
+            "__rowIndex": 1
+          },
+          "dataIndex": 1,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_id",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 50,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_id",
+              "zOrder": 10,
+              "content": "10",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_name",
+              "type": "text",
+              "x": 50,
+              "y": 0,
+              "width": 250,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_name",
+              "zOrder": 11,
+              "content": "Dowel 10",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_qty",
+              "type": "text",
+              "x": 300,
+              "y": 0,
+              "width": 80,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_qty",
+              "zOrder": 12,
+              "content": "9",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_price",
+              "type": "text",
+              "x": 380,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_price",
+              "zOrder": 13,
+              "content": "18.25",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 480,
+              "y": 0,
+              "width": 120,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 14,
+              "content": "164.25",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "expression": "=Round({qty} * {price}, 2)"
+            }
+          ],
+          "dataRow": {
+            "id": 10,
+            "name": "Dowel 10",
+            "qty": 9,
+            "price": 18.25,
+            "__rowIndex": 2
+          },
+          "dataIndex": 2,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_id",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 50,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_id",
+              "zOrder": 10,
+              "content": "2",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_name",
+              "type": "text",
+              "x": 50,
+              "y": 0,
+              "width": 250,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_name",
+              "zOrder": 11,
+              "content": "Bolt 2",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_qty",
+              "type": "text",
+              "x": 300,
+              "y": 0,
+              "width": 80,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_qty",
+              "zOrder": 12,
+              "content": "8",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_price",
+              "type": "text",
+              "x": 380,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_price",
+              "zOrder": 13,
+              "content": "4.25",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 480,
+              "y": 0,
+              "width": 120,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 14,
+              "content": "34",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "expression": "=Round({qty} * {price}, 2)"
+            }
+          ],
+          "dataRow": {
+            "id": 2,
+            "name": "Bolt 2",
+            "qty": 8,
+            "price": 4.25,
+            "__rowIndex": 3
+          },
+          "dataIndex": 3,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_id",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 50,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_id",
+              "zOrder": 10,
+              "content": "8",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_name",
+              "type": "text",
+              "x": 50,
+              "y": 0,
+              "width": 250,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_name",
+              "zOrder": 11,
+              "content": "Bolt 8",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_qty",
+              "type": "text",
+              "x": 300,
+              "y": 0,
+              "width": 80,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_qty",
+              "zOrder": 12,
+              "content": "6",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_price",
+              "type": "text",
+              "x": 380,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_price",
+              "zOrder": 13,
+              "content": "14.75",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 480,
+              "y": 0,
+              "width": 120,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 14,
+              "content": "88.5",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "expression": "=Round({qty} * {price}, 2)"
+            }
+          ],
+          "dataRow": {
+            "id": 8,
+            "name": "Bolt 8",
+            "qty": 6,
+            "price": 14.75,
+            "__rowIndex": 4
+          },
+          "dataIndex": 4,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_id",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 50,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_id",
+              "zOrder": 10,
+              "content": "11",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_name",
+              "type": "text",
+              "x": 50,
+              "y": 0,
+              "width": 250,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_name",
+              "zOrder": 11,
+              "content": "Eyelet 11",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_qty",
+              "type": "text",
+              "x": 300,
+              "y": 0,
+              "width": 80,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_qty",
+              "zOrder": 12,
+              "content": "5",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_price",
+              "type": "text",
+              "x": 380,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_price",
+              "zOrder": 13,
+              "content": "20",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 480,
+              "y": 0,
+              "width": 120,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 14,
+              "content": "100",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "expression": "=Round({qty} * {price}, 2)"
+            }
+          ],
+          "dataRow": {
+            "id": 11,
+            "name": "Eyelet 11",
+            "qty": 5,
+            "price": 20,
+            "__rowIndex": 5
+          },
+          "dataIndex": 5,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_id",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 50,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_id",
+              "zOrder": 10,
+              "content": "3",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_name",
+              "type": "text",
+              "x": 50,
+              "y": 0,
+              "width": 250,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_name",
+              "zOrder": 11,
+              "content": "Clamp 3",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_qty",
+              "type": "text",
+              "x": 300,
+              "y": 0,
+              "width": 80,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_qty",
+              "zOrder": 12,
+              "content": "4",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_price",
+              "type": "text",
+              "x": 380,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_price",
+              "zOrder": 13,
+              "content": "6",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 480,
+              "y": 0,
+              "width": 120,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 14,
+              "content": "24",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "expression": "=Round({qty} * {price}, 2)"
+            }
+          ],
+          "dataRow": {
+            "id": 3,
+            "name": "Clamp 3",
+            "qty": 4,
+            "price": 6,
+            "__rowIndex": 6
+          },
+          "dataIndex": 6,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_id",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 50,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_id",
+              "zOrder": 10,
+              "content": "6",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_name",
+              "type": "text",
+              "x": 50,
+              "y": 0,
+              "width": 250,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_name",
+              "zOrder": 11,
+              "content": "Flange 6",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_qty",
+              "type": "text",
+              "x": 300,
+              "y": 0,
+              "width": 80,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_qty",
+              "zOrder": 12,
+              "content": "3",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_price",
+              "type": "text",
+              "x": 380,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_price",
+              "zOrder": 13,
+              "content": "11.25",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 480,
+              "y": 0,
+              "width": 120,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 14,
+              "content": "33.75",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "expression": "=Round({qty} * {price}, 2)"
+            }
+          ],
+          "dataRow": {
+            "id": 6,
+            "name": "Flange 6",
+            "qty": 3,
+            "price": 11.25,
+            "__rowIndex": 7
+          },
+          "dataIndex": 7,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_id",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 50,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_id",
+              "zOrder": 10,
+              "content": "9",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_name",
+              "type": "text",
+              "x": 50,
+              "y": 0,
+              "width": 250,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_name",
+              "zOrder": 11,
+              "content": "Clamp 9",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_qty",
+              "type": "text",
+              "x": 300,
+              "y": 0,
+              "width": 80,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_qty",
+              "zOrder": 12,
+              "content": "2",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_price",
+              "type": "text",
+              "x": 380,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_price",
+              "zOrder": 13,
+              "content": "16.5",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 480,
+              "y": 0,
+              "width": 120,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 14,
+              "content": "33",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "expression": "=Round({qty} * {price}, 2)"
+            }
+          ],
+          "dataRow": {
+            "id": 9,
+            "name": "Clamp 9",
+            "qty": 2,
+            "price": 16.5,
+            "__rowIndex": 8
+          },
+          "dataIndex": 8,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_id",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 50,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_id",
+              "zOrder": 10,
+              "content": "1",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_name",
+              "type": "text",
+              "x": 50,
+              "y": 0,
+              "width": 250,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_name",
+              "zOrder": 11,
+              "content": "Anchor 1",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_qty",
+              "type": "text",
+              "x": 300,
+              "y": 0,
+              "width": 80,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_qty",
+              "zOrder": 12,
+              "content": "1",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_price",
+              "type": "text",
+              "x": 380,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_price",
+              "zOrder": 13,
+              "content": "2.5",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 480,
+              "y": 0,
+              "width": 120,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 14,
+              "content": "2.5",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "expression": "=Round({qty} * {price}, 2)"
+            }
+          ],
+          "dataRow": {
+            "id": 1,
+            "name": "Anchor 1",
+            "qty": 1,
+            "price": 2.5,
+            "__rowIndex": 9
+          },
+          "dataIndex": 9,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_id",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 50,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_id",
+              "zOrder": 10,
+              "content": "12",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_name",
+              "type": "text",
+              "x": 50,
+              "y": 0,
+              "width": 250,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_name",
+              "zOrder": 11,
+              "content": "Flange 12",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_qty",
+              "type": "text",
+              "x": 300,
+              "y": 0,
+              "width": 80,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_qty",
+              "zOrder": 12,
+              "content": "1",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_price",
+              "type": "text",
+              "x": 380,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_price",
+              "zOrder": 13,
+              "content": "21.75",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 480,
+              "y": 0,
+              "width": 120,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 14,
+              "content": "21.75",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "expression": "=Round({qty} * {price}, 2)"
+            }
+          ],
+          "dataRow": {
+            "id": 12,
+            "name": "Flange 12",
+            "qty": 1,
+            "price": 21.75,
+            "__rowIndex": 10
+          },
+          "dataIndex": 10,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_rf",
+          "bandType": "reportFooter",
+          "height": 28,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "rf_tot",
+              "type": "text",
+              "x": 0,
+              "y": 4,
+              "width": 600,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "rf_tot",
+              "zOrder": 15,
+              "content": "Total qty: 60   Rows: 11",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "expression": "=Concat('Total qty: ', Sum('qty', 'report'), '   Rows: ', Count('qty', 'report'))"
+            }
+          ],
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75
+              }
+            ],
+            "reportName": "basic",
+            "pageData": [
+              {
+                "id": 4,
+                "name": "Dowel 4",
+                "qty": 11,
+                "price": 7.75,
+                "__rowIndex": 0
+              },
+              {
+                "id": 7,
+                "name": "Anchor 7",
+                "qty": 10,
+                "price": 13,
+                "__rowIndex": 1
+              },
+              {
+                "id": 10,
+                "name": "Dowel 10",
+                "qty": 9,
+                "price": 18.25,
+                "__rowIndex": 2
+              },
+              {
+                "id": 2,
+                "name": "Bolt 2",
+                "qty": 8,
+                "price": 4.25,
+                "__rowIndex": 3
+              },
+              {
+                "id": 8,
+                "name": "Bolt 8",
+                "qty": 6,
+                "price": 14.75,
+                "__rowIndex": 4
+              },
+              {
+                "id": 11,
+                "name": "Eyelet 11",
+                "qty": 5,
+                "price": 20,
+                "__rowIndex": 5
+              },
+              {
+                "id": 3,
+                "name": "Clamp 3",
+                "qty": 4,
+                "price": 6,
+                "__rowIndex": 6
+              },
+              {
+                "id": 6,
+                "name": "Flange 6",
+                "qty": 3,
+                "price": 11.25,
+                "__rowIndex": 7
+              },
+              {
+                "id": 9,
+                "name": "Clamp 9",
+                "qty": 2,
+                "price": 16.5,
+                "__rowIndex": 8
+              },
+              {
+                "id": 1,
+                "name": "Anchor 1",
+                "qty": 1,
+                "price": 2.5,
+                "__rowIndex": 9
+              },
+              {
+                "id": 12,
+                "name": "Flange 12",
+                "qty": 1,
+                "price": 21.75,
+                "__rowIndex": 10
+              }
+            ]
+          },
+          "dataRow": {
+            "id": 12,
+            "name": "Flange 12",
+            "qty": 1,
+            "price": 21.75
+          }
+        },
+        {
+          "bandId": "b_pf",
+          "bandType": "pageFooter",
+          "height": 24,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "pf_pn",
+              "type": "text",
+              "x": 540,
+              "y": 2,
+              "width": 170,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "pf_pn",
+              "zOrder": 16,
+              "content": "Page 1 of 1",
+              "font": {
+                "family": "helvetica",
+                "size": 9,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [],
+            "reportName": "basic"
+          }
+        }
+      ],
+      "pageNumber": 1,
+      "totalContentHeight": 368,
+      "pageSettings": {
+        "width": 794,
+        "height": 1123,
+        "orientation": "portrait",
+        "marginTop": 40,
+        "marginBottom": 40,
+        "marginLeft": 40,
+        "marginRight": 40,
+        "columns": 1,
+        "columnGap": 0
+      }
+    }
+  ],
+  "totalPages": 1
+}

@@ -1,0 +1,1015 @@
+{
+  "id": "fx_multi-page",
+  "name": "multi-page",
+  "version": "1.0.0",
+  "pageSettings": {
+    "width": 794,
+    "height": 1123,
+    "orientation": "portrait",
+    "marginTop": 40,
+    "marginBottom": 40,
+    "marginLeft": 40,
+    "marginRight": 40,
+    "columns": 1,
+    "columnGap": 0
+  },
+  "bands": [
+    {
+      "id": "b_rh",
+      "type": "reportHeader",
+      "height": 34,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "rh_t"
+      ],
+      "keepTogether": true
+    },
+    {
+      "id": "b_ph",
+      "type": "pageHeader",
+      "height": 46,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "ph_t",
+        "ph_no",
+        "ph_sku",
+        "ph_d",
+        "ph_q",
+        "ph_p",
+        "ph_l"
+      ]
+    },
+    {
+      "id": "b_data",
+      "type": "data",
+      "height": 20,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "d_no",
+        "d_sku",
+        "d_d",
+        "d_q",
+        "d_p"
+      ],
+      "dataSourceId": "inv",
+      "keepTogether": false
+    },
+    {
+      "id": "b_rf",
+      "type": "reportFooter",
+      "height": 28,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "rf_t"
+      ],
+      "keepTogether": true,
+      "newPageBefore": true
+    },
+    {
+      "id": "b_pf",
+      "type": "pageFooter",
+      "height": 24,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "pf_pg",
+        "pf_pn"
+      ]
+    }
+  ],
+  "elements": {
+    "ph_t": {
+      "id": "ph_t",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 400,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "ph_t",
+      "zOrder": 27,
+      "content": "Inventory listing (multi-page)",
+      "font": {
+        "family": "helvetica",
+        "size": 12,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "ph_no": {
+      "id": "ph_no",
+      "type": "text",
+      "x": 0,
+      "y": 24,
+      "width": 50,
+      "height": 18,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "ph_no",
+      "zOrder": 28,
+      "content": "No",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "ph_sku": {
+      "id": "ph_sku",
+      "type": "text",
+      "x": 50,
+      "y": 24,
+      "width": 120,
+      "height": 18,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "ph_sku",
+      "zOrder": 29,
+      "content": "SKU",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "ph_d": {
+      "id": "ph_d",
+      "type": "text",
+      "x": 170,
+      "y": 24,
+      "width": 300,
+      "height": 18,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "ph_d",
+      "zOrder": 30,
+      "content": "Description",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "ph_q": {
+      "id": "ph_q",
+      "type": "text",
+      "x": 470,
+      "y": 24,
+      "width": 60,
+      "height": 18,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "ph_q",
+      "zOrder": 31,
+      "content": "Qty",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "right",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "ph_p": {
+      "id": "ph_p",
+      "type": "text",
+      "x": 530,
+      "y": 24,
+      "width": 100,
+      "height": 18,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "ph_p",
+      "zOrder": 32,
+      "content": "Price",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "right",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "ph_l": {
+      "id": "ph_l",
+      "type": "line",
+      "x": 0,
+      "y": 42,
+      "width": 714,
+      "height": 1,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "ph_l",
+      "zOrder": 33,
+      "direction": "horizontal",
+      "color": "#333333",
+      "lineWidth": 1,
+      "style": "solid"
+    },
+    "d_no": {
+      "id": "d_no",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_no",
+      "zOrder": 34,
+      "content": "{no}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_sku": {
+      "id": "d_sku",
+      "type": "text",
+      "x": 50,
+      "y": 0,
+      "width": 120,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_sku",
+      "zOrder": 35,
+      "content": "{sku}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_d": {
+      "id": "d_d",
+      "type": "text",
+      "x": 170,
+      "y": 0,
+      "width": 300,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_d",
+      "zOrder": 36,
+      "content": "{desc}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_q": {
+      "id": "d_q",
+      "type": "text",
+      "x": 470,
+      "y": 0,
+      "width": 60,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_q",
+      "zOrder": 37,
+      "content": "{qty}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "right",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_p": {
+      "id": "d_p",
+      "type": "text",
+      "x": 530,
+      "y": 0,
+      "width": 100,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_p",
+      "zOrder": 38,
+      "content": "{price}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "right",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "pf_pg": {
+      "id": "pf_pg",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 300,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "pf_pg",
+      "zOrder": 39,
+      "content": "=Concat('Page rows: ', Count('qty', 'page'), ', qty on page: ', Sum('qty', 'page'))",
+      "font": {
+        "family": "helvetica",
+        "size": 9,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "pf_pn": {
+      "id": "pf_pn",
+      "type": "text",
+      "x": 540,
+      "y": 2,
+      "width": 170,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "pf_pn",
+      "zOrder": 40,
+      "content": "=Concat('Page ', PageNumber, ' of ', TotalPages)",
+      "font": {
+        "family": "helvetica",
+        "size": 9,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "right",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "rh_t": {
+      "id": "rh_t",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 714,
+      "height": 30,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "rh_t",
+      "zOrder": 41,
+      "content": "Report header: printed once",
+      "font": {
+        "family": "helvetica",
+        "size": 14,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "rf_t": {
+      "id": "rf_t",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 714,
+      "height": 24,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "rf_t",
+      "zOrder": 42,
+      "content": "=Concat('End of report: ', Count('qty', 'report'), ' rows, grand total ', Round(Sum('price', 'report'), 2))",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "kt_a": {
+      "id": "kt_a",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 714,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "kt_a",
+      "zOrder": 43,
+      "content": "Section note (keepTogether with the next band)",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": true,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    }
+  },
+  "dataSources": [
+    {
+      "id": "inv",
+      "name": "inv",
+      "type": "json",
+      "fields": [
+        {
+          "name": "no",
+          "type": "number"
+        },
+        {
+          "name": "sku",
+          "type": "string"
+        },
+        {
+          "name": "desc",
+          "type": "string"
+        },
+        {
+          "name": "qty",
+          "type": "number"
+        },
+        {
+          "name": "price",
+          "type": "number"
+        }
+      ]
+    }
+  ],
+  "parameters": [],
+  "styles": [],
+  "variables": {}
+}

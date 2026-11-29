@@ -1,0 +1,1012 @@
+{
+  "pages": [
+    {
+      "bands": [
+        {
+          "bandId": "b_rh",
+          "bandType": "reportHeader",
+          "height": 28,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "rh",
+              "type": "text",
+              "x": 0,
+              "y": 2,
+              "width": 600,
+              "height": 22,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "rh",
+              "zOrder": 105,
+              "content": "Subreport with parameter mapping",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "cust": "Acme Co",
+                "city": "Bangkok"
+              },
+              {
+                "cust": "Globex",
+                "city": "Chiang Mai"
+              },
+              {
+                "cust": "Initech",
+                "city": "Phuket"
+              }
+            ],
+            "reportName": "subreport",
+            "pageData": [
+              {
+                "cust": "Acme Co",
+                "city": "Bangkok",
+                "__rowIndex": 0
+              },
+              {
+                "cust": "Globex",
+                "city": "Chiang Mai",
+                "__rowIndex": 1
+              },
+              {
+                "cust": "Initech",
+                "city": "Phuket",
+                "__rowIndex": 2
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 85,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_c",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 200,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_c",
+              "zOrder": 106,
+              "content": "Acme Co",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "sr1",
+              "type": "subreport",
+              "x": 220,
+              "y": 0,
+              "width": 300,
+              "height": 45,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "sr1",
+              "zOrder": 107,
+              "parameters": {
+                "SubParam": "{city}"
+              },
+              "reportId": "sub_test"
+            },
+            {
+              "id": "sr1_sub_sub_txt_title",
+              "type": "text",
+              "x": 220,
+              "y": 0,
+              "width": 200,
+              "height": 18,
+              "name": "SubTitle",
+              "content": "--- Subreport Header ---",
+              "font": {
+                "family": "helvetica",
+                "size": 9,
+                "underline": false,
+                "bold": true,
+                "italic": true,
+                "color": "#1e3a8a"
+              },
+              "backgroundColor": "transparent",
+              "borders": {},
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle"
+            },
+            {
+              "id": "sr1_sub_sub_txt_val",
+              "type": "text",
+              "x": 230,
+              "y": 25,
+              "width": 200,
+              "height": 18,
+              "name": "SubValue",
+              "content": "Param: Bangkok",
+              "font": {
+                "family": "helvetica",
+                "size": 9,
+                "underline": false,
+                "bold": false,
+                "italic": false,
+                "color": "#334155"
+              },
+              "backgroundColor": "transparent",
+              "borders": {},
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle"
+            },
+            {
+              "id": "d_after",
+              "type": "text",
+              "x": 0,
+              "y": 65,
+              "width": 200,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_after",
+              "zOrder": 108,
+              "content": "after the subreport",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "cust": "Acme Co",
+            "city": "Bangkok",
+            "__rowIndex": 0
+          },
+          "dataIndex": 0,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "cust": "Acme Co",
+                "city": "Bangkok"
+              },
+              {
+                "cust": "Globex",
+                "city": "Chiang Mai"
+              },
+              {
+                "cust": "Initech",
+                "city": "Phuket"
+              }
+            ],
+            "reportName": "subreport",
+            "pageData": [
+              {
+                "cust": "Acme Co",
+                "city": "Bangkok",
+                "__rowIndex": 0
+              },
+              {
+                "cust": "Globex",
+                "city": "Chiang Mai",
+                "__rowIndex": 1
+              },
+              {
+                "cust": "Initech",
+                "city": "Phuket",
+                "__rowIndex": 2
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 85,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_c",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 200,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_c",
+              "zOrder": 106,
+              "content": "Globex",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "sr1",
+              "type": "subreport",
+              "x": 220,
+              "y": 0,
+              "width": 300,
+              "height": 45,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "sr1",
+              "zOrder": 107,
+              "parameters": {
+                "SubParam": "{city}"
+              },
+              "reportId": "sub_test"
+            },
+            {
+              "id": "sr1_sub_sub_txt_title",
+              "type": "text",
+              "x": 220,
+              "y": 0,
+              "width": 200,
+              "height": 18,
+              "name": "SubTitle",
+              "content": "--- Subreport Header ---",
+              "font": {
+                "family": "helvetica",
+                "size": 9,
+                "underline": false,
+                "bold": true,
+                "italic": true,
+                "color": "#1e3a8a"
+              },
+              "backgroundColor": "transparent",
+              "borders": {},
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle"
+            },
+            {
+              "id": "sr1_sub_sub_txt_val",
+              "type": "text",
+              "x": 230,
+              "y": 25,
+              "width": 200,
+              "height": 18,
+              "name": "SubValue",
+              "content": "Param: Chiang Mai",
+              "font": {
+                "family": "helvetica",
+                "size": 9,
+                "underline": false,
+                "bold": false,
+                "italic": false,
+                "color": "#334155"
+              },
+              "backgroundColor": "transparent",
+              "borders": {},
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle"
+            },
+            {
+              "id": "d_after",
+              "type": "text",
+              "x": 0,
+              "y": 65,
+              "width": 200,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_after",
+              "zOrder": 108,
+              "content": "after the subreport",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "cust": "Globex",
+            "city": "Chiang Mai",
+            "__rowIndex": 1
+          },
+          "dataIndex": 1,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "cust": "Acme Co",
+                "city": "Bangkok"
+              },
+              {
+                "cust": "Globex",
+                "city": "Chiang Mai"
+              },
+              {
+                "cust": "Initech",
+                "city": "Phuket"
+              }
+            ],
+            "reportName": "subreport",
+            "pageData": [
+              {
+                "cust": "Acme Co",
+                "city": "Bangkok",
+                "__rowIndex": 0
+              },
+              {
+                "cust": "Globex",
+                "city": "Chiang Mai",
+                "__rowIndex": 1
+              },
+              {
+                "cust": "Initech",
+                "city": "Phuket",
+                "__rowIndex": 2
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 85,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_c",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 200,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_c",
+              "zOrder": 106,
+              "content": "Initech",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "sr1",
+              "type": "subreport",
+              "x": 220,
+              "y": 0,
+              "width": 300,
+              "height": 45,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "sr1",
+              "zOrder": 107,
+              "parameters": {
+                "SubParam": "{city}"
+              },
+              "reportId": "sub_test"
+            },
+            {
+              "id": "sr1_sub_sub_txt_title",
+              "type": "text",
+              "x": 220,
+              "y": 0,
+              "width": 200,
+              "height": 18,
+              "name": "SubTitle",
+              "content": "--- Subreport Header ---",
+              "font": {
+                "family": "helvetica",
+                "size": 9,
+                "underline": false,
+                "bold": true,
+                "italic": true,
+                "color": "#1e3a8a"
+              },
+              "backgroundColor": "transparent",
+              "borders": {},
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle"
+            },
+            {
+              "id": "sr1_sub_sub_txt_val",
+              "type": "text",
+              "x": 230,
+              "y": 25,
+              "width": 200,
+              "height": 18,
+              "name": "SubValue",
+              "content": "Param: Phuket",
+              "font": {
+                "family": "helvetica",
+                "size": 9,
+                "underline": false,
+                "bold": false,
+                "italic": false,
+                "color": "#334155"
+              },
+              "backgroundColor": "transparent",
+              "borders": {},
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle"
+            },
+            {
+              "id": "d_after",
+              "type": "text",
+              "x": 0,
+              "y": 65,
+              "width": 200,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_after",
+              "zOrder": 108,
+              "content": "after the subreport",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "cust": "Initech",
+            "city": "Phuket",
+            "__rowIndex": 2
+          },
+          "dataIndex": 2,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "cust": "Acme Co",
+                "city": "Bangkok"
+              },
+              {
+                "cust": "Globex",
+                "city": "Chiang Mai"
+              },
+              {
+                "cust": "Initech",
+                "city": "Phuket"
+              }
+            ],
+            "reportName": "subreport",
+            "pageData": [
+              {
+                "cust": "Acme Co",
+                "city": "Bangkok",
+                "__rowIndex": 0
+              },
+              {
+                "cust": "Globex",
+                "city": "Chiang Mai",
+                "__rowIndex": 1
+              },
+              {
+                "cust": "Initech",
+                "city": "Phuket",
+                "__rowIndex": 2
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_rf",
+          "bandType": "reportFooter",
+          "height": 200,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "sr2",
+              "type": "subreport",
+              "x": 220,
+              "y": 90,
+              "width": 300,
+              "height": 45,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "sr2",
+              "zOrder": 109,
+              "parameters": {
+                "SubParam": "=Upper({cust})",
+                "Other": "=Bogus("
+              },
+              "reportPath": "reports/other.json"
+            },
+            {
+              "id": "sr2_sub_sub_txt_title",
+              "type": "text",
+              "x": 220,
+              "y": 90,
+              "width": 200,
+              "height": 18,
+              "name": "SubTitle",
+              "content": "--- Subreport Header ---",
+              "font": {
+                "family": "helvetica",
+                "size": 9,
+                "underline": false,
+                "bold": true,
+                "italic": true,
+                "color": "#1e3a8a"
+              },
+              "backgroundColor": "transparent",
+              "borders": {},
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle"
+            },
+            {
+              "id": "sr2_sub_sub_txt_val",
+              "type": "text",
+              "x": 230,
+              "y": 115,
+              "width": 200,
+              "height": 18,
+              "name": "SubValue",
+              "content": "Param: INITECH",
+              "font": {
+                "family": "helvetica",
+                "size": 9,
+                "underline": false,
+                "bold": false,
+                "italic": false,
+                "color": "#334155"
+              },
+              "backgroundColor": "transparent",
+              "borders": {},
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle"
+            },
+            {
+              "id": "sr3",
+              "type": "subreport",
+              "x": 0,
+              "y": 155,
+              "width": 200,
+              "height": 45,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "sr3",
+              "zOrder": 110,
+              "parameters": {}
+            },
+            {
+              "id": "sr3_sub_sub_txt_title",
+              "type": "text",
+              "x": 0,
+              "y": 155,
+              "width": 200,
+              "height": 18,
+              "name": "SubTitle",
+              "content": "--- Subreport Header ---",
+              "font": {
+                "family": "helvetica",
+                "size": 9,
+                "underline": false,
+                "bold": true,
+                "italic": true,
+                "color": "#1e3a8a"
+              },
+              "backgroundColor": "transparent",
+              "borders": {},
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle"
+            },
+            {
+              "id": "sr3_sub_sub_txt_val",
+              "type": "text",
+              "x": 10,
+              "y": 180,
+              "width": 200,
+              "height": 18,
+              "name": "SubValue",
+              "content": "Param: [SubParam]",
+              "font": {
+                "family": "helvetica",
+                "size": 9,
+                "underline": false,
+                "bold": false,
+                "italic": false,
+                "color": "#334155"
+              },
+              "backgroundColor": "transparent",
+              "borders": {},
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle"
+            }
+          ],
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "cust": "Acme Co",
+                "city": "Bangkok"
+              },
+              {
+                "cust": "Globex",
+                "city": "Chiang Mai"
+              },
+              {
+                "cust": "Initech",
+                "city": "Phuket"
+              }
+            ],
+            "reportName": "subreport",
+            "pageData": [
+              {
+                "cust": "Acme Co",
+                "city": "Bangkok",
+                "__rowIndex": 0
+              },
+              {
+                "cust": "Globex",
+                "city": "Chiang Mai",
+                "__rowIndex": 1
+              },
+              {
+                "cust": "Initech",
+                "city": "Phuket",
+                "__rowIndex": 2
+              }
+            ]
+          },
+          "dataRow": {
+            "cust": "Initech",
+            "city": "Phuket"
+          }
+        }
+      ],
+      "pageNumber": 1,
+      "totalContentHeight": 483,
+      "pageSettings": {
+        "width": 794,
+        "height": 1123,
+        "orientation": "portrait",
+        "marginTop": 40,
+        "marginBottom": 40,
+        "marginLeft": 40,
+        "marginRight": 40,
+        "columns": 1,
+        "columnGap": 0
+      }
+    }
+  ],
+  "totalPages": 1
+}

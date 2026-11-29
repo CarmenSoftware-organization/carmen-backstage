@@ -1,0 +1,277 @@
+{
+  "id": "fx_keep-together",
+  "name": "keep-together",
+  "version": "1.0.0",
+  "pageSettings": {
+    "width": 794,
+    "height": 300,
+    "orientation": "portrait",
+    "marginTop": 40,
+    "marginBottom": 40,
+    "marginLeft": 40,
+    "marginRight": 40,
+    "columns": 1,
+    "columnGap": 0
+  },
+  "bands": [
+    {
+      "id": "b_ti",
+      "type": "title",
+      "height": 60,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "ti"
+      ]
+    },
+    {
+      "id": "b_rh",
+      "type": "reportHeader",
+      "height": 100,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "rh"
+      ],
+      "keepTogether": true
+    },
+    {
+      "id": "b_data",
+      "type": "data",
+      "height": 100,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "d_box",
+        "d_l"
+      ],
+      "dataSourceId": "kt"
+    }
+  ],
+  "elements": {
+    "ti": {
+      "id": "ti",
+      "type": "text",
+      "x": 0,
+      "y": 4,
+      "width": 600,
+      "height": 30,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "ti",
+      "zOrder": 168,
+      "content": "Short title",
+      "font": {
+        "family": "helvetica",
+        "size": 16,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "rh": {
+      "id": "rh",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 600,
+      "height": 80,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "rh",
+      "zOrder": 169,
+      "content": "Report header kept together with the first data band",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_box": {
+      "id": "d_box",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 90,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_box",
+      "zOrder": 170,
+      "fillColor": "#f1f5f9",
+      "borderColor": "#333333",
+      "borderWidth": 1,
+      "borderRadius": 0,
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      }
+    },
+    "d_l": {
+      "id": "d_l",
+      "type": "text",
+      "x": 4,
+      "y": 4,
+      "width": 280,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_l",
+      "zOrder": 171,
+      "content": "{label}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    }
+  },
+  "dataSources": [
+    {
+      "id": "kt",
+      "name": "kt",
+      "type": "json",
+      "fields": [
+        {
+          "name": "n",
+          "type": "number"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "parameters": [],
+  "styles": [],
+  "variables": {}
+}

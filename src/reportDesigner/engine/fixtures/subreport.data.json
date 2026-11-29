@@ -1,0 +1,16 @@
+{
+  "cu": [
+    {
+      "cust": "Acme Co",
+      "city": "Bangkok"
+    },
+    {
+      "cust": "Globex",
+      "city": "Chiang Mai"
+    },
+    {
+      "cust": "Initech",
+      "city": "Phuket"
+    }
+  ]
+}

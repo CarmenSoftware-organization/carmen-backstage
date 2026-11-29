@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Global design tokens. A light, Office-like chrome around a white paper.
+   Component stylesheets should reference these variables, not raw colours.
+   ========================================================================== */
+.rd-root {
+  /* Typography: Latin system fonts first, then per-glyph fallback to whichever
+     Thai font the OS has (Sukhumvit Set / Thonburi on macOS, Leelawadee UI on
+     Windows, Noto Sans Thai elsewhere). CJK comes last for sample data. */
+  --font-ui:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Sukhumvit Set", Thonburi,
+    "Leelawadee UI", "Noto Sans Thai", "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans Thai", monospace;
+
+  --fs-2xs: 9px;
+  --fs-xs: 10px;
+  --fs-sm: 11px;
+  --fs-md: 12px;
+  --fs-lg: 13px;
+  --fs-xl: 14px;
+  --lh-ui: 1.35;
+
+  /* Surfaces: sunken = inputs, panel = ribbon and docks,
+     chrome-strong = the dark File button and status bar. */
+  --c-bg-sunken: #ffffff;
+  --c-bg-panel: #f7f8fa;
+  --c-bg-hover: #e8edf3;
+  --c-bg-selected: #dbe7fb;
+  --c-category: #e9ecf0;
+  --c-category-hover: #dfe3e9;
+  --c-line: #dde2e8;
+  --c-line-strong: #c2c9d2;
+  --c-chrome-strong: #1f2a37;
+  --c-chrome-strong-text: #e5e9ef;
+  --c-overlay: rgba(31, 42, 55, 0.85);
+
+  /* Text */
+  --c-text: #1f2933;
+  --c-text-dim: #47515e;
+  --c-text-muted: #66707c;
+  --c-text-on-accent: #ffffff;
+
+  /* Accent */
+  --c-accent: #2563eb;
+  --c-accent-strong: #1d4ed8;
+  --c-accent-text: #1d4ed8;
+  --c-accent-ring: rgba(59, 130, 246, 0.5);
+
+  /* Status colours */
+  --c-danger: #dc2626;
+  --c-danger-strong: #b91c1c;
+  --c-danger-text: #991b1b;
+  --c-danger-bg: #fee2e2;
+  --c-success: #059669;
+  --c-success-text: #065f46;
+  --c-success-bg: #d1fae5;
+
+  /* Workspace and paper (white: reports are printed on white) */
+  --c-desk: #e9ecf0;
+  --c-paper: #ffffff;
+  --c-paper-line: #e2e8f0;
+  --c-paper-grid: #d0d5dd;
+  --c-paper-th: #f0f4f8;
+  --c-margin: rgba(41, 128, 185, 0.06);
+  --c-margin-line: rgba(41, 128, 185, 0.15);
+
+  /* One hue per band family so the page structure is readable at a glance. */
+  --band-report: #8b5cf6;
+  --band-page: #0ea5e9;
+  --band-group: #f59e0b;
+  --band-data: #10b981;
+
+  --c-guide: #f43f5e;
+
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --focus-ring: 0 0 0 2px var(--c-accent-ring);
+  --shadow-pop: 0 8px 24px rgba(15, 23, 42, 0.14);
+
+  /* Base text and box, formerly on html/body. */
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  line-height: var(--lh-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Thai needs slightly larger small sizes because vowels and tone marks stack
+     above and below the baseline. Set from the locale prop (data-locale), not <html lang>. */
+  &[data-locale="th"] {
+    --fs-2xs: 10px;
+    --fs-xs: 11px;
+    --fs-sm: 12px;
+    --lh-ui: 1.5;
+  }
+
+  /* Scoped reset, so host CSS (Tailwind preflight etc.) cannot change the designer. */
+  &,
+  & *,
+  & *::before,
+  & *::after {
+    box-sizing: border-box;
+  }
+
+  & * {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Form controls ignore the page font unless told otherwise. */
+  & button,
+  & input,
+  & select,
+  & textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Tracking separates Thai marks from their base consonants. */
+  &[data-locale="th"] * {
+    letter-spacing: 0 !important;
+  }
+
+  /* Fixed-width digits so values don't jitter while dragging. */
+  & input[type="number"],
+  & .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  & :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  & ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  & ::-webkit-scrollbar-thumb {
+    background: var(--c-line-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  & ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  & ::selection {
+    background: rgba(37, 99, 235, 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-root *,
+  .rd-root *::before,
+  .rd-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

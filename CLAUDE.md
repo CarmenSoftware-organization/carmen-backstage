@@ -101,6 +101,7 @@ See that repo's `CLAUDE.md`. This repo's Vite dev server (`:3304`) is the system
 | Keyboard shortcuts | `useGlobalShortcuts({ onSave, onCancel, onSearch })` | `?` help dialog auto-wired in `Layout` |
 | XML editing | `<XmlEditor>` (`components/XmlEditor.tsx`) | CM6 wrapper. Falls back to read-only Copy+Download when `readOnly` |
 | Dialog XML preview | `<DialogPreview xml=...>` | Renders `<Label>` + `<Date>`/`<Lookup>` pairs |
+| Report Designer / Viewer | `ReportDesigner`, `ReportViewer` from `src/reportDesigner` | In-tree since 2026-11-30 (from `carmen-report-designer@12814ad`; edit it here, no package or release). Engine is pure TS in `src/reportDesigner/engine/` (no WASM/Rust) and must stay DOM-free: micro-report runs the same code as `report-render.mjs`. After changing it run `bun run check:report-engine` (pagination vs frozen goldens) and, for micro-report, `bun run build:report-render -- --out ../micro-report/report-render` + update its `report-render.version`. Pass `assetBaseUrl="/report-designer/"` (Sarabun fonts). Own i18n/CSS under `.rd-root` |
 | Tag/chip input over CSV string | `<ChipInput>` (`components/ui/chip-input.tsx`) | Pass raw comma-joined string in, get it back out |
 | Field-level validation | `validateField(name, value)` (`utils/validation.ts`) | Validates by field-name heuristic; pair with `fieldErrors` state |
 | API error parsing | `parseApiError(err)` (`utils/errorParser.ts`) | Returns `{ message, fields? }`. Use in every catch block |

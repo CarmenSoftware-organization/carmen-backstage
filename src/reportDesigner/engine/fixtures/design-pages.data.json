@@ -1,0 +1,124 @@
+{
+  "refs": [
+    {
+      "ref": "R-1",
+      "amount": 100
+    },
+    {
+      "ref": "R-2",
+      "amount": 112.5
+    },
+    {
+      "ref": "R-3",
+      "amount": 125
+    },
+    {
+      "ref": "R-4",
+      "amount": 137.5
+    },
+    {
+      "ref": "R-5",
+      "amount": 150
+    },
+    {
+      "ref": "R-6",
+      "amount": 162.5
+    },
+    {
+      "ref": "R-7",
+      "amount": 175
+    },
+    {
+      "ref": "R-8",
+      "amount": 187.5
+    },
+    {
+      "ref": "R-9",
+      "amount": 200
+    },
+    {
+      "ref": "R-10",
+      "amount": 212.5
+    },
+    {
+      "ref": "R-11",
+      "amount": 225
+    },
+    {
+      "ref": "R-12",
+      "amount": 237.5
+    },
+    {
+      "ref": "R-13",
+      "amount": 250
+    },
+    {
+      "ref": "R-14",
+      "amount": 262.5
+    },
+    {
+      "ref": "R-15",
+      "amount": 275
+    },
+    {
+      "ref": "R-16",
+      "amount": 287.5
+    },
+    {
+      "ref": "R-17",
+      "amount": 300
+    },
+    {
+      "ref": "R-18",
+      "amount": 312.5
+    },
+    {
+      "ref": "R-19",
+      "amount": 325
+    },
+    {
+      "ref": "R-20",
+      "amount": 337.5
+    },
+    {
+      "ref": "R-21",
+      "amount": 350
+    },
+    {
+      "ref": "R-22",
+      "amount": 362.5
+    },
+    {
+      "ref": "R-23",
+      "amount": 375
+    },
+    {
+      "ref": "R-24",
+      "amount": 387.5
+    },
+    {
+      "ref": "R-25",
+      "amount": 400
+    },
+    {
+      "ref": "R-26",
+      "amount": 412.5
+    },
+    {
+      "ref": "R-27",
+      "amount": 425
+    },
+    {
+      "ref": "R-28",
+      "amount": 437.5
+    },
+    {
+      "ref": "R-29",
+      "amount": 450
+    },
+    {
+      "ref": "R-30",
+      "amount": 462.5
+    }
+  ]
+}

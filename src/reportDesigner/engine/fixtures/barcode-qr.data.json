@@ -1,0 +1,19 @@
+{
+  "bq": [
+    {
+      "sku": "ABC-0001",
+      "ean": "5901234123457",
+      "url": "https://example.com/p/1"
+    },
+    {
+      "sku": "ABC-0002",
+      "ean": "4006381333931",
+      "url": "https://example.com/p/2"
+    },
+    {
+      "sku": "ABC-0003",
+      "ean": "0012345678905",
+      "url": "https://example.com/p/3"
+    }
+  ]
+}

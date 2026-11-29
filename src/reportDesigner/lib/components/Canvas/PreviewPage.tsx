@@ -1,0 +1,50 @@
+/** One page of the paginated preview output. */
+import type { PageSettings } from "../../../types";
+import type { RenderedPage } from "../../../core/types";
+import { MarginOverlays } from "./MarginOverlays";
+import { PreviewBand } from "./PreviewBand";
+
+export interface PreviewPageProps {
+  page: RenderedPage;
+  /** Paper of the design page this output page came from. */
+  pageSettings: PageSettings;
+  zoom: number;
+}
+
+export function PreviewPage({ page, pageSettings, zoom }: PreviewPageProps) {
+  const p = pageSettings;
+  const contentWidth = p.width - p.marginLeft - p.marginRight;
+
+  return (
+    <div
+      className="canvas-page"
+      style={{
+        width: `${p.width}px`,
+        minHeight: `${p.height}px`,
+        transform: `scale(${zoom})`,
+        transformOrigin: "top left",
+      }}
+    >
+      <MarginOverlays
+        marginTop={p.marginTop}
+        marginBottom={p.marginBottom}
+        marginLeft={p.marginLeft}
+        marginRight={p.marginRight}
+      />
+      <div
+        className="canvas-content"
+        style={{
+          marginLeft: `${p.marginLeft}px`,
+          marginRight: `${p.marginRight}px`,
+          marginTop: `${p.marginTop}px`,
+          marginBottom: `${p.marginBottom}px`,
+          width: `${contentWidth}px`,
+        }}
+      >
+        {page.bands.map((rb, idx) => (
+          <PreviewBand key={`${rb.bandId}-${idx}`} renderedBand={rb} contentWidth={contentWidth} />
+        ))}
+      </div>
+    </div>
+  );
+}
