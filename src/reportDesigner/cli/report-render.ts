@@ -188,7 +188,8 @@ async function run(argv: string[]): Promise<void> {
     if (Object.keys(params).length > 0) process.stderr.write("warning: report parameters are not used by this engine; ignored\n");
   }
 
-  if (args.now !== undefined && Number.isNaN(Date.parse(args.now))) {
+  const RFC3339 = /^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/;
+  if (args.now !== undefined && (!RFC3339.test(args.now) || Number.isNaN(Date.parse(args.now)))) {
     throw new Error(`invalid --now ${JSON.stringify(args.now)} (expected RFC 3339, e.g. 2026-01-15T03:04:05Z)`);
   }
   const timeZone = args.tz ?? systemTimeZone();

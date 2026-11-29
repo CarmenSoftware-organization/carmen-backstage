@@ -163,7 +163,8 @@ export async function renderPdf(report: Report, rendered?: RenderedReport, opts:
   const pages = target ?? (await paginateNow(report, opts));
   const locale = (target && results.get(target)?.locale) ?? opts.locale ?? getLocale();
   const [fonts, images] = await Promise.all([loadFonts(), fetchImagesWithinBudget(imageSources(report, pages), browserFetch)]);
-  return underLocale(locale, () => renderEnginePdf(report, pages, { fonts, images }));
+  // [Date] / NOW() drawn by the PDF stage read the same clock source as the pagination
+  return underLocale(locale, () => withRenderClock({ now: devNow() }, () => renderEnginePdf(report, pages, { fonts, images })));
 }
 
 /** Browser image fetch: same-origin or CORS-enabled URLs and data: URIs; anything else is skipped. */

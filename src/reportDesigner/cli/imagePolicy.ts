@@ -53,7 +53,8 @@ function v6Segments(ip: string): number[] | null {
     const o = v4Octets(maybeV4);
     if (!o) return null;
     tail = [(o[0] << 8) | o[1], (o[2] << 8) | o[3]];
-    s = s.slice(0, lastColon + 1) + "0";
+    // the dotted tail fills the last two segments: hold both slots while "::" is expanded
+    s = s.slice(0, lastColon + 1) + "0:0";
   }
   const [head, rest] = s.split("::");
   const parse = (x: string) => (x === "" ? [] : x.split(":").map((h) => parseInt(h, 16)));
@@ -222,9 +223,12 @@ export function fetchHttp(policy: FetchPolicy, src: string, max: number): Promis
     }
     const timeout = Math.min(FETCH_TIMEOUT_MS, remaining);
     let settled = false;
+    // total time for this request (the Rust CLI's timeout_global), not just socket idle time
+    const timer: { total?: ReturnType<typeof setTimeout> } = {};
     const fail = (e: Error) => {
       if (!settled) {
         settled = true;
+        clearTimeout(timer.total);
         reject(e);
       }
     };
@@ -267,11 +271,16 @@ export function fetchHttp(policy: FetchPolicy, src: string, max: number): Promis
         res.on("end", () => {
           if (settled) return;
           settled = true;
+          clearTimeout(timer.total);
           resolve(Uint8Array.from(Buffer.concat(chunks)));
         });
         res.on("error", fail);
       },
     );
+    timer.total = setTimeout(() => {
+      req.destroy();
+      fail(new Error(`timed out after ${timeout} ms`));
+    }, timeout);
     req.on("timeout", () => {
       req.destroy();
       fail(new Error(`timed out after ${timeout} ms`));
