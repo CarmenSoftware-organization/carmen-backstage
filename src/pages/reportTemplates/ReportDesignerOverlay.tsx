@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { ReportDesigner, type Report } from '@carmen/report-designer';
+import { ReportDesigner, type HostDataSource, type Report } from '@carmen/report-designer';
 import '@carmen/report-designer/style.css';
 import { X } from 'lucide-react';
 import { Button } from '../../components/ui/button';
@@ -22,18 +22,22 @@ interface ReportDesignerOverlayProps {
   title: string;
   /** Receives the report as pretty-printed JSON for `content`. */
   onChange: (json: string) => void;
+  /** Sources offered in the designer's Data panel; omitted = paste JSON as before. Read on mount. */
+  dataSources?: HostDataSource[];
   onClose: () => void;
 }
 
 const toJson = (r: Report) => JSON.stringify(r, null, 2);
 
-const ReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialContent, lang, title, onChange, onClose }) => {
+const ReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialContent, lang, title, onChange, dataSources, onClose }) => {
   const { t } = useI18n();
   // อ่านครั้งเดียว: ReportDesigner ใช้ `report` แค่ตอน mount อยู่แล้ว
   const [initialReport] = React.useState<Report | undefined>(() =>
     initialContent.trim() ? (JSON.parse(initialContent) as Report) : undefined,
   );
 
+  // ReportDesigner wants a stable dataSources identity; the overlay mounts once per open.
+  const [sources] = React.useState(dataSources);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -104,6 +108,7 @@ const ReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialCo
           assetBaseUrl={ASSET_BASE_URL}
           onChange={handleChange}
           onSave={handleSave}
+          dataSources={sources}
           className="h-full"
         />
       </div>
