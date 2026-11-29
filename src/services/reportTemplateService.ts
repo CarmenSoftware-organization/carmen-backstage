@@ -200,6 +200,43 @@ const reportTemplateService = {
     // Gateway wraps data in `data` field per Result.ok
     return response.data?.data ?? response.data;
   },
+
+  /**
+   * Data sources for the report designer (micro-report via the gateway). form templates get the
+   * columns their report group's .frx declares with a placeholder row; list templates the saved
+   * template's dataset with real rows. An empty `sources` comes with a `note` saying why.
+   * แหล่งข้อมูลให้ report designer: form อ่านคอลัมน์จาก .frx ของกลุ่ม, list ใช้ข้อมูลจริงของ template
+   */
+  designerSources: async (
+    buCode: string,
+    body: { template_id?: string; report_group: string; template_type: string },
+  ): Promise<DesignerSourcesResult> => {
+    const response = await api.post(
+      `/api-system/report-templates/designer-sources?bu_code=${encodeURIComponent(buCode)}`,
+      body,
+    );
+    const data = (response.data?.data ?? response.data) as Partial<DesignerSourcesResult> | undefined;
+    return { sources: data?.sources ?? [], origin: data?.origin ?? '', note: data?.note };
+  },
 };
+
+export interface DesignerSourceField {
+  name: string;
+  type: 'string' | 'number' | 'date' | 'boolean';
+}
+
+export interface DesignerSource {
+  key: string;
+  name: string;
+  fields: DesignerSourceField[];
+  sample: Record<string, unknown>[];
+}
+
+export interface DesignerSourcesResult {
+  sources: DesignerSource[];
+  /** `frx:<template name>` or `data:<source>`; '' when there are no sources. */
+  origin: string;
+  note?: string;
+}
 
 export default reportTemplateService;

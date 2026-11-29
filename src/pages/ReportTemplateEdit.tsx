@@ -5,7 +5,7 @@ import { PageHeader } from '../components/PageHeader';
 import { ActivityTrailSheet } from '../components/activityTrail/ActivityTrailSheet';
 import { AUDIT_RECORDING_STARTED_ON_PHASE_2 } from '../components/activityTrail/constants';
 import { BACKSTAGE_SCOPED_RECORD } from '../utils/permissions';
-import reportTemplateService, { type ReportTemplate, type CalculationMethod } from '../services/reportTemplateService';
+import reportTemplateService, { type ReportTemplate, type CalculationMethod, type DesignerSourcesResult } from '../services/reportTemplateService';
 import { CALCULATION_METHODS, CALCULATION_METHOD_KEYS, CalculationMethodBadges, sortCalculationMethods } from './reportTemplates/calculationMethods';
 import { toBackupTemplate, buildBackup, backupFileName, downloadJSON } from '../utils/reportTemplateBackup';
 import { ReportTemplateVersionsSheet } from './reportTemplates/ReportTemplateVersionsSheet';
@@ -177,6 +177,11 @@ const ReportTemplateEdit: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'dialog' | 'content' | 'export' | 'preview' | 'designer'>('dialog');
   // designer เปิดเต็มจอทับหน้า ระหว่างนั้นปิด Ctrl+S / Esc ของหน้า ไม่งั้น Esc ใน designer จะยกเลิกการแก้ทั้งหน้า
   const [designerOpen, setDesignerOpen] = useState(false);
+  // แหล่งข้อมูลที่ส่งให้ designer (micro-report อ่านจาก .frx ของกลุ่ม หรือข้อมูลจริงของรายงาน list)
+  // null = ยังไม่ได้โหลด / โหลดไม่ได้ → designer เปิดแบบ paste JSON เหมือนเดิม
+  const [designerSources, setDesignerSources] = useState<DesignerSourcesResult | null>(null);
+  const [designerSourcesError, setDesignerSourcesError] = useState('');
+  const [loadingDesignerSources, setLoadingDesignerSources] = useState(false);
   // เลือกแท็บเริ่มต้นครั้งเดียวตอนโหลดแรก — refetch หลังบันทึก/กู้คืนเวอร์ชันต้องไม่ดึงผู้ใช้ออกจากแท็บที่เปิดอยู่
   const initialTabPickedRef = useRef(false);
   // dnd-kit ใช้ Esc ยกเลิกการลากด้วยคีย์บอร์ด และ useGlobalShortcuts ก็ฟัง Esc บน window เหมือนกัน
@@ -370,6 +375,29 @@ const ReportTemplateEdit: React.FC = () => {
 
   const handleFocus = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFieldErrors((prev) => ({ ...prev, [e.target.name]: '' }));
+  };
+
+  // โหลดแหล่งข้อมูลจาก BU ในช่อง "browse in BU" แล้วจึงเปิด designer · ไม่มี BU หรือโหลดไม่ได้ก็ยังเปิดได้ (paste JSON)
+  const openDesigner = async () => {
+    setDesignerSources(null);
+    setDesignerSourcesError('');
+    if (probeBuCode && formData.report_group && formData.template_type) {
+      setLoadingDesignerSources(true);
+      try {
+        setDesignerSources(
+          await reportTemplateService.designerSources(probeBuCode, {
+            template_id: id,
+            report_group: formData.report_group,
+            template_type: formData.template_type,
+          }),
+        );
+      } catch (err) {
+        setDesignerSourcesError(getErrorDetail(err));
+      } finally {
+        setLoadingDesignerSources(false);
+      }
+    }
+    setDesignerOpen(true);
   };
 
   const handleXmlChange = (field: 'dialog' | 'content' | 'export_xml') => (val: string) => {
@@ -1415,7 +1443,8 @@ const ReportTemplateEdit: React.FC = () => {
                           </p>
                           {kind !== 'xml' && (
                             editing ? (
-                              <Button type="button" onClick={() => setDesignerOpen(true)}>
+                              <Button type="button" onClick={openDesigner} disabled={loadingDesignerSources}>
+                                {loadingDesignerSources && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
                                 {kind === 'designer'
                                   ? t('pages.reportTemplates.designer.open')
                                   : t('pages.reportTemplates.designer.create')}
@@ -1424,7 +1453,29 @@ const ReportTemplateEdit: React.FC = () => {
                               <p className="text-xs text-muted-foreground">{t('pages.reportTemplates.designer.editFirst')}</p>
                             )
                           )}
-                          <p className="text-xs text-muted-foreground">{t('pages.reportTemplates.designer.dataNote')}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {probeBuCode
+                              ? t('pages.reportTemplates.designer.sourcesFromBu', { bu: probeBuCode })
+                              : t('pages.reportTemplates.designer.sourcesNoBu')}
+                          </p>
+                          {designerSources && designerSources.sources.length > 0 && (
+                            <p className="text-xs text-muted-foreground">
+                              {t('pages.reportTemplates.designer.sourcesLoaded', {
+                                names: designerSources.sources.map((s) => s.name).join(', '),
+                                origin: designerSources.origin,
+                              })}
+                            </p>
+                          )}
+                          {designerSources && designerSources.sources.length === 0 && (
+                            <p className="text-xs text-warning-ink">
+                              {t('pages.reportTemplates.designer.sourcesNone', { note: designerSources.note ?? '' })}
+                            </p>
+                          )}
+                          {designerSourcesError && (
+                            <p className="text-xs text-destructive">
+                              {t('pages.reportTemplates.designer.sourcesFailed', { error: designerSourcesError })}
+                            </p>
+                          )}
                         </div>
                       </div>
                     </>
@@ -1446,6 +1497,7 @@ const ReportTemplateEdit: React.FC = () => {
               t('pages.reportTemplates.designer.tab')
             }
             onChange={handleXmlChange('content')}
+            dataSources={designerSources?.sources.length ? designerSources.sources : undefined}
             onClose={() => setDesignerOpen(false)}
           />
         </Suspense>
