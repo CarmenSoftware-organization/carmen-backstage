@@ -4,6 +4,7 @@
  * When the host app supplies `dataSources`, the add form becomes a list of
  * those sources and nothing talks to the backend.
  */
+import { toast } from "sonner";
 import { useState, type DragEvent } from "react";
 import { useDesignerStore, useDesignerStoreApi } from "../../store";
 import { testConnection, discoverFields } from "../../../services/api";
@@ -61,7 +62,7 @@ export function DataSourcePanel() {
       const parsed = JSON.parse(jsonText);
       rows = Array.isArray(parsed) ? parsed : [parsed];
     } catch {
-      alert(t.props.invalidJson);
+      toast.error(t.props.invalidJson);
       return;
     }
     const first = rows[0] || {};

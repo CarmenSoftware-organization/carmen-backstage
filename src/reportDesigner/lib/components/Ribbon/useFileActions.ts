@@ -4,6 +4,8 @@
  * picker: render `<input type="file" ref={pickerRef} accept=".json,.rpt.json"
  * hidden onChange={handleFileChange} />` once in the Ribbon.
  */
+import { toast } from "sonner";
+import { devLog } from "../../../../utils/errorParser";
 import { useRef, type ChangeEvent } from "react";
 import { useDesignerStoreApi } from "../../store";
 import { useT, useLocale } from "../../i18n";
@@ -72,9 +74,8 @@ export function useFileActions() {
 
   // ── New / Save / Open ──────────────────────────────────────────────
 
-  /** Replace the current report with an empty A4 portrait one (after confirming). */
+  /** Replace the current report with an empty A4 portrait one. The Ribbon confirms first. */
   const handleNew = () => {
-    if (!confirm(t.menu.confirmNew)) return;
     api.getState().setReport({
       id: crypto.randomUUID?.() || Date.now().toString(),
       name: t.defaults.untitledReport,
@@ -125,7 +126,7 @@ export function useFileActions() {
       try {
         api.getState().loadReport(JSON.parse(ev.target?.result as string));
       } catch {
-        alert(t.menu.invalidFile);
+        toast.error(t.menu.invalidFile);
       }
     };
     reader.readAsText(file);
@@ -144,8 +145,8 @@ export function useFileActions() {
       download(url, `${fileBase(report.name)}.pdf`);
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     } catch (err) {
-      console.error("PDF export error:", err);
-      alert(`${t.menu.pdfFailed}\n${err instanceof Error ? err.message : String(err)}`);
+      devLog("PDF export error:", err);
+      toast.error(t.menu.pdfFailed, { description: err instanceof Error ? err.message : String(err) });
     }
   };
 
@@ -220,8 +221,8 @@ export function useFileActions() {
       download(url, `${fileBase(report.name)}.xlsx`);
       setTimeout(() => URL.revokeObjectURL(url), 0);
     } catch (err) {
-      console.error("Excel export error:", err);
-      alert(t.menu.excelFailed);
+      devLog("Excel export error:", err);
+      toast.error(t.menu.excelFailed);
     }
   };
 
@@ -244,8 +245,8 @@ export function useFileActions() {
       const canvas = await html2canvas(pageEl, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
       download(canvas.toDataURL("image/png"), `${fileBase(api.getState().report.name)}.png`);
     } catch (err) {
-      console.error("Image export error:", err);
-      alert(t.menu.imageFailed);
+      devLog("Image export error:", err);
+      toast.error(t.menu.imageFailed);
     } finally {
       api.getState().setZoom(savedZoom);
       api.getState().setPreviewMode(false);
@@ -259,8 +260,8 @@ export function useFileActions() {
       const bytes = await renderPdf(report, undefined, { hostData, locale });
       printPdf(bytes);
     } catch (err) {
-      console.error("Direct print error:", err);
-      alert(t.menu.printFailed);
+      devLog("Direct print error:", err);
+      toast.error(t.menu.printFailed);
     }
   };
 

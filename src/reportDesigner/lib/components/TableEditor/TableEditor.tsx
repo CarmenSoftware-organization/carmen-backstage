@@ -5,6 +5,7 @@
  * colSpan, with 0 marking a covered cell), adding and removing rows and
  * columns, drag-resizing, diagonal-line toggle and single-cell clipboard.
  */
+import { devLog } from "../../../../utils/errorParser";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import type { TableElement, ReportElement, TableCell, TableRow, TableColumn } from "../../../types";
 import { useDesignerStoreApi } from "../../store";
@@ -391,7 +392,7 @@ export function TableEditor({ element, onUpdate }: TableEditorProps) {
           grid[anchorRow][anchorCol].content = text;
           pushCells(grid);
         }
-      }).catch((err) => console.error("Paste error", err));
+      }).catch((err) => devLog("Paste error", err));
       return;
     }
 

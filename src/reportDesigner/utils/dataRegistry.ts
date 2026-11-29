@@ -4,6 +4,7 @@
  * change listeners. State is module-scoped (a singleton).
  */
 
+import { devLog } from "../../utils/errorParser";
 import type { DataSource } from '../types';
 import { executeQuery } from '../services/api';
 
@@ -122,7 +123,7 @@ async function fetchDatabaseData(ds: DataSource): Promise<Record<string, any>[]>
       query: ds.query,
     });
     if (result.error) {
-      console.error(`Database query error for "${ds.name}":`, result.error);
+      devLog(`Database query error for "${ds.name}":`, result.error);
       return [];
     }
     return result.data;

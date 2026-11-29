@@ -1,3 +1,4 @@
+import { devLog } from "../../utils/errorParser";
 /**
  * Sandboxed formula engine: lexer -> recursive descent parser -> AST evaluator.
  *
@@ -623,7 +624,7 @@ export function evaluateFormula(expression: string, data?: any, renderContext?: 
     if (out !== trimmed) return out;
     return expression;
   } catch (err: any) {
-    console.warn(`Formula Engine Error evaluating [${expression}]:`, err.message);
+    devLog(`Formula Engine Error evaluating [${expression}]:`, err.message);
     return `[Expression Error]`;
   }
 }

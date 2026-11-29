@@ -18,6 +18,7 @@ import type { Locale } from "../../../i18n/locale";
 import { useHost } from "../../host";
 import { Icon, type IconName } from "../icons";
 import { ELEMENT_TOOLS } from "../tools";
+import { ConfirmDialog } from "../../../../components/ui/confirm-dialog";
 import { useViewActions } from "../viewActions";
 import { useFileActions } from "./useFileActions";
 import { ElementOptions } from "./ElementOptions";
@@ -75,6 +76,7 @@ export function Ribbon() {
   const setLocale = useSetLocale();
   const actions = useFileActions();
   const { pickerRef } = actions;
+  const [confirmNewOpen, setConfirmNewOpen] = useState(false);
   const { fitPageToWidth } = useViewActions();
 
   const selectedIds = useDesignerStore(useShallow((s) => s.selectedElementIds));
@@ -96,7 +98,7 @@ export function Ribbon() {
     ...(embedded
       ? []
       : [
-          { icon: "new", label: t.menu.new, run: actions.handleNew } as MenuEntry,
+          { icon: "new", label: t.menu.new, run: () => setConfirmNewOpen(true) } as MenuEntry,
           { icon: "open", label: t.menu.open, run: actions.handleLoad } as MenuEntry,
         ]),
     { icon: "save", label: t.menu.save, run: actions.handleSave },
@@ -362,6 +364,17 @@ export function Ribbon() {
       ) : null}
       {/* Hidden picker backing File > Open */}
       <input ref={pickerRef} type="file" accept=".json,.rpt.json" style={{ display: "none" }} onChange={actions.handleFileChange} />
+      <ConfirmDialog
+        open={confirmNewOpen}
+        onOpenChange={setConfirmNewOpen}
+        title={t.menu.new}
+        description={t.menu.confirmNew}
+        confirmVariant="destructive"
+        onConfirm={() => {
+          actions.handleNew();
+          setConfirmNewOpen(false);
+        }}
+      />
     </header>
   );
 }

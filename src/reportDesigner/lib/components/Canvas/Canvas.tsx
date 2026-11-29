@@ -7,6 +7,8 @@
  * by report-core (WASM; async with progress when API/database/host sources
  * are involved).
  */
+import { toast } from "sonner";
+import { devLog } from "../../../../utils/errorParser";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useDesignerStore, useDesignerStoreApi } from "../../store";
@@ -113,11 +115,11 @@ export function Canvas() {
       })
       .catch((err) => {
         if (cancelled) return;
-        console.error("Preview render error:", err);
+        devLog("Preview render error:", err);
         release();
         setRenderedReport(null);
         setRenderStage("");
-        alert(`${tRef.current.canvas.previewFailed}\n${err instanceof Error ? err.message : String(err)}`);
+        toast.error(tRef.current.canvas.previewFailed, { description: err instanceof Error ? err.message : String(err) });
       });
 
     return () => {

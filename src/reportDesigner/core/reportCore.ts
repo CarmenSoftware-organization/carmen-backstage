@@ -27,7 +27,9 @@ export function configureAssets(baseUrl: string): void {
   if (assetBase === null) {
     assetBase = base;
   } else if (assetBase !== base) {
-    console.error(`report-designer: one assetBaseUrl per page; keeping ${assetBase}, ignoring ${base}`);
+    if (process.env.NODE_ENV === "development") {
+      console.error(`report-designer: one assetBaseUrl per page; keeping ${assetBase}, ignoring ${base}`);
+    }
   }
 }
 
@@ -115,12 +117,14 @@ function loadFonts(): Promise<Array<[string, Uint8Array]>> {
 }
 
 /**
- * Documented dev hook (intentionally kept in production builds): setting
+ * Dev hook (development builds only in backstage): setting
  * `localStorage.reportCoreNow` (ISO timestamp) and/or `localStorage.reportCoreTz`
  * (IANA zone) pins the render clock/time zone so designer PDFs can be compared
  * byte-for-byte with `report-render --now ... --tz ...`. Unset = real clock.
  */
 function devOverride(key: string, valid: (v: string) => boolean): string | undefined {
+  // Backstage: debug-only code stays out of production (CLAUDE.md rule 7).
+  if (process.env.NODE_ENV !== "development") return undefined;
   let v: string | null = null;
   try {
     v = localStorage.getItem(key);
