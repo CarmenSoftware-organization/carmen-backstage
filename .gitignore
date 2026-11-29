@@ -170,3 +170,6 @@ graft/
 
 # Vendored tarballs are committed (see vendor/README.md)
 !vendor/*.tgz
+
+# report-render Node CLI bundle (bun run build:report-render)
+build-report-render/
