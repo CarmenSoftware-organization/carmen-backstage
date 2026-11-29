@@ -1,0 +1,398 @@
+/**
+ * Core type definitions for the band-based report designer.
+ */
+
+// ---- Element & band kinds ----------------------------------------------------
+
+/** Kinds of element that can sit on a band. */
+export type ElementType =
+  | "text"
+  | "rectangle"
+  | "line"
+  | "image"
+  | "barcode"
+  | "qrcode"
+  | "chart"
+  | "table"
+  | "subreport"
+  | "crosstab";
+
+/** Kinds of band, in classic print order: report header, page header, group header/data/group footer, page footer, report footer. */
+export type BandType =
+  | "reportHeader"
+  | "reportFooter"
+  | "pageHeader"
+  | "pageFooter"
+  | "groupHeader"
+  | "groupFooter"
+  | "data"
+  | "title";
+
+// ---- Style primitives ---------------------------------------------------------
+
+export type HorizontalAlign = "left" | "center" | "right";
+export type VerticalAlign = "top" | "middle" | "bottom";
+export type BorderStyle = "solid" | "dashed" | "dotted" | "none";
+export type ChartType = "bar" | "line" | "pie" | "area";
+export type BarcodeFormat = "CODE128" | "EAN13" | "CODE39" | "QR";
+
+/** One border edge. */
+export interface BorderConfig {
+  style: BorderStyle;
+  width: number; // px
+  color: string;
+}
+
+/** Per-edge borders; a missing edge has no border. */
+export interface Borders {
+  top?: BorderConfig;
+  right?: BorderConfig;
+  bottom?: BorderConfig;
+  left?: BorderConfig;
+}
+
+export interface FontConfig {
+  family: string;
+  size: number; // pt
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  color: string;
+}
+
+export interface Padding {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+// ---- Conditional formatting ---------------------------------------------------
+
+/** Style overrides applied when `condition` evaluates truthy at render time. */
+export interface ConditionalFormat {
+  id: string;
+  condition: string;
+  font?: Partial<FontConfig>;
+  backgroundColor?: string;
+  borders?: Borders;
+}
+
+// ---- Tables -------------------------------------------------------------------
+
+export interface TableCell {
+  id: string;
+  rowSpan: number;
+  colSpan: number;
+  content: string;
+  dataField?: string;
+  expression?: string; // overrides dataField
+  font?: FontConfig;
+  backgroundColor?: string;
+  borders?: Borders;
+  padding?: Padding;
+  horizontalAlign?: HorizontalAlign;
+  verticalAlign?: VerticalAlign;
+  diagonalLine?: boolean;
+  diagonalText?: string;
+  mergeId?: string; // cells sharing a merge region
+  wordWrap?: boolean;
+  autoGrow?: boolean;
+  mask?: string;
+  format?: string;
+}
+
+export interface TableColumn {
+  id: string;
+  width: number; // px
+}
+
+export interface TableRow {
+  id: string;
+  height: number; // px
+  isHeader: boolean;
+}
+
+export interface TableData {
+  columns: TableColumn[];
+  rows: TableRow[];
+  cells: TableCell[][]; // cells[row][col]
+}
+
+// ---- Charts -------------------------------------------------------------------
+
+export interface ChartData {
+  chartType: ChartType;
+  title?: string;
+  categories: string[];
+  series: { name: string; data: number[] }[];
+}
+
+// ---- Elements -----------------------------------------------------------------
+
+/** Fields every element has. */
+export interface BaseElement {
+  id: string;
+  type: ElementType;
+  x: number; // relative to the band's left edge
+  y: number; // relative to the band's top edge
+  width: number;
+  height: number;
+  rotation: number; // degrees
+  locked: boolean;
+  visible: boolean;
+  name: string;
+  printOn?: BandType[]; // render only on these band types
+  conditionalFormats?: ConditionalFormat[];
+  /**
+   * Per-property expression bindings evaluated for each data row at render
+   * time. Key = dotted property path ("visible", "font.color",
+   * "backgroundColor", ...); value = formula ("{field}",
+   * "=If({qty} > 10, '#c00', '#000')"). The result is coerced to the
+   * property's current type.
+   */
+  expressions?: Record<string, string>;
+  zOrder: number; // higher draws on top
+}
+
+export interface TextElement extends BaseElement {
+  type: "text";
+  content: string;
+  dataField?: string;
+  expression?: string; // overrides content/dataField
+  font: FontConfig;
+  backgroundColor: string;
+  borders: Borders;
+  padding: Padding;
+  horizontalAlign: HorizontalAlign;
+  verticalAlign: VerticalAlign;
+  wordWrap: boolean;
+  autoSize: boolean;
+}
+
+export interface RectangleElement extends BaseElement {
+  type: "rectangle";
+  fillColor: string;
+  borderColor: string;
+  borderWidth: number;
+  borderRadius: number;
+  borders: Borders; // takes precedence over borderColor/borderWidth
+}
+
+export interface LineElement extends BaseElement {
+  type: "line";
+  direction: "horizontal" | "vertical" | "diagonal";
+  color: string;
+  lineWidth: number;
+  style: BorderStyle;
+}
+
+export interface ImageElement extends BaseElement {
+  type: "image";
+  src: string; // URL or data URI
+  dataField?: string;
+  objectFit: "contain" | "cover" | "fill";
+}
+
+export interface BarcodeElement extends BaseElement {
+  type: "barcode";
+  format: BarcodeFormat;
+  value: string;
+  dataField?: string;
+  showText: boolean;
+}
+
+export interface QRCodeElement extends BaseElement {
+  type: "qrcode";
+  value: string;
+  dataField?: string;
+  errorLevel: "L" | "M" | "Q" | "H";
+  size: number;
+}
+
+export interface ChartElement extends BaseElement {
+  type: "chart";
+  chartData: ChartData;
+  backgroundColor: string;
+}
+
+export interface TableElement extends BaseElement {
+  type: "table";
+  tableData: TableData;
+  dataField?: string;
+  repeatHeader: boolean;
+}
+
+export interface SubreportElement extends BaseElement {
+  type: "subreport";
+  reportId?: string;
+  reportPath?: string;
+  parameters?: Record<string, string>;
+}
+
+export interface CrossTabElement extends BaseElement {
+  type: "crosstab";
+  rowField: string;
+  columnField: string;
+  valueField: string;
+  valueFunction: "sum" | "count" | "avg" | "min" | "max";
+}
+
+/** Any element, discriminated on `type`. */
+export type ReportElement =
+  | TextElement
+  | RectangleElement
+  | LineElement
+  | ImageElement
+  | BarcodeElement
+  | QRCodeElement
+  | ChartElement
+  | TableElement
+  | SubreportElement
+  | CrossTabElement;
+
+// ---- Bands --------------------------------------------------------------------
+
+/** A horizontal report section holding an ordered list of element ids plus print rules. */
+export interface Band {
+  id: string;
+  type: BandType;
+  height: number;
+  backgroundColor: string;
+  visible: boolean;
+  elements: string[];
+  groupExpression?: string; // group header/footer only
+  newPageBefore?: boolean;
+  newPageAfter?: boolean;
+  repeatOnEveryPage?: boolean;
+  printIf?: string;
+  dataSourceId?: string;
+  sortExpressions?: string[];
+  filterExpression?: string;
+  keepTogether?: boolean;
+  expressions?: Record<string, string>; // per-row bindings for "height", "backgroundColor", "visible"
+}
+
+// ---- Render context -----------------------------------------------------------
+
+export interface RenderContext {
+  pageNumber: number; // 1-based
+  totalPages: number;
+  allData: Record<string, any>[];
+  groupData?: Record<string, any>[];
+  rowIndices?: number[];
+  reportName?: string;
+  parameters?: Record<string, any>;
+}
+
+// ---- Data sources -------------------------------------------------------------
+
+export interface DataSource {
+  id: string;
+  name: string;
+  // A "host" source is `{ id: <host key>, name, type: "host", fields }` with no `data`.
+  type: "json" | "api" | "database" | "host";
+  data?: any[]; // json
+  url?: string; // api
+  method?: "GET" | "POST";
+  headers?: Record<string, string>;
+  body?: string;
+  connectionString?: string; // database
+  query?: string; // database
+  fields: DataField[];
+}
+
+export interface DataField {
+  name: string;
+  type: "string" | "number" | "boolean" | "date" | "object";
+  path?: string; // dotted path into nested JSON
+}
+
+// ---- Parameters ---------------------------------------------------------------
+
+export interface Parameter {
+  id: string;
+  name: string;
+  type: "string" | "number" | "boolean" | "date";
+  defaultValue?: any;
+  options?: any[];
+  prompt?: string;
+  required?: boolean;
+}
+
+// ---- Page settings ------------------------------------------------------------
+
+export interface PageSettings {
+  width: number;
+  height: number;
+  orientation: "portrait" | "landscape";
+  marginTop: number;
+  marginBottom: number;
+  marginLeft: number;
+  marginRight: number;
+  columns: number;
+  columnGap: number;
+}
+
+// ---- Report -------------------------------------------------------------------
+
+export interface Report {
+  id: string;
+  name: string;
+  version: string;
+  pageSettings: PageSettings;
+  bands: Band[];
+  elements: Record<string, ReportElement>;
+  dataSources: DataSource[];
+  parameters: Parameter[];
+  styles: ReportStyle[];
+  variables: Record<string, any>;
+  overlay?: OverlaySettings;
+  /**
+   * Design pages, rendered one after another. `bands` and `pageSettings` above
+   * are always the live copy of the active page; its entry here may be stale.
+   * Absent on single-page reports. Read through `listPages()`.
+   */
+  pages?: ReportPage[];
+  activePageId?: string; // page whose bands/pageSettings are live
+}
+
+/** One design page: its own paper and bands. Elements stay in `Report.elements`. */
+export interface ReportPage {
+  id: string;
+  name: string;
+  bands: Band[];
+  pageSettings: PageSettings;
+}
+
+export interface OverlaySettings {
+  enabled: boolean;
+  src: string;
+  opacity: number; // 0..1
+  printOnly: boolean;
+}
+
+export interface ReportStyle {
+  id: string;
+  name: string;
+  font?: FontConfig;
+  backgroundColor?: string;
+  borders?: Borders;
+  padding?: Padding;
+  horizontalAlign?: HorizontalAlign;
+  verticalAlign?: VerticalAlign;
+}
+
+// ---- Designer support ---------------------------------------------------------
+
+export interface SnapGuide {
+  type: "vertical" | "horizontal";
+  position: number;
+}
+
+export interface SelectionRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}

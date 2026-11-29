@@ -1,0 +1,96 @@
+.rd-root {
+  .statusbar {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 26px;
+    padding: 0 8px;
+    gap: 6px;
+    background: var(--c-chrome-strong);
+    color: var(--c-chrome-strong-text);
+    font-size: var(--fs-sm);
+    user-select: none;
+  }
+
+  .statusbar-item {
+    white-space: nowrap;
+  }
+
+  .statusbar-dim {
+    opacity: 0.7;
+  }
+
+  .statusbar-geom {
+    display: flex;
+    gap: 10px;
+  }
+
+  .statusbar-sep {
+    width: 1px;
+    height: 14px;
+    background: currentColor;
+    opacity: 0.25;
+  }
+
+  .statusbar-spacer {
+    flex: 1;
+  }
+
+  .statusbar-unit select {
+    height: 20px;
+    padding: 0 2px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+
+    &:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    option {
+      color: var(--c-text);
+      background: var(--c-bg-sunken);
+    }
+  }
+
+  .statusbar-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+  }
+
+  .statusbar-zoom {
+    width: 120px;
+    accent-color: var(--c-chrome-strong-text);
+    cursor: pointer;
+  }
+
+  .statusbar-pct {
+    min-width: 38px;
+    text-align: right;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

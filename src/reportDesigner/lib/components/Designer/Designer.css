@@ -1,0 +1,273 @@
+.rd-root {
+  .designer {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: var(--font-ui);
+  }
+
+  .designer-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── Dock: Properties / Data / Layers ── */
+  .dock {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    background: var(--c-bg-sunken);
+    border-right: 1px solid var(--c-line);
+    overflow: hidden;
+  }
+
+  .dock-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .dock-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .dock-tabs {
+    display: flex;
+    flex-shrink: 0;
+    gap: 2px;
+    padding: 0 6px;
+    background: var(--c-bg-panel);
+    border-top: 1px solid var(--c-line);
+  }
+
+  .dock-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px 5px;
+    border: none;
+    border-top: 2px solid transparent;
+    margin-top: -1px;
+    background: transparent;
+    color: var(--c-text-dim);
+    font-size: var(--fs-md);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--c-text);
+    }
+
+    &.active {
+      background: var(--c-bg-sunken);
+      border-top-color: var(--c-accent);
+      color: var(--c-accent-strong);
+    }
+  }
+
+  .sidebar-resizer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    cursor: col-resize;
+    z-index: 150;
+    background: transparent;
+    transition: background 0.15s;
+  }
+
+  .sidebar-resizer:hover,
+  .sidebar-resizer.is-dragging {
+    background: var(--c-accent-ring) !important;
+  }
+
+  .dock-resizer {
+    right: -2px;
+  }
+
+  /* ── Canvas area, with the page tabs on top ── */
+  .canvas-area {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .page-tabs {
+    display: flex;
+    align-items: flex-end;
+    flex-shrink: 0;
+    height: 30px;
+    padding: 0 8px;
+    background: var(--c-bg-panel);
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .page-tab {
+    display: flex;
+    align-items: center;
+    height: 26px;
+    margin-bottom: -1px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    color: var(--c-text-dim);
+
+    &.active {
+      background: var(--c-desk);
+      border-color: var(--c-line);
+      color: var(--c-text);
+    }
+  }
+
+  .page-tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    padding: 0 10px 0 12px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: var(--fs-md);
+    white-space: nowrap;
+    cursor: pointer;
+
+    .page-tab:not(.active) &:hover {
+      color: var(--c-text);
+    }
+  }
+
+  .page-tab-input {
+    width: 110px;
+    height: 20px;
+    margin: 0 6px;
+    padding: 0 4px;
+    border: 1px solid var(--c-accent);
+    border-radius: var(--radius-sm);
+    background: var(--c-bg-sunken);
+    color: var(--c-text);
+    font-size: var(--fs-md);
+  }
+
+  .page-tab-close,
+  .page-tab-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--c-text-muted);
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--c-bg-hover);
+      color: var(--c-text);
+    }
+  }
+
+  .page-tab-close {
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+    font-size: 14px;
+  }
+
+  .page-tab-add {
+    align-self: center;
+    width: 24px;
+    height: 22px;
+    margin-left: 4px;
+    font-size: 16px;
+  }
+
+  /* ── Printing: hide all chrome, print the pages ── */
+  @media print {
+
+    .ribbon,
+    .toolbox,
+    .dock,
+    .page-tabs,
+    .statusbar,
+    .ruler-wrap,
+    .ruler-corner,
+    .band-labels-layer,
+    .page-margin,
+    .canvas-grid,
+    .snap-guide,
+    .element-resize-handle,
+    .element-selection-border,
+    .element-hover-border,
+    .element-bound-badge,
+    .rubber-band-rect,
+    .create-preview,
+    .render-progress-overlay {
+      display: none !important;
+    }
+
+    .designer {
+      width: auto;
+      height: auto;
+    }
+
+    .designer-body {
+      display: block;
+    }
+
+    .canvas-container {
+      overflow: visible;
+      background: white;
+      padding: 0;
+    }
+
+    .canvas-page {
+      box-shadow: none;
+      transform: none !important;
+      margin: 0;
+      page-break-after: always;
+    }
+
+    .canvas-page:last-child {
+      page-break-after: auto;
+    }
+
+    .band-container {
+      border: none !important;
+      break-inside: avoid;
+    }
+
+    .band-hover-overlay {
+      display: none !important;
+    }
+
+    /* Keep colours exact in print output */
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .text-element-content {
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .table-element-content td,
+    .table-element-content th {
+      box-sizing: border-box;
+    }
+
+    .page-number-label {
+      display: none;
+    }
+  }
+}

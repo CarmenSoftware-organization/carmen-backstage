@@ -1,0 +1,559 @@
+.rd-root {
+  /* ── Scroll container (the desk) ───────────────────────────── */
+  .canvas-container {
+    flex: 1;
+    overflow: auto;
+    background: var(--c-desk);
+    display: flex;
+    justify-content: center;
+    padding: 30px;
+    position: relative;
+    min-width: 0;
+
+    &.preview-mode {
+      .page-margin,
+      .canvas-grid,
+      .snap-guide,
+      .element-resize-handle,
+      .element-selection-border,
+      .band-labels-layer,
+      .rubber-band-rect,
+      .create-preview,
+      .element-bound-badge,
+      .element-hover-border {
+        display: none !important;
+      }
+      .band-container {
+        border: none !important;
+        background-color: var(--c-paper) !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .band-hover-overlay {
+        display: none !important;
+      }
+      /* Print-quality text rendering */
+      .text-element-content {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      .rectangle-element-content {
+        box-sizing: border-box;
+      }
+      .table-element-content {
+        border-collapse: collapse;
+        table {
+          border-collapse: collapse;
+        }
+        td,
+        th {
+          box-sizing: border-box;
+          -webkit-font-smoothing: antialiased;
+        }
+      }
+    }
+  }
+
+  .canvas-viewport {
+    position: relative;
+    display: inline-block;
+  }
+
+  .canvas-page {
+    /* flow-root keeps the first band's margin from collapsing through the
+       page box, which would push the paper down and ignore the top margin. */
+    display: flow-root;
+    background: var(--c-paper);
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.12);
+    position: relative;
+    flex-shrink: 0;
+    transform-origin: top left;
+  }
+
+  .page-margin {
+    position: absolute;
+    background: var(--c-margin);
+    z-index: 0;
+    pointer-events: none;
+    border: 1px dashed var(--c-margin-line);
+  }
+
+  .canvas-grid {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+  }
+
+  .canvas-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Rulers (outside the zoom transform, hugging the page edges) ── */
+  .ruler-wrap {
+    position: absolute;
+    z-index: 11;
+    pointer-events: none;
+  }
+
+  .ruler-wrap-h {
+    top: -20px;
+    left: 0;
+  }
+
+  .ruler-wrap-v {
+    top: 0;
+    left: -20px;
+  }
+
+  .ruler-corner {
+    position: absolute;
+    top: -20px;
+    left: -20px;
+    width: 20px;
+    height: 20px;
+    background: var(--c-bg-panel);
+    border-right: 1px solid var(--c-line-strong);
+    border-bottom: 1px solid var(--c-line-strong);
+  }
+
+  .ruler {
+    display: block;
+    background: var(--c-bg-sunken);
+    font-family: var(--font-ui);
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+
+    line {
+      stroke: var(--c-text-muted);
+      stroke-width: 1;
+      shape-rendering: crispEdges;
+    }
+
+    text {
+      fill: var(--c-text-dim);
+    }
+
+    .ruler-margin {
+      fill: var(--c-bg-hover);
+    }
+  }
+
+  .ruler-h {
+    border-bottom: 1px solid var(--c-line-strong);
+  }
+
+  .ruler-v {
+    border-right: 1px solid var(--c-line-strong);
+  }
+
+  /* ── Band labels (outside the zoom transform) ─────────────── */
+  .band-labels-layer {
+    position: absolute;
+    left: -128px;
+    top: 0;
+    width: 100px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .band-label-fixed {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 6px;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .band-type-tag {
+    --band-color: var(--c-text-muted);
+    background: var(--c-paper);
+    border: 1px solid var(--c-paper-line);
+    border-left: 3px solid var(--band-color);
+    border-radius: var(--radius-sm);
+    padding: 1px 6px;
+    font-size: var(--fs-xs);
+    color: var(--c-text-muted);
+    white-space: nowrap;
+
+    &[data-band-type="title"],
+    &[data-band-type="reportHeader"],
+    &[data-band-type="reportFooter"] { --band-color: var(--band-report); }
+    &[data-band-type="pageHeader"],
+    &[data-band-type="pageFooter"] { --band-color: var(--band-page); }
+    &[data-band-type="groupHeader"],
+    &[data-band-type="groupFooter"] { --band-color: var(--band-group); }
+    &[data-band-type="data"] { --band-color: var(--band-data); }
+  }
+
+  /* ── Bands ─────────────────────────────────────────────────── */
+  .band-container {
+    position: relative;
+    border-bottom: 1px solid var(--c-paper-line);
+    min-height: 20px;
+    cursor: default;
+    transition: background-color 0.15s;
+    box-sizing: border-box;
+
+    &[data-band-type="data"],
+    &[data-band-type="pageHeader"] {
+      border-bottom: none;
+    }
+  }
+
+  .band-resizer-handle {
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 100%;
+    height: 8px;
+    cursor: ns-resize;
+    z-index: 15;
+    background: transparent;
+    transition: background-color 0.15s;
+
+    &:hover {
+      background-color: var(--c-accent);
+    }
+  }
+
+  .band-hover-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(59, 130, 246, 0.03);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .band-container:hover .band-hover-overlay {
+    opacity: 1;
+  }
+
+  /* ── Report elements ───────────────────────────────────────── */
+  .report-element {
+    position: absolute;
+    cursor: move;
+    user-select: none;
+    box-sizing: border-box;
+
+    &.selected {
+      .element-selection-border {
+        display: block;
+      }
+    }
+
+    &.locked {
+      cursor: not-allowed;
+    }
+
+    &:hover {
+      .element-hover-border {
+        display: block;
+      }
+    }
+  }
+
+  .element-hover-border {
+    display: none;
+    position: absolute;
+    inset: -1px;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    pointer-events: none;
+    border-radius: 1px;
+  }
+
+  .element-selection-border {
+    display: none;
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--c-accent);
+    pointer-events: none;
+    border-radius: 1px;
+    z-index: 10;
+  }
+
+  .element-resize-handle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--c-accent);
+    border: 1px solid white;
+    border-radius: 1px;
+    z-index: 20;
+
+    &.nw {
+      top: -4px;
+      left: -4px;
+      cursor: nw-resize;
+    }
+    &.n {
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      cursor: n-resize;
+    }
+    &.ne {
+      top: -4px;
+      right: -4px;
+      cursor: ne-resize;
+    }
+    &.e {
+      top: 50%;
+      right: -4px;
+      transform: translateY(-50%);
+      cursor: e-resize;
+    }
+    &.se {
+      bottom: -4px;
+      right: -4px;
+      cursor: se-resize;
+    }
+    &.s {
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      cursor: s-resize;
+    }
+    &.sw {
+      bottom: -4px;
+      left: -4px;
+      cursor: sw-resize;
+    }
+    &.w {
+      top: 50%;
+      left: -4px;
+      transform: translateY(-50%);
+      cursor: w-resize;
+    }
+  }
+
+  .element-content {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+
+    /* Preview: a table shows all of its cell text, as the PDF does (see TableContent.vue). */
+    &:has(> .table-element-content.is-preview) {
+      overflow: visible;
+    }
+  }
+
+  /* Text */
+  .text-element-content {
+    width: 100%;
+    height: 100%;
+    white-space: pre-wrap;
+    word-break: break-word;
+    display: flex;
+    align-items: flex-start;
+    padding: 2px 4px;
+    box-sizing: border-box;
+
+    &.editing {
+      pointer-events: auto !important;
+      outline: 2px solid var(--c-accent);
+      cursor: text;
+      user-select: text;
+      background: var(--c-paper);
+    }
+  }
+
+  /* Rectangle */
+  .rectangle-element-content {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Line */
+  .line-element-content {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  /* Table */
+  .table-element-content {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+
+    &.is-preview {
+      position: relative;
+      overflow: visible;
+    }
+
+    /* Preview cells are placed like the PDF draws them (TableContent.vue `placedCells`). */
+    .table-preview-cell {
+      position: absolute;
+      box-sizing: border-box;
+    }
+    .table-preview-text {
+      position: absolute;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    td,
+    th {
+      border: 1px solid var(--c-paper-grid);
+      padding: 4px 6px;
+      font-size: var(--fs-md);
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      vertical-align: middle;
+      box-sizing: border-box;
+    }
+    th {
+      background: var(--c-paper-th);
+      font-weight: bold;
+      text-align: center;
+    }
+  }
+
+  .diagonal-cell {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-top: 1px solid #999;
+      transform-origin: top left;
+    }
+  }
+
+  /* Chart */
+  .chart-element-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Barcode */
+  .barcode-element-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    pointer-events: auto;
+  }
+
+  /* QR code */
+  .qrcode-element-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+  }
+
+  /* Image */
+  .image-element-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fafafa;
+    border: 1px dashed var(--c-paper-grid);
+    color: var(--c-text-dim);
+    font-size: var(--fs-md);
+    overflow: hidden;
+    pointer-events: auto;
+
+    img {
+      max-width: 100%;
+      max-height: 100%;
+    }
+  }
+
+  .image-placeholder {
+    text-align: center;
+    padding: 8px;
+    color: var(--c-text-dim);
+  }
+
+  /* ── Interaction overlays ──────────────────────────────────── */
+  .rubber-band-rect {
+    position: absolute;
+    border: 1px dashed var(--c-accent);
+    background: rgba(59, 130, 246, 0.08);
+    pointer-events: none;
+    z-index: 500;
+  }
+
+  .create-preview {
+    position: absolute;
+    border: 1px dashed var(--c-success);
+    background: rgba(16, 185, 129, 0.08);
+    pointer-events: none;
+    z-index: 500;
+  }
+
+  .snap-guide {
+    position: absolute;
+    pointer-events: none;
+    z-index: 900;
+  }
+
+  .snap-guide.vertical {
+    width: 0;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dashed var(--c-guide);
+  }
+
+  .snap-guide.horizontal {
+    height: 0;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed var(--c-guide);
+  }
+
+  /* ── Preview mode extras ───────────────────────────────────── */
+  .page-number-label {
+    text-align: center;
+    color: var(--c-text-muted);
+    font-size: var(--fs-md);
+    padding: 4px 0 12px;
+    user-select: none;
+  }
+
+  .render-progress-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: var(--c-overlay);
+    color: var(--c-text-on-accent);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--fs-lg);
+  }
+}
