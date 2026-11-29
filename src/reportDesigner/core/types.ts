@@ -1,4 +1,4 @@
-/** Shapes of the paginated output of report-core (`RenderedReport` JSON from the WASM `paginate`). */
+/** Shapes of the paginated output of the report engine (`paginateReport` in ../engine/paginate). */
 import type { ReportElement, RenderContext, PageSettings } from "../types";
 
 export interface RenderedBand {

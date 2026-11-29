@@ -1,4 +1,4 @@
-import { devLog } from "../../utils/errorParser";
+import { devLog } from "./devLog";
 /**
  * Sandboxed formula engine: lexer -> recursive descent parser -> AST evaluator.
  *

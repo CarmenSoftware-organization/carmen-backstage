@@ -4,7 +4,7 @@
  * change listeners. State is module-scoped (a singleton).
  */
 
-import { devLog } from "../../utils/errorParser";
+import { devLog } from "./devLog";
 import type { DataSource } from '../types';
 import { executeQuery } from '../services/api';
 

@@ -27,7 +27,7 @@ const isCovered = (c: TableCell) => c.rowSpan <= 0 || c.colSpan <= 0;
 const size = (v: unknown, fallback: number) => Number(v) || fallback;
 
 /**
- * A cell's span as report-core reads it (crates/report-core/src/pdf/table.rs `span`): `null` or
+ * A cell's span as the PDF writer reads it (engine/pdf/table.ts): `null` or
  * <= 0 hides the cell, an absent span shows it but spans nothing, otherwise ceil(span).
  */
 function spanOf(v: unknown): number | null {
@@ -56,7 +56,7 @@ interface PlacedCell {
 }
 
 /**
- * Preview cell boxes placed exactly like the PDF (report-core `draw_table`, a port of the old TS
+ * Preview cell boxes placed exactly like the PDF (the PDF writer `draw_table`, a port of the old TS
  * pdfGenerator): an x cursor per row that advances by a drawn cell's spanned width AND by every
  * hidden / missing cell's own column, so columns after a merge shift right as they do in the PDF.
  * Row y advances by `row.height` with no fallback (absent -> 0 as in the core).
@@ -92,7 +92,7 @@ function placeCells(element: TableElement): PlacedCell[] {
 }
 
 /**
- * Text placement inside a preview cell, as report-core `draw_text` places it in the PDF: lines
+ * Text placement inside a preview cell, as the PDF writer `draw_text` places it in the PDF: lines
  * wrap within the width minus left/right padding, the FIRST line is centred on the cell's middle
  * and further lines continue downward at 1.15 x font size (verticalAlign and top/bottom padding
  * are not used); horizontalAlign "left" / "right" respect the padding, anything else centres.
@@ -113,7 +113,7 @@ function previewTextStyle(p: PlacedCell): CSSProperties {
 }
 
 export function TableContent({ element, previewMode, dataRow, renderContext }: TableContentProps) {
-  // Auto-grow needs no DOM measuring here: report-core grows auto-grow rows while laying out a
+  // Auto-grow needs no DOM measuring here: the PDF writer grows auto-grow rows while laying out a
   // band, so the preview pages already carry the grown `row.height` that the markup below uses.
   const placed = useMemo(() => (previewMode ? placeCells(element) : []), [previewMode, element]);
 
@@ -151,7 +151,7 @@ export function TableContent({ element, previewMode, dataRow, renderContext }: T
       textAlign: cell.horizontalAlign || "left",
       verticalAlign: cell.verticalAlign || "middle",
       padding: `${pad?.top || 2}px ${pad?.right || 4}px ${pad?.bottom || 2}px ${pad?.left || 4}px`,
-      // Preview mirrors the PDF: report-core always wraps cell text and never clips it, so a cell
+      // Preview mirrors the PDF: the PDF writer always wraps cell text and never clips it, so a cell
       // whose text outgrows the estimated row height shows all of it instead of hiding the rest.
       whiteSpace: previewMode || cell.wordWrap ? "pre-wrap" : "nowrap",
       wordBreak: previewMode || cell.wordWrap ? "break-word" : "normal",

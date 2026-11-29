@@ -23,7 +23,7 @@ export interface ReportDesignerProps {
   dataSources?: HostDataSource[];
   /** Controlled locale. Omit to let the designer keep its own (the ribbon then shows a language toggle). */
   locale?: Locale;
-  /** Where `report_wasm_bg.wasm` and `fonts/sarabun/` are served from. */
+  /** Where `fonts/sarabun/` (the Sarabun TTFs the PDF embeds) is served from. */
   assetBaseUrl: string;
   className?: string;
   /** Dev playground only: keep reports in localStorage and use `/api/*`. Hosts leave this off (embedded). */

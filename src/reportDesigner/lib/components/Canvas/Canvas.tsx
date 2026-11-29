@@ -4,11 +4,11 @@
  * Edit mode shows the template as a paper page with margins, grid, rulers,
  * coloured band labels, selectable/draggable elements, marquee + creation
  * previews and snap guides. Preview mode shows the paginated output produced
- * by report-core (WASM; async with progress when API/database/host sources
+ * by the report engine (src/reportDesigner/engine; async when API/database/host sources
  * are involved).
  */
 import { toast } from "sonner";
-import { devLog } from "../../../../utils/errorParser";
+import { devLog } from "../../../utils/devLog";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useDesignerStore, useDesignerStoreApi } from "../../store";
@@ -96,7 +96,7 @@ export function Canvas() {
     }
 
     let cancelled = false; // a newer run (edit while loading) or unmount supersedes this one
-    // report-core (WASM) paginates; API / database / host rows are fetched in JS first.
+    // The engine paginates; API / database / host rows are fetched first.
     const needsAsync = report.dataSources.some(
       (ds) => ds.type === "api" || ds.type === "database" || ds.type === "host",
     );

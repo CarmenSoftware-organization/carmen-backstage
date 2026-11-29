@@ -7,7 +7,7 @@ import { useI18n } from '../../hooks/useI18n';
 import type { Lang } from '../../i18n/types';
 
 // โหลดผ่าน React.lazy จากหน้า Edit เท่านั้น: designer (src/reportDesigner รวม exceljs, html2canvas) ใหญ่
-// ไม่ควรเข้า bundle ของหน้าอื่น WASM และฟอนต์เสิร์ฟจาก public/report-designer/
+// ไม่ควรเข้า bundle ของหน้าอื่น ฟอนต์ Sarabun เสิร์ฟจาก public/report-designer/fonts/
 // Loaded lazily from ReportTemplateEdit only; the designer is large.
 
 const ASSET_BASE_URL = '/report-designer/';

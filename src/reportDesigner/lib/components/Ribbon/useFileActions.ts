@@ -5,7 +5,7 @@
  * hidden onChange={handleFileChange} />` once in the Ribbon.
  */
 import { toast } from "sonner";
-import { devLog } from "../../../../utils/errorParser";
+import { devLog } from "../../../utils/devLog";
 import { useRef, type ChangeEvent } from "react";
 import { useDesignerStoreApi } from "../../store";
 import { useT, useLocale } from "../../i18n";
