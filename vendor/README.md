@@ -2,9 +2,9 @@
 
 ## `carmen-report-designer-0.1.0.tgz` (@carmen/report-designer)
 
-Report designer/viewer สำหรับ React จากรีโป `samutpra/carmen-report-designer`
+Report designer/viewer สำหรับ React จากรีโป `CarmenSoftware-organization/carmen-report-designer`
 แพ็กเกจนี้เป็น private ไม่ได้อยู่บน npm registry จึงเก็บ tarball จาก GitHub Release
-[`v0.1.0`](https://github.com/samutpra/carmen-report-designer/releases/tag/v0.1.0)
+[`v0.1.0`](https://github.com/CarmenSoftware-organization/carmen-report-designer/releases/tag/v0.1.0)
 ไว้ในรีโป แล้ว pin เป็น `file:./vendor/carmen-report-designer-0.1.0.tgz`
 bun และ npm จะบันทึก `sha512-` ไว้ใน `bun.lock` และ `package-lock.json` ให้
 
@@ -28,7 +28,7 @@ import '@carmen/report-designer/style.css'
 ### วิธีอัปเกรดเวอร์ชัน
 
 ```bash
-gh release download v<new> -R samutpra/carmen-report-designer -p '*.tgz' -D vendor
+gh release download v<new> -R CarmenSoftware-organization/carmen-report-designer -p '*.tgz' -D vendor
 shasum -a 256 vendor/carmen-report-designer-<new>.tgz   # เทียบกับ release notes แล้วจดลง README นี้
 rm vendor/carmen-report-designer-0.1.0.tgz
 bun add @carmen/report-designer@file:./vendor/carmen-report-designer-<new>.tgz
