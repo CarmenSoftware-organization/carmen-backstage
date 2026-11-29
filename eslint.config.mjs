@@ -55,4 +55,27 @@ export default [
       'jsx-a11y/label-has-associated-control': 'off',
     },
   },
+  // The report engine also runs in Node as micro-report's report-render.mjs: no DOM, no React,
+  // no designer UI. A browser-only call here breaks server rendering, not the build.
+  {
+    files: ['src/reportDesigner/engine/**/*.ts', 'src/reportDesigner/cli/**/*.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...['document', 'window', 'localStorage', 'sessionStorage', 'navigator', 'HTMLElement', 'Image', 'HTMLCanvasElement', 'OffscreenCanvas'].map((name) => ({
+          name,
+          message: 'The report engine runs in Node too (report-render): no DOM.',
+        })),
+      ],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['react', 'react-dom', 'react/*', 'html2canvas', 'jsbarcode'], message: 'The report engine runs in Node too: no React / DOM libraries.' },
+            { group: ['**/lib/**', '**/lib', '**/components/**', '**/hooks/**', '**/pages/**', '@/*'], message: 'Engine code must not import designer UI or app code.' },
+          ],
+        },
+      ],
+    },
+  },
 ];
