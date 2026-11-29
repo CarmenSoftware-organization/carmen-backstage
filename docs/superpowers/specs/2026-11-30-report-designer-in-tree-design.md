@@ -136,12 +136,12 @@ src/reportDesigner/
 - argument เหมือน Rust CLI ทุกตัว: `report-render.mjs <report.json> <data.json> -o <out.pdf> [--now RFC3339] [--tz IANA] [--locale th|en] [--fonts <dir>] [--allow-image-host <host>]`
   exit code ≠ 0 และข้อความ error ทาง stderr เมื่อพัง (Go ตัด stderr ที่ `maxStderr` อยู่แล้ว)
 - `--now` และ `--tz` ต้องมีผลจริง (วันที่ในรายงานใช้ค่านี้ ไม่ใช้นาฬิกาเครื่อง) เพื่อให้ผลซ้ำได้
-- ส่งให้ micro-report: commit `report-render.mjs` + ฟอนต์ไว้ใน micro-report (`bin/report-render/`) พร้อม sha256 ใน
-  `report-render.version` เดิม — เลิกขั้นดาวน์โหลด tarball ด้วย token เมื่อแก้ engine ให้ build ใหม่แล้ว copy (สคริปต์ `bun run build:report-render -- --out ../micro-report/bin/report-render`)
+- ส่งให้ micro-report: commit `report-render.mjs` + ฟอนต์ไว้ใน micro-report (`report-render/` (ที่ root ของ repo เพราะ `bin/` ถูก gitignore)) พร้อม sha256 ใน
+  `report-render.version` เดิม — เลิกขั้นดาวน์โหลด tarball ด้วย token เมื่อแก้ engine ให้ build ใหม่แล้ว copy (สคริปต์ `bun run build:report-render -- --out ../micro-report/report-render`)
 
 ### 5.4 ฝั่ง micro-report
 
-- `Dockerfile`: ถอด stage `report-render` (Rust tarball) ใส่ Node runtime (copy binary `node` จาก `node:22-bookworm-slim` หรือ apt) + copy `bin/report-render/`
+- `Dockerfile`: ถอด stage `report-render` (Rust tarball) ใส่ Node runtime (copy binary `node` จาก `node:22-bookworm-slim` หรือ apt) + copy `report-render/` (ที่ root ของ repo เพราะ `bin/` ถูก gitignore)
 - `REPORT_RENDER_BIN` ชี้ไปที่ wrapper shell `report-render` ที่ `exec node /app/report-render/report-render.mjs "$@"`
   → `designer_renderer.go` **ไม่ต้องแก้** (args เดิม)
 - rollback: image เก่ายังมี Rust binary — ย้อน deploy ได้ทันที ไม่ต้องแก้โค้ด

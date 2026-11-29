@@ -5,7 +5,7 @@
  *
  * Writes <dir>/report-render.mjs (default dir: build-report-render/) plus <dir>/fonts/sarabun/
  * (the CLI looks there by default) and <dir>/report-render.sha256. micro-report vendors that dir
- * as bin/report-render/ (see docs/superpowers/specs/2026-11-30-report-designer-in-tree-design.md 5.3).
+ * as report-render/ at its repo root (see docs/superpowers/specs/2026-11-30-report-designer-in-tree-design.md 5.3).
  */
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
