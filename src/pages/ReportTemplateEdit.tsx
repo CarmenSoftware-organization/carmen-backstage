@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { PageHeader } from '../components/PageHeader';
@@ -24,7 +24,7 @@ import { XmlEditor } from '../components/XmlEditor';
 import { DialogPreview } from '../components/DialogPreview';
 import { EmptyState } from '../components/EmptyState';
 import { FetchErrorState } from '../components/FetchErrorState';
-import { Save, Pencil, X, Loader2, SearchX, Download, AlertTriangle } from 'lucide-react';
+import { Save, Pencil, X, Loader2, SearchX, Download, AlertTriangle, LayoutTemplate } from 'lucide-react';
 import { toast } from 'sonner';
 import Can from '../components/Can';
 import { validateField } from '../utils/validation';
@@ -35,6 +35,7 @@ import { RevisionBumpToggle } from './reportTemplates/RevisionBumpToggle';
 import { normalizeAudit } from '../utils/audit';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
 import { countLines, type XmlValidation } from '../utils/xml';
+import { contentKind } from '../utils/designerReport';
 import { lintExportXml } from '../utils/exportXml';
 import { ReadOnlyField } from '../components/ReadOnlyField';
 import { HIT_SLOP_44 } from '../lib/hitSlop';
@@ -76,6 +77,9 @@ const SOURCE_TYPE_OPTION_KEYS: Record<'view' | 'function' | 'procedure', TKey> =
 
 // ตัวแก้ XML ปักอยู่ใต้แถบบน — สูงพอดีจอหลังหักแถบบน แท็บ ปุ่มเครื่องมือ แถบสถานะ และแถบบันทึกด้านล่าง
 const EDITOR_MAX_HEIGHT = 'calc(100vh - 21rem)';
+
+// แพ็กเกจ designer ใหญ่ โหลดเมื่อเปิดใช้เท่านั้น
+const ReportDesignerOverlay = lazy(() => import('./reportTemplates/ReportDesignerOverlay'));
 
 interface SourceParamRow {
   filter: string;
@@ -170,7 +174,9 @@ const ReportTemplateEdit: React.FC = () => {
   const [revisionBump, setRevisionBump] = useState<'minor' | 'major'>('minor');
   const [rawResponse, setRawResponse] = useState<unknown>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [activeTab, setActiveTab] = useState<'dialog' | 'content' | 'export' | 'preview'>('dialog');
+  const [activeTab, setActiveTab] = useState<'dialog' | 'content' | 'export' | 'preview' | 'designer'>('dialog');
+  // designer เปิดเต็มจอทับหน้า ระหว่างนั้นปิด Ctrl+S / Esc ของหน้า ไม่งั้น Esc ใน designer จะยกเลิกการแก้ทั้งหน้า
+  const [designerOpen, setDesignerOpen] = useState(false);
   // เลือกแท็บเริ่มต้นครั้งเดียวตอนโหลดแรก — refetch หลังบันทึก/กู้คืนเวอร์ชันต้องไม่ดึงผู้ใช้ออกจากแท็บที่เปิดอยู่
   const initialTabPickedRef = useRef(false);
   // dnd-kit ใช้ Esc ยกเลิกการลากด้วยคีย์บอร์ด และ useGlobalShortcuts ก็ฟัง Esc บน window เหมือนกัน
@@ -242,10 +248,11 @@ const ReportTemplateEdit: React.FC = () => {
 
   useGlobalShortcuts({
     onSave: () => {
+      if (designerOpen) return;
       if (editing && !saving) formRef.current?.requestSubmit();
     },
     onCancel: () => {
-      if (dialogDragActiveRef.current) return;
+      if (designerOpen || dialogDragActiveRef.current) return;
       if (editing && !isNew) handleCancelEdit();
     },
   });
@@ -516,12 +523,15 @@ const ReportTemplateEdit: React.FC = () => {
   const dialogLines = countLines(formData.dialog);
   const contentLines = countLines(formData.content);
   const exportLines = countLines(formData.export_xml);
+  const kind = contentKind(formData.content);
 
   const XML_TABS: TabStripItem<typeof activeTab>[] = [
     { id: 'dialog', label: t('pages.reportTemplates.dialogXmlTab'), count: dialogLines, hasError: !dialogValidation.valid },
-    { id: 'content', label: t('pages.reportTemplates.contentXmlTab'), count: contentLines, hasError: !contentValidation.valid },
+    // JSON ของ designer ไม่ใช่ XML: ไม่นับเป็น error ของแท็บนี้
+    { id: 'content', label: t('pages.reportTemplates.contentXmlTab'), count: contentLines, hasError: kind === 'xml' && !contentValidation.valid },
     { id: 'export', label: t('pages.reportTemplates.exportXmlTab'), count: exportLines, hasError: !exportValidation.valid },
     { id: 'preview', label: t('pages.reportTemplates.previewTab') },
+    { id: 'designer', label: t('pages.reportTemplates.designer.tab') },
   ];
 
   return (
@@ -1346,6 +1356,11 @@ const ReportTemplateEdit: React.FC = () => {
                         />
                       </div>
                       <div hidden={activeTab !== 'content'}>
+                        {kind === 'designer' && (
+                          <p className="mb-3 rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
+                            {t('pages.reportTemplates.designer.contentIsJson')}
+                          </p>
+                        )}
                         <XmlEditor
                           value={formData.content}
                           onChange={handleXmlChange('content')}
@@ -1388,6 +1403,30 @@ const ReportTemplateEdit: React.FC = () => {
                           onDragActiveChange={handleDialogDragActive}
                         />
                       </div>
+                      <div hidden={activeTab !== 'designer'}>
+                        <div className="flex flex-col items-start gap-3 rounded-md border p-4">
+                          <LayoutTemplate className="h-5 w-5 text-muted-foreground" aria-hidden />
+                          <p className="text-sm">
+                            {kind === 'designer'
+                              ? t('pages.reportTemplates.designer.statusDesigner')
+                              : kind === 'empty'
+                                ? t('pages.reportTemplates.designer.statusEmpty')
+                                : t('pages.reportTemplates.designer.statusXml')}
+                          </p>
+                          {kind !== 'xml' && (
+                            editing ? (
+                              <Button type="button" onClick={() => setDesignerOpen(true)}>
+                                {kind === 'designer'
+                                  ? t('pages.reportTemplates.designer.open')
+                                  : t('pages.reportTemplates.designer.create')}
+                              </Button>
+                            ) : (
+                              <p className="text-xs text-muted-foreground">{t('pages.reportTemplates.designer.editFirst')}</p>
+                            )
+                          )}
+                          <p className="text-xs text-muted-foreground">{t('pages.reportTemplates.designer.dataNote')}</p>
+                        </div>
+                      </div>
                     </>
                   )}
                 </CardContent>
@@ -1396,6 +1435,21 @@ const ReportTemplateEdit: React.FC = () => {
           </div>
         </form>
       </div>
+
+      {designerOpen && editing && (
+        <Suspense fallback={null}>
+          <ReportDesignerOverlay
+            initialContent={kind === 'designer' ? formData.content : ''}
+            lang={lang}
+            title={
+              pickLocalized({ en: formData.name, th: formData.name_th }, '', lang) ||
+              t('pages.reportTemplates.designer.tab')
+            }
+            onChange={handleXmlChange('content')}
+            onClose={() => setDesignerOpen(false)}
+          />
+        </Suspense>
+      )}
 
       {/* Sticky action bar */}
       {editing && (
