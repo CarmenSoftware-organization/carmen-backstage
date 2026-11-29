@@ -1,15 +1,14 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { ReportDesigner, type HostDataSource, type Report } from '@carmen/report-designer';
-import '@carmen/report-designer/style.css';
+import { ReportDesigner, type HostDataSource, type Report } from '../../reportDesigner';
 import { X } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { useI18n } from '../../hooks/useI18n';
 import type { Lang } from '../../i18n/types';
 
-// โหลดผ่าน React.lazy จากหน้า Edit เท่านั้น: แพ็กเกจ designer (รวม xlsx, html2canvas) ใหญ่
-// ไม่ควรเข้า bundle ของหน้าอื่น WASM และฟอนต์เสิร์ฟจาก public/report-designer/ (ดู vendor/README.md)
-// Loaded lazily from ReportTemplateEdit only; the designer package is large.
+// โหลดผ่าน React.lazy จากหน้า Edit เท่านั้น: designer (src/reportDesigner รวม exceljs, html2canvas) ใหญ่
+// ไม่ควรเข้า bundle ของหน้าอื่น WASM และฟอนต์เสิร์ฟจาก public/report-designer/
+// Loaded lazily from ReportTemplateEdit only; the designer is large.
 
 const ASSET_BASE_URL = '/report-designer/';
 // onChange ยิงทุกเฟรมตอนลาก จึงหน่วงก่อนเขียนลง formData

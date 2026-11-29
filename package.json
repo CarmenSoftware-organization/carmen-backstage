@@ -6,7 +6,6 @@
     "node": "24.x"
   },
   "dependencies": {
-    "@carmen/report-designer": "file:./vendor/carmen-report-designer-0.1.0.tgz",
     "@codemirror/autocomplete": "^6.20.3",
     "@codemirror/commands": "^6.11.0",
     "@codemirror/lang-sql": "^6.10.0",
