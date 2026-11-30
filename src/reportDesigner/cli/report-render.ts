@@ -1,11 +1,11 @@
 /**
- * report-render: render a report JSON + data JSON to a PDF with the report engine (Node).
+ * report-render: render a report (CarmenReport XML or legacy JSON) + data JSON to a PDF with the report engine (Node).
  *
  * Drop-in replacement for the Rust binary of the same name that micro-report runs
  * (service/render/designer_renderer.go): same arguments, same exit status (0 = PDF written,
  * 1 = error on stderr). Bundled into one file by `bun run build:report-render`.
  *
- *   report-render <report.json> <data.json> -o <out.pdf> [--params p.json] [--fonts DIR]
+ *   report-render <report.xml|report.json> <data.json> -o <out.pdf> [--params p.json] [--fonts DIR]
  *     [--now RFC3339] [--tz IANA] [--locale en|th] [--allow-image-host HOST]...
  *     [--max-remote-images N] [--fetch-budget-secs N] [--max-image-bytes N] [--max-total-image-bytes N]
  */
@@ -14,6 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Report } from "../types";
 import { setCurrentLocale, type Locale } from "../i18n/locale";
+import { parseReportContent, ReportXmlError } from "../engine/xml";
 import { paginateReport, type RowsBySource } from "../engine/paginate";
 import { withRenderClock } from "../engine/clock";
 import { imageSources, renderPdf, type FontSet } from "../engine/pdf";
@@ -36,7 +37,7 @@ interface Args {
 }
 
 const USAGE =
-  "usage: report-render <report.json> <data.json> -o <out.pdf> [--params FILE] [--fonts DIR] [--now RFC3339] [--tz IANA] [--locale en|th] [--allow-image-host HOST]... [--max-remote-images N] [--fetch-budget-secs N] [--max-image-bytes N] [--max-total-image-bytes N]";
+  "usage: report-render <report.xml|report.json> <data.json> -o <out.pdf> [--params FILE] [--fonts DIR] [--now RFC3339] [--tz IANA] [--locale en|th] [--allow-image-host HOST]... [--max-remote-images N] [--fetch-budget-secs N] [--max-image-bytes N] [--max-total-image-bytes N]";
 
 function parseArgs(argv: string[]): Args {
   const positional: string[] = [];
@@ -109,7 +110,7 @@ function parseArgs(argv: string[]): Args {
         positional.push(arg);
     }
   }
-  if (positional.length !== 2) throw new Error(`expected <report.json> <data.json>\n${USAGE}`);
+  if (positional.length !== 2) throw new Error(`expected <report.xml|report.json> <data.json>\n${USAGE}`);
   if (!a.output) throw new Error(`missing -o <out.pdf>\n${USAGE}`);
   return { ...a, report: positional[0], data: positional[1] } as Args;
 }
@@ -125,6 +126,22 @@ function readJson(path: string, what: string): unknown {
     return JSON.parse(text);
   } catch (e) {
     throw new Error(`${what} file ${path} is not valid JSON: ${(e as Error).message}`);
+  }
+}
+
+function readReport(path: string): Report {
+  let text: string;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch (e) {
+    throw new Error(`cannot read report file ${path}: ${(e as Error).message}`);
+  }
+  try {
+    return parseReportContent(text);
+  } catch (e) {
+    // ReportXmlError's message already ends with "(line L, column C)".
+    if (e instanceof ReportXmlError) throw new Error(`report file ${path} is not a valid designer report: ${e.message}`);
+    throw e;
   }
 }
 
@@ -174,7 +191,7 @@ function systemTimeZone(): string {
 async function run(argv: string[]): Promise<void> {
   const args = parseArgs(argv);
 
-  const report = readJson(args.report, "report") as Report;
+  const report = readReport(args.report);
   if (!report || typeof report !== "object" || !Array.isArray((report as Report).dataSources)) {
     throw new Error(`report file ${args.report} is not a valid report: missing dataSources`);
   }
