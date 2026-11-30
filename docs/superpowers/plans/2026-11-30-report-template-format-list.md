@@ -31,7 +31,7 @@
 
 **Files:**
 - Modify: `src/pages/ReportTemplateManagement.tsx` (state ~107-123, `buildAdvance` ~126-150, handlers ~208-261, `handleExport` ~290-315, columns ~347, filter Sheet ~583-600, chips ~661-675)
-- Modify (only if `ReportTemplate.template_format` is missing): `src/types/index.ts` — add `template_format?: 'fastreport' | 'carmen_report_designer'`
+- Type: `template_format?` already exists on `ReportTemplate` in `src/services/reportTemplateService.ts:36` — no type change
 
 **Interfaces:**
 - Consumes: `templateFormat(t: { template_format?: string; content: string }): TemplateFormat`, `TEMPLATE_FORMAT_LABEL_KEYS: Record<TemplateFormat, TKey>`.
