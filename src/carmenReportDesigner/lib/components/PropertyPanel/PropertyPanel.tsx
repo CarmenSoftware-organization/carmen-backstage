@@ -295,7 +295,7 @@ export function PropertyPanel() {
                       <select className="prop-select" value={selectedBand.dataSourceId || ""}
                         onChange={(e) => patchBand({ dataSourceId: e.target.value || undefined })}>
                         <option value="">{t.props.unbound}</option>
-                        {report.dataSources.map((ds) => (
+                        {report.dataSources.filter((d) => d.type !== "dataset").map((ds) => (
                           <option key={ds.id} value={ds.id}>
                             {ds.name} ({t.props.rowsCount(ds.data?.length || 0)})
                           </option>

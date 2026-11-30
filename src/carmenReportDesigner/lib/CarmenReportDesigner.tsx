@@ -66,7 +66,7 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
     const main = mainSourceName?.trim();
     if (main) {
       const s = store.getState();
-      const list = s.report.dataSources;
+      const list = s.report.dataSources.filter((d) => d.type !== "dataset");
       if (!list.some((d) => d.role === "main")) {
         const eq = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
         const hit = list.find((d) => eq(d.name, main)) ?? list.find((d) => eq(d.id, main)) ?? list[0];

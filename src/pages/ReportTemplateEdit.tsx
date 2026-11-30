@@ -441,19 +441,26 @@ const ReportTemplateEdit: React.FC = () => {
     }
     setDesignerSources(null);
     setDesignerSourcesError('');
-    setDatasetOptions(await loadDatasetOptions());
-    if (probeBuCode && formData.report_group && formData.template_type) {
+    setDatasetOptions([]);
+    const wantsSources = !!(probeBuCode && formData.report_group && formData.template_type);
+    const wantsDatasets = formData.template_type === 'list';
+    if (wantsSources || wantsDatasets) {
       setLoadingDesignerSources(true);
       try {
-        setDesignerSources(
-          await reportTemplateService.designerSources(probeBuCode, {
-            template_id: id,
-            report_group: formData.report_group,
-            template_type: formData.template_type,
-          }),
-        );
-      } catch (err) {
-        setDesignerSourcesError(getErrorDetail(err));
+        const [, options] = await Promise.all([
+          wantsSources
+            ? reportTemplateService
+                .designerSources(probeBuCode, {
+                  template_id: id,
+                  report_group: formData.report_group,
+                  template_type: formData.template_type,
+                })
+                .then(setDesignerSources)
+                .catch((err) => setDesignerSourcesError(getErrorDetail(err)))
+            : Promise.resolve(),
+          wantsDatasets ? loadDatasetOptions() : Promise.resolve([]),
+        ]);
+        setDatasetOptions(options);
       } finally {
         setLoadingDesignerSources(false);
       }
