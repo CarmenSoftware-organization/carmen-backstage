@@ -833,6 +833,7 @@ export const en = {
       // attribute at all.
       genericValue: 'value',
       previewUnavailable: 'Preview unavailable',
+      staleNotice: 'XML is invalid — showing the last valid preview. Fix the XML to edit the layout again.',
       // Plurals stay in the English value only — Thai does not inflect for number, same
       // pattern as pages.news.articleTotal/articlesTotal and
       // pages.broadcasts.sendToUserSingular/Plural.

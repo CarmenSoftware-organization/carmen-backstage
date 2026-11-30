@@ -609,6 +609,7 @@ export const th: Translations = {
       // คำสำรองแทน {{source}} เมื่อ XML ไม่มี attribute DataSource เลย
       genericValue: 'ค่า',
       previewUnavailable: 'ไม่สามารถแสดงตัวอย่างได้',
+      staleNotice: 'XML ไม่ถูกต้อง — กำลังแสดงตัวอย่างล่าสุดที่ถูกต้อง แก้ XML ให้ถูกก่อนจึงจะจัดวางได้อีก',
       // พหูพจน์คงค่าเดียวกันทั้งสองคีย์ — ภาษาไทยไม่ผันตามจำนวน เหมือน
       // pages.news.articleTotal/articlesTotal
       fieldCountSingular: 'ฟิลด์ {{count}} รายการ',
