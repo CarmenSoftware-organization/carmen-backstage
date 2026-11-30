@@ -19,6 +19,7 @@ import type {
   PageSettings,
 } from "../types";
 import { evaluateExpression } from "../utils/elementFactory";
+import { currentRenderParams } from "./params";
 import { getDataSourceData } from "../utils/dataRegistry";
 import { listPages, reportForPage } from "../utils/reportPages";
 
@@ -91,12 +92,12 @@ type Row = Record<string, any>;
 
 // ─── Data resolution ─────────────────────────────────────────────
 
-const DATA_BAND_TYPES = new Set(["data", "groupHeader", "groupFooter"]);
+const DATA_BAND_TYPES = new Set(["data", "detail", "groupHeader", "groupFooter"]);
 
 function dataSourceFor(band: Band, report: Report) {
   return band.dataSourceId
     ? report.dataSources.find((d) => d.id === band.dataSourceId)
-    : report.dataSources[0];
+    : report.dataSources.find((d) => d.type !== "dataset");
 }
 
 /** Rows of the band's data source, from inline data only (sync). */
@@ -264,6 +265,22 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
   const dataBand = report.bands.find((b) => b.type === "data");
   const groupHeaders = report.bands.filter((b) => b.type === "groupHeader");
   const groupFooters = report.bands.filter((b) => b.type === "groupFooter");
+  const detailBands = report.bands.filter((b) => b.type === "detail");
+  // Child rows grouped by childField, built once per detail band.
+  const detailIndex = new Map<string, Map<string, Row[]>>();
+  for (const db of detailBands) {
+    if (!db.dataSourceId || !db.masterField || !db.childField) continue;
+    const idx = new Map<string, Row[]>();
+    for (const child of resolveBandData(db, report)) {
+      const raw = child?.[db.childField];
+      if (raw === null || raw === undefined) continue;
+      const key = String(raw);
+      const list = idx.get(key);
+      if (list) list.push(child);
+      else idx.set(key, [child]);
+    }
+    detailIndex.set(db.id, idx);
+  }
 
   const dataRows = dataBand
     ? sortAndFilterData(resolveBandData(dataBand, report), dataBand.sortExpressions, dataBand.filterExpression)
@@ -274,6 +291,7 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
     totalPages,
     allData: dataRows,
     reportName: report.name,
+    ...withParams(),
     ...extra,
   });
 
@@ -349,6 +367,24 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
             dataIndex: index,
             renderContext: makeContext(1),
           });
+          for (const db of detailBands) {
+            if (!db.visible) continue;
+            const mv = row?.[db.masterField!];
+            if (mv === null || mv === undefined) continue;
+            const kids = detailIndex.get(db.id)?.get(String(mv));
+            if (!kids) continue;
+            const dbEls = elementsOf(report, db);
+            for (let ci = 0; ci < kids.length; ci++) {
+              const child = kids[ci];
+              if (!shouldPrintBand(db, child)) continue;
+              out.push({
+                ...base(db, "detail", dbEls),
+                height: Math.max(db.height, naturalHeight(db)),
+                dataRow: { ...child, __rowIndex: ci },
+                renderContext: makeContext(1),
+              });
+            }
+          }
         });
       }
 
@@ -415,7 +451,7 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
     totalPages: number,
   ): RenderedBand | null => {
     if (!tpl || !active) return null;
-    const ctx: RenderContext = { pageNumber: pn, totalPages, allData: [], reportName: report.name };
+    const ctx: RenderContext = { pageNumber: pn, totalPages, allData: [], reportName: report.name, ...withParams() };
     const layout = layoutBandElements(elementsOf(report, tpl), undefined, ctx);
     return {
       bandId: tpl.id,
@@ -710,6 +746,7 @@ export async function renderReportAsync(
 }
 
 /** Renders large data sets chunk by chunk, yielding pages as they are produced. */
+// Detail bands are not rendered progressively.
 export async function* renderReportProgressive(
   report: Report,
   chunkSize: number = 100,
@@ -917,7 +954,7 @@ export function layoutBandElements(
       const embedded: ReportElement[] = [];
 
       for (const band of expandBands(template, subData, 1)) {
-        band.renderContext.parameters = params;
+        band.renderContext.parameters = { ...currentRenderParams(), ...params };
         const layout = layoutBandElements(band.elements, band.dataRow, band.renderContext);
         for (const child of layout.elements) {
           const copy = JSON.parse(JSON.stringify(child)) as ReportElement;
@@ -977,6 +1014,12 @@ const subText = (id: string, name: string, x: number, content: string, font: Rec
     horizontalAlign: "left",
     verticalAlign: "middle",
   }) as any;
+
+/** `{ parameters }` when render params are set, else `{}` so contexts stay unchanged without them. */
+function withParams(): { parameters?: Record<string, string> } {
+  const p = currentRenderParams();
+  return Object.keys(p).length > 0 ? { parameters: { ...p } } : {};
+}
 
 /** Built-in placeholder subreport: a title line plus one "Param: [SubParam]" row. */
 export function getSubreportTemplate(): Report {

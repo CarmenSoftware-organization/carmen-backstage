@@ -259,7 +259,7 @@ export function serializeReportXml(report: Report): string {
     if (Array.isArray(d.fields)) {
       for (let j = 0; j < d.fields.length; j++) x.kids.push({ tag: "Field", attrs: attrsOf(d.fields[j] as Obj, FIELD_ATTRS).attrs, kids: [] });
     }
-    if (d.data !== undefined) x.kids.push(json("Data", d.data));
+    if (d.data !== undefined && d.type !== "dataset") x.kids.push(json("Data", d.data));
     if (d.headers !== undefined) x.kids.push(json("Headers", d.headers));
     sources.push(x);
   }

@@ -7,6 +7,7 @@ import { configureAssets } from "../core/reportCore";
 import { syncPages } from "../utils/reportPages";
 import type { Locale } from "../i18n/locale";
 import type { Report } from "../types";
+import type { ReportParams } from "../engine/params";
 import { Designer } from "./components/Designer/Designer";
 import { HostProvider, stripHost, type HostConfig, type HostDataSource } from "./host";
 import { LocaleProvider } from "./i18n";
@@ -30,10 +31,18 @@ export interface CarmenReportDesignerProps {
   className?: string;
   /** Dev playground only: keep reports in localStorage and use `/api/*`. Hosts leave this off (embedded). */
   standalone?: boolean;
+  /** List templates: the template's `source_name`. On open the designer marks the matching source `role="main"` (name, then id, then first source), or adds one when there is none. */
+  mainSourceName?: string;
+  /** Other list templates the user can add as dataset sources (embedded hosts only). */
+  datasetOptions?: { id: string; name: string }[];
+  /** Dialog control names (no prefix) offered in the Data panel as `[Param.<name>]` tags. */
+  parameterNames?: string[];
+  /** Preview-only parameter values by full key (`Param.DateFrom`, `BU.HotelName`). */
+  previewParameters?: ReportParams;
 }
 
 export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
-  const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false } = props;
+  const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false, mainSourceName, datasetOptions, parameterNames, previewParameters } = props;
   useState(() => configureAssets(assetBaseUrl));
   const [store] = useState(() => createDesignerStore(props.report));
   const [ownLocale, setOwnLocale] = useState<Locale>("th");
@@ -42,13 +51,49 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
   // onChange: only when `report` identity changes; always calls the latest callback.
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  // Once per open: subscribe first (watching from the report as loaded), then mark the main source,
+  // so the marked report reaches the host through one onChange. StrictMode's second run finds the
+  // mark already set and does nothing, so there is no loop.
+  const sourcesForMain = useRef(dataSources);
+  const initialReport = useRef(store.getState().report);
   useEffect(() => {
-    let prev = store.getState().report;
-    return store.subscribe((s) => {
+    let prev = initialReport.current;
+    const unsub = store.subscribe((s) => {
       if (s.report === prev) return;
       prev = s.report;
       onChangeRef.current?.(stripHost(syncPages(s.report)));
     });
+    const main = mainSourceName?.trim();
+    if (main) {
+      const s = store.getState();
+      const list = s.report.dataSources.filter((d) => d.type !== "dataset");
+      if (!list.some((d) => d.role === "main")) {
+        const eq = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+        const hit = list.find((d) => eq(d.name, main)) ?? list.find((d) => eq(d.id, main)) ?? list[0];
+        // The data band loops the main source when it is not bound to anything yet (same pass, once).
+        const bindDataBand = (id: string) => {
+          const db = s.report.bands.find((b) => b.type === "data");
+          if (db && !db.dataSourceId) s.updateBand(db.id, { dataSourceId: id });
+        };
+        if (hit) {
+          s.updateDataSource(hit.id, { role: "main" });
+          bindDataBand(hit.id);
+        } else {
+          const fields = sourcesForMain.current?.find((d) => d.key === main)?.fields ?? [];
+          s.addDataSource({ id: main, name: main, type: "json", role: "main", fields: fields.map((f) => ({ ...f })) });
+          bindDataBand(main);
+        }
+      }
+    }
+    // A dataset source saved without fields takes them from the host source keyed by its id (once per
+    // open; a source that already has fields is left alone, so StrictMode's second run does nothing).
+    for (const ds of store.getState().report.dataSources) {
+      if (ds.type !== "dataset" || ds.fields.length > 0) continue;
+      const fields = sourcesForMain.current?.find((d) => d.key === ds.id)?.fields;
+      if (fields?.length) store.getState().updateDataSource(ds.id, { fields: fields.map((f) => ({ ...f })) });
+    }
+    return unsub;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store]);
 
   const sourcesRef = useRef(dataSources);
@@ -59,13 +104,17 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
       dataSources,
       onSave,
       onCancel,
+      mainSourceName,
+      datasetOptions,
+      parameterNames,
+      previewParameters,
       resolveHostData: async (key) => {
         const list = sourcesRef.current;
         const sample = (list?.find((d) => d.key === key) ?? list?.find((d) => d.previewFor === key))?.sample;
         return (typeof sample === "function" ? await sample() : sample) ?? [];
       },
     }),
-    [onSave, onCancel, dataSources],
+    [onSave, onCancel, dataSources, mainSourceName, datasetOptions, parameterNames, previewParameters],
   );
 
   const locale = localeProp ?? ownLocale;

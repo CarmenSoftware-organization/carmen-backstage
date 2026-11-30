@@ -21,12 +21,13 @@ import { PropSwitch } from "./PropSwitch";
 import { ExprProvider } from "./ExprProvider";
 import { ElementProperties } from "./ElementProperties";
 import { ForceOpenContext } from "./exprContext";
+import { DetailBandBinding } from "./DetailBandBinding";
 import "../PropertyPanel/PropertyPanel.css";
 
 /** Band kinds offered in the "add band" dropdown, in display order. */
 const BAND_TYPES: BandType[] = [
   "title", "pageHeader", "reportHeader", "groupHeader",
-  "data", "groupFooter", "reportFooter", "pageFooter",
+  "data", "detail", "groupFooter", "reportFooter", "pageFooter",
 ];
 
 export function PropertyPanel() {
@@ -211,7 +212,7 @@ export function PropertyPanel() {
               <PropSection title={t.props.bandManagement}>
                 <div className="band-list">
                   {report.bands.map((b) => (
-                    <div key={b.id} className="band-item">
+                    <div key={b.id} className="band-item" style={b.type === "detail" ? { flexWrap: "wrap", rowGap: 6 } : undefined}>
                       <div className="band-item-info">
                         <span className="band-item-type">{bandName(b.type)}</span>
                         <span className="band-item-height">{formatLength(b.height, rulerUnit)}{rulerUnit}</span>
@@ -227,6 +228,7 @@ export function PropertyPanel() {
                           <button className="band-remove-btn" onClick={() => storeApi.getState().removeBand(b.id)}>×</button>
                         )}
                       </div>
+                      {b.type === "detail" && <DetailBandBinding band={b} />}
                     </div>
                   ))}
                 </div>
@@ -267,7 +269,7 @@ export function PropertyPanel() {
                       <select className="prop-select" value={selectedBand.dataSourceId || ""}
                         onChange={(e) => patchBand({ dataSourceId: e.target.value || undefined })}>
                         <option value="">{t.props.unbound}</option>
-                        {report.dataSources.map((ds) => (
+                        {report.dataSources.filter((d) => d.type !== "dataset").map((ds) => (
                           <option key={ds.id} value={ds.id}>
                             {ds.name} ({t.props.rowsCount(ds.data?.length || 0)})
                           </option>

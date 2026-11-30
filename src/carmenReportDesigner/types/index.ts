@@ -26,6 +26,7 @@ export type BandType =
   | "groupHeader"
   | "groupFooter"
   | "data"
+  | "detail"
   | "title";
 
 // ---- Style primitives ---------------------------------------------------------
@@ -270,6 +271,9 @@ export interface Band {
   sortExpressions?: string[];
   filterExpression?: string;
   keepTogether?: boolean;
+  /** detail band only: master row field matched against the child row field. */
+  masterField?: string;
+  childField?: string;
   expressions?: Record<string, string>; // per-row bindings for "height", "backgroundColor", "visible"
 }
 
@@ -291,7 +295,11 @@ export interface DataSource {
   id: string;
   name: string;
   // A "host" source is `{ id: <host key>, name, type: "host", fields }` with no `data`.
-  type: "json" | "api" | "database" | "host";
+  type: "json" | "api" | "database" | "host" | "dataset";
+  /** `type: "dataset"` only: id of the report template whose rows the host supplies. */
+  datasetTemplateId?: string;
+  /** `"main"` marks the template's one main (data band) source; at most one per report. */
+  role?: "main";
   data?: any[]; // json
   url?: string; // api
   method?: "GET" | "POST";

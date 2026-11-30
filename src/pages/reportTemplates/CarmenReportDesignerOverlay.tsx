@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CarmenReportDesigner, type HostDataSource, type Report } from '../../carmenReportDesigner';
+import type { ReportParams } from '../../carmenReportDesigner/engine/params';
 import { parseReportContent, serializeReportXml } from '../../carmenReportDesigner/engine/xml';
 import { Check, X } from 'lucide-react';
 import { Button } from '../../components/ui/button';
@@ -25,6 +26,14 @@ interface ReportDesignerOverlayProps {
   onChange: (xml: string) => void;
   /** Sources offered in the designer's Data panel; omitted = paste JSON as before. Read on mount. */
   dataSources?: HostDataSource[];
+  /** List templates: the `source_name`; the designer marks/shows the main source under it. Read on mount. */
+  mainSourceName?: string;
+  /** Other list templates offered as dataset sources in the Data panel. */
+  datasetOptions?: { id: string; name: string }[];
+  /** Dialog control names (no `Param.` prefix) offered as tags in the Data panel. */
+  parameterNames?: string[];
+  /** Preview-only values by full key (`Param.DateFrom`, `BU.HotelName`). */
+  previewParameters?: ReportParams;
   /** Save & close: the edits are already in `content` (via onChange); just close. */
   onClose: () => void;
   /** Cancel: put `content` back to what it was when the designer opened, then close. */
@@ -33,7 +42,7 @@ interface ReportDesignerOverlayProps {
 
 const toXml = (r: Report) => serializeReportXml(r);
 
-const CarmenReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialContent, lang, title, onChange, dataSources, onClose, onCancel }) => {
+const CarmenReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialContent, lang, title, onChange, dataSources, mainSourceName, datasetOptions, parameterNames, previewParameters, onClose, onCancel }) => {
   const { t } = useI18n();
   // อ่านครั้งเดียว: CarmenReportDesigner ใช้ `report` แค่ตอน mount อยู่แล้ว
   const [initialReport] = React.useState<Report | undefined>(() =>
@@ -139,6 +148,10 @@ const CarmenReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ ini
           onSave={handleSave}
           onCancel={handleCancel}
           dataSources={sources}
+          mainSourceName={mainSourceName}
+          datasetOptions={datasetOptions}
+          parameterNames={parameterNames}
+          previewParameters={previewParameters}
           className="h-full"
         />
       </div>

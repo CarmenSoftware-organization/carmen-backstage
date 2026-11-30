@@ -10,6 +10,7 @@ import { useDesignerStore, useDesignerStoreApi } from "../../store";
 import { testConnection, discoverFields } from "../../../services/api";
 import { useT } from "../../i18n";
 import { useHost } from "../../host";
+import { BU_PARAM_KEYS, PARAM_PREFIX } from "../../../engine/params";
 import { Icon } from "../icons";
 import { PropSection } from "./PropSection";
 import { PropRow } from "./PropRow";
@@ -29,14 +30,16 @@ const rowStyle = { display: "flex", gap: 4 };
 const flex1 = { flex: 1 };
 const hostBtnStyle = { display: "block", width: "100%", textAlign: "left" as const, marginBottom: 4 };
 
-/** Dropping a tag on an element binds it as {field}. */
-const onTagDrag = (e: DragEvent, field: string) => e.dataTransfer?.setData("text/plain", `{${field}}`);
+/** Dropping a tag on an element binds it as `text` (e.g. `{field}` or `[BU.Logo]`). */
+const onTagDrag = (e: DragEvent, text: string) => e.dataTransfer?.setData("text/plain", text);
 
 export function DataSourcePanel() {
   const t = useT();
   const host = useHost();
   const storeApi = useDesignerStoreApi();
-  const dataSources = useDesignerStore((s) => s.report.dataSources);
+  const allSources = useDesignerStore((s) => s.report.dataSources);
+  const mainSource = allSources.find((d) => d.role === "main");
+  const dataSources = allSources.filter((d) => d.role !== "main");
 
   // Host-supplied sources replace the whole add form (and the /api/* calls behind it).
   const hostSources = host.dataSources;
@@ -143,64 +146,122 @@ export function DataSourcePanel() {
     s.addDataSource({ id: key, name: hostName, type: "host", fields: fields.map((f) => ({ ...f })) });
   };
 
+  const [datasetPick, setDatasetPick] = useState("");
+  const addDataset = () => {
+    const opt = host.datasetOptions?.find((o) => o.id === datasetPick);
+    if (!opt) return;
+    storeApi.getState().addDataSource({ id: newId(), name: opt.name, type: "dataset", datasetTemplateId: opt.id, fields: [] });
+    setDatasetPick("");
+  };
+  const datasetIds = new Set(allSources.filter((d) => d.type === "dataset").map((d) => d.id));
+
   const kindLabel = (k: SourceKind) => (k === "json" ? "JSON" : k === "api" ? "API" : t.props.database);
+
+  const renderSource = (ds: (typeof allSources)[number], isMain = false) => (
+      <div key={ds.id} className="data-source-item">
+        <div className="ds-header">
+          <span className="ds-name">{ds.name}</span>
+          <span className="ds-type-badge">{ds.type === "host" ? t.props.host : ds.type}</span>
+          {!isMain && <button className="ds-remove" onClick={() => storeApi.getState().removeDataSource(ds.id)}>×</button>}
+        </div>
+        <div className="ds-fields">
+          {ds.fields.map((f) => (
+            <span key={f.name} className="ds-field-tag" draggable="true" onDragStart={(e) => onTagDrag(e, `{${f.name}}`)}>
+              {f.name}
+            </span>
+          ))}
+        </div>
+        {ds.type === "api" && ds.url && <div style={mutedLine}>{ds.method || "GET"} {ds.url}</div>}
+        {ds.type === "database" && ds.connectionString && (
+          <div style={mutedLine}>DB: {ds.connectionString.substring(0, 30)}...</div>
+        )}
+        {ds.data && ds.data.length > 0 && (
+          <div className="ds-preview">
+            <div className="ds-preview-label">{t.props.previewRows(ds.data.length)}</div>
+            <div className="ds-preview-table">
+              <table>
+                <thead>
+                  <tr>{ds.fields.slice(0, 5).map((f) => <th key={f.name}>{f.name}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {ds.data.slice(0, 3).map((row, i) => (
+                    <tr key={i}>
+                      {ds.fields.slice(0, 5).map((f) => <td key={f.name}>{String(row[f.name] ?? "")}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
+  );
 
   return (
     <div className="prop-sections">
+      {host.embedded && (
+        <>
+          <PropSection title={t.props.parameters}>
+            {(host.parameterNames ?? []).length === 0 && <div style={mutedLine}>{t.props.noParameters}</div>}
+            <div className="ds-fields">
+              {(host.parameterNames ?? []).map((n) => (
+                <span key={n} className="ds-field-tag" draggable="true"
+                  onDragStart={(e) => onTagDrag(e, `[${PARAM_PREFIX}${n}]`)}>
+                  {n}
+                </span>
+              ))}
+            </div>
+          </PropSection>
+          <PropSection title={t.props.businessUnit}>
+            <div className="ds-fields">
+              {BU_PARAM_KEYS.map((k) => (
+                <span key={k} className="ds-field-tag" draggable="true" onDragStart={(e) => onTagDrag(e, `[${k}]`)}>
+                  {k.replace(/^BU\./, "")}
+                </span>
+              ))}
+            </div>
+          </PropSection>
+        </>
+      )}
+      {mainSource && (
+        <PropSection title={t.props.mainData(host.mainSourceName?.trim() || mainSource.name)}>
+          <div style={mutedLine}>{t.props.mainDataHint}</div>
+          {renderSource(mainSource, true)}
+        </PropSection>
+      )}
       <PropSection title={t.props.dataSource}>
-        {dataSources.length === 0 && (
+        {dataSources.length === 0 && !mainSource && (
           <div className="ds-empty">
             <Icon name="database" size={28} strokeWidth={1.5} />
             <div className="ds-empty-title">{t.props.noDataSources}</div>
             <div className="ds-empty-hint">{t.props.noDataSourcesHint}</div>
           </div>
         )}
-        {dataSources.map((ds) => (
-          <div key={ds.id} className="data-source-item">
-            <div className="ds-header">
-              <span className="ds-name">{ds.name}</span>
-              <span className="ds-type-badge">{ds.type === "host" ? t.props.host : ds.type}</span>
-              <button className="ds-remove" onClick={() => storeApi.getState().removeDataSource(ds.id)}>×</button>
-            </div>
-            <div className="ds-fields">
-              {ds.fields.map((f) => (
-                <span key={f.name} className="ds-field-tag" draggable="true" onDragStart={(e) => onTagDrag(e, f.name)}>
-                  {f.name}
-                </span>
-              ))}
-            </div>
-            {ds.type === "api" && ds.url && <div style={mutedLine}>{ds.method || "GET"} {ds.url}</div>}
-            {ds.type === "database" && ds.connectionString && (
-              <div style={mutedLine}>DB: {ds.connectionString.substring(0, 30)}...</div>
-            )}
-            {ds.data && ds.data.length > 0 && (
-              <div className="ds-preview">
-                <div className="ds-preview-label">{t.props.previewRows(ds.data.length)}</div>
-                <div className="ds-preview-table">
-                  <table>
-                    <thead>
-                      <tr>{ds.fields.slice(0, 5).map((f) => <th key={f.name}>{f.name}</th>)}</tr>
-                    </thead>
-                    <tbody>
-                      {ds.data.slice(0, 3).map((row, i) => (
-                        <tr key={i}>
-                          {ds.fields.slice(0, 5).map((f) => <td key={f.name}>{String(row[f.name] ?? "")}</td>)}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
+        {dataSources.map((ds) => renderSource(ds))}
       </PropSection>
+
+      {host.embedded && host.datasetOptions && (
+        <PropSection title={t.props.addDatasetSource}>
+          {host.datasetOptions.length === 0 ? (
+            <div style={mutedLine}>{t.props.noDatasetOptions}</div>
+          ) : (
+            <div style={rowStyle}>
+              <select className="prop-select" style={flex1} value={datasetPick} onChange={(e) => setDatasetPick(e.target.value)}>
+                <option value="">{t.props.datasetPick}</option>
+                {(host.datasetOptions ?? []).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+              </select>
+              <button className="prop-btn primary" disabled={!datasetPick} onClick={addDataset}>{t.props.add}</button>
+            </div>
+          )}
+          <div style={mutedLine}>{t.props.datasetHint}</div>
+        </PropSection>
+      )}
 
       {hostMode ? (
         <PropSection title={t.props.addDataSource}>
           {hostSources.length === 0 && <div style={mutedLine}>{t.props.noDataSources}</div>}
-          {hostSources.map((hs) => {
-            const added = dataSources.some((d) => d.id === hs.key);
+          {hostSources.filter((hs) => !datasetIds.has(hs.key)).filter((hs) => !(mainSource && host.mainSourceName && hs.key.toLowerCase() === host.mainSourceName.trim().toLowerCase())).map((hs) => {
+            const added = allSources.some((d) => d.id === hs.key);
             return (
               <button key={hs.key} className="prop-btn" style={hostBtnStyle} disabled={added}
                 onClick={() => addHostSource(hs.key, hs.name, hs.fields)}>
