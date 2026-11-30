@@ -96,7 +96,7 @@ async function loadRows(report: Report, opts: RenderOpts): Promise<RowsBySource>
         // Embedded rows win; a row-less source borrows the host's preview rows for it, if any.
         data[ds.id] = ds.data?.length ? ds.data : opts.hostData ? ((await opts.hostData(ds.id)) ?? []) : [];
       }
-      else if (ds.type === "host") data[ds.id] = (await opts.hostData?.(ds.id)) ?? [];
+      else if (ds.type === "host" || ds.type === "dataset") data[ds.id] = (await opts.hostData?.(ds.id)) ?? [];
       else data[ds.id] = await getDataSourceData(ds.id);
     }),
   );

@@ -92,7 +92,7 @@ type Row = Record<string, any>;
 
 // ─── Data resolution ─────────────────────────────────────────────
 
-const DATA_BAND_TYPES = new Set(["data", "groupHeader", "groupFooter"]);
+const DATA_BAND_TYPES = new Set(["data", "detail", "groupHeader", "groupFooter"]);
 
 function dataSourceFor(band: Band, report: Report) {
   return band.dataSourceId
@@ -265,6 +265,20 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
   const dataBand = report.bands.find((b) => b.type === "data");
   const groupHeaders = report.bands.filter((b) => b.type === "groupHeader");
   const groupFooters = report.bands.filter((b) => b.type === "groupFooter");
+  const detailBands = report.bands.filter((b) => b.type === "detail");
+  // Child rows grouped by childField, built once per detail band.
+  const detailIndex = new Map<string, Map<string, Row[]>>();
+  for (const db of detailBands) {
+    if (!db.dataSourceId || !db.masterField || !db.childField) continue;
+    const idx = new Map<string, Row[]>();
+    for (const child of resolveBandData(db, report)) {
+      const key = String(child?.[db.childField]);
+      const list = idx.get(key);
+      if (list) list.push(child);
+      else idx.set(key, [child]);
+    }
+    detailIndex.set(db.id, idx);
+  }
 
   const dataRows = dataBand
     ? sortAndFilterData(resolveBandData(dataBand, report), dataBand.sortExpressions, dataBand.filterExpression)
@@ -351,6 +365,21 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
             dataIndex: index,
             renderContext: makeContext(1),
           });
+          for (const db of detailBands) {
+            if (!db.visible) continue;
+            const kids = detailIndex.get(db.id)?.get(String(row?.[db.masterField!]));
+            if (!kids) continue;
+            const dbEls = elementsOf(report, db);
+            for (const child of kids) {
+              if (!shouldPrintBand(db, child)) continue;
+              out.push({
+                ...base(db, "detail", dbEls),
+                height: Math.max(db.height, naturalHeight(db)),
+                dataRow: { ...child },
+                renderContext: makeContext(1),
+              });
+            }
+          }
         });
       }
 

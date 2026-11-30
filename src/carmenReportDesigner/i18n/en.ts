@@ -36,6 +36,7 @@ export const en = {
     reportHeader: "Report Header",
     groupHeader: "Group Header",
     data: "Data",
+    detail: "Detail",
     groupFooter: "Group Footer",
     reportFooter: "Report Footer",
     pageFooter: "Page Footer",

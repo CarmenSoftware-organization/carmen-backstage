@@ -20,7 +20,7 @@ const FAMILY_BY_BAND: Record<BandType, "report" | "page" | "group" | "data"> = {
   title: "report", reportHeader: "report", reportFooter: "report",
   pageHeader: "page", pageFooter: "page",
   groupHeader: "group", groupFooter: "group",
-  data: "data",
+  data: "data", detail: "data",
 };
 
 export function LayerPanel() {

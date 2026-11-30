@@ -34,6 +34,7 @@ export const th: Dict = {
     reportHeader: "ส่วนหัวรายงาน",
     groupHeader: "ส่วนหัวกลุ่ม",
     data: "ข้อมูล",
+    detail: "รายละเอียดย่อย",
     groupFooter: "ส่วนท้ายกลุ่ม",
     reportFooter: "ส่วนท้ายรายงาน",
     pageFooter: "ท้ายกระดาษ",
