@@ -10,7 +10,8 @@ import { getErrorCode } from './errorParser';
  * spec: docs/superpowers/specs/2026-11-30-fastreport-bulk-convert-v2-design.md
  */
 
-export type BulkConvertOutcome = 'created' | 'skipped' | 'failed' | 'error';
+/** conflict = ชื่อ "<name> v2" ถูกเทมเพลตอื่นที่ไม่ใช่สำเนา designer ใช้อยู่ (หรือชนกันเองในรอบเดียวกัน) — ยังไม่ได้แปลง */
+export type BulkConvertOutcome = 'created' | 'skipped' | 'conflict' | 'failed' | 'error';
 
 export interface BulkConvertResult {
   sourceId: string;
@@ -52,6 +53,15 @@ export async function listFastReportTemplates(): Promise<BulkConvertSource[]> {
   return out;
 }
 
+/** เทมเพลตที่ใช้ชื่อนี้อยู่เป็น Carmen Report Designer หรือไม่ */
+async function isDesignerCopy(name: string): Promise<boolean> {
+  const advance = JSON.stringify({ where: { name, deleted_at: null } });
+  const res: any = await reportTemplateService.getAll({ page: 1, perpage: 1, advance });
+  const inner = res?.data?.data ?? res?.data ?? res;
+  const items: ReportTemplate[] = Array.isArray(inner) ? inner : (inner?.data ?? []);
+  return items.length > 0 && items[0].template_format === 'carmen_report_designer';
+}
+
 async function convertOne(item: BulkConvertSource, describeError: (err: unknown) => string): Promise<BulkConvertResult> {
   const v2Name = v2NameOf(item.name);
   const base = { sourceId: item.id, sourceName: item.name, v2Name, issues: [] as ConversionIssue[] };
@@ -64,7 +74,14 @@ async function convertOne(item: BulkConvertSource, describeError: (err: unknown)
     return { ...base, outcome: 'created', newId, issues: converted.issues };
   } catch (err: unknown) {
     if (err instanceof FrxConvertError) return { ...base, outcome: 'failed', detail: err.message };
-    if (getErrorCode(err) === 'REPORT_TEMPLATE_NAME_ALREADY_EXISTS') return { ...base, outcome: 'skipped' };
+    if (getErrorCode(err) === 'REPORT_TEMPLATE_NAME_ALREADY_EXISTS') {
+      // ชื่อห้ามซ้ำทั้งระบบ — ข้ามได้ก็ต่อเมื่อเจ้าของชื่อคือสำเนา designer (v2 จากรอบก่อน) ไม่งั้นต้นฉบับยังไม่ถูกแปลง
+      try {
+        return { ...base, outcome: (await isDesignerCopy(v2Name)) ? 'skipped' : 'conflict' };
+      } catch (lookupErr: unknown) {
+        return { ...base, outcome: 'error', detail: describeError(lookupErr) };
+      }
+    }
     return { ...base, outcome: 'error', detail: describeError(err) };
   }
 }
@@ -77,10 +94,21 @@ export async function bulkConvertToV2(
 ): Promise<BulkConvertResult[]> {
   const results: BulkConvertResult[] = new Array(items.length);
   let done = 0;
+  // ต้นฉบับสองตัวที่ได้ชื่อ v2 เดียวกัน (เช่น "A" กับ "A ") — ตัวแรกได้ไป ตัวหลังเป็น conflict แทนที่จะแข่งกันแบบสุ่ม
+  const seen: Record<string, true> = Object.create(null);
+  const dup = items.map((it) => {
+    const key = v2NameOf(it.name).toLowerCase();
+    if (seen[key]) return true;
+    seen[key] = true;
+    return false;
+  });
   await mapWithConcurrency(
     items,
     CONCURRENCY,
-    (item) => convertOne(item, describeError),
+    (item, i) =>
+      dup[i]
+        ? Promise.resolve<BulkConvertResult>({ sourceId: item.id, sourceName: item.name, v2Name: v2NameOf(item.name), outcome: 'conflict', issues: [] })
+        : convertOne(item, describeError),
     (item, i, result, err) => {
       done += 1;
       results[i] = result ?? {

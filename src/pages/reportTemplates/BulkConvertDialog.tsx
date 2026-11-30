@@ -29,6 +29,7 @@ type Phase = 'listing' | 'confirm' | 'running' | 'summary';
 const OUTCOME_BADGE: Record<BulkConvertOutcome, 'success' | 'secondary' | 'destructive'> = {
   created: 'success',
   skipped: 'secondary',
+  conflict: 'destructive',
   failed: 'destructive',
   error: 'destructive',
 };
@@ -36,6 +37,7 @@ const OUTCOME_BADGE: Record<BulkConvertOutcome, 'success' | 'secondary' | 'destr
 const OUTCOME_KEY = {
   created: 'pages.reportTemplates.bulkConvert.outcomeCreated',
   skipped: 'pages.reportTemplates.bulkConvert.outcomeSkipped',
+  conflict: 'pages.reportTemplates.bulkConvert.outcomeConflict',
   failed: 'pages.reportTemplates.bulkConvert.outcomeFailed',
   error: 'pages.reportTemplates.bulkConvert.outcomeError',
 } as const;
@@ -75,7 +77,7 @@ export function BulkConvertDialog({ open, onOpenChange, onFinished }: Props) {
   }, [open]);
 
   const counts = useMemo(() => {
-    const c = { created: 0, withWarnings: 0, skipped: 0, failed: 0, error: 0 };
+    const c = { created: 0, withWarnings: 0, skipped: 0, conflict: 0, failed: 0, error: 0 };
     for (const r of results) {
       c[r.outcome] += 1;
       if (r.outcome === 'created' && warningCount(r) > 0) c.withWarnings += 1;
@@ -93,7 +95,7 @@ export function BulkConvertDialog({ open, onOpenChange, onFinished }: Props) {
     );
     setResults(out);
     setPhase('summary');
-    const problems = out.filter((r) => r.outcome === 'failed' || r.outcome === 'error').length;
+    const problems = out.filter((r) => r.outcome === 'conflict' || r.outcome === 'failed' || r.outcome === 'error').length;
     const created = out.filter((r) => r.outcome === 'created').length;
     const skipped = out.filter((r) => r.outcome === 'skipped').length;
     if (problems > 0) toast.warning(t('pages.reportTemplates.bulkConvert.partialToast', { created, problems }));
@@ -178,7 +180,11 @@ export function BulkConvertDialog({ open, onOpenChange, onFinished }: Props) {
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">{r.outcome === 'created' ? warningCount(r) : ''}</td>
                       <td className="break-words px-3 py-2 text-xs text-muted-foreground">
-                        {r.outcome === 'skipped' ? t('pages.reportTemplates.bulkConvert.skippedDetail') : r.detail}
+                        {r.outcome === 'skipped'
+                          ? t('pages.reportTemplates.bulkConvert.skippedDetail')
+                          : r.outcome === 'conflict'
+                            ? t('pages.reportTemplates.bulkConvert.conflictDetail', { name: r.v2Name })
+                            : r.detail}
                       </td>
                     </tr>
                   ))}
