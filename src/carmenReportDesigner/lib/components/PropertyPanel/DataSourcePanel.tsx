@@ -5,7 +5,7 @@
  * those sources and nothing talks to the backend.
  */
 import { toast } from "sonner";
-import { useState, type DragEvent } from "react";
+import { useCallback, useMemo, useState, type DragEvent } from "react";
 import { useDesignerStore, useDesignerStoreApi } from "../../store";
 import { testConnection, discoverFields } from "../../../services/api";
 import { useT } from "../../i18n";
@@ -14,7 +14,8 @@ import { BU_PARAM_KEYS, PARAM_PREFIX } from "../../../engine/params";
 import { Icon } from "../icons";
 import { PropSection } from "./PropSection";
 import { PropRow } from "./PropRow";
-import { DataPreviewDialog } from "./DataPreviewDialog";
+import { DataPreviewDialog, type PreviewRows } from "./DataPreviewDialog";
+import { loadSourceRows } from "../../../core/reportCore";
 import "../PropertyPanel/PropertyPanel.css";
 
 type SourceKind = "json" | "api" | "database";
@@ -156,9 +157,37 @@ export function DataSourcePanel() {
   };
   const datasetIds = new Set(allSources.filter((d) => d.type === "dataset").map((d) => d.id));
 
-  // One dialog for the whole panel; it holds the id so a source edited meanwhile shows its latest shape.
-  const [previewId, setPreviewId] = useState<string | null>(null);
-  const previewSource = previewId ? allSources.find((d) => d.id === previewId) : undefined;
+  // One dialog for the whole panel. A source is held by id so one edited meanwhile shows its
+  // latest shape; the parameter and business-unit lists are Name/Value rows of previewParameters.
+  type PreviewTarget = { kind: "source"; id: string } | { kind: "params" } | { kind: "bu" };
+  const [preview, setPreview] = useState<PreviewTarget | null>(null);
+  const previewSource = preview?.kind === "source" ? allSources.find((d) => d.id === preview.id) : undefined;
+  const { resolveHostData, previewParameters } = host;
+  const loadPreviewSource = useCallback(
+    () => (previewSource ? loadSourceRows(previewSource, { hostData: resolveHostData }) : Promise.resolve([])),
+    [previewSource, resolveHostData],
+  );
+  const nameValueRows = useCallback(
+    (names: readonly string[], key: (n: string) => string, label: (n: string) => string): PreviewRows =>
+      names.map((n) => ({ [t.props.name]: label(n), [t.props.previewDataValue]: previewParameters?.[key(n)] ?? "" })),
+    [previewParameters, t],
+  );
+  const paramRows = useMemo(
+    () => nameValueRows(host.parameterNames ?? [], (n) => `${PARAM_PREFIX}${n}`, (n) => n),
+    [nameValueRows, host.parameterNames],
+  );
+  const buRows = useMemo(() => nameValueRows(BU_PARAM_KEYS, (k) => k, (k) => k.replace(/^BU\./, "")), [nameValueRows]);
+  const closePreview = (o: boolean) => !o && setPreview(null);
+  const nameValueColumns = [t.props.name, t.props.previewDataValue];
+
+  /** "Preview data" button; `label` names what it opens for screen readers. */
+  const previewBtn = (label: string, target: PreviewTarget) => (
+    <button type="button" className="ds-preview-btn" title={t.props.previewData} aria-label={`${t.props.previewData}: ${label}`}
+      onClick={() => setPreview(target)}>
+      <Icon name="table" size={13} />
+      <span>{t.props.previewData}</span>
+    </button>
+  );
 
   const kindLabel = (k: SourceKind) => (k === "json" ? "JSON" : k === "api" ? "API" : t.props.database);
 
@@ -167,11 +196,7 @@ export function DataSourcePanel() {
         <div className="ds-header">
           <span className="ds-name">{ds.name}</span>
           <span className="ds-type-badge">{ds.type === "host" ? t.props.host : ds.type}</span>
-          <button type="button" className="ds-preview-btn" title={t.props.previewData} aria-label={`${t.props.previewData}: ${ds.name}`}
-            onClick={() => setPreviewId(ds.id)}>
-            <Icon name="table" size={13} />
-            <span>{t.props.previewData}</span>
-          </button>
+          {previewBtn(ds.name, { kind: "source", id: ds.id })}
           {!isMain && <button className="ds-remove" onClick={() => storeApi.getState().removeDataSource(ds.id)}>×</button>}
         </div>
         <div className="ds-fields">
@@ -212,6 +237,9 @@ export function DataSourcePanel() {
       {host.embedded && (
         <>
           <PropSection title={t.props.parameters}>
+            {(host.parameterNames ?? []).length > 0 && (
+              <div className="ds-section-actions">{previewBtn(t.props.parameters, { kind: "params" })}</div>
+            )}
             {(host.parameterNames ?? []).length === 0 && <div style={mutedLine}>{t.props.noParameters}</div>}
             <div className="ds-fields">
               {(host.parameterNames ?? []).map((n) => (
@@ -223,6 +251,7 @@ export function DataSourcePanel() {
             </div>
           </PropSection>
           <PropSection title={t.props.businessUnit}>
+            <div className="ds-section-actions">{previewBtn(t.props.businessUnit, { kind: "bu" })}</div>
             <div className="ds-fields">
               {BU_PARAM_KEYS.map((k) => (
                 <span key={k} className="ds-field-tag" draggable="true" onDragStart={(e) => onTagDrag(e, `[${k}]`)}>
@@ -355,7 +384,16 @@ export function DataSourcePanel() {
         </PropSection>
       )}
       {previewSource && (
-        <DataPreviewDialog source={previewSource} open onOpenChange={(o) => !o && setPreviewId(null)} />
+        <DataPreviewDialog open onOpenChange={closePreview} title={t.props.previewDataTitle(previewSource.name)}
+          columns={previewSource.fields.map((f) => f.name)} rows={loadPreviewSource} />
+      )}
+      {preview?.kind === "params" && (
+        <DataPreviewDialog open onOpenChange={closePreview} title={t.props.previewDataTitle(t.props.parameters)}
+          columns={nameValueColumns} rows={paramRows} />
+      )}
+      {preview?.kind === "bu" && (
+        <DataPreviewDialog open onOpenChange={closePreview} title={t.props.previewDataTitle(t.props.businessUnit)}
+          columns={nameValueColumns} rows={buRows} />
       )}
     </div>
   );

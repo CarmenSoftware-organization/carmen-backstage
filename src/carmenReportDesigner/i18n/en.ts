@@ -316,6 +316,7 @@ export const en = {
     previewDataFailed: "Could not load rows",
     previewDataCount: (shown: number, total: number) => (shown < total ? `First ${shown} of ${total} rows` : `${total} rows`),
     previewDataFields: (n: number) => `${n} fields`,
+    previewDataValue: "Value",
     previewRows: (n: number) => `Preview (${n} rows)`,
     jsonPlaceholder: '[{"name":"John","age":25}]',
   },

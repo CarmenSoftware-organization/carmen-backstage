@@ -570,6 +570,11 @@
 
   .ds-preview-btn + .ds-remove { margin-left: 0; }
 
+  .ds-section-actions {
+    display: flex;
+    margin-bottom: 6px;
+  }
+
   .ds-remove {
     margin-left: auto;
     background: transparent;

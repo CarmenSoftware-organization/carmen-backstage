@@ -314,6 +314,7 @@ export const th: Dict = {
     previewDataFailed: "โหลดแถวไม่สำเร็จ",
     previewDataCount: (shown: number, total: number) => (shown < total ? `${shown} แถวแรกจาก ${total} แถว` : `${total} แถว`),
     previewDataFields: (n: number) => `${n} ฟิลด์`,
+    previewDataValue: "ค่า",
     previewRows: (n: number) => `ตัวอย่าง (${n} แถว)`,
     jsonPlaceholder: '[{"name":"สมชาย","age":25}]',
   },

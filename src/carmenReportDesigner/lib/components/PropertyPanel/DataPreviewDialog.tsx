@@ -1,9 +1,10 @@
 /**
  * @file DataPreviewDialog.tsx
- * @description A data source's rows as a table, opened from the Data panel. Rows are resolved
- * through `loadSourceRows`, the same path the preview render takes, so the table shows exactly
- * what the data band will repeat over. Uses the host app's Dialog (portalled outside `.rd-root`),
- * so it is styled with the app's Tailwind tokens, not the designer's CSS variables.
+ * @description Rows as a table, opened from the Data panel: a data source's rows (resolved through
+ * `loadSourceRows`, the same path the preview render takes, so the table shows exactly what the
+ * data band will repeat over), or a fixed Name/Value list (parameters, business unit). Uses the
+ * host app's Dialog (portalled outside `.rd-root`), so it is styled with the app's Tailwind
+ * tokens, not the designer's CSS variables.
  */
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -14,9 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../../../components/ui/dialog";
-import { loadSourceRows } from "../../../core/reportCore";
-import type { DataSource } from "../../../types";
-import { useHost } from "../../host";
 import { useT } from "../../i18n";
 
 /** Rows drawn in the table; the rest are counted in the description only. */
@@ -33,22 +31,31 @@ function cellText(v: unknown): string {
   return String(v);
 }
 
+export type PreviewRows = Record<string, unknown>[];
+
 export interface DataPreviewDialogProps {
-  source: DataSource;
+  title: string;
+  /** Column order; keys only the rows carry are appended. */
+  columns: string[];
+  /** Fixed rows, or a loader. Keep its identity stable while open: a new one reloads. */
+  rows: PreviewRows | (() => Promise<PreviewRows>);
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function DataPreviewDialog({ source, open, onOpenChange }: DataPreviewDialogProps) {
+export function DataPreviewDialog({ title, columns: declared, rows: source, open, onOpenChange }: DataPreviewDialogProps) {
   const t = useT();
-  const { resolveHostData } = useHost();
   const [state, setState] = useState<LoadState>({ status: "loading" });
 
   useEffect(() => {
     if (!open) return;
+    if (typeof source !== "function") {
+      setState({ status: "ready", rows: source });
+      return;
+    }
     let cancelled = false; // closing, or a newer source, supersedes this load
     setState({ status: "loading" });
-    loadSourceRows(source, { hostData: resolveHostData })
+    source()
       .then((rows) => {
         if (!cancelled) setState({ status: "ready", rows: rows ?? [] });
       })
@@ -58,11 +65,11 @@ export function DataPreviewDialog({ source, open, onOpenChange }: DataPreviewDia
     return () => {
       cancelled = true;
     };
-  }, [open, source, resolveHostData]);
+  }, [open, source]);
 
   const rows = state.status === "ready" ? state.rows : [];
   // Declared fields first (their order is the designer's); keys only the rows carry go after.
-  const columns = [...source.fields.map((f) => f.name)];
+  const columns = [...declared];
   for (const key of Object.keys(rows[0] ?? {})) if (!columns.includes(key)) columns.push(key);
   const shown = rows.slice(0, ROW_CAP);
 
@@ -70,11 +77,11 @@ export function DataPreviewDialog({ source, open, onOpenChange }: DataPreviewDia
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[85vh] max-w-[min(92vw,1200px)] flex-col gap-3 p-5">
         <DialogHeader>
-          <DialogTitle className="text-base">{t.props.previewDataTitle(source.name)}</DialogTitle>
+          <DialogTitle className="text-base">{title}</DialogTitle>
           <DialogDescription className="text-xs">
             {state.status === "ready" && rows.length > 0
               ? t.props.previewDataCount(shown.length, rows.length)
-              : t.props.previewDataFields(source.fields.length)}
+              : t.props.previewDataFields(declared.length)}
           </DialogDescription>
         </DialogHeader>
 
