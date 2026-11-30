@@ -12,7 +12,7 @@ import { getErrorDetail } from '../../utils/errorParser';
 import { useI18n } from '../../hooks/useI18n';
 import { useAuth } from '../../context/AuthContext';
 import type { TKey } from '../../i18n/types';
-import { templateFormat } from '../../utils/designerReport';
+import { templateFormat, type TemplateFormat } from '../../utils/designerReport';
 import { TEMPLATE_FORMAT_LABEL_KEYS } from './templateFormat';
 
 type Status = 'new' | 'conflict' | 'invalid';
@@ -25,6 +25,8 @@ interface Row {
   problems: BackupProblem[];
   status: Status;
   existingId?: string;
+  /** รูปแบบของ template เดิมที่ชื่อชนกัน — ใช้เตือนเมื่อไฟล์ต่างรูปแบบ (เขียนทับเปลี่ยนรูปแบบไม่ได้) */
+  existingFormat?: TemplateFormat;
   action: Action;
   outcome?: Outcome;
   error?: string;
@@ -37,13 +39,13 @@ interface Props {
 }
 
 /** โหลดชื่อ template ทั้งหมดในระบบ (หน้าละ 100 ตาม cap) → Map<name, id> */
-async function loadExistingNames(): Promise<Map<string, string>> {
-  const map = new Map<string, string>();
+async function loadExistingNames(): Promise<Map<string, { id: string; format: TemplateFormat }>> {
+  const map = new Map<string, { id: string; format: TemplateFormat }>();
   for (let page = 1; ; page += 1) {
     const res: any = await reportTemplateService.getAll({ page, perpage: 100 });
     const inner = res.data?.data ?? res.data ?? res;
     const items: ReportTemplate[] = Array.isArray(inner) ? inner : (inner?.data ?? []);
-    items.forEach((r) => map.set(r.name, r.id));
+    items.forEach((r) => map.set(r.name, { id: r.id, format: templateFormat({ template_format: r.template_format, content: r.content ?? '' }) }));
     const total = (inner?.paginate ?? res.data?.paginate ?? res.paginate)?.total ?? map.size;
     if (items.length === 0 || page * 100 >= total) break;
   }
@@ -58,7 +60,7 @@ async function loadExistingNames(): Promise<Map<string, string>> {
  *   เพื่อไม่ให้ description_i18n: null ไปล้าง description ที่มีค่าอยู่
  * - source_params / signature_config ที่ seeder ของ micro-report เก็บเป็น {} → เติม params/blocks เป็น []
  */
-function payloadOf(tpl: BackupTemplate): Partial<ReportTemplate> {
+function payloadOf(tpl: BackupTemplate, mode: 'create' | 'update'): Partial<ReportTemplate> {
   // ไฟล์มาจากภายนอก — หยิบเฉพาะฟิลด์ที่ backup รู้จัก ห้าม spread ทั้งก้อน (กัน mass assignment
   // เช่น doc_version/deleted_at/created_by_id ที่แอบใส่มาในไฟล์)
   const picked: Record<string, unknown> = {};
@@ -68,6 +70,13 @@ function payloadOf(tpl: BackupTemplate): Partial<ReportTemplate> {
     name_i18n, description_i18n, source_params, signature_config, ...rest
   } = picked as BackupTemplate;
   const out: Partial<ReportTemplate> = { ...rest, change_type: 'import' };
+  // create: ไฟล์เก่าไม่มี template_format → backend ใช้ fastreport แล้วปฏิเสธเนื้อหา designer จึงส่งค่าที่เดาจากเนื้อหา
+  // update: ห้ามส่งเด็ดขาด (backend ตอบ 400 FORMAT_LOCKED ถ้าต่างจากที่เก็บ)
+  if (mode === 'create') {
+    out.template_format = templateFormat({ template_format: rest.template_format, content: rest.content ?? '' });
+  } else {
+    delete out.template_format;
+  }
 
   if (name_i18n) out.name_i18n = { ...name_i18n, en: rest.name };
 
@@ -130,9 +139,10 @@ export default function ReportTemplateImportDialog({ open, onOpenChange, onImpor
       const existing = await loadExistingNames();
       setRows(
         parsed.entries.map((e) => {
-          const existingId = existing.get(e.template.name);
+          const hit = existing.get(e.template.name);
+          const existingId = hit?.id;
           const status: Status = e.problems.length ? 'invalid' : existingId ? 'conflict' : 'new';
-          return { ...e, status, existingId, action: status === 'new' ? 'create' : 'skip' };
+          return { ...e, status, existingId, existingFormat: hit?.format, action: status === 'new' ? 'create' : 'skip' };
         }),
       );
     } catch (err: unknown) {
@@ -167,13 +177,13 @@ export default function ReportTemplateImportDialog({ open, onOpenChange, onImpor
       }
       try {
         if (row.action === 'create') {
-          await reportTemplateService.create({ ...payloadOf(row.template), is_default: false });
+          await reportTemplateService.create({ ...payloadOf(row.template, 'create'), is_default: false });
           row.outcome = 'created';
         } else if (row.existingId) {
           const res = await reportTemplateService.getById(row.existingId);
           const current = (res?.data ?? res) as ReportTemplate;
           await reportTemplateService.update(row.existingId, {
-            ...payloadOf(row.template),
+            ...payloadOf(row.template, 'update'),
             is_default: current.is_default,
             ...(current.doc_version != null ? { doc_version: current.doc_version } : {}),
           });
@@ -269,6 +279,14 @@ export default function ReportTemplateImportDialog({ open, onOpenChange, onImpor
                               {t(`pages.reportTemplates.importDialog.problem.${p}` as TKey)}
                             </div>
                           ))}
+                          {r.status === 'conflict' && r.existingFormat &&
+                            r.existingFormat !== templateFormat({ template_format: r.template.template_format, content: r.template.content ?? '' }) && (
+                            <div className="text-xs text-warning-ink">
+                              {t('pages.reportTemplates.importDialog.formatMismatch', {
+                                existing: t(TEMPLATE_FORMAT_LABEL_KEYS[r.existingFormat]),
+                              })}
+                            </div>
+                          )}
                           {r.error && <div className="text-xs text-destructive-ink">{r.error}</div>}
                         </td>
                         <td className="px-3 py-2">{r.template.report_group}</td>

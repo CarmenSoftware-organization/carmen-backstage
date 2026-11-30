@@ -3373,6 +3373,7 @@ export const en = {
         colGroup: 'Group',
         colType: 'Type',
         colFormat: 'Format',
+        formatMismatch: 'Format differs from the existing template ({{existing}}); overwrite will fail because the format cannot change.',
         colStatus: 'Status',
         colAction: 'Action',
         statusNew: 'New',

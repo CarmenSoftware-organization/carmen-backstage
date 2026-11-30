@@ -4235,6 +4235,7 @@ export const th: Translations = {
         colGroup: 'กลุ่ม',
         colType: 'ประเภท',
         colFormat: 'รูปแบบ',
+        formatMismatch: 'รูปแบบต่างจากเทมเพลตเดิม ({{existing}}) เขียนทับจะไม่สำเร็จเพราะเปลี่ยนรูปแบบไม่ได้',
         colStatus: 'สถานะ',
         colAction: 'การทำงาน',
         statusNew: 'ใหม่',
