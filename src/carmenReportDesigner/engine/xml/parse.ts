@@ -83,7 +83,7 @@ function decode(src: string, from: number, to: number): string {
       const hex = ent.charAt(1) === "x" || ent.charAt(1) === "X";
       const digits = hex ? ent.slice(2) : ent.slice(1);
       const cp = /^[0-9a-fA-F]+$/.test(digits) && (hex || /^[0-9]+$/.test(digits)) ? parseInt(digits, hex ? 16 : 10) : NaN;
-      if (!(cp > 0) || cp > 0x10ffff) fail(src, amp, `Invalid character reference &${ent};`);
+      if (!(cp > 0) || !isXmlChar(cp)) fail(src, amp, `Invalid character reference &${ent};`);
       out += fromCodePoint(cp);
     } else fail(src, amp, `Unknown entity &${ent};`);
     i = semi + 1;
@@ -91,7 +91,31 @@ function decode(src: string, from: number, to: number): string {
   return out;
 }
 
+/** True when cp may appear in an XML 1.0 document (the Char production). */
+function isXmlChar(cp: number): boolean {
+  return (
+    cp === 9 || cp === 10 || cp === 13 || (cp >= 0x20 && cp <= 0xd7ff) || (cp >= 0xe000 && cp <= 0xfffd) || (cp >= 0x10000 && cp <= 0x10ffff)
+  );
+}
+
+/** Fail on the first character XML 1.0 forbids (Go's encoding/xml rejects them too). */
+function checkChars(src: string): void {
+  for (let i = 0; i < src.length; i++) {
+    const code = src.charCodeAt(i);
+    if (code >= 0x20 && code < 0xd800) continue;
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = i + 1 < src.length ? src.charCodeAt(i + 1) : 0;
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        i++;
+        continue;
+      }
+    } else if (isXmlChar(code)) continue;
+    fail(src, i, `Character U+${("0000" + code.toString(16).toUpperCase()).slice(-4)} is not allowed in XML`);
+  }
+}
+
 function parseTree(src: string): XNode {
+  checkChars(src);
   const n = src.length;
   let i = 0;
   let root: XNode | null = null;
@@ -508,6 +532,16 @@ export function isCarmenReportXml(content: string): boolean {
       const e = s.indexOf("-->", i + 4);
       if (e < 0) return false;
       i = e + 3;
+    } else if (s.startsWith("<!DOCTYPE", i)) {
+      // Skipped like the backend and Go sniffers do (the parser itself still rejects a DOCTYPE).
+      let e = s.indexOf(">", i);
+      const sub = s.indexOf("[", i);
+      if (sub >= 0 && (e < 0 || sub < e)) {
+        const close = s.indexOf("]", sub);
+        e = close < 0 ? -1 : s.indexOf(">", close);
+      }
+      if (e < 0) return false;
+      i = e + 1;
     } else break;
   }
   if (!s.startsWith("<" + ROOT_TAG, i)) return false;
@@ -524,9 +558,23 @@ export function parseReportContent(content: string): Report {
     let parsed: unknown;
     try {
       parsed = JSON.parse(s);
-    } catch {
-      const [l, c] = lineCol(s, 0);
-      throw new ReportXmlError("Content is not valid JSON", l, c);
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      // Engines word this differently: "line L column C" (Firefox, newer V8), "position N"
+      // (older V8), nothing (Safari) -> 1:1.
+      let l = 1;
+      let c = 1;
+      const lc = /line (\d+) column (\d+)/i.exec(detail);
+      const pos = /position (\d+)/i.exec(detail);
+      if (lc) {
+        l = parseInt(lc[1], 10);
+        c = parseInt(lc[2], 10);
+      } else if (pos) {
+        const p = lineCol(s, parseInt(pos[1], 10));
+        l = p[0];
+        c = p[1];
+      }
+      throw new ReportXmlError("Content is not valid JSON: " + detail, l, c);
     }
     if (!parsed || !Array.isArray((parsed as { bands?: unknown }).bands)) {
       throw new ReportXmlError("JSON content is not a report (no bands array)", 1, 1);

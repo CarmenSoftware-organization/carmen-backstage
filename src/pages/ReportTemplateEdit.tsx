@@ -28,6 +28,7 @@ import { Save, Pencil, X, Loader2, SearchX, Download, AlertTriangle, LayoutTempl
 import { toast } from 'sonner';
 import Can from '../components/Can';
 import { validateField } from '../utils/validation';
+import { reportTemplateErrorDetail } from './reportTemplates/formatErrors';
 import { getErrorDetail, devLog, isNotFoundError } from '../utils/errorParser';
 import { getDocVersion, isVersionConflict, notifyVersionConflict } from '../utils/docVersion';
 import { formatRevision, revisionOf } from '../utils/reportRevision';
@@ -492,6 +493,14 @@ const ReportTemplateEdit: React.FC = () => {
       return;
     }
 
+    // designer: Content ที่ parse ไม่ได้ต้องไม่ถูกบันทึก — พาไปแท็บ Content พร้อมบรรทัด/คอลัมน์
+    if (isDesignerFormat && contentError) {
+      setActiveTab('content');
+      toast.error(t('pages.reportTemplates.designer.saveBlocked', { error: contentError }));
+      setSaving(false);
+      return;
+    }
+
     if ((formData.source_type === 'function' || formData.source_type === 'procedure') && !formData.source_name.trim()) {
       setFieldErrors(prev => ({ ...prev, source_name: `source_name is required when source_type is ${formData.source_type}` }));
       setSaving(false);
@@ -563,7 +572,7 @@ const ReportTemplateEdit: React.FC = () => {
         notifyVersionConflict(t);
         await fetchTemplate();
       } else {
-        setError(t('pages.reportTemplates.saveFailed', { detail: getErrorDetail(err, t) }));
+        setError(t('pages.reportTemplates.saveFailed', { detail: reportTemplateErrorDetail(err, t) }));
       }
     } finally {
       setSaving(false);

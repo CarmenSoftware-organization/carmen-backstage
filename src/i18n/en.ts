@@ -3497,6 +3497,8 @@ export const en = {
       editSubtitle: 'View and edit report template details',
       loadFailedOne: 'Failed to load report template: {{detail}}',
       saveFailed: 'Failed to save report template: {{detail}}',
+      errorFormatLocked: 'The template format cannot be changed after the template is created.',
+      errorContentFormatMismatch: 'The Content does not match the template format. Fix the Content (or create a new template in the other format).',
       templateInfo: 'Template Info',
       selectTypePlaceholder: 'Select type…',
       namePlaceholder: 'Template name',
@@ -3589,6 +3591,7 @@ export const en = {
         sourcesFailed: 'Could not load data sources: {{error}}. The Carmen Report Designer opened without them.',
         contentError: 'Line {{line}}, column {{column}}: {{message}}',
         openFailed: 'Cannot open the Carmen Report Designer: {{error}}',
+        saveBlocked: 'Not saved. The Content is not valid: {{error}}',
       },
       createTemplate: 'Create Template',
       // ป้ายฟิลด์บังคับ ป้อนเข้า common.validation.requiredMessage

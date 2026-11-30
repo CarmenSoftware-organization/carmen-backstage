@@ -28,9 +28,25 @@ const TYPE_TO_TAG: Record<string, string> = {
   chart: "Chart", table: "Table", subreport: "Subreport", crosstab: "CrossTab",
 };
 
+/**
+ * XML 1.0 cannot carry U+0000-U+0008, U+000B, U+000C, U+000E-U+001F, U+FFFE, U+FFFF or a lone
+ * surrogate, not even as a character reference; Go's encoding/xml rejects the whole document.
+ * They are dropped on write. Surrogate pairs (astral characters) are kept whole.
+ */
 function esc(s: string, attr: boolean): string {
   let out = "";
   for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        out += s.charAt(i) + s.charAt(i + 1);
+        i++;
+      }
+      continue;
+    }
+    if (code >= 0xdc00 && code <= 0xdfff) continue;
+    if ((code < 0x20 && code !== 9 && code !== 10 && code !== 13) || code === 0xfffe || code === 0xffff) continue;
     const c = s.charAt(i);
     if (c === "&") out += "&amp;";
     else if (c === "<") out += "&lt;";

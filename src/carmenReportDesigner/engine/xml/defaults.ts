@@ -45,6 +45,23 @@ export function isElementType(v: string): v is ElementType {
 }
 
 
+/**
+ * Every default the dialect omits from stored XML, as plain JSON: the element defaults per type
+ * (minus keys that are always written), the page settings and the band defaults. Compared against
+ * defaults.frozen.json by `bun run check:report-engine`.
+ */
+export function defaultsSnapshot(): Record<string, unknown> {
+  const elements: Record<string, unknown> = {};
+  for (let i = 0; i < ELEMENT_TYPES.length; i++) {
+    const def = defaultElement(ELEMENT_TYPES[i]);
+    const o: Record<string, unknown> = {};
+    const keys = Object.keys(def).sort();
+    for (let j = 0; j < keys.length; j++) if (ALWAYS_WRITTEN.indexOf(keys[j]) < 0) o[keys[j]] = def[keys[j]];
+    elements[ELEMENT_TYPES[i]] = o;
+  }
+  return JSON.parse(JSON.stringify({ elements, pageSettings: DEFAULT_PAGE_SETTINGS, band: DEFAULT_BAND })) as Record<string, unknown>;
+}
+
 /* ─── normalizeReport ─── */
 
 function clone<T>(v: T): T {

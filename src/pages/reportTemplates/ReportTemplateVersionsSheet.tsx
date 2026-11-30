@@ -19,7 +19,7 @@ import reportTemplateService, {
 } from '../../services/reportTemplateService';
 import { normalizeAudit } from '../../utils/audit';
 import { isVersionConflict, notifyVersionConflict } from '../../utils/docVersion';
-import { getErrorDetail } from '../../utils/errorParser';
+import { reportTemplateErrorDetail } from './formatErrors';
 import { countLines } from '../../utils/xml';
 import { buildBackup, backupFileName, downloadJSON, toBackupTemplate } from '../../utils/reportTemplateBackup';
 import { useI18n } from '../../hooks/useI18n';
@@ -113,7 +113,7 @@ export const ReportTemplateVersionsSheet: React.FC<Props> = ({ templateId, curre
         await onRestored();
         v.reload();
       } else {
-        toast.error(getErrorDetail(err, t));
+        toast.error(reportTemplateErrorDetail(err, t));
       }
     }
   };

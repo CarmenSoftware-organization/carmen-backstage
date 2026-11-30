@@ -1,0 +1,155 @@
+{
+  "elements": {
+    "text": {
+      "autoSize": false,
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "font": {
+        "family": "Microsoft YaHei",
+        "size": 12,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#333333"
+      },
+      "horizontalAlign": "left",
+      "locked": false,
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "rotation": 0,
+      "verticalAlign": "middle",
+      "visible": true,
+      "wordWrap": true
+    },
+    "rectangle": {
+      "borderColor": "#333333",
+      "borderRadius": 0,
+      "borderWidth": 1,
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "fillColor": "#ffffff",
+      "locked": false,
+      "rotation": 0,
+      "visible": true
+    },
+    "line": {
+      "color": "#333333",
+      "direction": "horizontal",
+      "lineWidth": 1,
+      "locked": false,
+      "rotation": 0,
+      "style": "solid",
+      "visible": true
+    },
+    "image": {
+      "locked": false,
+      "objectFit": "contain",
+      "rotation": 0,
+      "src": "",
+      "visible": true
+    },
+    "barcode": {
+      "format": "CODE128",
+      "locked": false,
+      "rotation": 0,
+      "showText": true,
+      "value": "1234567890",
+      "visible": true
+    },
+    "qrcode": {
+      "errorLevel": "M",
+      "locked": false,
+      "rotation": 0,
+      "size": 80,
+      "value": "https://example.com",
+      "visible": true
+    },
+    "chart": {
+      "backgroundColor": "#ffffff",
+      "locked": false,
+      "rotation": 0,
+      "visible": true
+    },
+    "table": {
+      "locked": false,
+      "repeatHeader": true,
+      "rotation": 0,
+      "visible": true
+    },
+    "subreport": {
+      "locked": false,
+      "parameters": {},
+      "rotation": 0,
+      "visible": true
+    },
+    "crosstab": {
+      "columnField": "",
+      "locked": false,
+      "rotation": 0,
+      "rowField": "",
+      "valueField": "",
+      "valueFunction": "sum",
+      "visible": true
+    }
+  },
+  "pageSettings": {
+    "width": 794,
+    "height": 1123,
+    "orientation": "portrait",
+    "marginTop": 40,
+    "marginBottom": 40,
+    "marginLeft": 40,
+    "marginRight": 40,
+    "columns": 1,
+    "columnGap": 0
+  },
+  "band": {
+    "backgroundColor": "transparent",
+    "visible": true
+  }
+}

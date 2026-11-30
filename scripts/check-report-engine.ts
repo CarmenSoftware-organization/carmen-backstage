@@ -12,11 +12,17 @@
  * Every fixture is also pushed through the CarmenReport XML dialect (serialize -> parse): the
  * normalized report must survive unchanged and paginate to the same golden, and legacy JSON content
  * must parse to the normalized report. Two malformed inputs must throw ReportXmlError with a position.
+ *
+ * Stored XML omits every attribute equal to its default, so the defaults are frozen in
+ * xml/defaults.frozen.json and the live table must match it. Change a default on purpose with
+ * `bun run check:report-engine --update-defaults` (and bump the dialect if stored templates must
+ * keep their look).
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { withRenderClock } from "../src/carmenReportDesigner/engine/clock";
+import { defaultsSnapshot } from "../src/carmenReportDesigner/engine/xml/defaults";
 import {
   normalizeReport, parseReportContent, parseReportXml, ReportXmlError, serializeReportXml,
 } from "../src/carmenReportDesigner/engine/xml";
@@ -58,7 +64,14 @@ function firstDiff(expected: Json, actual: Json, path: string): string | null {
   return `${path} (expected ${brief(expected)}, got ${brief(actual)})`;
 }
 
-const requested = process.argv.slice(2);
+const args = process.argv.slice(2);
+const frozenPath = join(root, "src/carmenReportDesigner/engine/xml/defaults.frozen.json");
+if (args.includes("--update-defaults")) {
+  writeFileSync(frozenPath, JSON.stringify(defaultsSnapshot(), null, 2) + "\n");
+  console.log(`wrote ${frozenPath}`);
+  process.exit(0);
+}
+const requested = args;
 const names = readdirSync(fixtures)
   .filter((f) => f.endsWith(".report.json"))
   .map((f) => f.slice(0, -".report.json".length))
@@ -131,6 +144,64 @@ for (const [label, run] of negatives) {
       failed++;
       console.log(`FAIL negative ${label}: expected ReportXmlError with line/column, got ${e instanceof Error ? e.message : String(e)}`);
     }
+  }
+}
+
+// Characters XML 1.0 cannot carry are dropped on write; the document must still parse (Go's
+// encoding/xml would reject it otherwise) and the text must lack them. Both sides refuse them raw.
+{
+  const probe = JSON.parse(readFileSync(join(fixtures, "xml-escaping.report.json"), "utf8"));
+  let patched = false;
+  const walk = (v: unknown): void => {
+    if (!v || typeof v !== "object") return;
+    const o = v as Record<string, unknown>;
+    if (!patched && typeof o.content === "string" && o.type === "text") {
+      o.content = "a\u000Bb\uD800c\uFFFEd\u{1F600}e";
+      patched = true;
+      return;
+    }
+    for (const k of Object.keys(o)) walk(o[k]);
+  };
+  walk(probe);
+  try {
+    if (!patched) throw new Error("no text element in xml-escaping fixture");
+    const xml = serializeReportXml(probe);
+    const back = JSON.stringify(parseReportXml(xml));
+    if (back.includes("\\u000b") || back.includes("\\ud800") || back.includes("\\ufffe")) throw new Error("illegal character survived");
+    if (!back.includes("abcd\u{1F600}e")) throw new Error(`expected text "abcd😀e" in ${back.slice(0, 120)}`);
+    console.log("PASS xml illegal characters dropped");
+  } catch (e) {
+    failed++;
+    console.log(`FAIL xml illegal characters: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  for (const [label, raw] of [
+    ["raw U+000B", "<CarmenReport><Page>\u000B</Page></CarmenReport>"],
+    ["&#11; reference", "<CarmenReport name=\"a&#11;b\"/>"],
+  ] as const) {
+    try {
+      parseReportXml(raw);
+      failed++;
+      console.log(`FAIL negative ${label}: did not throw`);
+    } catch (e) {
+      if (e instanceof ReportXmlError && e.line > 0 && e.column > 0) console.log(`PASS negative ${label}`);
+      else {
+        failed++;
+        console.log(`FAIL negative ${label}: got ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+  }
+}
+
+// Frozen defaults: a changed default silently restyles every stored template that omits it.
+{
+  const live = JSON.stringify(defaultsSnapshot(), null, 2);
+  const frozen = existsSync(frozenPath) ? JSON.stringify(JSON.parse(readFileSync(frozenPath, "utf8")), null, 2) : "";
+  if (live === frozen) console.log("PASS element defaults frozen");
+  else {
+    failed++;
+    console.log(
+      "FAIL element defaults changed: stored CarmenReport XML omits defaults; bump the dialect or update defaults.frozen.json deliberately (bun run check:report-engine --update-defaults)",
+    );
   }
 }
 

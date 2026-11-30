@@ -9,6 +9,7 @@ import reportTemplateService, { type ReportTemplate } from '../../services/repor
 import { parseBackup, BACKUP_FIELDS, MAX_BACKUP_BYTES, type BackupTemplate, type BackupProblem } from '../../utils/reportTemplateBackup';
 import { pickLocalized, secondaryLocalized, withPlainEn } from '../../utils/localized';
 import { getErrorDetail } from '../../utils/errorParser';
+import { reportTemplateErrorDetail } from './formatErrors';
 import { useI18n } from '../../hooks/useI18n';
 import { useAuth } from '../../context/AuthContext';
 import type { TKey } from '../../i18n/types';
@@ -191,7 +192,7 @@ export default function ReportTemplateImportDialog({ open, onOpenChange, onImpor
         }
       } catch (err: unknown) {
         row.outcome = 'failed';
-        row.error = getErrorDetail(err, t);
+        row.error = reportTemplateErrorDetail(err, t);
       }
       done += 1;
       setProgress({ done, total: todo.length });
