@@ -19,7 +19,7 @@ export interface ContextMenuProps {
 }
 
 /** Bands the user may add from the menu. */
-const ADDABLE_BAND_TYPES: BandType[] = ["groupHeader", "data", "groupFooter", "reportHeader", "reportFooter"];
+const ADDABLE_BAND_TYPES: BandType[] = ["groupHeader", "data", "detail", "groupFooter", "reportHeader", "reportFooter"];
 
 type AlignMode = Parameters<DesignerState["alignElements"]>[0];
 

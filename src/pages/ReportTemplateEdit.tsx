@@ -35,6 +35,7 @@ import { RevisionBumpToggle } from './reportTemplates/RevisionBumpToggle';
 import { BuScopeField } from './reportTemplates/BuScopeField';
 import { ReportGroupCombobox } from './reportTemplates/ReportGroupCombobox';
 import { useReportGroups } from './reportTemplates/useReportGroups';
+import { templateAvailableForBu } from '../utils/templateAvailableForBu';
 import { buScopePayload, deriveBuScope, normalizeCodes, type BuScope } from './reportTemplates/buScope';
 import { normalizeAudit } from '../utils/audit';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
@@ -418,7 +419,7 @@ const ReportTemplateEdit: React.FC = () => {
         });
         const inner = res?.data?.data ?? res?.data ?? res;
         const items: ReportTemplate[] = Array.isArray(inner) ? inner : (inner?.data ?? []);
-        for (const it of items) if (it.id !== id) out.push({ id: it.id, name: it.name });
+        for (const it of items) if (it.id !== id && templateAvailableForBu(it, probeBuCode)) out.push({ id: it.id, name: it.name });
         const total = (inner?.paginate ?? res?.paginate)?.total ?? items.length;
         if (items.length < PER_PAGE || page * PER_PAGE >= total) break;
       }
