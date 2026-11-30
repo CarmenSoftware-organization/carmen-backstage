@@ -49,31 +49,34 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
   // onChange: only when `report` identity changes; always calls the latest callback.
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
-  // Once per open: mark the main source before the change subscription starts watching, so the
-  // marked report reaches the host (and its next Save) through the first onChange below.
+  // Once per open: subscribe first (watching from the report as loaded), then mark the main source,
+  // so the marked report reaches the host through one onChange. StrictMode's second run finds the
+  // mark already set and does nothing, so there is no loop.
   const sourcesForMain = useRef(dataSources);
+  const initialReport = useRef(store.getState().report);
   useEffect(() => {
-    const main = mainSourceName?.trim();
-    if (!main) return;
-    const s = store.getState();
-    const list = s.report.dataSources;
-    if (list.some((d) => d.role === "main")) return;
-    const eq = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
-    const hit = list.find((d) => eq(d.name, main)) ?? list.find((d) => eq(d.id, main)) ?? list[0];
-    if (hit) s.updateDataSource(hit.id, { role: "main" });
-    else {
-      const fields = sourcesForMain.current?.find((d) => d.key === main)?.fields ?? [];
-      s.addDataSource({ id: main, name: main, type: "json", role: "main", fields: fields.map((f) => ({ ...f })) });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store]);
-  useEffect(() => {
-    let prev = store.getState().report;
-    return store.subscribe((s) => {
+    let prev = initialReport.current;
+    const unsub = store.subscribe((s) => {
       if (s.report === prev) return;
       prev = s.report;
       onChangeRef.current?.(stripHost(syncPages(s.report)));
     });
+    const main = mainSourceName?.trim();
+    if (main) {
+      const s = store.getState();
+      const list = s.report.dataSources;
+      if (!list.some((d) => d.role === "main")) {
+        const eq = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+        const hit = list.find((d) => eq(d.name, main)) ?? list.find((d) => eq(d.id, main)) ?? list[0];
+        if (hit) s.updateDataSource(hit.id, { role: "main" });
+        else {
+          const fields = sourcesForMain.current?.find((d) => d.key === main)?.fields ?? [];
+          s.addDataSource({ id: main, name: main, type: "json", role: "main", fields: fields.map((f) => ({ ...f })) });
+        }
+      }
+    }
+    return unsub;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store]);
 
   const sourcesRef = useRef(dataSources);

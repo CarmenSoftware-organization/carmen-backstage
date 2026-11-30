@@ -148,6 +148,46 @@ export function DataSourcePanel() {
 
   const kindLabel = (k: SourceKind) => (k === "json" ? "JSON" : k === "api" ? "API" : t.props.database);
 
+  const renderSource = (ds: (typeof allSources)[number], isMain = false) => (
+      <div key={ds.id} className="data-source-item">
+        <div className="ds-header">
+          <span className="ds-name">{ds.name}</span>
+          <span className="ds-type-badge">{ds.type === "host" ? t.props.host : ds.type}</span>
+          {!isMain && <button className="ds-remove" onClick={() => storeApi.getState().removeDataSource(ds.id)}>×</button>}
+        </div>
+        <div className="ds-fields">
+          {ds.fields.map((f) => (
+            <span key={f.name} className="ds-field-tag" draggable="true" onDragStart={(e) => onTagDrag(e, `{${f.name}}`)}>
+              {f.name}
+            </span>
+          ))}
+        </div>
+        {ds.type === "api" && ds.url && <div style={mutedLine}>{ds.method || "GET"} {ds.url}</div>}
+        {ds.type === "database" && ds.connectionString && (
+          <div style={mutedLine}>DB: {ds.connectionString.substring(0, 30)}...</div>
+        )}
+        {ds.data && ds.data.length > 0 && (
+          <div className="ds-preview">
+            <div className="ds-preview-label">{t.props.previewRows(ds.data.length)}</div>
+            <div className="ds-preview-table">
+              <table>
+                <thead>
+                  <tr>{ds.fields.slice(0, 5).map((f) => <th key={f.name}>{f.name}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {ds.data.slice(0, 3).map((row, i) => (
+                    <tr key={i}>
+                      {ds.fields.slice(0, 5).map((f) => <td key={f.name}>{String(row[f.name] ?? "")}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
+  );
+
   return (
     <div className="prop-sections">
       {host.embedded && (
@@ -177,13 +217,7 @@ export function DataSourcePanel() {
       {mainSource && (
         <PropSection title={t.props.mainData(host.mainSourceName?.trim() || mainSource.name)}>
           <div style={mutedLine}>{t.props.mainDataHint}</div>
-          <div className="ds-fields">
-            {mainSource.fields.map((f) => (
-              <span key={f.name} className="ds-field-tag" draggable="true" onDragStart={(e) => onTagDrag(e, `{${f.name}}`)}>
-                {f.name}
-              </span>
-            ))}
-          </div>
+          {renderSource(mainSource, true)}
         </PropSection>
       )}
       <PropSection title={t.props.dataSource}>
@@ -194,45 +228,7 @@ export function DataSourcePanel() {
             <div className="ds-empty-hint">{t.props.noDataSourcesHint}</div>
           </div>
         )}
-        {dataSources.map((ds) => (
-          <div key={ds.id} className="data-source-item">
-            <div className="ds-header">
-              <span className="ds-name">{ds.name}</span>
-              <span className="ds-type-badge">{ds.type === "host" ? t.props.host : ds.type}</span>
-              <button className="ds-remove" onClick={() => storeApi.getState().removeDataSource(ds.id)}>×</button>
-            </div>
-            <div className="ds-fields">
-              {ds.fields.map((f) => (
-                <span key={f.name} className="ds-field-tag" draggable="true" onDragStart={(e) => onTagDrag(e, `{${f.name}}`)}>
-                  {f.name}
-                </span>
-              ))}
-            </div>
-            {ds.type === "api" && ds.url && <div style={mutedLine}>{ds.method || "GET"} {ds.url}</div>}
-            {ds.type === "database" && ds.connectionString && (
-              <div style={mutedLine}>DB: {ds.connectionString.substring(0, 30)}...</div>
-            )}
-            {ds.data && ds.data.length > 0 && (
-              <div className="ds-preview">
-                <div className="ds-preview-label">{t.props.previewRows(ds.data.length)}</div>
-                <div className="ds-preview-table">
-                  <table>
-                    <thead>
-                      <tr>{ds.fields.slice(0, 5).map((f) => <th key={f.name}>{f.name}</th>)}</tr>
-                    </thead>
-                    <tbody>
-                      {ds.data.slice(0, 3).map((row, i) => (
-                        <tr key={i}>
-                          {ds.fields.slice(0, 5).map((f) => <td key={f.name}>{String(row[f.name] ?? "")}</td>)}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
+        {dataSources.map((ds) => renderSource(ds))}
       </PropSection>
 
       {hostMode ? (
