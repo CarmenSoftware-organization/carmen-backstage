@@ -19,6 +19,7 @@ import type {
   PageSettings,
 } from "../types";
 import { evaluateExpression } from "../utils/elementFactory";
+import { currentRenderParams } from "./params";
 import { getDataSourceData } from "../utils/dataRegistry";
 import { listPages, reportForPage } from "../utils/reportPages";
 
@@ -274,6 +275,7 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
     totalPages,
     allData: dataRows,
     reportName: report.name,
+    ...withParams(),
     ...extra,
   });
 
@@ -415,7 +417,7 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
     totalPages: number,
   ): RenderedBand | null => {
     if (!tpl || !active) return null;
-    const ctx: RenderContext = { pageNumber: pn, totalPages, allData: [], reportName: report.name };
+    const ctx: RenderContext = { pageNumber: pn, totalPages, allData: [], reportName: report.name, ...withParams() };
     const layout = layoutBandElements(elementsOf(report, tpl), undefined, ctx);
     return {
       bandId: tpl.id,
@@ -917,7 +919,7 @@ export function layoutBandElements(
       const embedded: ReportElement[] = [];
 
       for (const band of expandBands(template, subData, 1)) {
-        band.renderContext.parameters = params;
+        band.renderContext.parameters = { ...currentRenderParams(), ...params };
         const layout = layoutBandElements(band.elements, band.dataRow, band.renderContext);
         for (const child of layout.elements) {
           const copy = JSON.parse(JSON.stringify(child)) as ReportElement;
@@ -977,6 +979,12 @@ const subText = (id: string, name: string, x: number, content: string, font: Rec
     horizontalAlign: "left",
     verticalAlign: "middle",
   }) as any;
+
+/** `{ parameters }` when render params are set, else `{}` so contexts stay unchanged without them. */
+function withParams(): { parameters?: Record<string, string> } {
+  const p = currentRenderParams();
+  return Object.keys(p).length > 0 ? { parameters: { ...p } } : {};
+}
 
 /** Built-in placeholder subreport: a title line plus one "Param: [SubParam]" row. */
 export function getSubreportTemplate(): Report {

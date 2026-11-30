@@ -199,10 +199,13 @@ async function run(argv: string[]): Promise<void> {
   if (!data || typeof data !== "object" || Array.isArray(data) || Object.values(data).some((v) => !Array.isArray(v))) {
     throw new Error(`data file ${args.data} must be { "<dataSourceId>": [rows...] }`);
   }
+  let params: Record<string, string> = {};
   if (args.params !== undefined) {
-    const params = readJson(args.params, "params");
-    if (!params || typeof params !== "object" || Array.isArray(params)) throw new Error("params file must be a JSON object");
-    if (Object.keys(params).length > 0) process.stderr.write("warning: report parameters are not used by this engine; ignored\n");
+    const raw = readJson(args.params, "params");
+    if (!raw || typeof raw !== "object" || Array.isArray(raw) || Object.values(raw).some((v) => typeof v !== "string")) {
+      throw new Error("params file must be a JSON object of string values");
+    }
+    params = raw as Record<string, string>;
   }
 
   const RFC3339 = /^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/;
@@ -220,7 +223,7 @@ async function run(argv: string[]): Promise<void> {
   setCurrentLocale(args.locale ?? "en");
 
   const clock = { now: args.now ?? new Date().toISOString(), timeZone };
-  const rendered = withRenderClock(clock, () => paginateReport(report, data as RowsBySource));
+  const rendered = withRenderClock(clock, () => paginateReport(report, data as RowsBySource, params));
 
   const policy: FetchPolicy = {
     allowedHosts: args.allowImageHost.map((h) => h.trim().replace(/\.$/, "").toLowerCase()),
