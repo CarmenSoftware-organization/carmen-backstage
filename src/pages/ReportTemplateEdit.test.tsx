@@ -40,6 +40,17 @@ vi.mock('../components/BusinessUnitMultiSelect', () => ({
   ),
 }));
 
+// Sample-data BU picker: stub at the boundary — a button per action, labelled by the page's <Label htmlFor>.
+vi.mock('../components/BusinessUnitCodePicker', () => ({
+  BusinessUnitCodePicker: ({ id, value, onChange }: { id?: string; value: string; onChange: (code: string, option: null) => void }) => (
+    <div>
+      <span id={id}>{value}</span>
+      <button type="button" onClick={() => onChange('T03', null)}>pick T03</button>
+      <button type="button" onClick={() => onChange('', null)}>clear BU</button>
+    </div>
+  ),
+}));
+
 vi.mock('../services/reportTemplateService', () => ({
   default: {
     // Report Group combobox loads existing list-template groups
@@ -227,7 +238,7 @@ describe('ReportTemplateEdit — remove-parameter control', () => {
 });
 
 describe('ReportTemplateEdit — DB objects probe', () => {
-  it('shows FetchErrorState on probe failure, then retries and clears on demand', async () => {
+  it('loads DB objects when a BU is picked, shows FetchErrorState on failure, retries, and clears with the BU', async () => {
     const user = userEvent.setup();
     asMock(reportTemplateService.getById).mockResolvedValue({ data: fakeTemplate });
     asMock(reportTemplateService.listDbObjects)
@@ -236,8 +247,8 @@ describe('ReportTemplateEdit — DB objects probe', () => {
     renderAt('/report-templates/rt1/edit');
 
     await user.click(await screen.findByRole('button', { name: /^edit$/i }));
-    await user.type(screen.getByLabelText(/browse in bu/i), 'T03');
-    await user.click(screen.getByRole('button', { name: /^load$/i }));
+    expect(screen.getByText('Sample data from:')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'pick T03' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load DB objects from T03.");
 
@@ -246,6 +257,11 @@ describe('ReportTemplateEdit — DB objects probe', () => {
     expect(reportTemplateService.listDbObjects).toHaveBeenCalledTimes(2);
     expect(await screen.findByRole('option', { name: 'fn_pr_report' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
+
+    // Clearing the BU clears the object list.
+    await user.click(screen.getByRole('button', { name: 'clear BU' }));
+    expect(screen.queryByRole('option', { name: 'fn_pr_report' })).toBeNull();
+    expect(reportTemplateService.listDbObjects).toHaveBeenCalledTimes(2);
   });
 });
 
