@@ -272,7 +272,9 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
     if (!db.dataSourceId || !db.masterField || !db.childField) continue;
     const idx = new Map<string, Row[]>();
     for (const child of resolveBandData(db, report)) {
-      const key = String(child?.[db.childField]);
+      const raw = child?.[db.childField];
+      if (raw === null || raw === undefined) continue;
+      const key = String(raw);
       const list = idx.get(key);
       if (list) list.push(child);
       else idx.set(key, [child]);
@@ -367,15 +369,18 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
           });
           for (const db of detailBands) {
             if (!db.visible) continue;
-            const kids = detailIndex.get(db.id)?.get(String(row?.[db.masterField!]));
+            const mv = row?.[db.masterField!];
+            if (mv === null || mv === undefined) continue;
+            const kids = detailIndex.get(db.id)?.get(String(mv));
             if (!kids) continue;
             const dbEls = elementsOf(report, db);
-            for (const child of kids) {
+            for (let ci = 0; ci < kids.length; ci++) {
+              const child = kids[ci];
               if (!shouldPrintBand(db, child)) continue;
               out.push({
                 ...base(db, "detail", dbEls),
                 height: Math.max(db.height, naturalHeight(db)),
-                dataRow: { ...child },
+                dataRow: { ...child, __rowIndex: ci },
                 renderContext: makeContext(1),
               });
             }
@@ -741,6 +746,7 @@ export async function renderReportAsync(
 }
 
 /** Renders large data sets chunk by chunk, yielding pages as they are produced. */
+// Detail bands are not rendered progressively.
 export async function* renderReportProgressive(
   report: Report,
   chunkSize: number = 100,
