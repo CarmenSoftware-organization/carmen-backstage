@@ -43,6 +43,8 @@ import {
   type CalculationMethodFilterValue,
 } from './reportTemplates/calculationMethods';
 import { fetchFullTemplates, buildBackup, backupFileName, downloadJSON } from '../utils/reportTemplateBackup';
+import { templateFormat, type TemplateFormat } from '../utils/designerReport';
+import { TEMPLATE_FORMAT_LABEL_KEYS } from './reportTemplates/templateFormat';
 
 /**
  * ค่า enum ของ API → คีย์ป้าย ผูกเป็นตารางตายตัวไม่ใช่ t(`...${v}`) เพราะชุดค่าปิดแล้ว
@@ -57,6 +59,12 @@ const TEMPLATE_TYPE_KEYS: Record<'form' | 'list', TKey> = {
   form: 'pages.reportTemplates.templateTypeForm',
   list: 'pages.reportTemplates.templateTypeList',
 };
+
+const TEMPLATE_FORMATS: readonly TemplateFormat[] = ['fastreport', 'carmen_report_designer'];
+
+// backend รุ่นเก่าไม่ส่ง template_format → เดาจากเนื้อหาแบบเดียวกับหน้า Edit
+const formatKeyOf = (tpl: ReportTemplate): TKey =>
+  TEMPLATE_FORMAT_LABEL_KEYS[templateFormat({ template_format: tpl.template_format, content: tpl.content ?? '' })];
 
 const getStoredJSON = <T,>(key: string, fallback: T): T => {
   try {
@@ -110,6 +118,11 @@ const ReportTemplateManagement: React.FC = () => {
   const storedCalcMethods = readCalculationMethodFilter(
     getStoredJSON<unknown>('filters_report_templates_calculation_method', []),
   );
+  // ค่าที่ค้างใน localStorage อาจไม่ใช่รูปแบบที่รู้จัก — ทิ้งไปแทนที่จะส่งเป็น where ที่ไม่มีแถวตรง
+  const storedTemplateFormats = (() => {
+    const raw = getStoredJSON<unknown>('filters_report_templates_template_format', []);
+    return Array.isArray(raw) ? TEMPLATE_FORMATS.filter((f) => raw.includes(f)) : [];
+  })();
   const storedPage = Number(localStorage.getItem('page_report_templates')) || 1;
   // Bumped from `sort_report_templates` to force-reset users who had the old
   // `created_at:desc` default persisted; the new default is name ascending (A→Z).
@@ -120,6 +133,7 @@ const ReportTemplateManagement: React.FC = () => {
   const [sourceTypeFilter, setSourceTypeFilter] = useState<string[]>(storedSourceTypes);
   const [templateTypeFilter, setTemplateTypeFilter] = useState<string[]>(storedTemplateTypes);
   const [calcMethodFilter, setCalcMethodFilter] = useState<CalculationMethodFilterValue[]>(storedCalcMethods);
+  const [templateFormatFilter, setTemplateFormatFilter] = useState<TemplateFormat[]>(storedTemplateFormats);
   const [showFilters, setShowFilters] = useState(false);
   const [rawResponse, setRawResponse] = useState<unknown>(null);
 
@@ -128,6 +142,7 @@ const ReportTemplateManagement: React.FC = () => {
     sourceTypes: string[],
     templateTypes: string[],
     calcMethods: CalculationMethodFilterValue[],
+    templateFormats: TemplateFormat[],
   ) => {
     const where: Record<string, unknown> = {};
     if (filters.length === 1) {
@@ -143,6 +158,11 @@ const ReportTemplateManagement: React.FC = () => {
     } else if (templateTypes.length > 1) {
       where.template_type = { in: templateTypes };
     }
+    if (templateFormats.length === 1) {
+      where.template_format = templateFormats[0];
+    } else if (templateFormats.length > 1) {
+      where.template_format = { in: templateFormats };
+    }
     const calcWhere = buildCalculationMethodWhere(calcMethods);
     if (calcWhere) Object.assign(where, calcWhere);
     where.deleted_at = null;
@@ -154,7 +174,7 @@ const ReportTemplateManagement: React.FC = () => {
     perpage: readStoredPerpage('perpage_report_templates', 10),
     search: storedSearch,
     sort: storedSort,
-    advance: buildAdvance(storedFilters, storedSourceTypes, storedTemplateTypes, storedCalcMethods),
+    advance: buildAdvance(storedFilters, storedSourceTypes, storedTemplateTypes, storedCalcMethods, storedTemplateFormats),
     filter: {},
   });
 
@@ -212,7 +232,7 @@ const ReportTemplateManagement: React.FC = () => {
     setStatusFilter(next);
     localStorage.setItem('filters_report_templates', JSON.stringify(next));
     localStorage.setItem('page_report_templates', '1');
-    setPaginate(prev => ({ ...prev, page: 1, advance: buildAdvance(next, sourceTypeFilter, templateTypeFilter, calcMethodFilter), filter: {} }));
+    setPaginate(prev => ({ ...prev, page: 1, advance: buildAdvance(next, sourceTypeFilter, templateTypeFilter, calcMethodFilter, templateFormatFilter), filter: {} }));
   };
 
   const handleSourceTypeFilter = (type: string) => {
@@ -222,7 +242,7 @@ const ReportTemplateManagement: React.FC = () => {
     setSourceTypeFilter(next);
     localStorage.setItem('filters_report_templates_source_type', JSON.stringify(next));
     localStorage.setItem('page_report_templates', '1');
-    setPaginate(prev => ({ ...prev, page: 1, advance: buildAdvance(statusFilter, next, templateTypeFilter, calcMethodFilter), filter: {} }));
+    setPaginate(prev => ({ ...prev, page: 1, advance: buildAdvance(statusFilter, next, templateTypeFilter, calcMethodFilter, templateFormatFilter), filter: {} }));
   };
 
   const handleTemplateTypeFilter = (type: string) => {
@@ -232,7 +252,7 @@ const ReportTemplateManagement: React.FC = () => {
     setTemplateTypeFilter(next);
     localStorage.setItem('filters_report_templates_template_type', JSON.stringify(next));
     localStorage.setItem('page_report_templates', '1');
-    setPaginate(prev => ({ ...prev, page: 1, advance: buildAdvance(statusFilter, sourceTypeFilter, next, calcMethodFilter), filter: {} }));
+    setPaginate(prev => ({ ...prev, page: 1, advance: buildAdvance(statusFilter, sourceTypeFilter, next, calcMethodFilter, templateFormatFilter), filter: {} }));
   };
 
   const handleCalcMethodFilter = (value: CalculationMethodFilterValue) => {
@@ -242,7 +262,17 @@ const ReportTemplateManagement: React.FC = () => {
     setCalcMethodFilter(next);
     localStorage.setItem('filters_report_templates_calculation_method', JSON.stringify(next));
     localStorage.setItem('page_report_templates', '1');
-    setPaginate(prev => ({ ...prev, page: 1, advance: buildAdvance(statusFilter, sourceTypeFilter, templateTypeFilter, next), filter: {} }));
+    setPaginate(prev => ({ ...prev, page: 1, advance: buildAdvance(statusFilter, sourceTypeFilter, templateTypeFilter, next, templateFormatFilter), filter: {} }));
+  };
+
+  const handleTemplateFormatFilter = (value: TemplateFormat) => {
+    const next = templateFormatFilter.includes(value)
+      ? templateFormatFilter.filter((s) => s !== value)
+      : [...templateFormatFilter, value];
+    setTemplateFormatFilter(next);
+    localStorage.setItem('filters_report_templates_template_format', JSON.stringify(next));
+    localStorage.setItem('page_report_templates', '1');
+    setPaginate(prev => ({ ...prev, page: 1, advance: buildAdvance(statusFilter, sourceTypeFilter, templateTypeFilter, calcMethodFilter, next), filter: {} }));
   };
 
   const handleClearAllFilters = () => {
@@ -250,15 +280,17 @@ const ReportTemplateManagement: React.FC = () => {
     setSourceTypeFilter([]);
     setTemplateTypeFilter([]);
     setCalcMethodFilter([]);
+    setTemplateFormatFilter([]);
     localStorage.setItem('filters_report_templates', JSON.stringify([]));
     localStorage.setItem('filters_report_templates_source_type', JSON.stringify([]));
     localStorage.setItem('filters_report_templates_template_type', JSON.stringify([]));
     localStorage.setItem('filters_report_templates_calculation_method', JSON.stringify([]));
+    localStorage.setItem('filters_report_templates_template_format', JSON.stringify([]));
     localStorage.setItem('page_report_templates', '1');
-    setPaginate(prev => ({ ...prev, page: 1, advance: buildAdvance([], [], [], []), filter: {} }));
+    setPaginate(prev => ({ ...prev, page: 1, advance: buildAdvance([], [], [], [], []), filter: {} }));
   };
 
-  const activeFilterCount = (statusFilter.length > 0 ? 1 : 0) + (sourceTypeFilter.length > 0 ? 1 : 0) + (templateTypeFilter.length > 0 ? 1 : 0) + (calcMethodFilter.length > 0 ? 1 : 0);
+  const activeFilterCount = (statusFilter.length > 0 ? 1 : 0) + (sourceTypeFilter.length > 0 ? 1 : 0) + (templateTypeFilter.length > 0 ? 1 : 0) + (calcMethodFilter.length > 0 ? 1 : 0) + (templateFormatFilter.length > 0 ? 1 : 0);
 
   const calcMethodLabel = (v: CalculationMethodFilterValue) =>
     v === 'restricted' ? t('pages.reportTemplates.calculationMethodRestricted') : t(CALCULATION_METHOD_KEYS[v]);
@@ -295,6 +327,7 @@ const ReportTemplateManagement: React.FC = () => {
       calculation_methods_csv: (tpl.calculation_methods ?? []).length
         ? CALCULATION_METHODS.filter((m) => tpl.calculation_methods?.includes(m)).map((m) => t(CALCULATION_METHOD_KEYS[m])).join(', ')
         : t('pages.reportTemplates.calculationMethodAll'),
+      template_format_csv: t(formatKeyOf(tpl)),
       ...auditCsvFields(normalizeAudit(tpl)),
     }));
     const csv = generateCSV(rows, [
@@ -303,6 +336,7 @@ const ReportTemplateManagement: React.FC = () => {
       { key: 'name_th', label: t('pages.reportTemplates.csvNameTh') },
       { key: 'description_th', label: t('pages.reportTemplates.csvDescriptionTh') },
       { key: 'report_group', label: t('pages.reportTemplates.columnReportGroup') },
+      { key: 'template_format_csv', label: t('pages.reportTemplates.templateFormatLabel') },
       { key: 'calculation_methods_csv', label: t('pages.reportTemplates.columnCalculationMethod') },
       { key: 'is_standard', label: t('pages.reportTemplates.columnStandard') },
       { key: 'is_active', label: t('common.status.label') },
@@ -350,6 +384,11 @@ const ReportTemplateManagement: React.FC = () => {
       cell: ({ row }) => (
         <Badge variant="outline">{t(TEMPLATE_TYPE_KEYS[row.original.template_type ?? 'list'])}</Badge>
       ),
+    },
+    {
+      accessorKey: 'template_format',
+      header: t('pages.reportTemplates.templateFormatLabel'),
+      cell: ({ row }) => <Badge variant="outline">{t(formatKeyOf(row.original))}</Badge>,
     },
     {
       accessorKey: 'report_group',
@@ -601,6 +640,25 @@ const ReportTemplateManagement: React.FC = () => {
 
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium">{t('pages.reportTemplates.templateFormatLabel')}</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {TEMPLATE_FORMATS.map((v) => (
+                          <Button
+                            key={v}
+                            variant={templateFormatFilter.includes(v) ? "default" : "outline"}
+                            size="sm"
+                            className="h-7 text-xs"
+                            onClick={() => handleTemplateFormatFilter(v)}
+                          >
+                            {t(TEMPLATE_FORMAT_LABEL_KEYS[v])}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
                         <span className="text-sm font-medium">{t('pages.reportTemplates.calculationMethodLabel')}</span>
                       </div>
                       <div className="flex flex-wrap gap-1">
@@ -666,6 +724,20 @@ const ReportTemplateManagement: React.FC = () => {
                       className="ml-0.5 hover:text-foreground"
                       aria-label={t('pages.reportTemplates.removeFilterAria', {
                         label: t(TEMPLATE_TYPE_KEYS[v as keyof typeof TEMPLATE_TYPE_KEYS]),
+                      })}
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </Badge>
+                ))}
+                {templateFormatFilter.map((v) => (
+                  <Badge key={`template-format-${v}`} variant="secondary" className="text-xs gap-1 pr-1">
+                    {t(TEMPLATE_FORMAT_LABEL_KEYS[v])}
+                    <button
+                      onClick={() => handleTemplateFormatFilter(v)}
+                      className="ml-0.5 hover:text-foreground"
+                      aria-label={t('pages.reportTemplates.removeFilterAria', {
+                        label: t(TEMPLATE_FORMAT_LABEL_KEYS[v]),
                       })}
                     >
                       <X className="h-3 w-3" />
