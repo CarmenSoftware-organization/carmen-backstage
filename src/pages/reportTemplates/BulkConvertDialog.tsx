@@ -9,6 +9,7 @@ import {
   bulkConvertToV2,
   issueCsvRows,
   listFastReportTemplates,
+  v2NameOf,
   type BulkConvertOutcome,
   type BulkConvertResult,
   type BulkConvertSource,
@@ -22,6 +23,8 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   /** เรียกตอนปิดหลังรันจบ — ให้หน้า list refetch */
   onFinished: () => void;
+  /** แปลงเฉพาะรายการนี้ (เมนูของแถว) — ไม่ส่ง = รวบ FastReport ทุกตัวจาก server */
+  items?: BulkConvertSource[];
 }
 
 type Phase = 'listing' | 'confirm' | 'running' | 'summary';
@@ -44,7 +47,7 @@ const OUTCOME_KEY = {
 
 const warningCount = (r: BulkConvertResult) => r.issues.filter((i) => i.level === 'warning').length;
 
-export function BulkConvertDialog({ open, onOpenChange, onFinished }: Props) {
+export function BulkConvertDialog({ open, onOpenChange, onFinished, items: givenItems }: Props) {
   const { t } = useI18n();
   const [phase, setPhase] = useState<Phase>('listing');
   const [items, setItems] = useState<BulkConvertSource[]>([]);
@@ -58,6 +61,11 @@ export function BulkConvertDialog({ open, onOpenChange, onFinished }: Props) {
     setItems([]);
     setResults([]);
     setProgress({ done: 0, total: 0 });
+    if (givenItems) {
+      setItems(givenItems);
+      setPhase('confirm');
+      return;
+    }
     let cancelled = false;
     listFastReportTemplates()
       .then((list) => {
@@ -129,7 +137,9 @@ export function BulkConvertDialog({ open, onOpenChange, onFinished }: Props) {
           <DialogTitle>{t('pages.reportTemplates.bulkConvert.title')}</DialogTitle>
           {phase === 'confirm' && (
             <DialogDescription>
-              {items.length > 0
+              {givenItems && items.length === 1
+                ? t('pages.reportTemplates.bulkConvert.confirmOne', { name: v2NameOf(items[0].name) })
+                : items.length > 0
                 ? t('pages.reportTemplates.bulkConvert.confirm', { count: items.length })
                 : t('pages.reportTemplates.bulkConvert.none')}
             </DialogDescription>

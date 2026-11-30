@@ -4269,6 +4269,8 @@ export const th: Translations = {
         title: 'แปลงเทมเพลต FastReport เป็น Carmen Report Designer',
         listing: 'กำลังนับเทมเพลต FastReport…',
         confirm: 'เทมเพลต FastReport {{count}} ตัวจะได้สำเนา Carmen Report Designer ชื่อ “<ชื่อ> v2” แบบ Inactive ตัวเดิมไม่ถูกแก้ ตัวที่มี v2 อยู่แล้วจะถูกข้าม',
+        confirmOne: 'จะสร้างสำเนา Carmen Report Designer ชื่อ “{{name}}” แบบ Inactive ตัวเดิมไม่ถูกแก้',
+        rowAction: 'แปลงเป็น v2',
         none: 'ไม่มีเทมเพลต FastReport เหลือให้แปลงแล้ว',
         start: 'แปลง',
         progress: 'กำลังแปลง {{done}}/{{total}}…',
