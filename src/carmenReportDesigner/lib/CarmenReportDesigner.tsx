@@ -33,6 +33,8 @@ export interface CarmenReportDesignerProps {
   standalone?: boolean;
   /** List templates: the template's `source_name`. On open the designer marks the matching source `role="main"` (name, then id, then first source), or adds one when there is none. */
   mainSourceName?: string;
+  /** Other list templates the user can add as dataset sources (embedded hosts only). */
+  datasetOptions?: { id: string; name: string }[];
   /** Dialog control names (no prefix) offered in the Data panel as `[Param.<name>]` tags. */
   parameterNames?: string[];
   /** Preview-only parameter values by full key (`Param.DateFrom`, `BU.HotelName`). */
@@ -40,7 +42,7 @@ export interface CarmenReportDesignerProps {
 }
 
 export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
-  const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false, mainSourceName, parameterNames, previewParameters } = props;
+  const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false, mainSourceName, datasetOptions, parameterNames, previewParameters } = props;
   useState(() => configureAssets(assetBaseUrl));
   const [store] = useState(() => createDesignerStore(props.report));
   const [ownLocale, setOwnLocale] = useState<Locale>("th");
@@ -75,6 +77,13 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
         }
       }
     }
+    // A dataset source saved without fields takes them from the host source keyed by its id (once per
+    // open; a source that already has fields is left alone, so StrictMode's second run does nothing).
+    for (const ds of store.getState().report.dataSources) {
+      if (ds.type !== "dataset" || ds.fields.length > 0) continue;
+      const fields = sourcesForMain.current?.find((d) => d.key === ds.id)?.fields;
+      if (fields?.length) store.getState().updateDataSource(ds.id, { fields: fields.map((f) => ({ ...f })) });
+    }
     return unsub;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store]);
@@ -88,6 +97,7 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
       onSave,
       onCancel,
       mainSourceName,
+      datasetOptions,
       parameterNames,
       previewParameters,
       resolveHostData: async (key) => {
@@ -96,7 +106,7 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
         return (typeof sample === "function" ? await sample() : sample) ?? [];
       },
     }),
-    [onSave, onCancel, dataSources, mainSourceName, parameterNames, previewParameters],
+    [onSave, onCancel, dataSources, mainSourceName, datasetOptions, parameterNames, previewParameters],
   );
 
   const locale = localeProp ?? ownLocale;

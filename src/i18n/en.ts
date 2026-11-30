@@ -3593,6 +3593,7 @@ export const en = {
         sourcesNoBu: 'Enter a BU in the "browse in BU" field to load real data sources. Without one, paste sample JSON in the Carmen Report Designer\'s Data panel; those rows are saved with the template.',
         sourcesLoaded: 'Sources: {{names}} (from {{origin}})',
         sourcesNone: 'No data sources: {{note}}. Paste sample JSON in the Carmen Report Designer instead.',
+        datasetOptionsFailed: 'Could not load the list of templates for dataset sources: {{error}}. The Carmen Report Designer opened without it.',
         sourcesFailed: 'Could not load data sources: {{error}}. The Carmen Report Designer opened without them.',
         contentError: 'Line {{line}}, column {{column}}: {{message}}',
         openFailed: 'Cannot open the Carmen Report Designer: {{error}}',

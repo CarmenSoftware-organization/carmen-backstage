@@ -49,6 +49,7 @@ const BAND_ORDER: BandType[] = [
   "reportHeader",
   "groupHeader",
   "data",
+  "detail",
   "groupFooter",
   "reportFooter",
   "pageFooter",

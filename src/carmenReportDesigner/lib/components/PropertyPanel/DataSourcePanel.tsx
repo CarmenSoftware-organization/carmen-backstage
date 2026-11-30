@@ -146,6 +146,15 @@ export function DataSourcePanel() {
     s.addDataSource({ id: key, name: hostName, type: "host", fields: fields.map((f) => ({ ...f })) });
   };
 
+  const [datasetPick, setDatasetPick] = useState("");
+  const addDataset = () => {
+    const opt = host.datasetOptions?.find((o) => o.id === datasetPick);
+    if (!opt) return;
+    storeApi.getState().addDataSource({ id: newId(), name: opt.name, type: "dataset", datasetTemplateId: opt.id, fields: [] });
+    setDatasetPick("");
+  };
+  const datasetIds = new Set(allSources.filter((d) => d.type === "dataset").map((d) => d.id));
+
   const kindLabel = (k: SourceKind) => (k === "json" ? "JSON" : k === "api" ? "API" : t.props.database);
 
   const renderSource = (ds: (typeof allSources)[number], isMain = false) => (
@@ -231,10 +240,27 @@ export function DataSourcePanel() {
         {dataSources.map((ds) => renderSource(ds))}
       </PropSection>
 
+      {host.embedded && (
+        <PropSection title={t.props.addDatasetSource}>
+          {(host.datasetOptions ?? []).length === 0 ? (
+            <div style={mutedLine}>{t.props.noDatasetOptions}</div>
+          ) : (
+            <div style={rowStyle}>
+              <select className="prop-select" style={flex1} value={datasetPick} onChange={(e) => setDatasetPick(e.target.value)}>
+                <option value="">{t.props.datasetPick}</option>
+                {(host.datasetOptions ?? []).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+              </select>
+              <button className="prop-btn primary" disabled={!datasetPick} onClick={addDataset}>{t.props.add}</button>
+            </div>
+          )}
+          <div style={mutedLine}>{t.props.datasetHint}</div>
+        </PropSection>
+      )}
+
       {hostMode ? (
         <PropSection title={t.props.addDataSource}>
           {hostSources.length === 0 && <div style={mutedLine}>{t.props.noDataSources}</div>}
-          {hostSources.filter((hs) => !(mainSource && host.mainSourceName && hs.key.toLowerCase() === host.mainSourceName.trim().toLowerCase())).map((hs) => {
+          {hostSources.filter((hs) => !datasetIds.has(hs.key)).filter((hs) => !(mainSource && host.mainSourceName && hs.key.toLowerCase() === host.mainSourceName.trim().toLowerCase())).map((hs) => {
             const added = allSources.some((d) => d.id === hs.key);
             return (
               <button key={hs.key} className="prop-btn" style={hostBtnStyle} disabled={added}

@@ -26,7 +26,7 @@ import "../PropertyPanel/PropertyPanel.css";
 /** Band kinds offered in the "add band" dropdown, in display order. */
 const BAND_TYPES: BandType[] = [
   "title", "pageHeader", "reportHeader", "groupHeader",
-  "data", "groupFooter", "reportFooter", "pageFooter",
+  "data", "detail", "groupFooter", "reportFooter", "pageFooter",
 ];
 
 export function PropertyPanel() {
@@ -262,6 +262,34 @@ export function PropertyPanel() {
                       <PropSwitch checked={selectedBand[key] || false} onChange={(v) => bandFlag(key, v)} />
                     </PropRow>
                   ))}
+                  {selectedBand.type === "detail" && (() => {
+                    const datasets = report.dataSources.filter((d) => d.type === "dataset");
+                    const dataBand = report.bands.find((b) => b.type === "data");
+                    const masterSrc =
+                      report.dataSources.find((d) => d.role === "main") ??
+                      report.dataSources.find((d) => d.id === dataBand?.dataSourceId);
+                    const childSrc = report.dataSources.find((d) => d.id === selectedBand.dataSourceId);
+                    const fieldSelect = (value: string | undefined, fields: { name: string }[] | undefined, key: "masterField" | "childField") => (
+                      <select className="prop-select" value={value || ""} onChange={(e) => patchBand({ [key]: e.target.value || undefined })}>
+                        <option value="">{t.props.pickField}</option>
+                        {value && !(fields ?? []).some((f) => f.name === value) && <option value={value}>{value}</option>}
+                        {(fields ?? []).map((f) => <option key={f.name} value={f.name}>{f.name}</option>)}
+                      </select>
+                    );
+                    return (
+                      <>
+                        <PropRow label={t.props.detailSource}>
+                          <select className="prop-select" value={selectedBand.dataSourceId || ""}
+                            onChange={(e) => patchBand({ dataSourceId: e.target.value || undefined, childField: undefined })}>
+                            <option value="">{t.props.detailSourceNone}</option>
+                            {datasets.map((ds) => <option key={ds.id} value={ds.id}>{ds.name}</option>)}
+                          </select>
+                        </PropRow>
+                        <PropRow label={t.props.masterField}>{fieldSelect(selectedBand.masterField, masterSrc?.fields, "masterField")}</PropRow>
+                        <PropRow label={t.props.childField}>{fieldSelect(selectedBand.childField, childSrc?.fields, "childField")}</PropRow>
+                      </>
+                    );
+                  })()}
                   {selectedBand.type === "data" && (
                     <PropRow label={t.props.dataSource}>
                       <select className="prop-select" value={selectedBand.dataSourceId || ""}

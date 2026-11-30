@@ -21,6 +21,8 @@ export interface HostConfig {
   resolveHostData: (key: string) => Promise<Record<string, unknown>[]>;
   /** The list template's `source_name`: shown as the "Main data" section, one name for the main source. */
   mainSourceName?: string;
+  /** List templates other than this one, offered as dataset sources in the Data panel. */
+  datasetOptions?: { id: string; name: string }[];
   /** Dialog control names (no `Param.` prefix) offered as draggable tags in the Data panel. */
   parameterNames?: string[];
   /** Preview-only values keyed by full name (`Param.DateFrom`, `BU.HotelName`). */

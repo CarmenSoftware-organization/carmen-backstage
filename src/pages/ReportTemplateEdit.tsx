@@ -191,6 +191,8 @@ const ReportTemplateEdit: React.FC = () => {
   const [designerSources, setDesignerSources] = useState<DesignerSourcesResult | null>(null);
   const [designerSourcesError, setDesignerSourcesError] = useState('');
   const [loadingDesignerSources, setLoadingDesignerSources] = useState(false);
+  // รายการเทมเพลตแบบ list อื่น ๆ ให้ designer เลือกเป็น dataset source (โหลดครั้งเดียวต่อการเปิด)
+  const [datasetOptions, setDatasetOptions] = useState<{ id: string; name: string }[]>([]);
   // เลือกแท็บเริ่มต้นครั้งเดียวตอนโหลดแรก — refetch หลังบันทึก/กู้คืนเวอร์ชันต้องไม่ดึงผู้ใช้ออกจากแท็บที่เปิดอยู่
   const initialTabPickedRef = useRef(false);
   // dnd-kit ใช้ Esc ยกเลิกการลากด้วยคีย์บอร์ด และ useGlobalShortcuts ก็ฟัง Esc บน window เหมือนกัน
@@ -401,6 +403,31 @@ const ReportTemplateEdit: React.FC = () => {
   // โหลดแหล่งข้อมูลจาก BU ในช่อง "browse in BU" แล้วจึงเปิด designer · ไม่มี BU หรือโหลดไม่ได้ก็ยังเปิดได้ (paste JSON)
   // content ตอนเปิด designer · ปุ่ม ยกเลิก คืนค่านี้ (onChange เขียนลงฟอร์มสดระหว่างแก้)
   const designerSnapshotRef = useRef('');
+  // List templates other than this one, for dataset sources. Pages of 100, capped at 500; failure = toast + empty list.
+  const loadDatasetOptions = async (): Promise<{ id: string; name: string }[]> => {
+    const PER_PAGE = 100;
+    const CAP = 500;
+    const out: { id: string; name: string }[] = [];
+    try {
+      for (let page = 1; out.length < CAP; page++) {
+        const res: any = await reportTemplateService.getAll({
+          page,
+          perpage: PER_PAGE,
+          sort: 'name:asc',
+          advance: JSON.stringify({ where: { template_type: 'list', deleted_at: null } }),
+        });
+        const inner = res?.data?.data ?? res?.data ?? res;
+        const items: ReportTemplate[] = Array.isArray(inner) ? inner : (inner?.data ?? []);
+        for (const it of items) if (it.id !== id) out.push({ id: it.id, name: it.name });
+        const total = (inner?.paginate ?? res?.paginate)?.total ?? items.length;
+        if (items.length < PER_PAGE || page * PER_PAGE >= total) break;
+      }
+    } catch (err) {
+      toast.error(t('pages.reportTemplates.designer.datasetOptionsFailed', { error: getErrorDetail(err, t) }));
+      return [];
+    }
+    return out.slice(0, CAP);
+  };
   const openDesigner = async () => {
     // ตรวจเนื้อหาก่อนเปิด: XML เสียต้องไม่ทำให้ designer ล้ม — แจ้ง toast แล้วพาไปแท็บ Content
     if (formData.content.trim()) {
@@ -414,6 +441,7 @@ const ReportTemplateEdit: React.FC = () => {
     }
     setDesignerSources(null);
     setDesignerSourcesError('');
+    setDatasetOptions(await loadDatasetOptions());
     if (probeBuCode && formData.report_group && formData.template_type) {
       setLoadingDesignerSources(true);
       try {
@@ -1608,6 +1636,7 @@ const ReportTemplateEdit: React.FC = () => {
             onChange={handleXmlChange('content')}
             dataSources={designerPreviewSources}
             mainSourceName={formData.template_type === 'list' ? formData.source_name.trim() : undefined}
+            datasetOptions={formData.template_type === 'list' ? datasetOptions : undefined}
             parameterNames={parameterNames}
             previewParameters={previewParameters}
             onClose={() => setDesignerOpen(false)}
