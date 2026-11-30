@@ -22,7 +22,7 @@ uses, instead of every reader sniffing the content.
 
 1. `content` of a designer template is a readable XML document: elements nested in their band,
    scalar properties as attributes, defaults omitted.
-2. New column `tb_report_template.template_format`: `fastreport` | `report_designer`.
+2. New column `tb_report_template.template_format`: `fastreport` | `carmen_report_designer`.
 3. Everything that today sniffs content (`contentKind` in backstage,
    `isDesignerTemplate` in micro-report) decides by `template_format` instead.
 4. The designer, the Content-tab editor, the in-browser preview/PDF, and micro-report's
@@ -72,7 +72,7 @@ User picked B and added the `template_format` field.
 ## Decisions made with the user
 
 - Storage format for designer templates is XML (B).
-- New field `template_format` with values `fastreport` | `report_designer`.
+- New field `template_format` with values `fastreport` | `carmen_report_designer`.
 - **Format is chosen at create time only, then locked** (option 3). The Edit page shows it
   read-only for existing templates; the API rejects a change on update.
 
@@ -85,7 +85,7 @@ builder"):
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<DesignerReport name="images" version="1.0.0">
+<CarmenReport name="images" version="1.0.0">
   <Page width="794" height="1123" orientation="portrait" margin="40" />
   <DataSources>…</DataSources>
   <Band type="reportHeader" height="28">
@@ -95,12 +95,12 @@ builder"):
   <Band type="data" height="90" dataSource="im">
     <Image name="im_gif" x="…" y="…" width="…" height="…" src="…" />
   </Band>
-</DesignerReport>
+</CarmenReport>
 ```
 
 Rules:
 
-- Root element is **`<DesignerReport>`, never `<Report>`** — FastReport `.frx` files already use
+- Root element is **`<CarmenReport>`, never `<Report>`** — FastReport `.frx` files already use
   `<Report>` as their root, and the content sniff (fallback when `template_format` is absent)
   tells the two apart by root name. Fixed; not left to the builder. one child per band in band order; each element nested in the band that
   lists it, in that band's `elements` order. Element ids that no band references are kept in a
@@ -131,11 +131,11 @@ when the CLI is fed the XML form.
 
 - Prisma (`packages/prisma-shared-schema-backstage`): `template_format String
   @default("fastreport") @db.VarChar(20)` on `tb_report_template`.
-- Migration: add column; backfill `report_designer` for rows whose `content` (trimmed) starts
+- Migration: add column; backfill `carmen_report_designer` for rows whose `content` (trimmed) starts
   with `{` and parses as JSON with an array `bands` (same rule as today's sniffers).
   `fastreport` for the rest.
 - Create/update validate that `content` agrees with `template_format` (light check, not a full
-  parse): `report_designer` → empty, `<DesignerReport` root, or legacy designer JSON;
+  parse): `carmen_report_designer` → empty, `<CarmenReport` root, or legacy designer JSON;
   `fastreport` → empty or anything else. Mismatch → 400.
 - The migration prints how many rows it set to each value, so malformed JSON that fell to
   `fastreport` is visible (it already takes the FastReport path today — no behaviour change).
@@ -168,20 +168,20 @@ when the CLI is fed the XML form.
 
 ### 4. backstage
 
-- Types: `template_format?: 'fastreport' | 'report_designer'` on the report template type
+- Types: `template_format?: 'fastreport' | 'carmen_report_designer'` on the report template type
   (`src/types/index.ts`, optional per rule 11).
 - `contentKind` → `templateFormat(template)`: field when present, sniff as fallback. The sniff
-  (backstage and micro-report alike) recognises `<DesignerReport` root and legacy designer JSON
-  as `report_designer`; everything else is `fastreport`.
+  (backstage and micro-report alike) recognises `<CarmenReport` root and legacy designer JSON
+  as `carmen_report_designer`; everything else is `fastreport`.
 - Report Template Edit:
-  - New template: a required "Template format" select (FastReport / Report Designer).
+  - New template: a required "Template format" select (FastReport / Carmen Report Designer).
   - Existing template: shown read-only (badge/text), never editable.
-  - Designer tab shown only for `report_designer`. Content tab: `XmlEditor` in xml mode for
+  - Designer tab shown only for `carmen_report_designer`. Content tab: `XmlEditor` in xml mode for
     both formats (the JSON mode from #517 is no longer used for designer content; keep the
     prop if other callers need it, otherwise remove).
   - `ReportDesignerOverlay`: `initialContent` parsed with `parseReportContent`; `onChange`
     emits `serializeReportXml`.
-  - Validation of the Content tab for `report_designer`: `parseReportXml` errors surface as
+  - Validation of the Content tab for `carmen_report_designer`: `parseReportXml` errors surface as
     the tab's `hasError` with line/column.
 - Management list: optional Format column/filter (builder's call whether to include now).
 - Backup/import (`reportTemplateBackup.ts`, `ReportTemplateImportDialog.tsx`) and the
@@ -198,14 +198,14 @@ when the CLI is fed the XML form.
 ## Calls made after the builder check (not the user's — review)
 
 - Go reads `<DataSources>` with `encoding/xml` instead of moving the mapping into the CLI.
-- Root element `<DesignerReport>` so the sniff can tell it from `.frx`'s `<Report>`.
+- Root element `<CarmenReport>` so the sniff can tell it from `.frx`'s `<Report>`.
 - Backend validates content against format on create/update.
 - Restore/import never change format; old snapshots without the field restore normally.
 - `report-render` detects XML vs JSON itself; no CLI flag.
 
 ## Left to the builder
 
-- Exact element/attribute names (other than the `<DesignerReport>` root) and which nested structures become child elements, as long as
+- Exact element/attribute names (other than the `<CarmenReport>` root) and which nested structures become child elements, as long as
   the round-trip and default-omission rules hold.
 - Tokenizer implementation (hand-written preferred; a dependency needs the user's OK).
 - Whether the list page gets a Format column in this pass.
