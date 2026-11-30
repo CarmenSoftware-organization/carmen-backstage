@@ -551,6 +551,30 @@
     border-radius: 10px;
   }
 
+  .ds-preview-btn {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border: 1px solid var(--c-line);
+    border-radius: 3px;
+    background: var(--c-bg-panel);
+    color: var(--c-text-dim);
+    font-size: var(--fs-2xs);
+    cursor: pointer;
+
+    &:hover { color: var(--c-accent-strong); border-color: var(--c-accent); }
+    &:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
+  }
+
+  .ds-preview-btn + .ds-remove { margin-left: 0; }
+
+  .ds-section-actions {
+    display: flex;
+    margin-bottom: 6px;
+  }
+
   .ds-remove {
     margin-left: auto;
     background: transparent;

@@ -6,7 +6,7 @@
  * What stays here is the browser's part: fetching data (API / database / host sources), the
  * Sarabun fonts and images, and keeping the preview's pagination for Export PDF to reuse.
  */
-import type { Report } from "../types";
+import type { DataSource, Report } from "../types";
 import { getDataSourceData } from "../utils/dataRegistry";
 import { getLocale, setCurrentLocale, type Locale } from "../i18n/locale";
 import { paginateReport, type RowsBySource } from "../engine/paginate";
@@ -87,17 +87,25 @@ export interface RenderOpts {
   parameters?: ReportParams;
 }
 
-/** Rows for every data source: inline json, host rows, or API / database through the registry. */
+/**
+ * Rows of one data source, resolved exactly as a render resolves them: inline json, host rows,
+ * or API / database through the registry. The Data panel's preview table reads through this too.
+ */
+export async function loadSourceRows(ds: DataSource, opts: RenderOpts = {}): Promise<Record<string, any>[]> {
+  if (ds.type === "json") {
+    // Embedded rows win; a row-less source borrows the host's preview rows for it, if any.
+    return ds.data?.length ? ds.data : opts.hostData ? ((await opts.hostData(ds.id)) ?? []) : [];
+  }
+  if (ds.type === "host" || ds.type === "dataset") return (await opts.hostData?.(ds.id)) ?? [];
+  return getDataSourceData(ds.id);
+}
+
+/** Rows for every data source (see `loadSourceRows`). */
 async function loadRows(report: Report, opts: RenderOpts): Promise<RowsBySource> {
   const data: RowsBySource = {};
   await Promise.all(
     report.dataSources.map(async (ds) => {
-      if (ds.type === "json") {
-        // Embedded rows win; a row-less source borrows the host's preview rows for it, if any.
-        data[ds.id] = ds.data?.length ? ds.data : opts.hostData ? ((await opts.hostData(ds.id)) ?? []) : [];
-      }
-      else if (ds.type === "host" || ds.type === "dataset") data[ds.id] = (await opts.hostData?.(ds.id)) ?? [];
-      else data[ds.id] = await getDataSourceData(ds.id);
+      data[ds.id] = await loadSourceRows(ds, opts);
     }),
   );
   return data;

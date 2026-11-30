@@ -139,15 +139,6 @@ export function Designer() {
       <div className="designer-body">
         <Toolbar />
         <aside className="dock" style={{ width: dockWidth }}>
-          <div className="dock-content" role="tabpanel" id={panelId}>
-            {dockTab === "property" ? <PropertyPanel /> : null}
-            {dockTab === "data" ? (
-              <div className="dock-scroll">
-                <DataSourcePanel />
-              </div>
-            ) : null}
-            {dockTab === "layer" ? <LayerPanel /> : null}
-          </div>
           <div className="dock-tabs" role="tablist">
             {dockTabs.map((tab) => (
               <button
@@ -163,6 +154,15 @@ export function Designer() {
                 <span>{tab.label}</span>
               </button>
             ))}
+          </div>
+          <div className="dock-content" role="tabpanel" id={panelId}>
+            {dockTab === "property" ? <PropertyPanel /> : null}
+            {dockTab === "data" ? (
+              <div className="dock-scroll">
+                <DataSourcePanel />
+              </div>
+            ) : null}
+            {dockTab === "layer" ? <LayerPanel /> : null}
           </div>
           <div className={`sidebar-resizer dock-resizer${resizing ? " is-dragging" : ""}`} onMouseDown={beginDockResize} />
         </aside>

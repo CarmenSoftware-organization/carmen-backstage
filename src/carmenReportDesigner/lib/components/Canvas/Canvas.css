@@ -354,8 +354,12 @@
     height: 100%;
     white-space: pre-wrap;
     word-break: break-word;
+    /* Column so TextContent's justify-content (from verticalAlign) moves text vertically;
+       stretch so the line box spans the width and text-align (horizontalAlign) can act.
+       As a row, verticalAlign "middle" centred every text horizontally in preview. */
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: stretch;
     padding: 2px 4px;
     box-sizing: border-box;
 
