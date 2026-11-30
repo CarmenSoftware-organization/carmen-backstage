@@ -14,6 +14,7 @@ import { BU_PARAM_KEYS, PARAM_PREFIX } from "../../../engine/params";
 import { Icon } from "../icons";
 import { PropSection } from "./PropSection";
 import { PropRow } from "./PropRow";
+import { DataPreviewDialog } from "./DataPreviewDialog";
 import "../PropertyPanel/PropertyPanel.css";
 
 type SourceKind = "json" | "api" | "database";
@@ -155,6 +156,10 @@ export function DataSourcePanel() {
   };
   const datasetIds = new Set(allSources.filter((d) => d.type === "dataset").map((d) => d.id));
 
+  // One dialog for the whole panel; it holds the id so a source edited meanwhile shows its latest shape.
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const previewSource = previewId ? allSources.find((d) => d.id === previewId) : undefined;
+
   const kindLabel = (k: SourceKind) => (k === "json" ? "JSON" : k === "api" ? "API" : t.props.database);
 
   const renderSource = (ds: (typeof allSources)[number], isMain = false) => (
@@ -162,6 +167,11 @@ export function DataSourcePanel() {
         <div className="ds-header">
           <span className="ds-name">{ds.name}</span>
           <span className="ds-type-badge">{ds.type === "host" ? t.props.host : ds.type}</span>
+          <button type="button" className="ds-preview-btn" title={t.props.previewData} aria-label={`${t.props.previewData}: ${ds.name}`}
+            onClick={() => setPreviewId(ds.id)}>
+            <Icon name="table" size={13} />
+            <span>{t.props.previewData}</span>
+          </button>
           {!isMain && <button className="ds-remove" onClick={() => storeApi.getState().removeDataSource(ds.id)}>×</button>}
         </div>
         <div className="ds-fields">
@@ -343,6 +353,9 @@ export function DataSourcePanel() {
             </div>
           )}
         </PropSection>
+      )}
+      {previewSource && (
+        <DataPreviewDialog source={previewSource} open onOpenChange={(o) => !o && setPreviewId(null)} />
       )}
     </div>
   );
