@@ -4264,6 +4264,16 @@ export const th: Translations = {
           duplicateInFile: 'ชื่อซ้ำกันในไฟล์',
         },
       },
+      duplicate: {
+        action: 'ทำสำเนา',
+        title: 'ทำสำเนา template',
+        nameLabel: 'ชื่อ (EN)',
+        copySuffix: '(Copy)',
+        inactiveNote: 'สำเนาจะถูกสร้างเป็น Inactive เปิดใช้งานเมื่อพร้อม',
+        submit: 'ทำสำเนา',
+        done: 'ทำสำเนาเป็น {{name}} แล้ว',
+        nameTaken: 'มี template ชื่อนี้อยู่แล้ว',
+      },
       backup: {
         download: 'ดาวน์โหลด backup',
         downloadSelected: 'ดาวน์โหลด backup ({{count}})',

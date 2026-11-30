@@ -3402,6 +3402,16 @@ export const en = {
           duplicateInFile: 'Name repeated in this file',
         },
       },
+      duplicate: {
+        action: 'Duplicate',
+        title: 'Duplicate template',
+        nameLabel: 'Name (EN)',
+        copySuffix: '(Copy)',
+        inactiveNote: 'The copy is created Inactive. Activate it when it is ready.',
+        submit: 'Duplicate',
+        done: 'Copied as {{name}}',
+        nameTaken: 'A template with this name already exists',
+      },
       backup: {
         download: 'Download backup',
         downloadSelected: 'Download backup ({{count}})',
