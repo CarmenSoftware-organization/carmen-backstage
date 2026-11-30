@@ -11,7 +11,7 @@ export type ReportParams = Readonly<Record<string, string>>;
 /** Prefix of user-entered Dialog parameters. */
 export const PARAM_PREFIX = "Param.";
 
-/** Business-unit keys the host may supply, in display order. */
+/** Business-unit keys the host may supply, in display order. Keep in sync with `buKeys` in micro-report service/designer_params.go. */
 export const BU_PARAM_KEYS: readonly string[] = [
   "BU.Code",
   "BU.Name",
