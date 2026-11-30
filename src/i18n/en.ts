@@ -3407,6 +3407,7 @@ export const en = {
         title: 'Convert FastReport templates to Carmen Report Designer',
         listing: 'Counting FastReport templates…',
         confirm: '{{count}} FastReport templates will each get an Inactive “<name> v2” Carmen Report Designer copy. The originals are not changed. Templates that already have a v2 are skipped.',
+        confirmCountOne: '1 FastReport template will get an Inactive “<name> v2” Carmen Report Designer copy. The original is not changed. If it already has a v2, it is skipped.',
         confirmOne: 'An Inactive “{{name}}” Carmen Report Designer copy of this template will be created. The original is not changed.',
         rowAction: 'Convert to Carmen Report',
         none: 'There are no FastReport templates left to convert.',

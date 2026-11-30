@@ -47,8 +47,9 @@ export async function listFastReportTemplates(): Promise<BulkConvertSource[]> {
     const inner = res?.data?.data ?? res?.data ?? res;
     const items: ReportTemplate[] = Array.isArray(inner) ? inner : (inner?.data ?? []);
     for (const r of items) out.push({ id: r.id, name: r.name });
-    const total = (inner?.paginate ?? res?.data?.paginate ?? res?.paginate)?.total ?? out.length;
-    if (items.length === 0 || out.length >= total) break;
+    const total: number | undefined = (inner?.paginate ?? res?.data?.paginate ?? res?.paginate)?.total;
+    // ไม่มี paginate → ไม่รู้ total ให้ดูว่าหน้านี้เต็มไหมแทน ไม่งั้นจะหยุดที่หน้าแรกเงียบ ๆ
+    if (items.length === 0 || (total !== undefined ? out.length >= total : items.length < PAGE_SIZE)) break;
   }
   return out;
 }
@@ -135,12 +136,15 @@ export interface BulkConvertCsvRow {
   original: string;
 }
 
-/** หนึ่งแถวต่อ issue; ตัวที่ไม่มี issue ก็ได้หนึ่งแถว (ช่อง issue ว่าง) เพื่อให้ skipped/failed โผล่ใน CSV */
-export function issueCsvRows(results: BulkConvertResult[]): BulkConvertCsvRow[] {
+/**
+ * หนึ่งแถวต่อ issue; ตัวที่ไม่มี issue ก็ได้หนึ่งแถว เพื่อให้ skipped/conflict/failed โผล่ใน CSV
+ * detailOf ให้ข้อความของแถวที่ไม่มี issue (ข้อความเดียวกับตารางสรุป แปลภาษาแล้ว)
+ */
+export function issueCsvRows(results: BulkConvertResult[], detailOf: (r: BulkConvertResult) => string): BulkConvertCsvRow[] {
   const rows: BulkConvertCsvRow[] = [];
   for (const r of results) {
     if (r.issues.length === 0) {
-      rows.push({ template: r.v2Name, outcome: r.outcome, band: '', element: '', level: '', message: r.detail ?? '', original: '' });
+      rows.push({ template: r.v2Name, outcome: r.outcome, band: '', element: '', level: '', message: detailOf(r), original: '' });
       continue;
     }
     for (const i of r.issues) {
