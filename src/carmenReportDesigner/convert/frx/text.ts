@@ -2,9 +2,10 @@
  * FastReport text -> designer content / expression. DOM-free, ES5-safe.
  *
  * FastReport treats `Text` as literal text with `[...]` references, so literal punctuation around a
- * reference stays literal; only a bracket whose inside is not a plain reference (a C# expression,
- * nested brackets) is unconvertible.
+ * reference stays literal. A bracket whose inside is a C# expression goes through `translateCsharp`;
+ * only what that subset cannot express stays unconvertible.
  */
+import { translateCsharp } from "./csharp";
 
 /** Number / date formatting of a FastReport TextObject. `mask` is the designer Format() mask. */
 export interface FrxFormat {
@@ -28,6 +29,8 @@ export interface TextResult {
   converted: boolean;
   /** Set when `converted` is false: why. */
   reason?: string;
+  /** True when a C# expression was translated: the person should check the result. */
+  translated?: boolean;
 }
 
 interface Piece {
@@ -41,6 +44,8 @@ interface Piece {
 
 const REF = /^([A-Za-z_]\w*)\.(\w+)$/;
 const NAME = /^[A-Za-z_]\w*$/;
+/** The bracket shapes `resolveRef` handles itself; anything else is a C# expression. */
+const PLAIN = /^(?:[A-Za-z_]\w*(?:\.\w+)?|Page#|TotalPages#)$/;
 
 export function quote(s: string): string {
   return "'" + s.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
@@ -73,6 +78,32 @@ function resolveRef(inner: string, sources: string[], ctx: TextContext): Piece |
   return "[" + ref + "] is not a plain field reference";
 }
 
+/** Index of the `]` closing the `[` at `open`, skipping nested brackets and C# strings; -1 when none. */
+function matchBracket(src: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < src.length; i++) {
+    const ch = src.charAt(i);
+    if (ch === '"') {
+      i++;
+      while (i < src.length && src.charAt(i) !== '"') i += src.charAt(i) === "\\" ? 2 : 1;
+    } else if (ch === "[") depth++;
+    else if (ch === "]" && --depth === 0) return i;
+  }
+  return -1;
+}
+
+/**
+ * FastReport hands a C# expression "" / 0 for a null field (ConvertNulls); the designer hands it null.
+ * Coalesce data fields so comparisons such as `[A.TaxId] == ""` keep their FastReport meaning.
+ */
+function nullSafe(p: Piece): string {
+  const code = p.code as string;
+  if (code.charAt(0) !== "{") return code;
+  if (p.kind === "number") return "(" + code + " ?? 0)";
+  if (p.kind === "string") return "(" + code + " ?? '')";
+  return code;
+}
+
 /** A format always applies to a lone reference; among other pieces only to a field/total of its own type. */
 function applyFmt(p: Piece, format: FrxFormat | null, single: boolean): string {
   const code = p.code as string;
@@ -86,6 +117,7 @@ export function convertText(text: string, format: FrxFormat | null, sources: str
   if (src.indexOf("[") < 0) return { content: src, converted: true };
 
   const pieces: Piece[] = [];
+  let translated = false;
   let lit = "";
   let i = 0;
   while (i < src.length) {
@@ -95,12 +127,23 @@ export function convertText(text: string, format: FrxFormat | null, sources: str
       i++;
       continue;
     }
-    const close = src.indexOf("]", i + 1);
-    const inner = close < 0 ? "" : src.substring(i + 1, close);
-    if (close < 0 || inner.indexOf("[") >= 0) {
-      return { converted: false, reason: "contains a nested or unbalanced bracket (a FastReport expression)" };
+    const close = matchBracket(src, i);
+    if (close < 0) return { converted: false, reason: "contains an unbalanced bracket" };
+    const inner = src.substring(i + 1, close);
+    let r: Piece | string;
+    if (PLAIN.test(inner.trim())) {
+      r = resolveRef(inner, sources, ctx);
+    } else {
+      const t = translateCsharp(inner, (ref) => {
+        const p = resolveRef(ref, sources, ctx);
+        if (typeof p === "string") return { error: p };
+        return { code: nullSafe(p) };
+      });
+      if ("error" in t) return { converted: false, reason: "C# expression [" + inner + "] " + t.error };
+      translated = true;
+      // a format fits the whole value only when the expression builds no text of its own
+      r = { code: t.code, fmt: !t.hasString };
     }
-    const r = resolveRef(inner, sources, ctx);
     if (typeof r === "string") return { converted: false, reason: r };
     if (lit) pieces.push({ lit });
     lit = "";
@@ -109,11 +152,12 @@ export function convertText(text: string, format: FrxFormat | null, sources: str
   }
   if (lit) pieces.push({ lit });
 
-  if (pieces.length === 1) return { expression: "=" + applyFmt(pieces[0], format, true), converted: true };
+  const flag = translated ? { translated: true } : {};
+  if (pieces.length === 1) return { expression: "=" + applyFmt(pieces[0], format, true), converted: true, ...flag };
   const parts: string[] = [];
   for (let k = 0; k < pieces.length; k++) {
     const p = pieces[k];
     parts.push(p.lit !== undefined ? quote(p.lit) : applyFmt(p, format, false));
   }
-  return { expression: "=Concat(" + parts.join(", ") + ")", converted: true };
+  return { expression: "=Concat(" + parts.join(", ") + ")", converted: true, ...flag };
 }

@@ -23,7 +23,8 @@ remaining manual work is listed for the person, not hidden.
 - Goal: everything that could not be converted is visibly marked and listed — never silently dropped.
 - Goal: document templates convert fully — header/footer/summary bands can print fields of a
   one-row source (`DocHeader`) through a **shared engine change** (user decision **A**, 2026-11-30).
-- Non-goal: translating arbitrary FastReport C# expressions; pixel-perfect output; bulk conversion
+- Non-goal: translating *arbitrary* FastReport C# expressions (a small subset is translated, see
+  Text content — user decision 2026-11-30); pixel-perfect output; bulk conversion
   (a CLI over `../reports-backup` may reuse the converter later); Go changes in micro-report
   (micro-report only receives the re-vendored `report-render` build).
 - Anti-goal: touching the original FastReport template; a copy that looks finished but prints
@@ -103,8 +104,14 @@ Text content:
 - static → `content`; `[Src.Field]` → `{Field}`; literal + fields → `=Concat(...)`;
 - `[ADMIN_Bu.Name]` → `[BU.Name]`; `[Page#]` → `PageNumber`; `[TotalPages#]` → `TotalPages`; `[Date]` → `=Format(Now(), 'dd/MM/yyyy')`;
 - `Format="Number"` → wrap in `Format(..., '#,##0.00')`; `Format="Date"` → `Format(..., 'dd/MM/yyyy')`;
-- anything else (C# ternary, method calls) → **unconverted**: keep the original text as `content`,
-  red font, and record an issue (band, element name, original text).
+- C# subset (`convert/frx/csharp.ts`, user decision 2026-11-30, after Vendor List's Tax ID / Rating /
+  total printed raw C#): literals, `[...]` refs, `( )`, `! -`, `== != < > <= >= && || ?? + - * / %`,
+  and `a ? b : c` → `If(a, b, c)`. String/number fields inside it become `({F} ?? '')` / `({F} ?? 0)`
+  because FastReport's ConvertNulls hands C# `""`/`0` for null. Each translation records a warning.
+- Total whose expression is `[Main.F] != "" ? 1 : 0` → `Count('F', scope)` with a warning (Count
+  also counts `""`).
+- anything else (method calls, member access, casts) → **unconverted**: keep the original text as
+  `content`, red font, and record an issue (band, element name, original text).
 
 Baked injected header (into `pageHeader`, mirroring `injectBuHeader` / `injectFilterSubtitle` geometry):
 - BU block top-left: `[BU.HotelName]` 9pt bold, `[BU.CompanyName]` 8pt bold, `=Concat('Branch No: ', [BU.BranchNo])` 8pt;
