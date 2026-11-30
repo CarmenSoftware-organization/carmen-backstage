@@ -1,0 +1,182 @@
+/**
+ * FastReport (.frx) -> Carmen Report Designer report. DOM-free, ES5-safe.
+ *
+ * Mapping follows docs/superpowers/specs/2026-11-30-fastreport-to-designer-conversion-design.md.
+ */
+import type { DataField, DataSource, Report } from "../../types";
+import { normalizeReport, serializeReportXml } from "../../engine/xml";
+import { convertBands } from "./bands";
+import { issue, type ConvCtx, type ConversionIssue, type TotalDef } from "./ctx";
+import { bakePrintHeader } from "./printHeader";
+import { mmToPx, num } from "./style";
+import { FrxConvertError, readXml, type XNode } from "./xmlReader";
+
+export type { ConversionIssue } from "./ctx";
+
+export interface ConvertOptions {
+  name: string;
+  dialogXml?: string;
+}
+
+export interface FrxCoreResult {
+  report: Report;
+  issues: ConversionIssue[];
+  /** Field names of the main source ([] when the template has none). */
+  mainFields: string[];
+  /** Number of FRX objects converted (excludes baked header, BU block and band borders). */
+  objectCount: number;
+}
+
+function fieldType(dataType: string | undefined): DataField["type"] {
+  const t = dataType || "";
+  if (t === "System.String") return "string";
+  if (t === "System.Boolean") return "boolean";
+  if (t === "System.DateTime") return "date";
+  if (/^System\.(Int\d+|UInt\d+|Decimal|Double|Single|Byte|SByte)$/.test(t)) return "number";
+  return "string";
+}
+
+function findFirst(n: XNode, tag: string): XNode | null {
+  if (n.tag === tag) return n;
+  for (let i = 0; i < n.children.length; i++) {
+    const f = findFirst(n.children[i], tag);
+    if (f) return f;
+  }
+  return null;
+}
+
+function slug(name: string): string {
+  const s = name.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").toLowerCase();
+  return s || "report";
+}
+
+/** Everything except `ADMIN_Bu` (the BU values come from `[BU.*]`). */
+function readSources(ctx: ConvCtx, dict: XNode | undefined): DataSource[] {
+  const out: DataSource[] = [];
+  if (!dict) return out;
+  for (let i = 0; i < dict.children.length; i++) {
+    const n = dict.children[i];
+    if (n.tag === "Total") {
+      const t: TotalDef = { name: n.attrs.Name || "", expression: n.attrs.Expression || "", totalType: n.attrs.TotalType || "" };
+      if (t.name) ctx.totals[t.name] = t;
+      continue;
+    }
+    if (n.tag !== "TableDataSource" || n.attrs.Name === "ADMIN_Bu") continue;
+    const name = n.attrs.Name || "";
+    const fields: DataField[] = [];
+    for (let j = 0; j < n.children.length; j++) {
+      const c = n.children[j];
+      if (c.tag === "Column" && c.attrs.Name) {
+        const f: DataField = { name: c.attrs.Name, type: fieldType(c.attrs.DataType) };
+        fields.push(f);
+        ctx.fieldTypes[name + "." + f.name] = f.type as "number" | "date" | "string" | "boolean";
+      }
+    }
+    ctx.sourceNames.push(name);
+    ctx.fields[name] = fields.map((f) => f.name);
+    out.push({ id: name, name, type: "json", fields });
+  }
+  return out;
+}
+
+/** The main source: the data band's DataSource, else the one list source, else the first non-DocHeader one. */
+function pickMain(ctx: ConvCtx, page: XNode): string | undefined {
+  const band = findFirst(page, "DataBand");
+  const named = band ? band.attrs.DataSource : undefined;
+  if (named && ctx.sourceNames.indexOf(named) >= 0) return named;
+  if (ctx.sourceNames.length === 1) return ctx.sourceNames[0];
+  for (let i = 0; i < ctx.sourceNames.length; i++) if (ctx.sourceNames[i] !== "DocHeader") return ctx.sourceNames[i];
+  return undefined;
+}
+
+/** Build the report, including the baked print header. */
+export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreResult {
+  const root = readXml(frxXml);
+  if (root.tag !== "Report") throw new FrxConvertError("Not a FastReport file: root element is <" + root.tag + ">, expected <Report>");
+
+  const ctx: ConvCtx = {
+    issues: [],
+    sourceNames: [],
+    fields: Object.create(null),
+    totals: Object.create(null),
+    fieldTypes: Object.create(null),
+    inferredTotals: Object.create(null),
+    elements: {},
+    usedIds: Object.create(null),
+    z: 0,
+    objectCount: 0,
+  };
+
+  let dict: XNode | undefined;
+  const pages: XNode[] = [];
+  for (let i = 0; i < root.children.length; i++) {
+    const c = root.children[i];
+    if (c.tag === "Dictionary") dict = c;
+    else if (c.tag === "ReportPage") pages.push(c);
+    else issue(ctx, "info", "not converted: " + c.tag);
+  }
+  if (pages.length === 0) throw new FrxConvertError("The FastReport file has no <ReportPage>");
+  if (pages.length > 1) issue(ctx, "warning", "The template has " + pages.length + " pages; only the first was converted");
+  const page = pages[0];
+
+  const dataSources = readSources(ctx, dict);
+  ctx.mainSource = pickMain(ctx, page);
+  for (let i = 0; i < dataSources.length; i++) if (dataSources[i].name === ctx.mainSource) dataSources[i].role = "main";
+  if (!ctx.mainSource) issue(ctx, "warning", "The template declares no data source for its data band");
+
+  // Page: mm -> px, orientation from the size.
+  const a = page.attrs;
+  let w = mmToPx(num(a.PaperWidth, 210));
+  let h = mmToPx(num(a.PaperHeight, 297));
+  if (a.Landscape === "true" && w < h) {
+    const t = w;
+    w = h;
+    h = t;
+  }
+  const ml = mmToPx(num(a.LeftMargin, 10));
+  const mr = mmToPx(num(a.RightMargin, 10));
+  const mt = mmToPx(num(a.TopMargin, 10));
+  const mb = mmToPx(num(a.BottomMargin, 10));
+
+  const lists = convertBands(ctx, page, w - ml - mr);
+  const bands = lists.reportHeader.concat(lists.pageHeader, lists.body, lists.reportFooter, lists.pageFooter);
+
+  const report: Report = {
+    id: "frx_" + slug(opts.name),
+    name: opts.name,
+    version: "1.0.0",
+    pageSettings: {
+      width: w,
+      height: h,
+      orientation: w > h ? "landscape" : "portrait",
+      marginTop: mt,
+      marginBottom: mb,
+      marginLeft: ml,
+      marginRight: mr,
+      columns: 1,
+      columnGap: 0,
+    },
+    bands,
+    elements: ctx.elements,
+    dataSources,
+    parameters: [],
+    styles: [],
+    variables: {},
+  };
+
+  const mainFields = ctx.mainSource ? ctx.fields[ctx.mainSource] || [] : [];
+  bakePrintHeader(ctx, report, { dialogXml: opts.dialogXml, declaresCalculationMethod: mainFields.indexOf("CalculationMethod") >= 0 });
+
+  issue(ctx, "info", "Revision, QR and file name are not printed by Carmen Report Designer");
+  return { report, issues: ctx.issues, mainFields, objectCount: ctx.objectCount };
+}
+
+export function convertFrx(frxXml: string, opts: ConvertOptions): { report: Report; issues: ConversionIssue[]; elementCount: number } {
+  const r = convertFrxCore(frxXml, opts);
+  return { report: r.report, issues: r.issues, elementCount: r.objectCount };
+}
+
+export function convertFrxToXml(frxXml: string, opts: ConvertOptions): { xml: string; issues: ConversionIssue[]; elementCount: number } {
+  const r = convertFrx(frxXml, opts);
+  return { xml: serializeReportXml(normalizeReport(r.report)), issues: r.issues, elementCount: r.elementCount };
+}

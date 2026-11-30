@@ -286,12 +286,14 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
     ? sortAndFilterData(resolveBandData(dataBand, report), dataBand.sortExpressions, dataBand.filterExpression)
     : [];
 
+  const oneRow = withSources(report, dataBand?.dataSourceId || report.dataSources[0]?.id);
   const makeContext = (pageNumber: number, extra?: Partial<RenderContext>): RenderContext => ({
     pageNumber,
     totalPages,
     allData: dataRows,
     reportName: report.name,
     ...withParams(),
+    ...oneRow,
     ...extra,
   });
 
@@ -434,6 +436,10 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
   const { height, marginTop, marginBottom } = report.pageSettings;
   const contentHeight = height - marginTop - marginBottom;
 
+  const oneRow = withSources(
+    report,
+    report.bands.find((b) => b.type === "data")?.dataSourceId || report.dataSources[0]?.id,
+  );
   const headerTpl = report.bands.find((b) => b.type === "pageHeader");
   const footerTpl = report.bands.find((b) => b.type === "pageFooter");
 
@@ -451,7 +457,7 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
     totalPages: number,
   ): RenderedBand | null => {
     if (!tpl || !active) return null;
-    const ctx: RenderContext = { pageNumber: pn, totalPages, allData: [], reportName: report.name, ...withParams() };
+    const ctx: RenderContext = { pageNumber: pn, totalPages, allData: [], reportName: report.name, ...withParams(), ...oneRow };
     const layout = layoutBandElements(elementsOf(report, tpl), undefined, ctx);
     return {
       bandId: tpl.id,
@@ -1014,6 +1020,25 @@ const subText = (id: string, name: string, x: number, content: string, font: Rec
     horizontalAlign: "left",
     verticalAlign: "middle",
   }) as any;
+
+/**
+ * First row of every source that is neither the main (data band) source nor a dataset,
+ * keyed by source name, so header/footer bands can print e.g. `{DocHeader.DocNo}`.
+ */
+export function oneRowSources(report: Report, mainSourceId: string | undefined): Record<string, Record<string, any>> {
+  const out: Record<string, Record<string, any>> = {};
+  for (const ds of report.dataSources || []) {
+    if (ds.type === "dataset" || ds.id === mainSourceId) continue;
+    out[ds.name] = (ds.data && ds.data[0]) || {};
+  }
+  return out;
+}
+
+/** `{ sources }` when any one-row source exists, else `{}` so contexts stay unchanged without them. */
+function withSources(report: Report, mainSourceId: string | undefined): { sources?: Record<string, Record<string, any>> } {
+  const sources = oneRowSources(report, mainSourceId);
+  return Object.keys(sources).length > 0 ? { sources } : {};
+}
 
 /** `{ parameters }` when render params are set, else `{}` so contexts stay unchanged without them. */
 function withParams(): { parameters?: Record<string, string> } {
