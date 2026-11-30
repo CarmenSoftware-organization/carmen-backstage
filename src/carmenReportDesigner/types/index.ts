@@ -292,6 +292,8 @@ export interface DataSource {
   name: string;
   // A "host" source is `{ id: <host key>, name, type: "host", fields }` with no `data`.
   type: "json" | "api" | "database" | "host";
+  /** `"main"` marks the template's one main (data band) source; at most one per report. */
+  role?: "main";
   data?: any[]; // json
   url?: string; // api
   method?: "GET" | "POST";

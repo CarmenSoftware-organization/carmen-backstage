@@ -230,7 +230,7 @@ export const BAND_ATTRS: TypeMap = {
   id: "s", type: "s", height: "n", backgroundColor: "s", visible: "b", groupExpression: "s", newPageBefore: "b", newPageAfter: "b",
   repeatOnEveryPage: "b", printIf: "s", dataSourceId: "s", filterExpression: "s", keepTogether: "b",
 };
-export const DATASOURCE_ATTRS: TypeMap = { id: "s", name: "s", type: "s", url: "s", method: "s", body: "s", connectionString: "s", query: "s" };
+export const DATASOURCE_ATTRS: TypeMap = { id: "s", name: "s", type: "s", role: "s", url: "s", method: "s", body: "s", connectionString: "s", query: "s" };
 export const FIELD_ATTRS: TypeMap = { name: "s", type: "s", path: "s" };
 export const PARAM_ATTRS: TypeMap = { id: "s", name: "s", type: "s", prompt: "s", required: "b" };
 export const STYLE_ATTRS: TypeMap = { id: "s", name: "s", backgroundColor: "s", horizontalAlign: "s", verticalAlign: "s" };
