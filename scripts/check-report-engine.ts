@@ -8,11 +8,18 @@
  * breaks, band order and element positions. Same rules as golden_check: "now" frozen to
  * 2026-01-15T03:04:05Z, time zone Asia/Bangkok, numbers equal within 1e-9, a missing key differs
  * from null. Exits non-zero on any failure.
+ *
+ * Every fixture is also pushed through the CarmenReport XML dialect (serialize -> parse): the
+ * normalized report must survive unchanged and paginate to the same golden, and legacy JSON content
+ * must parse to the normalized report. Two malformed inputs must throw ReportXmlError with a position.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { withRenderClock } from "../src/reportDesigner/engine/clock";
+import {
+  normalizeReport, parseReportContent, parseReportXml, ReportXmlError, serializeReportXml,
+} from "../src/reportDesigner/engine/xml";
 
 const NOW = "2026-01-15T03:04:05Z";
 const TIME_ZONE = "Asia/Bangkok";
@@ -65,9 +72,10 @@ for (const name of names) {
   try {
     const report = JSON.parse(readFileSync(join(fixtures, `${name}.report.json`), "utf8"));
     const dataFile = join(fixtures, `${name}.data.json`);
-    const data: Record<string, unknown[]> = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, "utf8")) : {};
+    // paginateReport writes report variables into the data rows it is given, so every run gets a fresh copy
+    const loadData = (): Record<string, unknown[]> => (existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, "utf8")) : {});
     const golden = JSON.parse(readFileSync(join(fixtures, "golden", `${name}.json`), "utf8"));
-    const rendered = withRenderClock({ now: NOW, timeZone: TIME_ZONE }, () => paginateReport(report, data));
+    const rendered = withRenderClock({ now: NOW, timeZone: TIME_ZONE }, () => paginateReport(report, loadData()));
     // round-trip through JSON so undefined keys vanish exactly as in the frozen files
     const diff = firstDiff(golden, JSON.parse(JSON.stringify(rendered)), "$");
     if (diff) {
@@ -76,10 +84,55 @@ for (const name of names) {
     } else {
       console.log(`PASS ${name}`);
     }
+
+    const xml = serializeReportXml(report);
+    const reparsed = parseReportXml(xml);
+    const rtDiff = firstDiff(normalizeReport(report), reparsed, "$");
+    if (rtDiff) {
+      failed++;
+      console.log(`FAIL ${name} (xml round-trip): first difference at ${rtDiff}`);
+    } else {
+      console.log(`PASS ${name} (xml round-trip)`);
+    }
+    const xmlRendered = withRenderClock({ now: NOW, timeZone: TIME_ZONE }, () => paginateReport(reparsed, loadData()));
+    const xmlDiff = firstDiff(golden, JSON.parse(JSON.stringify(xmlRendered)), "$");
+    if (xmlDiff) {
+      failed++;
+      console.log(`FAIL ${name} (xml golden): first difference at ${xmlDiff}`);
+    } else {
+      console.log(`PASS ${name} (xml golden)`);
+    }
+    const legacyDiff = firstDiff(normalizeReport(report), parseReportContent(JSON.stringify(report)), "$");
+    if (legacyDiff) {
+      failed++;
+      console.log(`FAIL ${name} (legacy json): first difference at ${legacyDiff}`);
+    } else {
+      console.log(`PASS ${name} (legacy json)`);
+    }
   } catch (e) {
     failed++;
     console.log(`FAIL ${name}: ${e instanceof Error ? e.stack : String(e)}`);
   }
 }
-console.log(`${names.length - failed} passed, ${failed} failed`);
+
+const negatives: Array<[string, () => unknown]> = [
+  ["mismatched tags", () => parseReportXml("<CarmenReport><Band></CarmenReport>")],
+  ["foreign root", () => parseReportContent('<Report ScriptLanguage="CSharp"/>')],
+];
+for (const [label, run] of negatives) {
+  try {
+    run();
+    failed++;
+    console.log(`FAIL negative ${label}: did not throw`);
+  } catch (e) {
+    if (e instanceof ReportXmlError && e.line > 0 && e.column > 0) {
+      console.log(`PASS negative ${label}`);
+    } else {
+      failed++;
+      console.log(`FAIL negative ${label}: expected ReportXmlError with line/column, got ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+}
+
+console.log(`${names.length} fixtures, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);

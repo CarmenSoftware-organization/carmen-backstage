@@ -1,0 +1,337 @@
+{
+  "id": "fx_xml_escaping",
+  "name": "xml-escaping",
+  "version": "1.0.0",
+  "pageSettings": {
+    "width": 794,
+    "height": 1123,
+    "orientation": "portrait",
+    "marginTop": 40,
+    "marginBottom": 40,
+    "marginLeft": 40,
+    "marginRight": 40,
+    "columns": 1,
+    "columnGap": 0
+  },
+  "bands": [
+    {
+      "id": "b_data",
+      "type": "data",
+      "height": 40,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "dataSourceId": "sales"
+    }
+  ],
+  "elements": {
+    "t1": {
+      "id": "t1",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 180,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "t1",
+      "zOrder": 10,
+      "content": "A & B < C > D \"q\" 'a'",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "t2": {
+      "id": "t2",
+      "type": "text",
+      "x": 190,
+      "y": 0,
+      "width": 180,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "t2",
+      "zOrder": 10,
+      "content": "=If({qty} > 10, '#c00', '#000')",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "t3": {
+      "id": "t3",
+      "type": "text",
+      "x": 380,
+      "y": 0,
+      "width": 180,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "t3",
+      "zOrder": 10,
+      "content": "  leading and trailing  ",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "t4": {
+      "id": "t4",
+      "type": "text",
+      "x": 570,
+      "y": 0,
+      "width": 180,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "t4",
+      "zOrder": 10,
+      "content": "บรรทัดหนึ่ง\nบรรทัดสอง",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "t_unplaced": {
+      "id": "t_unplaced",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "t_unplaced",
+      "zOrder": 10,
+      "content": "never placed <&>",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    }
+  },
+  "dataSources": [
+    {
+      "id": "sales",
+      "name": "sales",
+      "type": "json",
+      "fields": [
+        {
+          "name": "id",
+          "type": "number"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "qty",
+          "type": "number"
+        },
+        {
+          "name": "price",
+          "type": "number"
+        }
+      ]
+    }
+  ],
+  "parameters": [],
+  "styles": [],
+  "variables": {}
+}
