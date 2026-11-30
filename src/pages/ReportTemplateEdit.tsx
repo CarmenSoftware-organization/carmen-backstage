@@ -186,8 +186,9 @@ const ReportTemplateEdit: React.FC = () => {
   const [rawResponse, setRawResponse] = useState<unknown>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [activeTab, setActiveTab] = useState<'dialog' | 'content' | 'export' | 'designer'>('dialog');
-  // 2xl ของ tailwind.config.js = 1400px — ตั้งแต่นี้ขึ้นไปแท็บ Dialog วาง editor คู่ตัวอย่าง
-  const splitView = useMediaQuery('(min-width: 1400px)');
+  // ตั้งแต่ 2xl (default ของ Tailwind = 1536px) แท็บ Dialog วาง editor คู่ตัวอย่าง — ต้องตรงกับ 2xl: ใน panel
+  // ค่า 1400px ใน tailwind.config.js อยู่ใต้ container.screens ไม่ใช่ breakpoint · ที่ 1400 แต่ละฝั่งเหลือ ~320px แคบเกิน
+  const splitView = useMediaQuery('(min-width: 1536px)');
   // designer เปิดเต็มจอทับหน้า ระหว่างนั้นปิด Ctrl+S / Esc ของหน้า ไม่งั้น Esc ใน designer จะยกเลิกการแก้ทั้งหน้า
   const [designerOpen, setDesignerOpen] = useState(false);
   // แหล่งข้อมูลที่ส่งให้ designer (micro-report อ่านจาก .frx ของกลุ่ม หรือข้อมูลจริงของรายงาน list)
@@ -1522,7 +1523,7 @@ const ReportTemplateEdit: React.FC = () => {
                           เมื่อไม่ได้ส่ง `filename` มา (XmlEditor.tsx:192) ที่นี่ส่ง filename มาแล้ว
                           จึงไม่แปล: แปลไปผู้ใช้ไม่เห็นอะไรต่างเลย แต่ถ้าวันหลังมีใครถอด filename ออก
                           ชื่อไฟล์จะกลายเป็นภาษาไทย */}
-                      {/* Dialog XML กับตัวอย่างอยู่แท็บเดียว — พิมพ์แล้วเห็นผลทันที · คู่กันที่ 2xl (1400px)
+                      {/* Dialog XML กับตัวอย่างอยู่แท็บเดียว — พิมพ์แล้วเห็นผลทันที · คู่กันที่ 2xl (1536px)
                           ซ้อนบน-ล่างต่ำกว่านั้น · grid อยู่ div ใน เพื่อไม่ให้ display ไปชนกับ [hidden] */}
                       <div hidden={activeTab !== 'dialog'}>
                         <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
@@ -1535,9 +1536,11 @@ const ReportTemplateEdit: React.FC = () => {
                             uploadAccept=".xml,.txt"
                             readOnly={!editing}
                             minHeight={splitView ? 360 : 240}
-                            maxHeight={splitView ? EDITOR_MAX_HEIGHT : 320}
+                            maxHeight={splitView ? EDITOR_MAX_HEIGHT : 240}
                           />
-                          <div className="min-w-0 lg:max-h-[calc(100vh-30rem)] lg:overflow-y-auto 2xl:max-h-[calc(100vh-21rem)]">
+                          {/* ซ้อนบน-ล่าง: การ์ดปักที่ top-20 · วัดที่ 1366×768 แล้ว 33rem = top-20 + ส่วนที่เหลือของการ์ด (~427px: แท็บ, toolbar, editor 240px, padding)
+                              ให้ท้ายตัวอย่างอยู่ในจอขณะการ์ดปัก */}
+                          <div className="min-w-0 lg:max-h-[calc(100vh-33rem)] lg:overflow-y-auto 2xl:max-h-[calc(100vh-21rem)]">
                             <DialogPreview
                               xml={formData.dialog}
                               onChange={editing ? handleXmlChange('dialog') : undefined}
