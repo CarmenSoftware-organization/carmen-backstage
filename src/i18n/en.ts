@@ -960,6 +960,9 @@ export const en = {
       fileLoaded: '{{name}} loaded',
       cleared: 'Cleared',
       validXml: 'Valid XML',
+      validJson: 'Valid JSON',
+      invalidJson: 'Invalid JSON',
+      formattedJson: 'JSON formatted',
       // ว่างไม่ใช่ 'ถูกต้อง' — editor ที่ไม่มีอะไรเลยไม่ควรได้เครื่องหมายถูกสีเขียว
       emptyXml: 'Empty',
       // Composed as "{{line}}" then optionally ", col {{column}}" then a literal ": " —
@@ -3561,7 +3564,11 @@ export const en = {
         tab: 'Designer',
         overlayAria: 'Report designer',
         overlayHint: 'Changes go into Content. Press Save on the page to keep them.',
-        close: 'Done',
+        cancel: 'Cancel',
+        saveAndClose: 'Save & close',
+        discardTitle: 'Discard designer changes?',
+        discardDescription: 'Everything you changed since opening the designer will be lost.',
+        discardConfirm: 'Discard',
         statusDesigner: 'This template was built with the Report Designer.',
         statusEmpty: 'No content yet. You can build this template with the Report Designer instead of FastReport XML.',
         statusXml: 'This template is FastReport XML, so it cannot be opened in the Report Designer. Edit it in the Content XML tab.',

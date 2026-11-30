@@ -9,6 +9,8 @@ export const th: Dict = {
     new: "สร้างใหม่",
     open: "เปิด",
     save: "บันทึก",
+    saveAndClose: "บันทึกและปิด",
+    cancel: "ยกเลิก",
     export: "ส่งออก",
     image: "รูปภาพ",
     print: "พิมพ์",

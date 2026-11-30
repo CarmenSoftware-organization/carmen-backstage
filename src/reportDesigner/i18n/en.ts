@@ -11,6 +11,8 @@ export const en = {
     new: "New",
     open: "Open",
     save: "Save",
+    saveAndClose: "Save & close",
+    cancel: "Cancel",
     export: "Export",
     image: "Image",
     print: "Print",

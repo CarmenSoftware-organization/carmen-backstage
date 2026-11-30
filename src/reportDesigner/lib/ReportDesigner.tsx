@@ -18,6 +18,8 @@ export interface ReportDesignerProps {
   /** Initial report only: later changes are ignored; remount with `key` to load another. */
   report?: Report;
   onSave?: (r: Report) => void;
+  /** Adds a Cancel button beside Save: the host throws the edits away and closes the designer. */
+  onCancel?: () => void;
   /** Fires with host rows stripped whenever the report changes. */
   onChange?: (r: Report) => void;
   dataSources?: HostDataSource[];
@@ -31,7 +33,7 @@ export interface ReportDesignerProps {
 }
 
 export function ReportDesigner(props: ReportDesignerProps) {
-  const { onSave, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false } = props;
+  const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false } = props;
   useState(() => configureAssets(assetBaseUrl));
   const [store] = useState(() => createDesignerStore(props.report));
   const [ownLocale, setOwnLocale] = useState<Locale>("th");
@@ -56,12 +58,13 @@ export function ReportDesigner(props: ReportDesignerProps) {
       embedded: !standalone,
       dataSources,
       onSave,
+      onCancel,
       resolveHostData: async (key) => {
         const sample = sourcesRef.current?.find((d) => d.key === key)?.sample;
         return (typeof sample === "function" ? await sample() : sample) ?? [];
       },
     }),
-    [onSave, dataSources],
+    [onSave, onCancel, dataSources],
   );
 
   const locale = localeProp ?? ownLocale;
