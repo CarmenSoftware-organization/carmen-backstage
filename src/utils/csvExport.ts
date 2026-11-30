@@ -30,7 +30,8 @@ export const generateCSV = <T extends Record<string, any>>(
 };
 
 export const downloadCSV = (csv: string, filename: string) => {
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  // BOM บอก Excel ว่าเป็น UTF-8 — ไม่มีแล้วภาษาไทยเพี้ยน (Google Sheets / LibreOffice ข้าม BOM เอง)
+  const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = filename;

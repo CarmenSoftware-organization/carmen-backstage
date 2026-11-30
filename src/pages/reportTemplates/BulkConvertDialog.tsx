@@ -17,6 +17,7 @@ import {
 import { downloadCSV, generateCSV } from '../../utils/csvExport';
 import { reportTemplateErrorDetail } from './formatErrors';
 import { useI18n } from '../../hooks/useI18n';
+import { cn } from '../../lib/utils';
 
 interface Props {
   open: boolean;
@@ -49,23 +50,15 @@ const warningCount = (r: BulkConvertResult) => r.issues.filter((i) => i.level ==
 
 export function BulkConvertDialog({ open, onOpenChange, onFinished, items: givenItems }: Props) {
   const { t } = useI18n();
-  const [phase, setPhase] = useState<Phase>('listing');
-  const [items, setItems] = useState<BulkConvertSource[]>([]);
+  // ค่าเริ่มต้นมาจาก props — ผู้เรียกเปลี่ยน key ทุกครั้งที่เปิด จึงไม่มีสรุปผลรอบก่อนค้างให้เห็นแวบหนึ่ง
+  const [phase, setPhase] = useState<Phase>(givenItems ? 'confirm' : 'listing');
+  const [items, setItems] = useState<BulkConvertSource[]>(givenItems ?? []);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [results, setResults] = useState<BulkConvertResult[]>([]);
 
-  // นับ FastReport ใหม่ทุกครั้งที่เปิด
+  // นับ FastReport ทุกตัวจาก server เมื่อเปิดแบบ "ทั้งหมด"
   useEffect(() => {
-    if (!open) return;
-    setPhase('listing');
-    setItems([]);
-    setResults([]);
-    setProgress({ done: 0, total: 0 });
-    if (givenItems) {
-      setItems(givenItems);
-      setPhase('confirm');
-      return;
-    }
+    if (!open || givenItems) return;
     let cancelled = false;
     listFastReportTemplates()
       .then((list) => {
@@ -83,6 +76,24 @@ export function BulkConvertDialog({ open, onOpenChange, onFinished, items: given
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  // ระหว่างรัน reload/ปิดแท็บจะทำให้สรุปผลหาย (การสร้างที่ยิงไปแล้วยังเสร็จต่อ) — ให้เบราว์เซอร์ถามก่อน
+  useEffect(() => {
+    if (phase !== 'running') return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [phase]);
+
+  const detailOf = (r: BulkConvertResult): string =>
+    r.outcome === 'skipped'
+      ? t('pages.reportTemplates.bulkConvert.skippedDetail')
+      : r.outcome === 'conflict'
+        ? t('pages.reportTemplates.bulkConvert.conflictDetail', { name: r.v2Name })
+        : (r.detail ?? '');
 
   const counts = useMemo(() => {
     const c = { created: 0, withWarnings: 0, skipped: 0, conflict: 0, failed: 0, error: 0 };
@@ -111,7 +122,7 @@ export function BulkConvertDialog({ open, onOpenChange, onFinished, items: given
   };
 
   const downloadIssues = () => {
-    const csv = generateCSV(issueCsvRows(results), [
+    const csv = generateCSV(issueCsvRows(results, detailOf), [
       { key: 'template', label: t('pages.reportTemplates.bulkConvert.csvTemplate') },
       { key: 'outcome', label: t('pages.reportTemplates.bulkConvert.csvOutcome') },
       { key: 'band', label: t('pages.reportTemplates.bulkConvert.csvBand') },
@@ -132,13 +143,21 @@ export function BulkConvertDialog({ open, onOpenChange, onFinished, items: given
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className={phase === 'summary' ? 'sm:max-w-3xl' : undefined}>
+      <DialogContent
+        className={cn(
+          phase === 'summary' && 'sm:max-w-3xl',
+          // ปุ่ม X ของ ui/dialog เป็นลูกตัวสุดท้าย — ซ่อนระหว่างรันเพราะกดแล้วปิดไม่ได้
+          phase === 'running' && '[&>button:last-child]:hidden',
+        )}
+      >
         <DialogHeader>
           <DialogTitle>{t('pages.reportTemplates.bulkConvert.title')}</DialogTitle>
           {phase === 'confirm' && (
             <DialogDescription>
               {givenItems && items.length === 1
                 ? t('pages.reportTemplates.bulkConvert.confirmOne', { name: v2NameOf(items[0].name) })
+                : items.length === 1
+                ? t('pages.reportTemplates.bulkConvert.confirmCountOne')
                 : items.length > 0
                 ? t('pages.reportTemplates.bulkConvert.confirm', { count: items.length })
                 : t('pages.reportTemplates.bulkConvert.none')}
@@ -190,11 +209,7 @@ export function BulkConvertDialog({ open, onOpenChange, onFinished, items: given
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">{r.outcome === 'created' ? warningCount(r) : ''}</td>
                       <td className="break-words px-3 py-2 text-xs text-muted-foreground">
-                        {r.outcome === 'skipped'
-                          ? t('pages.reportTemplates.bulkConvert.skippedDetail')
-                          : r.outcome === 'conflict'
-                            ? t('pages.reportTemplates.bulkConvert.conflictDetail', { name: r.v2Name })
-                            : r.detail}
+                        {detailOf(r)}
                       </td>
                     </tr>
                   ))}

@@ -90,7 +90,13 @@ const ReportTemplateManagement: React.FC = () => {
   const [selectionResetKey, setSelectionResetKey] = useState(0);
   const [importOpen, setImportOpen] = useState(false);
   // null = ปิด · items undefined = ทุก FastReport · items = เฉพาะแถวที่เลือกจากเมนู
-  const [bulkConvert, setBulkConvert] = useState<{ items?: BulkConvertSource[] } | null>(null);
+  const [bulkConvert, setBulkConvertState] = useState<{ items?: BulkConvertSource[] } | null>(null);
+  // key ใหม่ทุกครั้งที่เปิด (ไม่ reset ตอนปิด ให้ animation ปิดเล่นจบ) → dialog เริ่มสถานะสด ไม่เห็นสรุปผลรอบก่อนแวบหนึ่ง
+  const [bulkConvertKey, setBulkConvertKey] = useState(0);
+  const setBulkConvert = useCallback((next: { items?: BulkConvertSource[] } | null) => {
+    if (next) setBulkConvertKey((k) => k + 1);
+    setBulkConvertState(next);
+  }, []);
   const [duplicateTarget, setDuplicateTarget] = useState<{ id: string; name: string } | null>(null);
   const [backupProgress, setBackupProgress] = useState<{ done: number; total: number } | null>(null);
 
@@ -875,6 +881,7 @@ const ReportTemplateManagement: React.FC = () => {
       />
       <ReportTemplateImportDialog open={importOpen} onOpenChange={setImportOpen} onImported={() => fetchTemplates(paginate)} />
       <BulkConvertDialog
+        key={bulkConvertKey}
         open={bulkConvert !== null}
         items={bulkConvert?.items}
         onOpenChange={(next) => { if (!next) setBulkConvert(null); }}
