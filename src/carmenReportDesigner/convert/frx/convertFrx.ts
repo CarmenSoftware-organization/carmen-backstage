@@ -23,6 +23,8 @@ export interface FrxCoreResult {
   issues: ConversionIssue[];
   /** Field names of the main source ([] when the template has none). */
   mainFields: string[];
+  /** Number of FRX objects converted (excludes baked header, BU block and band borders). */
+  objectCount: number;
 }
 
 function fieldType(dataType: string | undefined): DataField["type"] {
@@ -102,6 +104,7 @@ export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreRes
     elements: {},
     usedIds: Object.create(null),
     z: 0,
+    objectCount: 0,
   };
 
   let dict: XNode | undefined;
@@ -165,12 +168,12 @@ export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreRes
   bakePrintHeader(ctx, report, { dialogXml: opts.dialogXml, declaresCalculationMethod: mainFields.indexOf("CalculationMethod") >= 0 });
 
   issue(ctx, "info", "Revision, QR and file name are not printed by Carmen Report Designer");
-  return { report, issues: ctx.issues, mainFields };
+  return { report, issues: ctx.issues, mainFields, objectCount: ctx.objectCount };
 }
 
 export function convertFrx(frxXml: string, opts: ConvertOptions): { report: Report; issues: ConversionIssue[]; elementCount: number } {
   const r = convertFrxCore(frxXml, opts);
-  return { report: r.report, issues: r.issues, elementCount: Object.keys(r.report.elements).length };
+  return { report: r.report, issues: r.issues, elementCount: r.objectCount };
 }
 
 export function convertFrxToXml(frxXml: string, opts: ConvertOptions): { xml: string; issues: ConversionIssue[]; elementCount: number } {

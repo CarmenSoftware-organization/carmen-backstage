@@ -452,7 +452,7 @@ const ReportTemplateManagement: React.FC = () => {
               <DropdownMenuItem
                 onSelect={() => setDuplicateTarget({
                   id: row.original.id,
-                  name: pickLocalized(withPlainEn(row.original.name_i18n, row.original.name), row.original.name, lang),
+                  name: row.original.name_i18n?.en || row.original.name,
                 })}
                 className="cursor-pointer"
               >

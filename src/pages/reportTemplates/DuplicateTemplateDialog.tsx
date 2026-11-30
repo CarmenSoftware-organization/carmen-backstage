@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Copy, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -26,6 +26,9 @@ export function DuplicateTemplateDialog({ templateId, sourceName, onOpenChange }
   const { t } = useI18n();
   const navigate = useNavigate();
   const open = templateId !== null;
+  // sourceName is read at seed time only, so a parent refetch while open cannot reset the form
+  const sourceNameRef = useRef(sourceName);
+  sourceNameRef.current = sourceName;
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [nameError, setNameError] = useState('');
@@ -38,7 +41,7 @@ export function DuplicateTemplateDialog({ templateId, sourceName, onOpenChange }
   // ตั้งชื่อเริ่มต้นใหม่ + โหลดต้นฉบับทุกครั้งที่เปิด (ต้องรู้ format ก่อน submit เพื่อแสดงตัวเลือกแปลง)
   useEffect(() => {
     if (templateId === null) return;
-    setName(`${sourceName} ${t('pages.reportTemplates.duplicate.copySuffix')}`);
+    setName(`${sourceNameRef.current} ${t('pages.reportTemplates.duplicate.copySuffix')}`);
     setNameError('');
     setSource(null);
     setConverted(null);
@@ -52,7 +55,7 @@ export function DuplicateTemplateDialog({ templateId, sourceName, onOpenChange }
       .finally(() => { if (!cancelled) setLoadingSource(false); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [templateId, sourceName]);
+  }, [templateId]);
 
   const isFastReport = !!source && templateFormat(source) === 'fastreport';
   const willConvert = isFastReport && convert;

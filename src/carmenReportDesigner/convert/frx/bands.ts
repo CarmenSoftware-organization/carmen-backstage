@@ -41,7 +41,10 @@ function makeBand(ctx: ConvCtx, n: XNode, type: BandType, contentWidth: number, 
     const c = n.children[i];
     if (BAND_TAGS.indexOf(c.tag) >= 0 || c.tag === "Sort") continue;
     const eid = convertObject(ctx, c, info);
-    if (eid) ids.push(eid);
+    if (eid) {
+      ids.push(eid);
+      ctx.objectCount++;
+    }
   }
   if (a.VisibleExpression) issue(ctx, "warning", "Band VisibleExpression is not converted; the band is always shown", info.name, undefined, a.VisibleExpression);
   const band: Band = {
@@ -136,6 +139,12 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
         if (src && ctx.sourceNames.indexOf(src) >= 0) extra.dataSourceId = src;
         else if (src) issue(ctx, "warning", "Data band source '" + src + "' is not declared in the template", n.attrs.Name);
         if (sorts.length > 0) extra.sortExpressions = sorts;
+        const a = n.attrs;
+        if (a.Filter) issue(ctx, "warning", "Data band Filter is not converted; rows FastReport hid will print", n.attrs.Name, undefined, a.Filter);
+        if (a.StartNewPage === "true") issue(ctx, "warning", "StartNewPage is not converted; the data band does not start a new page", n.attrs.Name, undefined, 'StartNewPage="true"');
+        if (a.KeepTogether === "true") issue(ctx, "info", "KeepTogether is not converted", n.attrs.Name, undefined, 'KeepTogether="true"');
+        if (a.CanBreak === "false") issue(ctx, "info", "CanBreak is not converted", n.attrs.Name, undefined, 'CanBreak="false"');
+        if (a.RowCount !== undefined && a.RowCount !== "1") issue(ctx, "info", "RowCount is not converted; all rows print", n.attrs.Name, undefined, 'RowCount="' + a.RowCount + '"');
         dataBands++;
         if (dataBands > 1) issue(ctx, "warning", "More than one DataBand; the designer prints one data band, check the extra one", n.attrs.Name);
         lists.body.push(makeBand(ctx, n, "data", contentWidth, extra));

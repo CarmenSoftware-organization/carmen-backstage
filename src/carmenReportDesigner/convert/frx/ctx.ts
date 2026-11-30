@@ -30,6 +30,8 @@ export interface ConvCtx {
   elements: Record<string, ReportElement>;
   usedIds: Record<string, number>;
   z: number;
+  /** FRX objects (text, picture, line, shape) that became designer elements. */
+  objectCount: number;
 }
 
 export function issue(ctx: ConvCtx, level: "warning" | "info", message: string, band?: string, element?: string, original?: string): void {
