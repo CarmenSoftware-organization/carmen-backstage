@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader } from '../components/ui/card';
 import { DataTable } from '../components/ui/data-table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '../components/ui/sheet';
-import { Plus, Pencil, Trash2, MoreHorizontal, Filter, X, FileText, Download, History, Loader2, Upload, Copy } from "lucide-react";
+import { Plus, Pencil, Trash2, MoreHorizontal, Filter, X, FileText, Download, History, Loader2, Upload, Copy, Wand2 } from "lucide-react";
 import { toast } from 'sonner';
 import { SearchInput } from '../components/SearchInput';
 import { ConfirmDialog } from '../components/ui/confirm-dialog';
@@ -34,6 +34,8 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { TKey } from '../i18n/types';
 import { readStoredPerpage } from '../utils/pageRange';
 import ReportTemplateImportDialog from './reportTemplates/ReportTemplateImportDialog';
+import { BulkConvertDialog } from './reportTemplates/BulkConvertDialog';
+import type { BulkConvertSource } from '../utils/reportTemplateBulkConvert';
 import { DuplicateTemplateDialog } from './reportTemplates/DuplicateTemplateDialog';
 import {
   CALCULATION_METHODS,
@@ -87,6 +89,8 @@ const ReportTemplateManagement: React.FC = () => {
   const [selectedTemplates, setSelectedTemplates] = useState<ReportTemplate[]>([]);
   const [selectionResetKey, setSelectionResetKey] = useState(0);
   const [importOpen, setImportOpen] = useState(false);
+  // null = ปิด · items undefined = ทุก FastReport · items = เฉพาะแถวที่เลือกจากเมนู
+  const [bulkConvert, setBulkConvert] = useState<{ items?: BulkConvertSource[] } | null>(null);
   const [duplicateTarget, setDuplicateTarget] = useState<{ id: string; name: string } | null>(null);
   const [backupProgress, setBackupProgress] = useState<{ done: number; total: number } | null>(null);
 
@@ -460,6 +464,17 @@ const ReportTemplateManagement: React.FC = () => {
                 {t('pages.reportTemplates.duplicate.action')}
               </DropdownMenuItem>
             </Can>
+            {row.original.template_format === 'fastreport' && (
+              <Can permission="report_template.create">
+                <DropdownMenuItem
+                  onSelect={() => setBulkConvert({ items: [{ id: row.original.id, name: row.original.name }] })}
+                  className="cursor-pointer"
+                >
+                  <Wand2 className="mr-2 h-4 w-4" />
+                  {t('pages.reportTemplates.bulkConvert.rowAction')}
+                </DropdownMenuItem>
+              </Can>
+            )}
             <Can permission="activity_log.read" clusterId={BACKSTAGE_SCOPED_RECORD}>
               {/* onSelect ไม่ใช่ onClick — ให้เมนูปิดเสร็จก่อนแผ่นเปิด ไม่งั้น focus trap
                   ของ Radix สองชั้นจะชนกัน */}
@@ -487,7 +502,7 @@ const ReportTemplateManagement: React.FC = () => {
         </DropdownMenu>
       ),
     },
-  ], [navigate, handleDelete, runBackup, t, lang, activityTrail, setDuplicateTarget]);
+  ], [navigate, handleDelete, runBackup, t, lang, activityTrail, setDuplicateTarget, setBulkConvert]);
   // คอลัมน์ข้อมูลกว้างเท่าเนื้อหา คอลัมน์สุดท้าย (Updated) รับที่ว่างที่เหลือ — ดู utils/hugColumns
   // ไม่ตัดบรรทัดเมื่อกล่อง ≥ 1240px (ตารางนี้กว้าง ~1225px เมื่อไม่ตัดบรรทัด วัดที่ 1366)
   const huggedColumns = useMemo(() => hugColumns(columns, { nowrapClass: '@[1240px]:whitespace-nowrap' }), [columns]);
@@ -535,6 +550,12 @@ const ReportTemplateManagement: React.FC = () => {
                 <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
                   <Upload className="mr-2 h-4 w-4" />
                   {t('pages.reportTemplates.importDialog.button')}
+                </Button>
+              </Can>
+              <Can permission="report_template.create">
+                <Button variant="outline" size="sm" onClick={() => setBulkConvert({})}>
+                  <Wand2 className="mr-2 h-4 w-4" />
+                  {t('pages.reportTemplates.bulkConvert.button')}
                 </Button>
               </Can>
               <Can permission="report_template.read">
@@ -853,6 +874,12 @@ const ReportTemplateManagement: React.FC = () => {
         onOpenChange={(open) => { if (!open) setDuplicateTarget(null); }}
       />
       <ReportTemplateImportDialog open={importOpen} onOpenChange={setImportOpen} onImported={() => fetchTemplates(paginate)} />
+      <BulkConvertDialog
+        open={bulkConvert !== null}
+        items={bulkConvert?.items}
+        onOpenChange={(next) => { if (!next) setBulkConvert(null); }}
+        onFinished={() => fetchTemplates(paginate)}
+      />
       <ConfirmDialog
         open={deleteId !== null}
         onOpenChange={(open) => { if (!open) setDeleteId(null); }}
