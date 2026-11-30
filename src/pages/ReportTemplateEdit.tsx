@@ -35,6 +35,7 @@ import { getDocVersion, isVersionConflict, notifyVersionConflict } from '../util
 import { formatRevision, revisionOf } from '../utils/reportRevision';
 import { RevisionBumpToggle } from './reportTemplates/RevisionBumpToggle';
 import { BuScopeField } from './reportTemplates/BuScopeField';
+import { BusinessUnitCodePicker } from '../components/BusinessUnitCodePicker';
 import { ReportGroupCombobox } from './reportTemplates/ReportGroupCombobox';
 import { useReportGroups } from './reportTemplates/useReportGroups';
 import { templateAvailableForBu } from '../utils/templateAvailableForBu';
@@ -1267,29 +1268,28 @@ const ReportTemplateEdit: React.FC = () => {
                         <div className="rounded-md border border-dashed border-border p-2 bg-muted/30">
                           <div className="flex items-center gap-2">
                             <Label htmlFor="probe_bu" className="text-xs whitespace-nowrap">
-                              {t('pages.reportTemplates.browseInBu')}
+                              {t('pages.reportTemplates.sampleDataFromBu')}
                             </Label>
-                            <Input
+                            {/* เลือกจากรายการ BU ไม่ใช่พิมพ์เอง — code พิมพ์ผิดได้ผลเป็น "โหลดไม่ได้" โดยไม่รู้ว่าผิดที่ไหน */}
+                            <BusinessUnitCodePicker
                               id="probe_bu"
-                              type="text"
                               value={probeBuCode}
-                              onChange={(e) => {
-                                setProbeBuCode(e.target.value);
-                                localStorage.setItem('report_template_probe_bu', e.target.value);
+                              onChange={(code) => {
+                                // picker แจ้ง onChange ซ้ำด้วย code เดิมหลัง hydrate — โหลดเฉพาะตอน code เปลี่ยนจริง
+                                if (code === probeBuCode) return;
+                                setProbeBuCode(code);
+                                if (code) localStorage.setItem('report_template_probe_bu', code);
+                                else localStorage.removeItem('report_template_probe_bu');
+                                loadDbObjects(code);
                               }}
-                              placeholder={t('pages.reportTemplates.probeBuPlaceholder')}
-                              className="h-9 text-xs"
+                              onOpenChange={handlePickerOpenChange}
+                              canSearch
+                              placeholder={t('pages.reportTemplates.sampleDataBuPlaceholder')}
+                              className="flex-1"
                             />
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              className={`h-7 text-xs ${HIT_SLOP_44}`}
-                              onClick={() => loadDbObjects(probeBuCode)}
-                              disabled={!probeBuCode || loadingDbObjects}
-                            >
-                              {loadingDbObjects ? t('common.busy.loadingEllipsis') : t('pages.reportTemplates.load')}
-                            </Button>
+                            {loadingDbObjects && (
+                              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" aria-hidden="true" />
+                            )}
                           </div>
                           {dbObjectsFailed && !loadingDbObjects && (
                             <FetchErrorState
