@@ -16,7 +16,7 @@
 - The engine must be DOM-free: no `DOMParser`, `XMLSerializer`, `document`, or `window` under `src/reportDesigner/engine/` or `cli/`. No new npm dependency without asking the user.
 - ES5 target: no `for…of` over strings, Sets, Maps or typed arrays in engine/CLI code. Use index loops.
 - Root element is exactly `<CarmenReport>`. Never `<Report>`, because `.frx` already uses it.
-- `template_format` values are exactly `fastreport` | `carmen_report_designer`. The DB default is `fastreport`, the column is `VarChar(20)`.
+- `template_format` values are exactly `fastreport` | `carmen_report_designer`. The DB default is `fastreport`, the column is `VarChar(32)`.
 - The format can be set on create only. An update or restore that would change it → HTTP 400.
 - Branch in every repo: `feature/report-designer-xml-format`. Sibling-repo subagents must be told the branch name, and must never commit to `main`.
 - Deploy/merge order: backend → micro-report → backstage. backstage and micro-report must work when the field is absent, by falling back to the sniff.
@@ -121,10 +121,10 @@ Repo `../carmen-turborepo-backend`, branch `feature/report-designer-xml-format` 
 - Produces, on the wire: `template_format: 'fastreport' | 'carmen_report_designer'` on every report-template read. Create accepts it, optional, default `fastreport`. Update accepts it only when it equals the stored value.
 - Produces: `contentMatchesFormat(content: string, format: 'fastreport' | 'carmen_report_designer'): boolean` in `report-template-format.ts`. Empty or whitespace content always matches. `carmen_report_designer` matches when the first element (after the optional `<?xml?>`, BOM and comments) is `CarmenReport`, or when the content is JSON with an array `bands`. `fastreport` matches anything that is not designer by that rule.
 
-- [ ] **Step 1: Schema.** Add `template_format String @default("fastreport") @db.VarChar(20)` with a comment in the style of the neighbours.
+- [ ] **Step 1: Schema.** Add `template_format String @default("fastreport") @db.VarChar(32)` with a comment in the style of the neighbours.
 
 - [ ] **Step 2: Migration SQL.**
-  - Add `ALTER TABLE … ADD COLUMN template_format VARCHAR(20) NOT NULL DEFAULT 'fastreport'`.
+  - Add `ALTER TABLE … ADD COLUMN template_format VARCHAR(32) NOT NULL DEFAULT 'fastreport'`.
   - In a `DO $$ … $$` block, loop over every row (soft-deleted included) where `left(btrim(content),1)='{'`. For each, cast `content::jsonb` inside `BEGIN … EXCEPTION WHEN others THEN …` so a malformed row stays `fastreport` and is counted, not fatal. Set `carmen_report_designer` when `jsonb_typeof(c->'bands')='array'`.
   - End with `RAISE NOTICE` counts per value.
   - Do **not** let `migrate diff` drop `idx_report_template_default_per_group`.

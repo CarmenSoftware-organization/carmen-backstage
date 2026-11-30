@@ -130,7 +130,7 @@ when the CLI is fed the XML form.
 ### 2. Backend (`carmen-turborepo-backend`)
 
 - Prisma (`packages/prisma-shared-schema-backstage`): `template_format String
-  @default("fastreport") @db.VarChar(20)` on `tb_report_template`.
+  @default("fastreport") @db.VarChar(32)` on `tb_report_template`.
 - Migration: add column; backfill `carmen_report_designer` for rows whose `content` (trimmed) starts
   with `{` and parses as JSON with an array `bands` (same rule as today's sniffers).
   `fastreport` for the rest.
