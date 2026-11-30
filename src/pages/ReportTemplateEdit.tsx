@@ -9,6 +9,7 @@ import reportTemplateService, { type ReportTemplate, type CalculationMethod, typ
 import { CALCULATION_METHODS, CALCULATION_METHOD_KEYS, CalculationMethodBadges, sortCalculationMethods } from './reportTemplates/calculationMethods';
 import { toBackupTemplate, buildBackup, backupFileName, downloadJSON } from '../utils/reportTemplateBackup';
 import { ReportTemplateVersionsSheet } from './reportTemplates/ReportTemplateVersionsSheet';
+import { DuplicateTemplateDialog } from './reportTemplates/DuplicateTemplateDialog';
 import { SourceLineage } from './reportTemplates/SourceLineage';
 import { useGlobalShortcuts } from '../components/KeyboardShortcuts';
 import { Button } from '../components/ui/button';
@@ -24,7 +25,7 @@ import { DialogPreview } from '../components/DialogPreview';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { EmptyState } from '../components/EmptyState';
 import { FetchErrorState } from '../components/FetchErrorState';
-import { Save, Pencil, X, Loader2, SearchX, Download, AlertTriangle, LayoutTemplate } from 'lucide-react';
+import { Save, Pencil, X, Loader2, SearchX, Download, AlertTriangle, LayoutTemplate, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import Can from '../components/Can';
 import { validateField } from '../utils/validation';
@@ -175,6 +176,7 @@ const ReportTemplateEdit: React.FC = () => {
   // useUnsavedChanges diff target) so `normalizeAudit()` at the PageHeader call site has the
   // full record (nested `audit.*` or flat `created_at`/`created_by_name`).
   const [templateRecord, setTemplateRecord] = useState<unknown>(null);
+  const [duplicateOpen, setDuplicateOpen] = useState(false);
   const [loading, setLoading] = useState(!isNew);
   const [editing, setEditing] = useState(isNew);
   const [saving, setSaving] = useState(false);
@@ -788,6 +790,14 @@ const ReportTemplateEdit: React.FC = () => {
                   {t('pages.reportTemplates.backup.download')}
                 </Button>
               </Can>
+              {!editing && templateRecord != null && id ? (
+                <Can permission="report_template.create">
+                  <Button variant="outline" size="sm" onClick={() => setDuplicateOpen(true)}>
+                    <Copy className="mr-2 h-4 w-4" />
+                    {t('pages.reportTemplates.duplicate.action')}
+                  </Button>
+                </Can>
+              ) : null}
               {editing ? (
               <Button variant="outline" size="sm" onClick={handleCancelEdit} disabled={loading}>
                 <X className="mr-2 h-4 w-4" />
@@ -1739,6 +1749,13 @@ const ReportTemplateEdit: React.FC = () => {
         ]}
         fabClassName="bottom-20"
       />
+      {id ? (
+        <DuplicateTemplateDialog
+          templateId={duplicateOpen ? id : null}
+          sourceName={String((templateRecord as { name?: string } | null)?.name ?? '')}
+          onOpenChange={setDuplicateOpen}
+        />
+      ) : null}
     </Layout>
   );
 };
