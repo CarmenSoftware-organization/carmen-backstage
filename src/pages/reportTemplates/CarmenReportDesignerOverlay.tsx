@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ReportDesigner, type HostDataSource, type Report } from '../../reportDesigner';
-import { parseReportContent, serializeReportXml } from '../../reportDesigner/engine/xml';
+import { CarmenReportDesigner, type HostDataSource, type Report } from '../../carmenReportDesigner';
+import { parseReportContent, serializeReportXml } from '../../carmenReportDesigner/engine/xml';
 import { Check, X } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { useI18n } from '../../hooks/useI18n';
 import type { Lang } from '../../i18n/types';
 
-// โหลดผ่าน React.lazy จากหน้า Edit เท่านั้น: designer (src/reportDesigner รวม exceljs, html2canvas) ใหญ่
+// โหลดผ่าน React.lazy จากหน้า Edit เท่านั้น: designer (src/carmenReportDesigner รวม exceljs, html2canvas) ใหญ่
 // ไม่ควรเข้า bundle ของหน้าอื่น ฟอนต์ Sarabun เสิร์ฟจาก public/report-designer/fonts/
 // Loaded lazily from ReportTemplateEdit only; the designer is large.
 
@@ -33,14 +33,14 @@ interface ReportDesignerOverlayProps {
 
 const toXml = (r: Report) => serializeReportXml(r);
 
-const ReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialContent, lang, title, onChange, dataSources, onClose, onCancel }) => {
+const CarmenReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialContent, lang, title, onChange, dataSources, onClose, onCancel }) => {
   const { t } = useI18n();
-  // อ่านครั้งเดียว: ReportDesigner ใช้ `report` แค่ตอน mount อยู่แล้ว
+  // อ่านครั้งเดียว: CarmenReportDesigner ใช้ `report` แค่ตอน mount อยู่แล้ว
   const [initialReport] = React.useState<Report | undefined>(() =>
     initialContent.trim() ? parseReportContent(initialContent) : undefined,
   );
 
-  // ReportDesigner wants a stable dataSources identity; the overlay mounts once per open.
+  // CarmenReportDesigner wants a stable dataSources identity; the overlay mounts once per open.
   const [sources] = React.useState(dataSources);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
@@ -131,7 +131,7 @@ const ReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialCo
         </Button>
       </div>
       <div className="min-h-0 flex-1">
-        <ReportDesigner
+        <CarmenReportDesigner
           report={initialReport}
           locale={lang}
           assetBaseUrl={ASSET_BASE_URL}
@@ -156,4 +156,4 @@ const ReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialCo
   );
 };
 
-export default ReportDesignerOverlay;
+export default CarmenReportDesignerOverlay;

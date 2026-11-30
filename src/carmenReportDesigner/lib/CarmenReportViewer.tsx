@@ -16,7 +16,7 @@ import { useViewActions } from "./components/viewActions";
 import "../index.css";
 import "./viewer.css";
 
-export interface ReportViewerProps {
+export interface CarmenReportViewerProps {
   /** Reactive: a new `report` or `data` identity reloads the viewer and re-paginates. */
   report: Report;
   /** Rows by data source id. Reactive (see `report`). */
@@ -54,7 +54,7 @@ function ViewerToolbar() {
 }
 
 /** Sources the host supplied rows for are served through the host hook (json sources carry no rows). */
-function bindHostSources(report: Report, data: ReportViewerProps["data"]): Report {
+function bindHostSources(report: Report, data: CarmenReportViewerProps["data"]): Report {
   return {
     ...report,
     dataSources: report.dataSources.map((ds) => {
@@ -65,7 +65,7 @@ function bindHostSources(report: Report, data: ReportViewerProps["data"]): Repor
   };
 }
 
-export function ReportViewer({ report, data, locale = "th", assetBaseUrl, className }: ReportViewerProps) {
+export function CarmenReportViewer({ report, data, locale = "th", assetBaseUrl, className }: CarmenReportViewerProps) {
   useState(() => configureAssets(assetBaseUrl));
   const rootRef = useRef<HTMLDivElement>(null);
   const [store] = useState(() => {

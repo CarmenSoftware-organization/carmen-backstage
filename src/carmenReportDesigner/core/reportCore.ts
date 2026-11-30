@@ -1,5 +1,5 @@
 /**
- * Browser bridge to the pure-TypeScript report engine (src/reportDesigner/engine).
+ * Browser bridge to the pure-TypeScript report engine (src/carmenReportDesigner/engine).
  *
  * The engine itself is DOM-free and is the same code report-render runs on the server, so the
  * preview, Export PDF and micro-report's PDF come from one pagination and one PDF writer.

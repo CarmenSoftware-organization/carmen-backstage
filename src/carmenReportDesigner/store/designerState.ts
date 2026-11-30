@@ -1,5 +1,5 @@
 /**
- * Framework-neutral state creator of the Report Designer: `createState(set, get)`
+ * Framework-neutral state creator of the Carmen Report Designer: `createState(set, get)`
  * returns the initial state plus every action, with zustand-style `set` / `get`.
  * It is wrapped by Pinia in `designerStore.ts` and by zustand in `src/lib/store.tsx`.
  *

@@ -1,5 +1,5 @@
 /**
- * Core type definitions for the band-based report designer.
+ * Core type definitions for the band-based Carmen Report Designer.
  */
 
 // ---- Element & band kinds ----------------------------------------------------

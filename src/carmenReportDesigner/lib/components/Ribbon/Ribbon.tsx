@@ -72,7 +72,7 @@ export function Ribbon() {
   const t = useT();
   const api = useDesignerStoreApi();
   const { embedded, onSave, onCancel } = useHost();
-  // A host that takes the report on save closes the designer with it (ReportDesignerOverlay)
+  // A host that takes the report on save closes the designer with it (CarmenReportDesignerOverlay)
   const saveLabel = onSave ? t.menu.saveAndClose : t.menu.save;
   const locale = useLocale();
   const setLocale = useSetLocale();

@@ -1,8 +1,8 @@
 // ช่อง `template_format` บอกว่า `content` เป็นอะไร: fastreport = FastReport XML (.frx),
-// carmen_report_designer = CarmenReport XML ของ Report Designer · backend รุ่นเก่ายังไม่ส่งช่องนี้
+// carmen_report_designer = CarmenReport XML ของ Carmen Report Designer · backend รุ่นเก่ายังไม่ส่งช่องนี้
 // จึงเดาจากเนื้อหา: JSON ของ designer แบบเดิม (`bands` เป็น array) หรือ <CarmenReport> = designer
 // `template_format` says what `content` holds; until the backend returns it, sniff the content.
-import { isCarmenReportXml } from '../reportDesigner/engine/xml';
+import { isCarmenReportXml } from '../carmenReportDesigner/engine/xml';
 
 export type TemplateFormat = 'fastreport' | 'carmen_report_designer';
 

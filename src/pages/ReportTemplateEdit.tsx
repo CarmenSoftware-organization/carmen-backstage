@@ -36,7 +36,7 @@ import { normalizeAudit } from '../utils/audit';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
 import { countLines, type XmlValidation } from '../utils/xml';
 import { templateFormat, type TemplateFormat } from '../utils/designerReport';
-import { parseReportContent, ReportXmlError } from '../reportDesigner/engine/xml';
+import { parseReportContent, ReportXmlError } from '../carmenReportDesigner/engine/xml';
 import { TEMPLATE_FORMAT_LABEL_KEYS } from './reportTemplates/templateFormat';
 import { lintExportXml } from '../utils/exportXml';
 import { ReadOnlyField } from '../components/ReadOnlyField';
@@ -82,7 +82,7 @@ const SOURCE_TYPE_OPTION_KEYS: Record<'view' | 'function' | 'procedure', TKey> =
 const EDITOR_MAX_HEIGHT = 'calc(100vh - 21rem)';
 
 // แพ็กเกจ designer ใหญ่ โหลดเมื่อเปิดใช้เท่านั้น
-const ReportDesignerOverlay = lazy(() => import('./reportTemplates/ReportDesignerOverlay'));
+const CarmenReportDesignerOverlay = lazy(() => import('./reportTemplates/CarmenReportDesignerOverlay'));
 
 interface SourceParamRow {
   filter: string;
@@ -1573,7 +1573,7 @@ const ReportTemplateEdit: React.FC = () => {
 
       {designerOpen && editing && (
         <Suspense fallback={null}>
-          <ReportDesignerOverlay
+          <CarmenReportDesignerOverlay
             initialContent={formData.content}
             lang={lang}
             title={

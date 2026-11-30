@@ -4,7 +4,7 @@
  * Edit mode shows the template as a paper page with margins, grid, rulers,
  * coloured band labels, selectable/draggable elements, marquee + creation
  * previews and snap guides. Preview mode shows the paginated output produced
- * by the report engine (src/reportDesigner/engine; async when API/database/host sources
+ * by the report engine (src/carmenReportDesigner/engine; async when API/database/host sources
  * are involved).
  */
 import { toast } from "sonner";

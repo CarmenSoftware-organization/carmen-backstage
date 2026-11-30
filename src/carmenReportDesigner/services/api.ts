@@ -1,5 +1,5 @@
 /**
- * API service layer for the Report Designer.
+ * API service layer for the Carmen Report Designer.
  *
  * This build is a static site, so every call first tries the optional backend
  * under /api and degrades gracefully when it is not there:

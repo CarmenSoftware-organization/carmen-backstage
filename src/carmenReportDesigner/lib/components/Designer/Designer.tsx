@@ -1,5 +1,5 @@
 /**
- * Root layout of the report designer: ribbon on top; below it the toolbox
+ * Root layout of the Carmen Report Designer: ribbon on top; below it the toolbox
  * rail, a resizable dock (Properties / Data / Layers, tabbed along its
  * bottom edge) and the page tabs + canvas; status bar at the bottom.
  * Also owns the global keyboard shortcuts.

@@ -16,17 +16,17 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { withRenderClock } from "../src/reportDesigner/engine/clock";
+import { withRenderClock } from "../src/carmenReportDesigner/engine/clock";
 import {
   normalizeReport, parseReportContent, parseReportXml, ReportXmlError, serializeReportXml,
-} from "../src/reportDesigner/engine/xml";
+} from "../src/carmenReportDesigner/engine/xml";
 
 const NOW = "2026-01-15T03:04:05Z";
 const TIME_ZONE = "Asia/Bangkok";
 const EPSILON = 1e-9;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const fixtures = join(root, "src/reportDesigner/engine/fixtures");
+const fixtures = join(root, "src/carmenReportDesigner/engine/fixtures");
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 
@@ -65,7 +65,7 @@ const names = readdirSync(fixtures)
   .filter((n) => requested.length === 0 || requested.includes(n))
   .sort();
 
-const { paginateReport } = await import("../src/reportDesigner/engine/paginate");
+const { paginateReport } = await import("../src/carmenReportDesigner/engine/paginate");
 
 let failed = 0;
 for (const name of names) {

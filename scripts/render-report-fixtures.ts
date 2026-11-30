@@ -1,5 +1,5 @@
 /**
- * Render every engine fixture to PDF with the pure-TS writer (src/reportDesigner/engine/pdf).
+ * Render every engine fixture to PDF with the pure-TS writer (src/carmenReportDesigner/engine/pdf).
  *
  *   bun scripts/render-report-fixtures.ts <outDir> [name...]
  *
@@ -12,12 +12,12 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { withRenderClock } from "../src/reportDesigner/engine/clock";
-import { paginateReport } from "../src/reportDesigner/engine/paginate";
-import { imageSources, renderPdf } from "../src/reportDesigner/engine/pdf";
+import { withRenderClock } from "../src/carmenReportDesigner/engine/clock";
+import { paginateReport } from "../src/carmenReportDesigner/engine/paginate";
+import { imageSources, renderPdf } from "../src/carmenReportDesigner/engine/pdf";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const fixtures = join(root, "src/reportDesigner/engine/fixtures");
+const fixtures = join(root, "src/carmenReportDesigner/engine/fixtures");
 const fontDir = join(root, "public/report-designer/fonts/sarabun");
 
 const outDir = process.argv[2];

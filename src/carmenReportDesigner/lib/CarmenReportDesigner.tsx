@@ -14,7 +14,7 @@ import { RootRefContext } from "./root";
 import { DesignerStoreProvider, createDesignerStore } from "./store";
 import "../index.css";
 
-export interface ReportDesignerProps {
+export interface CarmenReportDesignerProps {
   /** Initial report only: later changes are ignored; remount with `key` to load another. */
   report?: Report;
   onSave?: (r: Report) => void;
@@ -32,7 +32,7 @@ export interface ReportDesignerProps {
   standalone?: boolean;
 }
 
-export function ReportDesigner(props: ReportDesignerProps) {
+export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
   const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false } = props;
   useState(() => configureAssets(assetBaseUrl));
   const [store] = useState(() => createDesignerStore(props.report));

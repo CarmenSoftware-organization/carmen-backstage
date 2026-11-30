@@ -1,5 +1,5 @@
 /**
- * Element factory and shared helpers for the Report Designer:
+ * Element factory and shared helpers for the Carmen Report Designer:
  * default style presets, `createElement` for all 10 element types,
  * expression evaluation (via the formula engine), display mask/format,
  * CSS conversion, and snap-to-grid / snap-guide helpers.
