@@ -297,7 +297,18 @@ export class Evaluator {
       case "Field": {
         const v = getNestedProperty(this.data, node.path);
         if (v === undefined && Array.isArray(this.ctx?.allData)) {
-          return getNestedProperty(this.ctx, node.path);
+          const c = getNestedProperty(this.ctx, node.path);
+          if (c !== undefined) return c;
+        }
+        if (v === undefined && this.ctx?.sources) {
+          const dot = node.path.indexOf(".");
+          if (dot > 0) {
+            const src = this.ctx.sources[node.path.slice(0, dot)];
+            if (src) {
+              const sv = getNestedProperty(src, node.path.slice(dot + 1));
+              return sv === undefined ? "" : sv;
+            }
+          }
         }
         return v;
       }

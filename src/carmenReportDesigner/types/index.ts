@@ -287,6 +287,8 @@ export interface RenderContext {
   rowIndices?: number[];
   reportName?: string;
   parameters?: Record<string, any>;
+  /** First row of every non-main, non-dataset source, keyed by source name. Omitted when there are none. */
+  sources?: Record<string, Record<string, any>>;
 }
 
 // ---- Data sources -------------------------------------------------------------
