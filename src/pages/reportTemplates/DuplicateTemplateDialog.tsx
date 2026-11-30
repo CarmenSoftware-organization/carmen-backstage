@@ -82,7 +82,7 @@ export function DuplicateTemplateDialog({ templateId, sourceName, onOpenChange }
           {nameError && <p className="text-destructive-ink text-xs">{nameError}</p>}
         </form>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
             {t('common.cancel')}
           </Button>
           <Button onClick={() => void submit()} disabled={!canSubmit}>

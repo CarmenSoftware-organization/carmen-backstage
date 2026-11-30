@@ -49,7 +49,7 @@ export function templatePayload(tpl: BackupTemplate, mode: 'create' | 'update'):
 
 /**
  * payload สำหรับ "Duplicate" — สร้างสำเนาของ template ต้นฉบับด้วยชื่อใหม่
- * ไม่ active, ไม่ default (กันชน partial index ของ is_default), ไม่ standard (สำเนาคือของที่ผู้ใช้ทำเอง = Custom) และไม่ส่ง change_type
+ * ไม่ active, ไม่ default (กันชน partial index ของ is_default), is_standard: form = true (ReportTemplateEdit บังคับ form เป็น standard), list = false (สำเนาคือของที่ผู้ใช้ทำเอง = Custom) และไม่ส่ง change_type
  */
 export function duplicatePayload(source: ReportTemplate, name: string): Partial<ReportTemplate> {
   const trimmed = name.trim();
@@ -59,7 +59,7 @@ export function duplicatePayload(source: ReportTemplate, name: string): Partial<
   else delete out.name_i18n;
   out.is_active = false;
   out.is_default = false;
-  out.is_standard = false;
+  out.is_standard = source.template_type === 'form';
   delete out.change_type;
   return out;
 }
