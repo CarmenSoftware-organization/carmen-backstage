@@ -1,8 +1,10 @@
-# Report Template — Business Unit Scope picker (short design)
+# Report Template Edit — BU Scope picker + Report Group picker (short design)
 
 Date: 2026-11-30 · Size: small change · Frontend only (`src/pages/ReportTemplateEdit.tsx`)
 
-## Why
+## Part 1 — Business Unit Scope
+
+### Why
 
 On Report Template Edit, the "Business Unit Scope" section has two free-text `ChipInput`s
 (Allow / Deny) that take BU **codes**. Users:
@@ -57,6 +59,54 @@ Business Unit Scope
   as dirty just from loading.
 - **i18n:** new keys for the three mode labels, the legacy-simplified note and the
   empty-selection error (EN + TH); drop the now-unused `allowPlaceholder` / `denyPlaceholder`.
+
+## Part 2 — Report Group picker (list templates only)
+
+### Why
+
+List templates take `report_group` as free text (`Input`, ~L960), so near-duplicates appear
+(`Inventory` vs `inventory`) and users can't see what groups exist. They want to **pick an
+existing group or add a new one**. Form templates already pick from the fixed
+`FORM_REPORT_GROUPS` — **unchanged**.
+
+### Approaches
+
+- **1. Frontend-derived list + creatable combobox** — *picked by the user.* No backend change.
+- 2. New backend `GET /api-system/report-templates/groups` (like `/api/news/tags`) — one
+  request and DB-side counts, but two repos (gateway + micro-cluster), BE-before-FE deploy
+  order, and Actions is blocked by billing. A later upgrade path: the combobox UI doesn't change.
+- 3. Native `<datalist>` (as News tags do) — fastest, but browser-styled, no visible
+  "add new" row, and no case-insensitive de-dupe.
+
+### Design
+
+```
+Report Group *
+[ inven▌                    ▾ ]
+  Inventory            12 templates
+  Inventory Valuation   3 templates
+  ─────────────
+  + Add new group "inven"
+```
+
+- **Source:** page through `reportTemplateService.getAll` with
+  `advance` `where.template_type = 'list'` (the same filter the Management page builds),
+  collect `report_group`, de-dupe, count per group, sort by name. Fetched once when the
+  Edit page is in edit mode for a list template; not refetched while typing (bounded set,
+  filtered in memory, so no debounce).
+- **Combobox:** filters the loaded groups case-insensitively by substring. When the typed
+  text (trimmed) matches no group exactly, the last row is "+ Add new group "<text>"".
+  If it equals an existing group **ignoring case**, there is no add row — the existing group
+  is offered instead, so `inventory` can't be created next to `Inventory`.
+- **Value:** still a plain string in `formData.report_group`; payload and validation
+  (required) unchanged. Selecting a row or the add row sets the value; free text that was
+  never confirmed is not kept (blur without choosing reverts to the last value) — *builder
+  may choose to accept on Enter as well.*
+- **Load failure:** the field degrades to the current free-text behaviour with a muted
+  "couldn't load groups" line and retry — the form must stay savable.
+- **Keyboard / Escape:** follows the typeahead pickers' rules — report open state from the
+  real dropdown (`onOpenChange`) so Escape closes the dropdown, not the page's cancel shortcut.
+- **i18n:** keys for "Add new group", the template-count suffix, the load-failure line (EN + TH).
 
 ## Non-goals
 
