@@ -19,7 +19,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { DevDebugSheet } from '../components/ui/dev-debug-sheet';
 import { TabStrip, type TabStripItem } from '../components/TabStrip';
 import { Skeleton } from '../components/ui/skeleton';
-import { ChipInput } from '../components/ui/chip-input';
 import { XmlEditor } from '../components/XmlEditor';
 import { DialogPreview } from '../components/DialogPreview';
 import { EmptyState } from '../components/EmptyState';
@@ -33,6 +32,10 @@ import { getErrorDetail, devLog, isNotFoundError } from '../utils/errorParser';
 import { getDocVersion, isVersionConflict, notifyVersionConflict } from '../utils/docVersion';
 import { formatRevision, revisionOf } from '../utils/reportRevision';
 import { RevisionBumpToggle } from './reportTemplates/RevisionBumpToggle';
+import { BuScopeField } from './reportTemplates/BuScopeField';
+import { ReportGroupCombobox } from './reportTemplates/ReportGroupCombobox';
+import { useReportGroups } from './reportTemplates/useReportGroups';
+import { buScopePayload, deriveBuScope, normalizeCodes, type BuScope } from './reportTemplates/buScope';
 import { normalizeAudit } from '../utils/audit';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
 import { countLines, type XmlValidation } from '../utils/xml';
@@ -107,8 +110,8 @@ interface ReportTemplateFormData {
   is_default: boolean;
   allow_run: boolean;
   allow_export: boolean;
-  allow_business_unit: string;
-  deny_business_unit: string;
+  // allow/deny ของ DB ในรูปโหมดเดียว — แปลงกลับตอนบันทึกด้วย buScopePayload
+  bu_scope: BuScope;
   calculation_methods: CalculationMethod[];
   is_active: boolean;
   builder_key: string;
@@ -132,8 +135,7 @@ const initialFormData: ReportTemplateFormData = {
   is_default: false,
   allow_run: true,
   allow_export: false,
-  allow_business_unit: '',
-  deny_business_unit: '',
+  bu_scope: { mode: 'all', codes: [] },
   calculation_methods: [],
   is_active: true,
   builder_key: '',
@@ -194,6 +196,19 @@ const ReportTemplateEdit: React.FC = () => {
   // dnd-kit ใช้ Esc ยกเลิกการลากด้วยคีย์บอร์ด และ useGlobalShortcuts ก็ฟัง Esc บน window เหมือนกัน
   // ลำดับของ listener ไม่แน่นอน จึงล้าง flag ใน tick ถัดไป ไม่ให้ Esc เดียวกันหลุดไปกด Cancel ของทั้งหน้า
   const dialogDragActiveRef = useRef(false);
+  // dropdown ของ picker (BU / report group) เปิดอยู่ → Esc ปิดแค่ dropdown ไม่ใช่ Cancel ทั้งหน้า
+  // ล้าง flag ใน tick ถัดไปด้วยเหตุผลเดียวกับ dialogDragActiveRef
+  const pickerOpenRef = useRef(false);
+  const handlePickerOpenChange = useCallback((open: boolean) => {
+    if (open) pickerOpenRef.current = true;
+    else
+      setTimeout(() => {
+        pickerOpenRef.current = false;
+      }, 0);
+  }, []);
+  const [buScopeSimplified, setBuScopeSimplified] = useState(false);
+  // กลุ่มของ list template — ดึงครั้งเดียวตอนเข้าโหมดแก้ (form ใช้ FORM_REPORT_GROUPS)
+  const reportGroups = useReportGroups(editing && formData.template_type === 'list');
   const handleDialogDragActive = useCallback((active: boolean) => {
     if (active) dialogDragActiveRef.current = true;
     else
@@ -264,7 +279,7 @@ const ReportTemplateEdit: React.FC = () => {
       if (editing && !saving) formRef.current?.requestSubmit();
     },
     onCancel: () => {
-      if (designerOpen || dialogDragActiveRef.current) return;
+      if (designerOpen || dialogDragActiveRef.current || pickerOpenRef.current) return;
       if (editing && !isNew) handleCancelEdit();
     },
   });
@@ -293,11 +308,9 @@ const ReportTemplateEdit: React.FC = () => {
         setNotFound(true);
         return;
       }
-      const toCsv = (v: unknown): string => {
-        if (!v) return '';
-        if (Array.isArray(v)) return v.map((x) => String(x).trim()).filter(Boolean).join(',');
-        return String(v);
-      };
+      // savedFormData ได้ค่าที่ derive แล้วเหมือนกัน → record เก่าที่มีทั้งสองรายการไม่นับว่าแก้แล้ว
+      const { simplified, ...buScope } = deriveBuScope(template.allow_business_unit, template.deny_business_unit);
+      setBuScopeSimplified(simplified);
       const loaded: ReportTemplateFormData = {
         // EN อ่านจากคอลัมน์เดิม (ค่าจริง): ผู้เขียนนอกระบบแก้แค่ name/description — อ่าน *_i18n.en ก่อนจะเห็นค่าเก่าและบันทึกทับกลับ
         name: template.name || template.name_i18n?.en || '',
@@ -315,8 +328,7 @@ const ReportTemplateEdit: React.FC = () => {
         is_default: template.is_default ?? false,
         allow_run: template.allow_run ?? true,
         allow_export: template.allow_export ?? false,
-        allow_business_unit: toCsv(template.allow_business_unit),
-        deny_business_unit: toCsv(template.deny_business_unit),
+        bu_scope: buScope,
         calculation_methods: sortCalculationMethods(
           Array.isArray(template.calculation_methods) ? template.calculation_methods : [],
         ),
@@ -462,10 +474,9 @@ const ReportTemplateEdit: React.FC = () => {
     });
   };
 
-  const handleChipChange = (
-    field: 'allow_business_unit' | 'deny_business_unit',
-  ) => (val: string) => {
-    setFormData((prev) => ({ ...prev, [field]: val }));
+  const handleBuScopeChange = (next: BuScope) => {
+    setFormData((prev) => ({ ...prev, bu_scope: { ...next, codes: normalizeCodes(next.codes) } }));
+    setFieldErrors((prev) => ({ ...prev, bu_scope: '' }));
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -487,6 +498,9 @@ const ReportTemplateEdit: React.FC = () => {
       errs.report_group = t('common.validation.requiredMessage', {
         label: t('pages.reportTemplates.fieldLabelReportGroup'),
       });
+    // รายการว่าง = ทุก BU ที่ backend — โหมด only/except ที่ไม่เลือกเลยจะขยายสิทธิ์เงียบ ๆ ห้ามบันทึก
+    if (!isForm && formData.bu_scope.mode !== 'all' && formData.bu_scope.codes.length === 0)
+      errs.bu_scope = t('pages.reportTemplates.buScopeCodesRequired');
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
       setSaving(false);
@@ -511,13 +525,21 @@ const ReportTemplateEdit: React.FC = () => {
       .map(p => ({ filter: p.filter.trim(), type: p.type.trim(), nullable: p.nullable }))
       .filter(p => p.filter.length > 0);
 
-    const { name_th, description_th, template_format, ...rest } = formData;
+    // bu_scope เป็นรูปฝั่งหน้าเท่านั้น — ส่งเป็น allow/deny ด้านล่าง ห้ามหลุดไปใน body
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { name_th, description_th, template_format, bu_scope, ...rest } = formData;
+    // list: ใช้ตัวสะกดของกลุ่มเดิมถ้าตรงแบบไม่สนตัวพิมพ์ — snap ตอน blur ไม่ทำงานถ้ากด Ctrl/⌘+S โดยไม่ออกจากช่อง
+    const typedGroup = formData.report_group.trim();
+    const reportGroup = isForm
+      ? formData.report_group
+      : (reportGroups.groups.find((g) => g.name.toLowerCase() === typedGroup.toLowerCase())?.name ?? typedGroup);
     const nameEn = rest.name.trim();
     const nameTh = name_th.trim();
     const descEn = rest.description.trim();
     const descTh = description_th.trim();
     const payload = {
       ...rest,
+      report_group: reportGroup,
       // ส่งคอลัมน์เดิมคู่ด้วย: backend รุ่นเก่าอ่าน name/description / รุ่นใหม่ใช้ *_i18n เป็นหลัก
       name: nameEn,
       name_i18n: { en: nameEn, ...(nameTh ? { th: nameTh } : {}) },
@@ -536,8 +558,7 @@ const ReportTemplateEdit: React.FC = () => {
       // ปุ่มรัน/ส่งออกมีเฉพาะหน้ารายการรายงาน — form ไม่ส่ง
       allow_run: isForm ? undefined : formData.allow_run,
       allow_export: isForm ? undefined : formData.allow_export,
-      allow_business_unit: isForm ? '' : formData.allow_business_unit,
-      deny_business_unit: isForm ? '' : formData.deny_business_unit,
+      ...(isForm ? { allow_business_unit: '', deny_business_unit: '' } : buScopePayload(formData.bu_scope)),
       // form = เอกสารพิมพ์ ไม่ขึ้นกับวิธีคิดต้นทุน — ล้างเหมือน allow/deny
       calculation_methods: isForm ? [] : formData.calculation_methods,
       // null ล้างค่าที่เก็บไว้ตอน update (undefined = ไม่แตะ ทำให้ลบชื่อ source ไม่ได้); create รับ null เท่ากับไม่มี
@@ -754,7 +775,8 @@ const ReportTemplateEdit: React.FC = () => {
             {/* Left column — แผงเดียวสามส่วน เลื่อนตามหน้าได้ปกติ ตัวที่ปักอยู่กับที่คือฝั่ง XML
                 (เดิมปักคอลัมน์นี้ แต่สูงกว่าจอเองเลยไม่เคยปักจริง และฝั่งขวาโล่งครึ่งจอ) */}
             <div>
-              <Card>
+              {/* overflow-visible: Card ตัด dropdown ของ picker (BU / report group) ที่วางแบบ absolute */}
+              <Card className="overflow-visible">
                 <section className="space-y-4">
                   <CardTitle className="text-base">{t('pages.reportTemplates.templateInfo')}</CardTitle>
                   {loading ? (
@@ -958,17 +980,20 @@ const ReportTemplateEdit: React.FC = () => {
                             </>
                           ) : (
                             <>
-                              <Input
-                                type="text"
+                              <ReportGroupCombobox
                                 id="report_group"
-                                name="report_group"
                                 value={formData.report_group}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                                onFocus={handleFocus}
+                                onChange={(v) => {
+                                  setFormData((prev) => ({ ...prev, report_group: v }));
+                                  setFieldErrors((prev) => ({ ...prev, report_group: '' }));
+                                }}
+                                groups={reportGroups.groups}
+                                loading={reportGroups.loading}
+                                error={reportGroups.error}
+                                onRetry={reportGroups.retry}
+                                invalid={!!fieldErrors.report_group}
                                 placeholder={t('pages.reportTemplates.reportGroupPlaceholder')}
-                                className={fieldErrors.report_group ? 'border-destructive' : ''}
-                                required
+                                onOpenChange={handlePickerOpenChange}
                               />
                               {fieldErrors.report_group && (
                                 <p className="text-xs text-destructive-ink">{fieldErrors.report_group}</p>
@@ -1080,45 +1105,15 @@ const ReportTemplateEdit: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      {/* โหมดอ่าน: ไม่มีรายการ allow/deny = ใช้ได้ทุก BU — บรรทัดเดียวแทนกล่อง "-" สองกล่อง */}
-                      {!editing && (isForm || (!formData.allow_business_unit && !formData.deny_business_unit)) ? (
-                        <ReadOnlyField
-                          value={
-                            isForm
-                              ? t('pages.reportTemplates.allowPlaceholderForm')
-                              : t('pages.reportTemplates.allBusinessUnits')
-                          }
-                        />
-                      ) : (
-                      <>
-                      <div className="space-y-2">
-                        <Label htmlFor="allow_business_unit">{t('pages.reportTemplates.allow')}</Label>
-                        <ChipInput
-                          id="allow_business_unit"
-                          name="allow_business_unit"
-                          value={isForm ? '' : formData.allow_business_unit}
-                          onChange={handleChipChange('allow_business_unit')}
-                          placeholder={
-                            isForm
-                              ? t('pages.reportTemplates.allowPlaceholderForm')
-                              : t('pages.reportTemplates.allowPlaceholder')
-                          }
-                          disabled={!editing || isForm}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="deny_business_unit">{t('pages.reportTemplates.deny')}</Label>
-                        <ChipInput
-                          id="deny_business_unit"
-                          name="deny_business_unit"
-                          value={isForm ? '' : formData.deny_business_unit}
-                          onChange={handleChipChange('deny_business_unit')}
-                          placeholder={isForm ? '—' : t('pages.reportTemplates.denyPlaceholder')}
-                          disabled={!editing || isForm}
-                        />
-                      </div>
-                      </>
-                      )}
+                      <BuScopeField
+                        value={formData.bu_scope}
+                        onChange={handleBuScopeChange}
+                        editing={editing}
+                        isForm={isForm}
+                        simplified={buScopeSimplified}
+                        error={fieldErrors.bu_scope}
+                        onOpenChange={handlePickerOpenChange}
+                      />
                       {!isForm && (
                         <div className="space-y-2">
                           <Label>{t('pages.reportTemplates.calculationMethodLabel')}</Label>

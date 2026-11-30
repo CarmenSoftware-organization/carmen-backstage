@@ -30,8 +30,20 @@ vi.mock('../context/AuthContext', () => ({
   useAuth: () => auth,
 }));
 
+// Stub at the picker boundary (as NewsEdit.test does): chips for the value + a button that adds BU1.
+vi.mock('../components/BusinessUnitMultiSelect', () => ({
+  BusinessUnitMultiSelect: ({ value, onChange, disabled }: { value: string[]; onChange: (v: string[]) => void; disabled?: boolean }) => (
+    <div>
+      {value.map((c) => <span key={c}>{c}</span>)}
+      {!disabled && <button type="button" onClick={() => onChange([...value, 'BU1'])}>pick BU1</button>}
+    </div>
+  ),
+}));
+
 vi.mock('../services/reportTemplateService', () => ({
   default: {
+    // Report Group combobox loads existing list-template groups
+    getAll: vi.fn().mockResolvedValue({ data: [], paginate: { total: 0, page: 1, perpage: 100 } }),
     getById: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
@@ -399,17 +411,16 @@ describe('ReportTemplateEdit — Standard hidden + forced in form mode', () => {
 });
 
 describe('ReportTemplateEdit — BU Scope read-only in form mode', () => {
-  it('disables and empties the Allow/Deny inputs in form mode', async () => {
+  it('shows the scope modes in list mode and a locked line in form mode', async () => {
     const user = userEvent.setup();
     renderAt('/report-templates/new');
 
     await user.selectOptions(await screen.findByLabelText(/Template Type/), 'list');
-    expect(screen.getByLabelText('Allow')).toBeInTheDocument(); // textbox present in list mode
+    expect(screen.getByRole('radio', { name: 'Only selected' })).toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText(/Template Type/), 'form');
-    // Disabled ChipInput renders no <input>, so the label points at nothing.
-    expect(screen.queryByLabelText('Allow')).toBeNull();
-    expect(screen.queryByLabelText('Deny')).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'Only selected' })).toBeNull();
+    expect(screen.getByText('All business units (form template)')).toBeInTheDocument();
   });
 
   it('clears BU scope in the form-mode payload', async () => {
@@ -419,9 +430,10 @@ describe('ReportTemplateEdit — BU Scope read-only in form mode', () => {
     renderAt('/report-templates/new');
 
     await user.selectOptions(await screen.findByLabelText(/Template format/), 'fastreport');
-    // Add an Allow chip in list mode…
+    // Pick a BU in list mode…
     await user.selectOptions(await screen.findByLabelText(/Template Type/), 'list');
-    await user.type(screen.getByLabelText('Allow'), 'BU1{Enter}');
+    await user.click(screen.getByRole('radio', { name: 'Only selected' }));
+    await user.click(screen.getByRole('button', { name: 'pick BU1' }));
     // …then switch to form and save.
     await user.selectOptions(screen.getByLabelText(/Template Type/), 'form');
     await user.type(screen.getByLabelText(/^Name \(EN\)/), 'Form Report');
@@ -435,20 +447,21 @@ describe('ReportTemplateEdit — BU Scope read-only in form mode', () => {
     );
   });
 
-  it('restores BU chips when toggling form -> list (lossless)', async () => {
+  it('restores the BU selection when toggling form -> list (lossless)', async () => {
     const user = userEvent.setup();
     renderAt('/report-templates/new');
 
     await user.selectOptions(await screen.findByLabelText(/Template Type/), 'list');
-    await user.type(screen.getByLabelText('Allow'), 'BU1{Enter}');
+    await user.click(screen.getByRole('radio', { name: 'All except selected' }));
+    await user.click(screen.getByRole('button', { name: 'pick BU1' }));
     expect(screen.getByText('BU1')).toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText(/Template Type/), 'form');
     await user.selectOptions(screen.getByLabelText(/Template Type/), 'list');
 
-    // The chip survived the round-trip.
+    // Mode and selection survived the round-trip.
+    expect(screen.getByRole('radio', { name: 'All except selected' })).toBeChecked();
     expect(screen.getByText('BU1')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Remove BU1/i })).toBeInTheDocument();
   });
 });
 
