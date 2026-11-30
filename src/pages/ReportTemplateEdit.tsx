@@ -33,6 +33,8 @@ import { getDocVersion, isVersionConflict, notifyVersionConflict } from '../util
 import { formatRevision, revisionOf } from '../utils/reportRevision';
 import { RevisionBumpToggle } from './reportTemplates/RevisionBumpToggle';
 import { BuScopeField } from './reportTemplates/BuScopeField';
+import { ReportGroupCombobox } from './reportTemplates/ReportGroupCombobox';
+import { useReportGroups } from './reportTemplates/useReportGroups';
 import { buScopePayload, deriveBuScope, normalizeCodes, type BuScope } from './reportTemplates/buScope';
 import { normalizeAudit } from '../utils/audit';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
@@ -205,6 +207,8 @@ const ReportTemplateEdit: React.FC = () => {
       }, 0);
   }, []);
   const [buScopeSimplified, setBuScopeSimplified] = useState(false);
+  // กลุ่มของ list template — ดึงครั้งเดียวตอนเข้าโหมดแก้ (form ใช้ FORM_REPORT_GROUPS)
+  const reportGroups = useReportGroups(editing && formData.template_type === 'list');
   const handleDialogDragActive = useCallback((active: boolean) => {
     if (active) dialogDragActiveRef.current = true;
     else
@@ -968,17 +972,20 @@ const ReportTemplateEdit: React.FC = () => {
                             </>
                           ) : (
                             <>
-                              <Input
-                                type="text"
+                              <ReportGroupCombobox
                                 id="report_group"
-                                name="report_group"
                                 value={formData.report_group}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                                onFocus={handleFocus}
+                                onChange={(v) => {
+                                  setFormData((prev) => ({ ...prev, report_group: v }));
+                                  setFieldErrors((prev) => ({ ...prev, report_group: '' }));
+                                }}
+                                groups={reportGroups.groups}
+                                loading={reportGroups.loading}
+                                error={reportGroups.error}
+                                onRetry={reportGroups.retry}
+                                invalid={!!fieldErrors.report_group}
                                 placeholder={t('pages.reportTemplates.reportGroupPlaceholder')}
-                                className={fieldErrors.report_group ? 'border-destructive' : ''}
-                                required
+                                onOpenChange={handlePickerOpenChange}
                               />
                               {fieldErrors.report_group && (
                                 <p className="text-xs text-destructive-ink">{fieldErrors.report_group}</p>

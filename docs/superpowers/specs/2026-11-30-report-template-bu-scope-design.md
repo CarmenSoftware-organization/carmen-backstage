@@ -99,10 +99,11 @@ Report Group *
   If it equals an existing group **ignoring case**, there is no add row — the existing group
   is offered instead, so `inventory` can't be created next to `Inventory`.
 - **Value:** still a plain string in `formData.report_group`; payload and validation
-  (required) unchanged. Selecting a row or the add row sets the value; free text that was
-  never confirmed is not kept (blur without choosing reverts to the last value) — *builder
-  may choose to accept on Enter as well.*
-- **Load failure:** the field degrades to the current free-text behaviour with a muted
+  (required) unchanged. The typed text **is** the value (never discarded on blur); on blur or
+  pick, a case-insensitive match to an existing group snaps to that group's spelling.
+  *(Revised during planning from "revert on blur": typed text should never vanish, and the
+  load-failure path then needs no separate fallback.)*
+- **Load failure:** the field keeps working as free text with a muted
   "couldn't load groups" line and retry — the form must stay savable.
 - **Keyboard / Escape:** follows the typeahead pickers' rules — report open state from the
   real dropdown (`onOpenChange`) so Escape closes the dropdown, not the page's cancel shortcut.
