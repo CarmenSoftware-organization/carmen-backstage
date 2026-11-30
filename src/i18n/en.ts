@@ -3403,7 +3403,7 @@ export const en = {
         },
       },
       bulkConvert: {
-        button: 'Convert FastReport → v2',
+        button: 'Convert all to Carmen Report',
         title: 'Convert FastReport templates to Carmen Report Designer',
         listing: 'Counting FastReport templates…',
         confirm: '{{count}} FastReport templates will each get an Inactive “<name> v2” Carmen Report Designer copy. The originals are not changed. Templates that already have a v2 are skipped.',

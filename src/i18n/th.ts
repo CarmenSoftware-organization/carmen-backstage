@@ -4265,7 +4265,7 @@ export const th: Translations = {
         },
       },
       bulkConvert: {
-        button: 'แปลง FastReport → v2',
+        button: 'แปลงทั้งหมดเป็น Carmen Report',
         title: 'แปลงเทมเพลต FastReport เป็น Carmen Report Designer',
         listing: 'กำลังนับเทมเพลต FastReport…',
         confirm: 'เทมเพลต FastReport {{count}} ตัวจะได้สำเนา Carmen Report Designer ชื่อ “<ชื่อ> v2” แบบ Inactive ตัวเดิมไม่ถูกแก้ ตัวที่มี v2 อยู่แล้วจะถูกข้าม',
