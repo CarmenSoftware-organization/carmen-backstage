@@ -3575,7 +3575,6 @@ export const en = {
       allowExportHint: 'Show the Export data button. Needs an Export XML.',
       allowExportNoXml: 'Export data is on but this template has no Export XML — the button stays hidden.',
       bothOffHidden: 'Both off: this template is hidden from Report List.',
-      previewTab: 'Preview',
       designer: {
         tab: 'Carmen Report Designer',
         overlayAria: 'Carmen Report Designer',

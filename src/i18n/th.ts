@@ -4429,7 +4429,6 @@ export const th: Translations = {
       allowExportHint: 'แสดงปุ่มส่งออกข้อมูล ต้องมี Export XML',
       allowExportNoXml: 'เปิดส่งออกข้อมูลไว้แต่ยังไม่มี Export XML — ปุ่มจะยังไม่แสดง',
       bothOffHidden: 'ปิดทั้งสองอย่าง: รายงานนี้จะไม่แสดงในหน้ารายการรายงาน',
-      previewTab: 'ตัวอย่าง',
       designer: {
         tab: 'Carmen Report Designer',
         overlayAria: 'Carmen Report Designer',
