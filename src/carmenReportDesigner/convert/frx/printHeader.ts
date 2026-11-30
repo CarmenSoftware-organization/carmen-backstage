@@ -32,6 +32,10 @@ const FILTER_SIZE = 8;
 /** Default padding of a text element, left + right. */
 const PAD = 4;
 
+const CALC_METHOD_LINE =
+  "=Concat('Calculation Method: ', If({CalculationMethod} == 'fifo', 'FIFO', If({CalculationMethod} == 'average', 'Average', " +
+  "If({CalculationMethod} == 'average_per_location', 'Average per Location', {CalculationMethod}))))";
+
 const BU_LINES: Array<{ name: string; text: string; size: number; bold: boolean }> = [
   { name: "TxtHotel", text: "=[BU.HotelName]", size: 9, bold: true },
   { name: "TxtCompany", text: "=[BU.CompanyName]", size: 8, bold: true },
@@ -103,19 +107,12 @@ function bakeBuBlock(ctx: ConvCtx, report: Report, band: Band): void {
     if (el) els.push(el);
   }
 
-  // Width: stop short of the leftmost text on the block's rows.
-  let width = BU_MAX_WIDTH;
-  for (let i = 0; i < els.length; i++) {
-    const el = els[i];
-    if (!hasText(el) || el.y >= bottom || el.y + el.height <= top) continue;
-    const left = textSpan(el).start;
-    if (left - BU_TITLE_GAP < width) width = Math.max(left - BU_TITLE_GAP, BU_MIN_WIDTH);
-  }
-
-  // Template content that collides with the block (on its left side) moves down by the block's height,
-  // and the rest of the header moves with it so rows stay aligned.
+  // Decide what moves first: content that cannot sit beside even the narrowest block (text starting
+  // before MIN_WIDTH + gap, or any non-text object there) moves down by the block's height, and the rest
+  // of the header moves with it so rows stay aligned.
   const by = bottom - top;
   const movable: Obj[] = [];
+  const stays: Obj[] = [];
   let collides = false;
   for (let i = 0; i < els.length; i++) {
     const el = els[i];
@@ -123,9 +120,19 @@ function bakeBuBlock(ctx: ConvCtx, report: Report, band: Band): void {
     const containsBlock = (el.type === "rectangle" || el.type === "line") && el.y < top && el.y + el.height >= bottom;
     if (containsBlock || el.y + el.height <= top) continue;
     movable.push(el);
-    const onRows = el.y < bottom;
-    const beside = onRows && hasText(el) && textSpan(el).start >= width + BU_TITLE_GAP - 0.01;
-    if (onRows && el.x < width && !beside) collides = true;
+    if (el.y >= bottom) continue;
+    const start = hasText(el) ? textSpan(el).start : el.x;
+    if (start < BU_MIN_WIDTH + BU_TITLE_GAP && (!hasText(el) || el.x < BU_MIN_WIDTH)) collides = true;
+    else stays.push(el);
+  }
+  // Width: stop short of the leftmost text that stays on the block's rows (none stay when content moved).
+  let width = Math.min(BU_MAX_WIDTH, Math.max(report.pageSettings.width - report.pageSettings.marginLeft - report.pageSettings.marginRight, BU_MIN_WIDTH));
+  if (!collides) {
+    for (let i = 0; i < stays.length; i++) {
+      if (!hasText(stays[i])) continue;
+      const left = textSpan(stays[i]).start;
+      if (left - BU_TITLE_GAP < width) width = Math.max(left - BU_TITLE_GAP, BU_MIN_WIDTH);
+    }
   }
   let maxBottom = 0;
   for (let i = 0; i < els.length; i++) maxBottom = Math.max(maxBottom, els[i].y + els[i].height);
@@ -137,7 +144,7 @@ function bakeBuBlock(ctx: ConvCtx, report: Report, band: Band): void {
   let y = top;
   for (let i = 0; i < BU_LINES.length; i++) {
     const l = BU_LINES[i];
-    band.elements.push(addPlainText(ctx, { name: l.name, x: 0, y, width, height: BU_LINE_HEIGHT, text: l.text, size: l.size, bold: l.bold, align: "left" }));
+    band.elements.push(addPlainText(ctx, { name: l.name, x: 0, y, width, height: BU_LINE_HEIGHT, text: l.text, size: l.size, bold: l.bold, align: "left", wrap: true }));
     y += BU_LINE_HEIGHT + BU_LINE_GAP;
   }
   growTo(report, band, Math.max(y, maxBottom + BU_LINE_GAP));
@@ -249,6 +256,7 @@ export function bakePrintHeader(ctx: ConvCtx, report: Report, opts: PrintHeaderO
     const f = filterFormulas(controls);
     for (let i = 0; i < f.length; i++) lines.push(f[i]);
   }
-  if (opts.declaresCalculationMethod) lines.push("=Concat('Calculation Method: ', {CalculationMethod})");
+  // First line, as micro-report prints it; the stored value is mapped to its label.
+  if (opts.declaresCalculationMethod) lines.unshift(CALC_METHOD_LINE);
   if (lines.length > 0) bakeFilterBlock(ctx, report, band, lines, contentWidth);
 }

@@ -276,6 +276,8 @@ export interface PlainText {
   size: number;
   bold: boolean;
   align: "left" | "right";
+  /** Wrap long values onto more lines (growing the element) instead of clipping. */
+  wrap?: boolean;
 }
 
 /** A single-line text element the converter adds itself (the baked print header). */
@@ -284,8 +286,8 @@ export function addPlainText(ctx: ConvCtx, p: PlainText): string {
   el.font = { family: "Sarabun", size: p.size, bold: p.bold, italic: false, underline: false, color: "#000000" };
   el.horizontalAlign = p.align;
   el.verticalAlign = "top";
-  el.wordWrap = false;
-  el.autoSize = false;
+  el.wordWrap = !!p.wrap;
+  el.autoSize = !!p.wrap;
   if (p.text.charAt(0) === "=") {
     el.content = "";
     el.expression = p.text;
