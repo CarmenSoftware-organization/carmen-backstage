@@ -154,7 +154,8 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
     for (let i = 0; i < n.children.length; i++) {
       const c = n.children[i];
       if (BAND_TAGS.indexOf(c.tag) >= 0) visit(c);
-      else if (OBJECT_TAGS.indexOf(c.tag) < 0 && c.tag !== "Sort") issue(ctx, "info", "not converted: " + c.tag, n.attrs.Name, c.attrs.Name);
+      else if (OBJECT_TAGS.indexOf(c.tag) >= 0) issue(ctx, "info", "not converted: " + c.tag + " placed on the page outside any band", n.attrs.Name, c.attrs.Name);
+      else if (c.tag !== "Sort") issue(ctx, "info", "not converted: " + c.tag, n.attrs.Name, c.attrs.Name);
     }
   };
 

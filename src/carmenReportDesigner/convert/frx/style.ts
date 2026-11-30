@@ -44,7 +44,7 @@ export function mapColor(c: string): string | null {
   if (/^#[0-9a-fA-F]{6}$/.test(t)) return t.toLowerCase();
   if (/^#[0-9a-fA-F]{3}$/.test(t)) return ("#" + t.charAt(1) + t.charAt(1) + t.charAt(2) + t.charAt(2) + t.charAt(3) + t.charAt(3)).toLowerCase();
   if (/^#[0-9a-fA-F]{8}$/.test(t)) return ("#" + t.substring(3)).toLowerCase();
-  const named = NAMED_COLORS[t.toLowerCase()];
+  const named = Object.prototype.hasOwnProperty.call(NAMED_COLORS, t.toLowerCase()) ? NAMED_COLORS[t.toLowerCase()] : undefined;
   if (named) return named;
   const nums = t.split(",");
   if (nums.length === 3 || nums.length === 4) {

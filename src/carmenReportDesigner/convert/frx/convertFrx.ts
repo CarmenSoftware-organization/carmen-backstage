@@ -7,6 +7,7 @@ import type { DataField, DataSource, Report } from "../../types";
 import { normalizeReport, serializeReportXml } from "../../engine/xml";
 import { convertBands } from "./bands";
 import { issue, type ConvCtx, type ConversionIssue, type TotalDef } from "./ctx";
+import { bakePrintHeader } from "./printHeader";
 import { mmToPx, num } from "./style";
 import { FrxConvertError, readXml, type XNode } from "./xmlReader";
 
@@ -63,7 +64,11 @@ function readSources(ctx: ConvCtx, dict: XNode | undefined): DataSource[] {
     const fields: DataField[] = [];
     for (let j = 0; j < n.children.length; j++) {
       const c = n.children[j];
-      if (c.tag === "Column" && c.attrs.Name) fields.push({ name: c.attrs.Name, type: fieldType(c.attrs.DataType) });
+      if (c.tag === "Column" && c.attrs.Name) {
+        const f: DataField = { name: c.attrs.Name, type: fieldType(c.attrs.DataType) };
+        fields.push(f);
+        ctx.fieldTypes[name + "." + f.name] = f.type as "number" | "date" | "string" | "boolean";
+      }
     }
     ctx.sourceNames.push(name);
     ctx.fields[name] = fields.map((f) => f.name);
@@ -82,7 +87,7 @@ function pickMain(ctx: ConvCtx, page: XNode): string | undefined {
   return undefined;
 }
 
-/** Build the report; Task 4 adds the baked print header between band conversion and the result. */
+/** Build the report, including the baked print header. */
 export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreResult {
   const root = readXml(frxXml);
   if (root.tag !== "Report") throw new FrxConvertError("Not a FastReport file: root element is <" + root.tag + ">, expected <Report>");
@@ -90,11 +95,12 @@ export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreRes
   const ctx: ConvCtx = {
     issues: [],
     sourceNames: [],
-    fields: {},
-    totals: {},
-    inferredTotals: {},
+    fields: Object.create(null),
+    totals: Object.create(null),
+    fieldTypes: Object.create(null),
+    inferredTotals: Object.create(null),
     elements: {},
-    usedIds: {},
+    usedIds: Object.create(null),
     z: 0,
   };
 
@@ -155,11 +161,11 @@ export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreRes
     variables: {},
   };
 
-  // TASK 4 CALL SITE: bakePrintHeader(report, opts, ctx.issues, mainFields) goes here, after the
-  // bands exist and before the "not printed" info issue below.
+  const mainFields = ctx.mainSource ? ctx.fields[ctx.mainSource] || [] : [];
+  bakePrintHeader(ctx, report, { dialogXml: opts.dialogXml, declaresCalculationMethod: mainFields.indexOf("CalculationMethod") >= 0 });
 
   issue(ctx, "info", "Revision, QR and file name are not printed by Carmen Report Designer");
-  return { report, issues: ctx.issues, mainFields: ctx.mainSource ? ctx.fields[ctx.mainSource] || [] : [] };
+  return { report, issues: ctx.issues, mainFields };
 }
 
 export function convertFrx(frxXml: string, opts: ConvertOptions): { report: Report; issues: ConversionIssue[]; elementCount: number } {

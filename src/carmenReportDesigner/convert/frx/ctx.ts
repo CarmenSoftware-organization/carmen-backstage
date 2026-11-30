@@ -23,6 +23,8 @@ export interface ConvCtx {
   /** Field names per source name. */
   fields: Record<string, string[]>;
   totals: Record<string, TotalDef>;
+  /** Designer type per `Source.Field`. */
+  fieldTypes: Record<string, "number" | "date" | "string" | "boolean">;
   /** Totals already reported as inferred from their name (one issue each). */
   inferredTotals: Record<string, boolean>;
   elements: Record<string, ReportElement>;
@@ -42,6 +44,7 @@ export function issue(ctx: ConvCtx, level: "warning" | "info", message: string, 
 export function uniqueId(ctx: ConvCtx, name: string | undefined, fallback: string): string {
   let base = (name || "").replace(/[^A-Za-z0-9_]/g, "");
   base = base ? base.charAt(0).toLowerCase() + base.substring(1) : fallback;
+  if (base === "__proto__") base = "proto";
   const n = ctx.usedIds[base];
   if (n === undefined) {
     ctx.usedIds[base] = 1;

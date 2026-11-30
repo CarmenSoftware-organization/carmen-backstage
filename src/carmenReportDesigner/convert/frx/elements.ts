@@ -94,6 +94,10 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo, scopeFor: (name: str
   const r = convertText(text, formatOf(ctx, a, band), ctx.sourceNames, {
     mainSource: ctx.mainSource,
     resolveTotal: (name) => resolveTotal(ctx, name, band, scopeFor(name)),
+    fieldKind: (src, field) => {
+      const k = ctx.fieldTypes[src + "." + field];
+      return k === "boolean" ? "string" : k;
+    },
   });
   if (r.converted) {
     el.content = r.content !== undefined ? r.content : "";
@@ -124,7 +128,7 @@ function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group"
   const t = ctx.totals[name];
   if (!t) return null;
   const type = (t.totalType || "Sum").toLowerCase();
-  const fn = AGG[type];
+  const fn = Object.prototype.hasOwnProperty.call(AGG, type) ? AGG[type] : undefined;
   if (!fn) return { error: "Total [" + name + "] has TotalType " + t.totalType + ", which has no designer function" };
   if (type === "count" && (!t.expression || t.expression === "0")) return { code: "Count('" + scope + "')" };
 
@@ -259,4 +263,34 @@ export function convertObject(ctx: ConvCtx, n: XNode, band: BandInfo): string | 
       issue(ctx, "info", "not converted: " + n.tag, band.name, n.attrs.Name);
       return null;
   }
+}
+
+export interface PlainText {
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Static text, or a `=formula` when it starts with `=`. */
+  text: string;
+  size: number;
+  bold: boolean;
+  align: "left" | "right";
+}
+
+/** A single-line text element the converter adds itself (the baked print header). */
+export function addPlainText(ctx: ConvCtx, p: PlainText): string {
+  const el = make(ctx, "text", { Name: p.name, Left: String(p.x), Top: String(p.y), Width: String(p.width), Height: String(p.height) }, "text");
+  el.font = { family: "Sarabun", size: p.size, bold: p.bold, italic: false, underline: false, color: "#000000" };
+  el.horizontalAlign = p.align;
+  el.verticalAlign = "top";
+  el.wordWrap = false;
+  el.autoSize = false;
+  if (p.text.charAt(0) === "=") {
+    el.content = "";
+    el.expression = p.text;
+  } else {
+    el.content = p.text;
+  }
+  return store(ctx, el);
 }

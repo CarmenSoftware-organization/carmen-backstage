@@ -18,6 +18,8 @@ export interface TextContext {
   mainSource?: string;
   /** Resolve a bare `[Name]` (a FastReport Total): formula code, an error, or null when unknown. */
   resolveTotal?: (name: string) => { code: string } | { error: string } | null;
+  /** Designer type of `[Src.Field]`, so a multi-piece text formats only the pieces the format fits. */
+  fieldKind?: (src: string, field: string) => "number" | "date" | "string" | undefined;
 }
 
 export interface TextResult {
@@ -33,12 +35,14 @@ interface Piece {
   code?: string;
   /** True when a FrxFormat applies to this piece (data fields and totals). */
   fmt?: boolean;
+  /** Type of a data field or total; a format on a multi-piece text applies only to a matching piece. */
+  kind?: "number" | "date" | "string";
 }
 
 const REF = /^([A-Za-z_]\w*)\.(\w+)$/;
 const NAME = /^[A-Za-z_]\w*$/;
 
-function quote(s: string): string {
+export function quote(s: string): string {
   return "'" + s.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
 }
 
@@ -58,20 +62,22 @@ function resolveRef(inner: string, sources: string[], ctx: TextContext): Piece |
   const m = REF.exec(ref);
   if (m) {
     const code = fieldCode(m[1], m[2], sources, ctx.mainSource);
-    return code ? { code, fmt: true } : "[" + ref + "] refers to an unknown data source";
+    return code ? { code, fmt: true, kind: ctx.fieldKind ? ctx.fieldKind(m[1], m[2]) : undefined } : "[" + ref + "] refers to an unknown data source";
   }
   if (NAME.test(ref)) {
     const t = ctx.resolveTotal ? ctx.resolveTotal(ref) : null;
     if (!t) return "[" + ref + "] is not a data field or a known total";
     if ("error" in t) return t.error;
-    return { code: t.code, fmt: true };
+    return { code: t.code, fmt: true, kind: "number" };
   }
   return "[" + ref + "] is not a plain field reference";
 }
 
-function applyFmt(p: Piece, format: FrxFormat | null): string {
+/** A format always applies to a lone reference; among other pieces only to a field/total of its own type. */
+function applyFmt(p: Piece, format: FrxFormat | null, single: boolean): string {
   const code = p.code as string;
   if (!format || !p.fmt) return code;
+  if (!single && !(format.kind === "Number" ? p.kind === "number" : p.kind === "date")) return code;
   return "Format(" + code + ", " + quote(format.mask) + ")";
 }
 
@@ -103,11 +109,11 @@ export function convertText(text: string, format: FrxFormat | null, sources: str
   }
   if (lit) pieces.push({ lit });
 
-  if (pieces.length === 1) return { expression: "=" + applyFmt(pieces[0], format), converted: true };
+  if (pieces.length === 1) return { expression: "=" + applyFmt(pieces[0], format, true), converted: true };
   const parts: string[] = [];
   for (let k = 0; k < pieces.length; k++) {
     const p = pieces[k];
-    parts.push(p.lit !== undefined ? quote(p.lit) : applyFmt(p, format));
+    parts.push(p.lit !== undefined ? quote(p.lit) : applyFmt(p, format, false));
   }
   return { expression: "=Concat(" + parts.join(", ") + ")", converted: true };
 }
