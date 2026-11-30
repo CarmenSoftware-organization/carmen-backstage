@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { DataField, Report } from "../types";
+import type { ReportParams } from "../engine/params";
 
 export interface HostDataSource {
   key: string;
@@ -18,6 +19,10 @@ export interface HostConfig {
   /** Shown as a Cancel button beside Save; the host discards the edits and closes. */
   onCancel?: () => void;
   resolveHostData: (key: string) => Promise<Record<string, unknown>[]>;
+  /** Dialog control names (no `Param.` prefix) offered as draggable tags in the Data panel. */
+  parameterNames?: string[];
+  /** Preview-only values keyed by full name (`Param.DateFrom`, `BU.HotelName`). */
+  previewParameters?: ReportParams;
 }
 
 const DEFAULT_HOST: HostConfig = { embedded: false, resolveHostData: async () => [] };

@@ -7,6 +7,7 @@ import { configureAssets } from "../core/reportCore";
 import { syncPages } from "../utils/reportPages";
 import type { Locale } from "../i18n/locale";
 import type { Report } from "../types";
+import type { ReportParams } from "../engine/params";
 import { Designer } from "./components/Designer/Designer";
 import { HostProvider, stripHost, type HostConfig, type HostDataSource } from "./host";
 import { LocaleProvider } from "./i18n";
@@ -30,10 +31,14 @@ export interface CarmenReportDesignerProps {
   className?: string;
   /** Dev playground only: keep reports in localStorage and use `/api/*`. Hosts leave this off (embedded). */
   standalone?: boolean;
+  /** Dialog control names (no prefix) offered in the Data panel as `[Param.<name>]` tags. */
+  parameterNames?: string[];
+  /** Preview-only parameter values by full key (`Param.DateFrom`, `BU.HotelName`). */
+  previewParameters?: ReportParams;
 }
 
 export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
-  const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false } = props;
+  const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false, parameterNames, previewParameters } = props;
   useState(() => configureAssets(assetBaseUrl));
   const [store] = useState(() => createDesignerStore(props.report));
   const [ownLocale, setOwnLocale] = useState<Locale>("th");
@@ -59,13 +64,15 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
       dataSources,
       onSave,
       onCancel,
+      parameterNames,
+      previewParameters,
       resolveHostData: async (key) => {
         const list = sourcesRef.current;
         const sample = (list?.find((d) => d.key === key) ?? list?.find((d) => d.previewFor === key))?.sample;
         return (typeof sample === "function" ? await sample() : sample) ?? [];
       },
     }),
-    [onSave, onCancel, dataSources],
+    [onSave, onCancel, dataSources, parameterNames, previewParameters],
   );
 
   const locale = localeProp ?? ownLocale;

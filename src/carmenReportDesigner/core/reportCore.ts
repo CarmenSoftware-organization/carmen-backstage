@@ -11,6 +11,7 @@ import { getDataSourceData } from "../utils/dataRegistry";
 import { getLocale, setCurrentLocale, type Locale } from "../i18n/locale";
 import { paginateReport, type RowsBySource } from "../engine/paginate";
 import { withRenderClock } from "../engine/clock";
+import { type ReportParams } from "../engine/params";
 import { imageSources, renderPdf as renderEnginePdf, type FontSet } from "../engine/pdf";
 import { fetchImagesWithinBudget } from "../engine/images";
 import type { RenderedReport } from "./types";
@@ -82,6 +83,8 @@ export interface RenderOpts {
   hostData?: (key: string) => Promise<Record<string, unknown>[]>;
   /** Locale of the calling instance; falls back to the module-global one. */
   locale?: Locale;
+  /** Preview-only report parameters (`Param.*`, `BU.*`); never written into the report. */
+  parameters?: ReportParams;
 }
 
 /** Rows for every data source: inline json, host rows, or API / database through the registry. */
@@ -129,7 +132,7 @@ let latest: RenderedReport | null = null;
 async function paginateNow(report: Report, opts: RenderOpts): Promise<RenderedReport> {
   const data = await loadRows(report, opts);
   const locale = opts.locale ?? getLocale();
-  return underLocale(locale, () => withRenderClock({ now: devNow() }, () => paginateReport(report, data)));
+  return underLocale(locale, () => withRenderClock({ now: devNow() }, () => paginateReport(report, data, opts.parameters)));
 }
 
 /** Paginates the report (data from json sources, or API / database / host sources). */

@@ -10,6 +10,7 @@ import { useDesignerStore, useDesignerStoreApi } from "../../store";
 import { testConnection, discoverFields } from "../../../services/api";
 import { useT } from "../../i18n";
 import { useHost } from "../../host";
+import { BU_PARAM_KEYS, PARAM_PREFIX } from "../../../engine/params";
 import { Icon } from "../icons";
 import { PropSection } from "./PropSection";
 import { PropRow } from "./PropRow";
@@ -29,8 +30,8 @@ const rowStyle = { display: "flex", gap: 4 };
 const flex1 = { flex: 1 };
 const hostBtnStyle = { display: "block", width: "100%", textAlign: "left" as const, marginBottom: 4 };
 
-/** Dropping a tag on an element binds it as {field}. */
-const onTagDrag = (e: DragEvent, field: string) => e.dataTransfer?.setData("text/plain", `{${field}}`);
+/** Dropping a tag on an element binds it as `text` (e.g. `{field}` or `[BU.Logo]`). */
+const onTagDrag = (e: DragEvent, text: string) => e.dataTransfer?.setData("text/plain", text);
 
 export function DataSourcePanel() {
   const t = useT();
@@ -147,6 +148,30 @@ export function DataSourcePanel() {
 
   return (
     <div className="prop-sections">
+      {host.embedded && (
+        <>
+          <PropSection title={t.props.parameters}>
+            {(host.parameterNames ?? []).length === 0 && <div style={mutedLine}>{t.props.noParameters}</div>}
+            <div className="ds-fields">
+              {(host.parameterNames ?? []).map((n) => (
+                <span key={n} className="ds-field-tag" draggable="true"
+                  onDragStart={(e) => onTagDrag(e, `[${PARAM_PREFIX}${n}]`)}>
+                  {n}
+                </span>
+              ))}
+            </div>
+          </PropSection>
+          <PropSection title={t.props.businessUnit}>
+            <div className="ds-fields">
+              {BU_PARAM_KEYS.map((k) => (
+                <span key={k} className="ds-field-tag" draggable="true" onDragStart={(e) => onTagDrag(e, `[${k}]`)}>
+                  {k.replace(/^BU\./, "")}
+                </span>
+              ))}
+            </div>
+          </PropSection>
+        </>
+      )}
       <PropSection title={t.props.dataSource}>
         {dataSources.length === 0 && (
           <div className="ds-empty">
@@ -164,7 +189,7 @@ export function DataSourcePanel() {
             </div>
             <div className="ds-fields">
               {ds.fields.map((f) => (
-                <span key={f.name} className="ds-field-tag" draggable="true" onDragStart={(e) => onTagDrag(e, f.name)}>
+                <span key={f.name} className="ds-field-tag" draggable="true" onDragStart={(e) => onTagDrag(e, `{${f.name}}`)}>
                   {f.name}
                 </span>
               ))}

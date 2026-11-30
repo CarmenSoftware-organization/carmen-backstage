@@ -79,9 +79,12 @@ export function Canvas() {
   const liveRef = useRef<RenderedReport | null>(null);
   const tRef = useRef(t);
   tRef.current = t;
-  const { resolveHostData } = useHost();
+  const { resolveHostData, previewParameters } = useHost();
   const hostRef = useRef(resolveHostData);
   hostRef.current = resolveHostData;
+  // Read through a ref so a new parameters object alone does not re-run the preview effect.
+  const paramsRef = useRef(previewParameters);
+  paramsRef.current = previewParameters;
 
   useEffect(() => {
     const release = () => {
@@ -101,7 +104,7 @@ export function Canvas() {
       (ds) => ds.type === "api" || ds.type === "database" || ds.type === "host",
     );
     setRenderStage(needsAsync ? "resolving" : "rendering");
-    paginate(report, { hostData: (k) => hostRef.current(k), locale })
+    paginate(report, { hostData: (k) => hostRef.current(k), locale, parameters: paramsRef.current })
       .then((result) => {
         if (cancelled) {
           releaseSession(result);
@@ -165,6 +168,14 @@ export function Canvas() {
       e.preventDefault();
       const field = e.dataTransfer?.getData("text/plain");
       if (!field) return;
+
+      // A drop on an image element binds it (`[BU.Logo]`) instead of creating a text element.
+      const elNode = (e.target as HTMLElement).closest("[data-element-id]") as HTMLElement | null;
+      const dropped = elNode ? api.getState().report.elements[elNode.getAttribute("data-element-id")!] : undefined;
+      if (dropped?.type === "image") {
+        api.getState().updateElement(dropped.id, { dataField: field } as any);
+        return;
+      }
 
       const bandNode = (e.target as HTMLElement).closest("[data-band-id]") as HTMLElement | null;
       if (!bandNode) return;
