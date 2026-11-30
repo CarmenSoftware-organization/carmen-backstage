@@ -525,13 +525,21 @@ const ReportTemplateEdit: React.FC = () => {
       .map(p => ({ filter: p.filter.trim(), type: p.type.trim(), nullable: p.nullable }))
       .filter(p => p.filter.length > 0);
 
-    const { name_th, description_th, template_format, ...rest } = formData;
+    // bu_scope เป็นรูปฝั่งหน้าเท่านั้น — ส่งเป็น allow/deny ด้านล่าง ห้ามหลุดไปใน body
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { name_th, description_th, template_format, bu_scope, ...rest } = formData;
+    // list: ใช้ตัวสะกดของกลุ่มเดิมถ้าตรงแบบไม่สนตัวพิมพ์ — snap ตอน blur ไม่ทำงานถ้ากด Ctrl/⌘+S โดยไม่ออกจากช่อง
+    const typedGroup = formData.report_group.trim();
+    const reportGroup = isForm
+      ? formData.report_group
+      : (reportGroups.groups.find((g) => g.name.toLowerCase() === typedGroup.toLowerCase())?.name ?? typedGroup);
     const nameEn = rest.name.trim();
     const nameTh = name_th.trim();
     const descEn = rest.description.trim();
     const descTh = description_th.trim();
     const payload = {
       ...rest,
+      report_group: reportGroup,
       // ส่งคอลัมน์เดิมคู่ด้วย: backend รุ่นเก่าอ่าน name/description / รุ่นใหม่ใช้ *_i18n เป็นหลัก
       name: nameEn,
       name_i18n: { en: nameEn, ...(nameTh ? { th: nameTh } : {}) },

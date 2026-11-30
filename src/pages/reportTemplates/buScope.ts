@@ -18,10 +18,18 @@ export function parseBuList(v: unknown): string[] {
   return [];
 }
 
+// micro-report เทียบรหัสแบบตัวพิมพ์ใหญ่ — ฝั่งนี้ต้องเทียบแบบเดียวกัน ไม่งั้น deny `T01` ไม่ตัด allow `t01`
+// และบันทึกแล้ว BU ที่เคยถูก deny กลับเห็น template (คงตัวสะกดเดิมไว้ เพื่อให้ picker hydrate ด้วย code ได้)
+const codeKey = (c: string) => c.trim().toUpperCase();
+
+/** trim + ตัดซ้ำแบบไม่สนตัวพิมพ์ (เก็บตัวแรก) + เรียง */
 export function normalizeCodes(codes: string[]): string[] {
-  return Array.from(new Set(codes.map((c) => c.trim()).filter(Boolean))).sort((a, b) =>
-    a.localeCompare(b),
-  );
+  const byKey = new Map<string, string>();
+  for (const c of codes) {
+    const code = c.trim();
+    if (code && !byKey.has(codeKey(code))) byKey.set(codeKey(code), code);
+  }
+  return Array.from(byKey.values()).sort((a, b) => a.localeCompare(b));
 }
 
 /**
@@ -33,8 +41,8 @@ export function deriveBuScope(allow: unknown, deny: unknown): BuScope & { simpli
   const a = parseBuList(allow);
   const d = parseBuList(deny);
   if (a.length > 0) {
-    const denied = new Set(d);
-    return { mode: 'only', codes: normalizeCodes(a.filter((c) => !denied.has(c))), simplified: d.length > 0 };
+    const denied = new Set(d.map(codeKey));
+    return { mode: 'only', codes: normalizeCodes(a.filter((c) => !denied.has(codeKey(c)))), simplified: d.length > 0 };
   }
   if (d.length > 0) return { mode: 'except', codes: normalizeCodes(d), simplified: false };
   return { mode: 'all', codes: [], simplified: false };
