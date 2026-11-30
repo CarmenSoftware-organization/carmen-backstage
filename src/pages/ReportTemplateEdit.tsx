@@ -39,7 +39,7 @@ import { buScopePayload, deriveBuScope, normalizeCodes, type BuScope } from './r
 import { normalizeAudit } from '../utils/audit';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
 import { countLines, type XmlValidation } from '../utils/xml';
-import { templateFormat, type TemplateFormat } from '../utils/designerReport';
+import { bindPreviewSources, templateFormat, type TemplateFormat } from '../utils/designerReport';
 import { parseReportContent, ReportXmlError } from '../carmenReportDesigner/engine/xml';
 import { TEMPLATE_FORMAT_LABEL_KEYS } from './reportTemplates/templateFormat';
 import { lintExportXml } from '../utils/exportXml';
@@ -434,6 +434,16 @@ const ReportTemplateEdit: React.FC = () => {
     setDesignerOpen(true);
   };
 
+  // แถวตัวอย่างจาก BU ผูกกับแหล่งของเทมเพลต (กฎเดียวกับ micro-report) เพื่อให้ Preview มีข้อมูล · ไม่บันทึกลง content
+  // อ่าน content ณ ตอนเปิด designer (snapshot) — ผูกครั้งเดียวต่อการเปิด ไม่คำนวณใหม่ทุกครั้งที่แก้
+  const designerPreviewSources = useMemo(
+    () =>
+      designerOpen && designerSources?.sources.length
+        ? bindPreviewSources(designerSnapshotRef.current, designerSources.sources, formData.template_type)
+        : undefined,
+    [designerOpen, designerSources, formData.template_type],
+  );
+
   // "Line L, column C: message" — ReportXmlError ต่อ "(line L, column C)" ท้ายข้อความอยู่แล้ว ตัดออกก่อนจัดรูป
   const describeContentError = (err: unknown): string => {
     if (err instanceof ReportXmlError) {
@@ -636,10 +646,10 @@ const ReportTemplateEdit: React.FC = () => {
 
   const XML_TABS: TabStripItem<typeof activeTab>[] = [
     { id: 'dialog', label: t('pages.reportTemplates.dialogXmlTab'), count: dialogLines, hasError: !dialogValidation.valid },
+    ...(isDesignerFormat ? [{ id: 'designer' as const, label: t('pages.reportTemplates.designer.tab') }] : []),
     { id: 'content', label: t('pages.reportTemplates.contentXmlTab'), count: contentLines, hasError: isDesignerFormat ? contentError !== '' : !contentValidation.valid },
     { id: 'export', label: t('pages.reportTemplates.exportXmlTab'), count: exportLines, hasError: !exportValidation.valid },
     { id: 'preview', label: t('pages.reportTemplates.previewTab') },
-    ...(isDesignerFormat ? [{ id: 'designer' as const, label: t('pages.reportTemplates.designer.tab') }] : []),
   ];
 
   return (
@@ -1585,7 +1595,7 @@ const ReportTemplateEdit: React.FC = () => {
               t('pages.reportTemplates.designer.tab')
             }
             onChange={handleXmlChange('content')}
-            dataSources={designerSources?.sources.length ? designerSources.sources : undefined}
+            dataSources={designerPreviewSources}
             onClose={() => setDesignerOpen(false)}
             onCancel={() => {
               handleXmlChange('content')(designerSnapshotRef.current);

@@ -6,6 +6,8 @@ export interface HostDataSource {
   name: string;
   fields: DataField[];
   sample: Record<string, unknown>[] | (() => Promise<Record<string, unknown>[]>);
+  /** Id of a template source (one with no embedded rows) that previews with this source's `sample`. */
+  previewFor?: string;
 }
 
 export interface HostConfig {

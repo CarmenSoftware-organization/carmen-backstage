@@ -60,7 +60,8 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
       onSave,
       onCancel,
       resolveHostData: async (key) => {
-        const sample = sourcesRef.current?.find((d) => d.key === key)?.sample;
+        const list = sourcesRef.current;
+        const sample = (list?.find((d) => d.key === key) ?? list?.find((d) => d.previewFor === key))?.sample;
         return (typeof sample === "function" ? await sample() : sample) ?? [];
       },
     }),
