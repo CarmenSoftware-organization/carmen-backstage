@@ -240,9 +240,9 @@ export function DataSourcePanel() {
         {dataSources.map((ds) => renderSource(ds))}
       </PropSection>
 
-      {host.embedded && (
+      {host.embedded && host.datasetOptions && (
         <PropSection title={t.props.addDatasetSource}>
-          {(host.datasetOptions ?? []).length === 0 ? (
+          {host.datasetOptions.length === 0 ? (
             <div style={mutedLine}>{t.props.noDatasetOptions}</div>
           ) : (
             <div style={rowStyle}>

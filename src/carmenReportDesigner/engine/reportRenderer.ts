@@ -97,7 +97,7 @@ const DATA_BAND_TYPES = new Set(["data", "detail", "groupHeader", "groupFooter"]
 function dataSourceFor(band: Band, report: Report) {
   return band.dataSourceId
     ? report.dataSources.find((d) => d.id === band.dataSourceId)
-    : report.dataSources[0];
+    : report.dataSources.find((d) => d.type !== "dataset");
 }
 
 /** Rows of the band's data source, from inline data only (sync). */

@@ -70,10 +70,18 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
       if (!list.some((d) => d.role === "main")) {
         const eq = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
         const hit = list.find((d) => eq(d.name, main)) ?? list.find((d) => eq(d.id, main)) ?? list[0];
-        if (hit) s.updateDataSource(hit.id, { role: "main" });
-        else {
+        // The data band loops the main source when it is not bound to anything yet (same pass, once).
+        const bindDataBand = (id: string) => {
+          const db = s.report.bands.find((b) => b.type === "data");
+          if (db && !db.dataSourceId) s.updateBand(db.id, { dataSourceId: id });
+        };
+        if (hit) {
+          s.updateDataSource(hit.id, { role: "main" });
+          bindDataBand(hit.id);
+        } else {
           const fields = sourcesForMain.current?.find((d) => d.key === main)?.fields ?? [];
           s.addDataSource({ id: main, name: main, type: "json", role: "main", fields: fields.map((f) => ({ ...f })) });
+          bindDataBand(main);
         }
       }
     }

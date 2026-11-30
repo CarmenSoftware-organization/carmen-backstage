@@ -569,7 +569,16 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
   addBand: (type) =>
     set((state) => {
       const bands = [...state.report.bands];
-      bands.splice(Math.min(BAND_ORDER.indexOf(type), bands.length), 0, makeBand(type, 40));
+      // A detail band prints right after the data band (and any earlier detail bands), so the canvas matches print order.
+      let at = Math.min(BAND_ORDER.indexOf(type), bands.length);
+      if (type === "detail") {
+        let last = -1;
+        bands.forEach((b, i) => {
+          if (b.type === "detail" || (b.type === "data" && last < 0)) last = i;
+        });
+        if (last >= 0) at = last + 1;
+      }
+      bands.splice(at, 0, makeBand(type, 40));
       return { report: { ...state.report, bands } };
     }),
 
@@ -628,6 +637,12 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
       report: {
         ...state.report,
         dataSources: state.report.dataSources.filter((ds) => ds.id !== id),
+        // Detail bands that read the removed source no longer dangle.
+        bands: state.report.bands.map((b) =>
+          b.type === "detail" && b.dataSourceId === id
+            ? { ...b, dataSourceId: undefined, masterField: undefined, childField: undefined }
+            : b,
+        ),
       },
     })),
 

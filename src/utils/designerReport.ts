@@ -36,9 +36,9 @@ export function bindPreviewSources<T extends { key: string; name: string }>(
   mainKey?: string,
 ): (T & { previewFor?: string })[] {
   if (!content.trim()) return sources;
-  let ids: { id: string; name: string; main: boolean }[];
+  let ids: { id: string; name: string; main: boolean; dataset: boolean }[];
   try {
-    ids = parseReportContent(content).dataSources.map((d) => ({ id: d.id, name: d.name, main: d.role === 'main' }));
+    ids = parseReportContent(content).dataSources.map((d) => ({ id: d.id, name: d.name, main: d.role === 'main', dataset: d.type === 'dataset' }));
   } catch {
     return sources;
   }
@@ -46,12 +46,14 @@ export function bindPreviewSources<T extends { key: string; name: string }>(
   const eq = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
   return sources.map((s) => {
     const free = ids.filter((d) => !claimed.has(d.id));
+    // A dataset source only ever takes the host sample keyed by its own id, never the main/list rows.
+    const freeNonDataset = free.filter((d) => !d.dataset);
     // The BU sample named `source_name` feeds the role="main" source first (when the caller says which).
     const hit =
-      (mainKey !== undefined && eq(s.key, mainKey) ? free.find((d) => d.main) : undefined) ??
-      free.find((d) => eq(d.name, s.key)) ??
+      (mainKey !== undefined && eq(s.key, mainKey) ? freeNonDataset.find((d) => d.main) : undefined) ??
+      freeNonDataset.find((d) => eq(d.name, s.key)) ??
       free.find((d) => eq(d.id, s.key)) ??
-      (templateType === 'list' && claimed.size === 0 ? free[0] : undefined);
+      (templateType === 'list' && claimed.size === 0 ? freeNonDataset[0] : undefined);
     if (!hit) return s;
     claimed.add(hit.id);
     return { ...s, previewFor: hit.id };
