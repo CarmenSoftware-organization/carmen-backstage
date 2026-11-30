@@ -63,3 +63,8 @@ export function duplicatePayload(source: ReportTemplate, name: string): Partial<
   delete out.change_type;
   return out;
 }
+
+/** สำเนาที่แปลง FastReport → Carmen Report Designer แล้ว: เนื้อหาเป็น XML ของ designer และ format ตามนั้น */
+export function convertedDuplicatePayload(source: ReportTemplate, name: string, xml: string): Partial<ReportTemplate> {
+  return { ...duplicatePayload(source, name), content: xml, template_format: 'carmen_report_designer' };
+}
