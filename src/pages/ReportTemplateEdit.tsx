@@ -21,6 +21,7 @@ import { TabStrip, type TabStripItem } from '../components/TabStrip';
 import { Skeleton } from '../components/ui/skeleton';
 import { XmlEditor } from '../components/XmlEditor';
 import { DialogPreview } from '../components/DialogPreview';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { EmptyState } from '../components/EmptyState';
 import { FetchErrorState } from '../components/FetchErrorState';
 import { Save, Pencil, X, Loader2, SearchX, Download, AlertTriangle, LayoutTemplate } from 'lucide-react';
@@ -184,7 +185,10 @@ const ReportTemplateEdit: React.FC = () => {
   const [revisionBump, setRevisionBump] = useState<'minor' | 'major'>('minor');
   const [rawResponse, setRawResponse] = useState<unknown>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [activeTab, setActiveTab] = useState<'dialog' | 'content' | 'export' | 'preview' | 'designer'>('dialog');
+  const [activeTab, setActiveTab] = useState<'dialog' | 'content' | 'export' | 'designer'>('dialog');
+  // ตั้งแต่ 2xl (default ของ Tailwind = 1536px) แท็บ Dialog วาง editor คู่ตัวอย่าง — ต้องตรงกับ 2xl: ใน panel
+  // ค่า 1400px ใน tailwind.config.js อยู่ใต้ container.screens ไม่ใช่ breakpoint · ที่ 1400 แต่ละฝั่งเหลือ ~320px แคบเกิน
+  const splitView = useMediaQuery('(min-width: 1536px)');
   // designer เปิดเต็มจอทับหน้า ระหว่างนั้นปิด Ctrl+S / Esc ของหน้า ไม่งั้น Esc ใน designer จะยกเลิกการแก้ทั้งหน้า
   const [designerOpen, setDesignerOpen] = useState(false);
   // แหล่งข้อมูลที่ส่งให้ designer (micro-report อ่านจาก .frx ของกลุ่ม หรือข้อมูลจริงของรายงาน list)
@@ -696,7 +700,6 @@ const ReportTemplateEdit: React.FC = () => {
     ...(isDesignerFormat ? [{ id: 'designer' as const, label: t('pages.reportTemplates.designer.tab') }] : []),
     { id: 'content', label: t('pages.reportTemplates.contentXmlTab'), count: contentLines, hasError: isDesignerFormat ? contentError !== '' : !contentValidation.valid },
     { id: 'export', label: t('pages.reportTemplates.exportXmlTab'), count: exportLines, hasError: !exportValidation.valid },
-    { id: 'preview', label: t('pages.reportTemplates.previewTab') },
   ];
 
   return (
@@ -1507,7 +1510,8 @@ const ReportTemplateEdit: React.FC = () => {
                   {/* แถบนี้เคยเขียน count badge กับจุดแดง error ขึ้นมาเอง ซึ่งเป็น markup
                       ชุดเดียวกับที่ `TabStrip` วาดจาก prop `count` และ `hasError` เป๊ะ ๆ
                       panel ยังเป็น <div hidden> เหมือนเดิม — `TabStrip` วาดแค่แถบ ไม่ถือ
-                      เนื้อหา ตัว CodeMirror จึงยัง mount ค้างไว้ตามที่ pages/CLAUDE.md สั่ง */}
+                      เนื้อหา ตัว CodeMirror จึงยัง mount ค้างไว้ตามที่ pages/CLAUDE.md สั่ง
+                      ตัวอย่าง Dialog ไม่มีแท็บของตัวเองแล้ว อยู่ใน panel `dialog` คู่กับ editor */}
                   <TabStrip tabs={XML_TABS} value={activeTab} onChange={setActiveTab} />
                 </CardHeader>
                 <CardContent>
@@ -1519,18 +1523,31 @@ const ReportTemplateEdit: React.FC = () => {
                           เมื่อไม่ได้ส่ง `filename` มา (XmlEditor.tsx:192) ที่นี่ส่ง filename มาแล้ว
                           จึงไม่แปล: แปลไปผู้ใช้ไม่เห็นอะไรต่างเลย แต่ถ้าวันหลังมีใครถอด filename ออก
                           ชื่อไฟล์จะกลายเป็นภาษาไทย */}
+                      {/* Dialog XML กับตัวอย่างอยู่แท็บเดียว — พิมพ์แล้วเห็นผลทันที · คู่กันที่ 2xl (1536px)
+                          ซ้อนบน-ล่างต่ำกว่านั้น · grid อยู่ div ใน เพื่อไม่ให้ display ไปชนกับ [hidden] */}
                       <div hidden={activeTab !== 'dialog'}>
-                        <XmlEditor
-                          value={formData.dialog}
-                          onChange={handleXmlChange('dialog')}
-                          onParseChange={setDialogValidation}
-                          label="Dialog"
-                          filename="dialog.xml"
-                          uploadAccept=".xml,.txt"
-                          readOnly={!editing}
-                          minHeight={360}
-                          maxHeight={EDITOR_MAX_HEIGHT}
-                        />
+                        <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
+                          <XmlEditor
+                            value={formData.dialog}
+                            onChange={handleXmlChange('dialog')}
+                            onParseChange={setDialogValidation}
+                            label="Dialog"
+                            filename="dialog.xml"
+                            uploadAccept=".xml,.txt"
+                            readOnly={!editing}
+                            minHeight={splitView ? 360 : 240}
+                            maxHeight={splitView ? EDITOR_MAX_HEIGHT : 240}
+                          />
+                          {/* ซ้อนบน-ล่าง: การ์ดปักที่ top-20 · วัดที่ 1366×768 แล้ว 33rem = top-20 + ส่วนที่เหลือของการ์ด (~427px: แท็บ, toolbar, editor 240px, padding)
+                              ให้ท้ายตัวอย่างอยู่ในจอขณะการ์ดปัก */}
+                          <div className="min-w-0 lg:max-h-[calc(100vh-33rem)] lg:overflow-y-auto 2xl:max-h-[calc(100vh-21rem)]">
+                            <DialogPreview
+                              xml={formData.dialog}
+                              onChange={editing ? handleXmlChange('dialog') : undefined}
+                              onDragActiveChange={handleDialogDragActive}
+                            />
+                          </div>
+                        </div>
                       </div>
                       <div hidden={activeTab !== 'content'}>
                         <XmlEditor
@@ -1572,13 +1589,6 @@ const ReportTemplateEdit: React.FC = () => {
                             ))}
                           </ul>
                         )}
-                      </div>
-                      <div hidden={activeTab !== 'preview'} className="lg:max-h-[calc(100vh-18rem)] lg:overflow-y-auto">
-                        <DialogPreview
-                          xml={formData.dialog}
-                          onChange={editing ? handleXmlChange('dialog') : undefined}
-                          onDragActiveChange={handleDialogDragActive}
-                        />
                       </div>
                       <div hidden={activeTab !== 'designer' || !isDesignerFormat}>
                         <div className="flex flex-col items-start gap-3 rounded-md border p-4">

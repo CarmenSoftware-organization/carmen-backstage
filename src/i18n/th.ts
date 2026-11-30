@@ -609,6 +609,7 @@ export const th: Translations = {
       // คำสำรองแทน {{source}} เมื่อ XML ไม่มี attribute DataSource เลย
       genericValue: 'ค่า',
       previewUnavailable: 'ไม่สามารถแสดงตัวอย่างได้',
+      staleNotice: 'XML ไม่ถูกต้อง — กำลังแสดงตัวอย่างล่าสุดที่ถูกต้อง แก้ XML ให้ถูกก่อนจึงจะจัดวางได้อีก',
       // พหูพจน์คงค่าเดียวกันทั้งสองคีย์ — ภาษาไทยไม่ผันตามจำนวน เหมือน
       // pages.news.articleTotal/articlesTotal
       fieldCountSingular: 'ฟิลด์ {{count}} รายการ',
@@ -4428,7 +4429,6 @@ export const th: Translations = {
       allowExportHint: 'แสดงปุ่มส่งออกข้อมูล ต้องมี Export XML',
       allowExportNoXml: 'เปิดส่งออกข้อมูลไว้แต่ยังไม่มี Export XML — ปุ่มจะยังไม่แสดง',
       bothOffHidden: 'ปิดทั้งสองอย่าง: รายงานนี้จะไม่แสดงในหน้ารายการรายงาน',
-      previewTab: 'ตัวอย่าง',
       designer: {
         tab: 'Carmen Report Designer',
         overlayAria: 'Carmen Report Designer',

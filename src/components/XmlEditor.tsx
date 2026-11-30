@@ -285,7 +285,8 @@ export const XmlEditor: React.FC<XmlEditorProps> = ({
             <span>{t('components.xmlEditor.validXml')}</span>
           </div>
         ) : (
-          <div className="flex items-center gap-2 text-destructive-ink">
+          // min-w-0: ไม่งั้น truncate ไม่ทำงานและข้อความ error ยาว ๆ ล้นไปทับคอลัมน์ข้าง ๆ (แท็บ Dialog วางคู่ตัวอย่าง)
+          <div className="flex min-w-0 items-center gap-2 text-destructive-ink" title={validation.message}>
             <AlertCircle className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">
               {validation.line

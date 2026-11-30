@@ -833,6 +833,7 @@ export const en = {
       // attribute at all.
       genericValue: 'value',
       previewUnavailable: 'Preview unavailable',
+      staleNotice: 'XML is invalid — showing the last valid preview. Fix the XML to edit the layout again.',
       // Plurals stay in the English value only — Thai does not inflect for number, same
       // pattern as pages.news.articleTotal/articlesTotal and
       // pages.broadcasts.sendToUserSingular/Plural.
@@ -3574,7 +3575,6 @@ export const en = {
       allowExportHint: 'Show the Export data button. Needs an Export XML.',
       allowExportNoXml: 'Export data is on but this template has no Export XML — the button stays hidden.',
       bothOffHidden: 'Both off: this template is hidden from Report List.',
-      previewTab: 'Preview',
       designer: {
         tab: 'Carmen Report Designer',
         overlayAria: 'Carmen Report Designer',
