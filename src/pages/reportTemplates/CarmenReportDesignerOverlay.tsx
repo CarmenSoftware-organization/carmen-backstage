@@ -26,6 +26,8 @@ interface ReportDesignerOverlayProps {
   onChange: (xml: string) => void;
   /** Sources offered in the designer's Data panel; omitted = paste JSON as before. Read on mount. */
   dataSources?: HostDataSource[];
+  /** List templates: the `source_name`; the designer marks/shows the main source under it. Read on mount. */
+  mainSourceName?: string;
   /** Dialog control names (no `Param.` prefix) offered as tags in the Data panel. */
   parameterNames?: string[];
   /** Preview-only values by full key (`Param.DateFrom`, `BU.HotelName`). */
@@ -38,7 +40,7 @@ interface ReportDesignerOverlayProps {
 
 const toXml = (r: Report) => serializeReportXml(r);
 
-const CarmenReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialContent, lang, title, onChange, dataSources, parameterNames, previewParameters, onClose, onCancel }) => {
+const CarmenReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialContent, lang, title, onChange, dataSources, mainSourceName, parameterNames, previewParameters, onClose, onCancel }) => {
   const { t } = useI18n();
   // อ่านครั้งเดียว: CarmenReportDesigner ใช้ `report` แค่ตอน mount อยู่แล้ว
   const [initialReport] = React.useState<Report | undefined>(() =>
@@ -144,6 +146,7 @@ const CarmenReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ ini
           onSave={handleSave}
           onCancel={handleCancel}
           dataSources={sources}
+          mainSourceName={mainSourceName}
           parameterNames={parameterNames}
           previewParameters={previewParameters}
           className="h-full"

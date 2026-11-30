@@ -37,7 +37,9 @@ export function DataSourcePanel() {
   const t = useT();
   const host = useHost();
   const storeApi = useDesignerStoreApi();
-  const dataSources = useDesignerStore((s) => s.report.dataSources);
+  const allSources = useDesignerStore((s) => s.report.dataSources);
+  const mainSource = allSources.find((d) => d.role === "main");
+  const dataSources = allSources.filter((d) => d.role !== "main");
 
   // Host-supplied sources replace the whole add form (and the /api/* calls behind it).
   const hostSources = host.dataSources;
@@ -172,8 +174,20 @@ export function DataSourcePanel() {
           </PropSection>
         </>
       )}
+      {mainSource && (
+        <PropSection title={t.props.mainData(host.mainSourceName?.trim() || mainSource.name)}>
+          <div style={mutedLine}>{t.props.mainDataHint}</div>
+          <div className="ds-fields">
+            {mainSource.fields.map((f) => (
+              <span key={f.name} className="ds-field-tag" draggable="true" onDragStart={(e) => onTagDrag(e, `{${f.name}}`)}>
+                {f.name}
+              </span>
+            ))}
+          </div>
+        </PropSection>
+      )}
       <PropSection title={t.props.dataSource}>
-        {dataSources.length === 0 && (
+        {dataSources.length === 0 && !mainSource && (
           <div className="ds-empty">
             <Icon name="database" size={28} strokeWidth={1.5} />
             <div className="ds-empty-title">{t.props.noDataSources}</div>
@@ -224,8 +238,8 @@ export function DataSourcePanel() {
       {hostMode ? (
         <PropSection title={t.props.addDataSource}>
           {hostSources.length === 0 && <div style={mutedLine}>{t.props.noDataSources}</div>}
-          {hostSources.map((hs) => {
-            const added = dataSources.some((d) => d.id === hs.key);
+          {hostSources.filter((hs) => !(mainSource && host.mainSourceName && hs.key.toLowerCase() === host.mainSourceName.trim().toLowerCase())).map((hs) => {
+            const added = allSources.some((d) => d.id === hs.key);
             return (
               <button key={hs.key} className="prop-btn" style={hostBtnStyle} disabled={added}
                 onClick={() => addHostSource(hs.key, hs.name, hs.fields)}>

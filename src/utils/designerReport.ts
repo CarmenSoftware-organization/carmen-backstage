@@ -25,7 +25,7 @@ export function templateFormat(t: { template_format?: string; content: string })
 
 /**
  * Bind BU sample sources to the template's own sources for the designer Preview, by micro-report's
- * `designerListData` rule: name, then id (case-insensitive), else — list templates only — the first
+ * `designerListData` rule: the `role="main"` source takes the sample keyed `mainKey` (the template's `source_name`); else name, then id (case-insensitive), else — list templates only — the first
  * source. Sets `previewFor` to the matched source id; rows are never written into the template.
  * ผูกแหล่งตัวอย่างจาก BU เข้ากับแหล่งของเทมเพลตเพื่อ preview เท่านั้น (กฎเดียวกับ micro-report)
  */
@@ -33,11 +33,12 @@ export function bindPreviewSources<T extends { key: string; name: string }>(
   content: string,
   sources: T[],
   templateType: string,
+  mainKey?: string,
 ): (T & { previewFor?: string })[] {
   if (!content.trim()) return sources;
-  let ids: { id: string; name: string }[];
+  let ids: { id: string; name: string; main: boolean }[];
   try {
-    ids = parseReportContent(content).dataSources.map((d) => ({ id: d.id, name: d.name }));
+    ids = parseReportContent(content).dataSources.map((d) => ({ id: d.id, name: d.name, main: d.role === 'main' }));
   } catch {
     return sources;
   }
@@ -45,7 +46,9 @@ export function bindPreviewSources<T extends { key: string; name: string }>(
   const eq = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
   return sources.map((s) => {
     const free = ids.filter((d) => !claimed.has(d.id));
+    // The BU sample named `source_name` feeds the role="main" source first (when the caller says which).
     const hit =
+      (mainKey !== undefined && eq(s.key, mainKey) ? free.find((d) => d.main) : undefined) ??
       free.find((d) => eq(d.name, s.key)) ??
       free.find((d) => eq(d.id, s.key)) ??
       (templateType === 'list' && claimed.size === 0 ? free[0] : undefined);

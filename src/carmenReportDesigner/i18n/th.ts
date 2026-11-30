@@ -179,6 +179,8 @@ export const th: Dict = {
     newPageAfter: "ขึ้นหน้าใหม่หลัง",
     repeatOnEveryPage: "แสดงซ้ำทุกหน้า",
     dataSource: "แหล่งข้อมูล",
+    mainData: (name: string) => `ข้อมูลหลัก · ${name}`,
+    mainDataHint: "แถบข้อมูลวนซ้ำหนึ่งครั้งต่อหนึ่งแถวของแหล่งนี้",
     parameters: "พารามิเตอร์",
     noParameters: "Dialog ของเทมเพลตนี้ไม่มีช่องกรอก",
     businessUnit: "หน่วยธุรกิจ",

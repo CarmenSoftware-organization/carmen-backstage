@@ -181,6 +181,8 @@ export const en = {
     newPageAfter: "New Page After",
     repeatOnEveryPage: "Repeat on Every Page",
     dataSource: "Data Source",
+    mainData: (name: string) => `Main data · ${name}`,
+    mainDataHint: "The data band repeats once per row of this source.",
     parameters: "Parameters",
     noParameters: "This template's Dialog has no controls",
     businessUnit: "Business unit",

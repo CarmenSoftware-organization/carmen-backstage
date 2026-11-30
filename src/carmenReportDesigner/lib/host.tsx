@@ -19,6 +19,8 @@ export interface HostConfig {
   /** Shown as a Cancel button beside Save; the host discards the edits and closes. */
   onCancel?: () => void;
   resolveHostData: (key: string) => Promise<Record<string, unknown>[]>;
+  /** The list template's `source_name`: shown as the "Main data" section, one name for the main source. */
+  mainSourceName?: string;
   /** Dialog control names (no `Param.` prefix) offered as draggable tags in the Data panel. */
   parameterNames?: string[];
   /** Preview-only values keyed by full name (`Param.DateFrom`, `BU.HotelName`). */

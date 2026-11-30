@@ -31,6 +31,8 @@ export interface CarmenReportDesignerProps {
   className?: string;
   /** Dev playground only: keep reports in localStorage and use `/api/*`. Hosts leave this off (embedded). */
   standalone?: boolean;
+  /** List templates: the template's `source_name`. On open the designer marks the matching source `role="main"` (name, then id, then first source), or adds one when there is none. */
+  mainSourceName?: string;
   /** Dialog control names (no prefix) offered in the Data panel as `[Param.<name>]` tags. */
   parameterNames?: string[];
   /** Preview-only parameter values by full key (`Param.DateFrom`, `BU.HotelName`). */
@@ -38,7 +40,7 @@ export interface CarmenReportDesignerProps {
 }
 
 export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
-  const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false, parameterNames, previewParameters } = props;
+  const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false, mainSourceName, parameterNames, previewParameters } = props;
   useState(() => configureAssets(assetBaseUrl));
   const [store] = useState(() => createDesignerStore(props.report));
   const [ownLocale, setOwnLocale] = useState<Locale>("th");
@@ -47,6 +49,24 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
   // onChange: only when `report` identity changes; always calls the latest callback.
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  // Once per open: mark the main source before the change subscription starts watching, so the
+  // marked report reaches the host (and its next Save) through the first onChange below.
+  const sourcesForMain = useRef(dataSources);
+  useEffect(() => {
+    const main = mainSourceName?.trim();
+    if (!main) return;
+    const s = store.getState();
+    const list = s.report.dataSources;
+    if (list.some((d) => d.role === "main")) return;
+    const eq = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+    const hit = list.find((d) => eq(d.name, main)) ?? list.find((d) => eq(d.id, main)) ?? list[0];
+    if (hit) s.updateDataSource(hit.id, { role: "main" });
+    else {
+      const fields = sourcesForMain.current?.find((d) => d.key === main)?.fields ?? [];
+      s.addDataSource({ id: main, name: main, type: "json", role: "main", fields: fields.map((f) => ({ ...f })) });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store]);
   useEffect(() => {
     let prev = store.getState().report;
     return store.subscribe((s) => {
@@ -64,6 +84,7 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
       dataSources,
       onSave,
       onCancel,
+      mainSourceName,
       parameterNames,
       previewParameters,
       resolveHostData: async (key) => {
@@ -72,7 +93,7 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
         return (typeof sample === "function" ? await sample() : sample) ?? [];
       },
     }),
-    [onSave, onCancel, dataSources, parameterNames, previewParameters],
+    [onSave, onCancel, dataSources, mainSourceName, parameterNames, previewParameters],
   );
 
   const locale = localeProp ?? ownLocale;

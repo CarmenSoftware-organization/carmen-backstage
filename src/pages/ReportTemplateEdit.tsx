@@ -439,9 +439,9 @@ const ReportTemplateEdit: React.FC = () => {
   const designerPreviewSources = useMemo(
     () =>
       designerOpen && designerSources?.sources.length
-        ? bindPreviewSources(designerSnapshotRef.current, designerSources.sources, formData.template_type)
+        ? bindPreviewSources(designerSnapshotRef.current, designerSources.sources, formData.template_type, formData.source_name.trim())
         : undefined,
-    [designerOpen, designerSources, formData.template_type],
+    [designerOpen, designerSources, formData.template_type, formData.source_name],
   );
 
   // ชื่อพารามิเตอร์จาก Dialog และค่าตัวอย่างสำหรับ Preview — designer อ่านค่าตอนกด Preview ภายในการเปิดครั้งเดียว
@@ -1607,6 +1607,7 @@ const ReportTemplateEdit: React.FC = () => {
             }
             onChange={handleXmlChange('content')}
             dataSources={designerPreviewSources}
+            mainSourceName={formData.template_type === 'list' ? formData.source_name.trim() : undefined}
             parameterNames={parameterNames}
             previewParameters={previewParameters}
             onClose={() => setDesignerOpen(false)}
