@@ -728,6 +728,9 @@ export const th: Translations = {
       fileLoaded: 'โหลด {{name}} แล้ว',
       cleared: 'ล้างแล้ว',
       validXml: 'XML ถูกต้อง',
+      validJson: 'JSON ถูกต้อง',
+      invalidJson: 'JSON ไม่ถูกต้อง',
+      formattedJson: 'จัดรูปแบบ JSON แล้ว',
       emptyXml: 'ว่าง',
       // ประกอบเป็น "{{line}}" แล้วต่อด้วย ", col {{column}}" แบบมีเงื่อนไข ก่อนต่อด้วย ": "
       // ตรงๆ — แยกสองชิ้นเพราะส่วนคอลัมน์แสดงเฉพาะเมื่อ parser รายงานมา
@@ -4415,7 +4418,11 @@ export const th: Translations = {
         tab: 'Designer',
         overlayAria: 'Report Designer',
         overlayHint: 'การแก้ไขจะเข้าไปที่ Content กด บันทึก ของหน้าเพื่อเก็บไว้',
-        close: 'เสร็จ',
+        cancel: 'ยกเลิก',
+        saveAndClose: 'บันทึกและปิด',
+        discardTitle: 'ทิ้งการแก้ไขใน Designer?',
+        discardDescription: 'ทุกอย่างที่แก้ตั้งแต่เปิด Designer จะหายไป',
+        discardConfirm: 'ทิ้งการแก้ไข',
         statusDesigner: 'template นี้สร้างด้วย Report Designer',
         statusEmpty: 'ยังไม่มีเนื้อหา สร้าง template นี้ด้วย Report Designer แทน FastReport XML ได้',
         statusXml: 'template นี้เป็น FastReport XML จึงเปิดใน Report Designer ไม่ได้ แก้ได้ในแท็บ Content XML',

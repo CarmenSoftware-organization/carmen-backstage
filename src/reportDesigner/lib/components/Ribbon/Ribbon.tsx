@@ -71,7 +71,9 @@ function readCollapsed(): boolean {
 export function Ribbon() {
   const t = useT();
   const api = useDesignerStoreApi();
-  const { embedded } = useHost();
+  const { embedded, onSave, onCancel } = useHost();
+  // A host that takes the report on save closes the designer with it (ReportDesignerOverlay)
+  const saveLabel = onSave ? t.menu.saveAndClose : t.menu.save;
   const locale = useLocale();
   const setLocale = useSetLocale();
   const actions = useFileActions();
@@ -101,7 +103,8 @@ export function Ribbon() {
           { icon: "new", label: t.menu.new, run: () => setConfirmNewOpen(true) } as MenuEntry,
           { icon: "open", label: t.menu.open, run: actions.handleLoad } as MenuEntry,
         ]),
-    { icon: "save", label: t.menu.save, run: actions.handleSave },
+    { icon: "save", label: saveLabel, run: actions.handleSave },
+    ...(onCancel ? [{ icon: "close", label: t.menu.cancel, run: onCancel } as MenuEntry] : []),
     "sep",
     { icon: "export", label: `${t.menu.export} PDF`, run: actions.handleExportPDF },
     { icon: "export", label: `${t.menu.export} Excel`, run: actions.handleExportExcel },
@@ -269,7 +272,8 @@ export function Ribbon() {
           {activeTab === "home" ? (
             <>
               <RibbonGroup label={t.ribbon.document}>
-                <RibbonBigButton icon="save" label={t.menu.save} onClick={actions.handleSave} />
+                <RibbonBigButton icon="save" label={saveLabel} onClick={actions.handleSave} />
+                {onCancel && <RibbonBigButton icon="close" label={t.menu.cancel} onClick={onCancel} />}
               </RibbonGroup>
               <RibbonGroup label={t.ribbon.history}>
                 <RibbonStack>

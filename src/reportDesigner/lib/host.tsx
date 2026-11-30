@@ -11,7 +11,10 @@ export interface HostDataSource {
 export interface HostConfig {
   embedded: boolean;
   dataSources?: HostDataSource[];
+  /** Embedded hosts close the designer on save, so the Save button reads "Save & close". */
   onSave?: (r: Report) => void;
+  /** Shown as a Cancel button beside Save; the host discards the edits and closes. */
+  onCancel?: () => void;
   resolveHostData: (key: string) => Promise<Record<string, unknown>[]>;
 }
 

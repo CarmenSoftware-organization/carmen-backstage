@@ -37,6 +37,7 @@ export const GLYPHS = {
   // file
   new: [p("M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"), p("M14 3v5h5")],
   open: [p("M3 7a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z")],
+  close: [p("M6 6l12 12M18 6L6 18")],
   save: [p("M5 3h11l3 3v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"), p("M8 3v5h7V3M7 21v-7h10v7")],
   export: [p("M12 15V3"), p("M7 8l5-5 5 5"), p("M5 14v6h14v-6")],
   print: [p("M7 9V3h10v6"), r(3, 9, 18, 8, 1), p("M7 14h10v7H7z")],

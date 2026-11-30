@@ -378,6 +378,8 @@ const ReportTemplateEdit: React.FC = () => {
   };
 
   // โหลดแหล่งข้อมูลจาก BU ในช่อง "browse in BU" แล้วจึงเปิด designer · ไม่มี BU หรือโหลดไม่ได้ก็ยังเปิดได้ (paste JSON)
+  // content ตอนเปิด designer · ปุ่ม ยกเลิก คืนค่านี้ (onChange เขียนลงฟอร์มสดระหว่างแก้)
+  const designerSnapshotRef = useRef('');
   const openDesigner = async () => {
     setDesignerSources(null);
     setDesignerSourcesError('');
@@ -397,6 +399,7 @@ const ReportTemplateEdit: React.FC = () => {
         setLoadingDesignerSources(false);
       }
     }
+    designerSnapshotRef.current = formData.content;
     setDesignerOpen(true);
   };
 
@@ -1393,6 +1396,7 @@ const ReportTemplateEdit: React.FC = () => {
                           value={formData.content}
                           onChange={handleXmlChange('content')}
                           onParseChange={setContentValidation}
+                          format={kind === 'designer' ? 'json' : 'xml'}
                           label="Content"
                           filename="content.xml"
                           uploadAccept=".frx,.xml,.txt"
@@ -1499,6 +1503,10 @@ const ReportTemplateEdit: React.FC = () => {
             onChange={handleXmlChange('content')}
             dataSources={designerSources?.sources.length ? designerSources.sources : undefined}
             onClose={() => setDesignerOpen(false)}
+            onCancel={() => {
+              handleXmlChange('content')(designerSnapshotRef.current);
+              setDesignerOpen(false);
+            }}
           />
         </Suspense>
       )}
