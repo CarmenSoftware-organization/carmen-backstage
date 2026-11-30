@@ -18,7 +18,7 @@ const outDir = resolve(outFlag >= 0 ? process.argv[outFlag + 1] : join(root, "bu
 mkdirSync(outDir, { recursive: true });
 
 const result = await Bun.build({
-  entrypoints: [join(root, "src/reportDesigner/cli/report-render.ts")],
+  entrypoints: [join(root, "src/carmenReportDesigner/cli/report-render.ts")],
   target: "node",
   format: "esm",
   minify: false,

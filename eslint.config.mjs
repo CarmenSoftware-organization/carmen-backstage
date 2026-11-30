@@ -45,7 +45,7 @@ export default [
   // keyboard model lives in useDragEngine / Ribbon shortcuts. Rewriting them to satisfy these
   // rules would change editor behaviour, so they are off for this folder only.
   {
-    files: ['src/reportDesigner/**/*.{ts,tsx}'],
+    files: ['src/carmenReportDesigner/**/*.{ts,tsx}'],
     rules: {
       'jsx-a11y/no-static-element-interactions': 'off',
       'jsx-a11y/click-events-have-key-events': 'off',
@@ -58,7 +58,7 @@ export default [
   // The report engine also runs in Node as micro-report's report-render.mjs: no DOM, no React,
   // no designer UI. A browser-only call here breaks server rendering, not the build.
   {
-    files: ['src/reportDesigner/engine/**/*.ts', 'src/reportDesigner/cli/**/*.ts'],
+    files: ['src/carmenReportDesigner/engine/**/*.ts', 'src/carmenReportDesigner/cli/**/*.ts'],
     rules: {
       'no-restricted-globals': [
         'error',

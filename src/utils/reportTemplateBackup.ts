@@ -12,7 +12,7 @@ export const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
 
 /** ฟิลด์ที่เก็บลงไฟล์ — ชุดเดียวกับ snapshot ฝั่ง backend (SNAPSHOT_FIELDS) */
 export const BACKUP_FIELDS = [
-  'name', 'name_i18n', 'description', 'description_i18n', 'report_group', 'template_type',
+  'name', 'name_i18n', 'description', 'description_i18n', 'report_group', 'template_type', 'template_format',
   'dialog', 'content', 'export_xml', 'builder_key', 'view_name', 'source_type', 'source_name', 'source_params',
   'orientation', 'signature_config', 'is_standard', 'is_default', 'allow_run', 'allow_export', 'is_active',
   'allow_business_unit', 'deny_business_unit', 'calculation_methods',
@@ -100,7 +100,7 @@ export async function fetchFullTemplates(
 }
 
 export type BackupProblem =
-  | 'missingName' | 'missingGroup' | 'missingXml' | 'badTemplateType'
+  | 'missingName' | 'missingGroup' | 'missingXml' | 'badTemplateType' | 'badTemplateFormat'
   | 'badDialogXml' | 'badContentXml' | 'duplicateInFile';
 
 export type ParseBackupResult =
@@ -134,6 +134,13 @@ export function parseBackup(text: string): ParseBackupResult {
     }
     if (template.template_type && template.template_type !== 'form' && template.template_type !== 'list') {
       problems.push('badTemplateType');
+    }
+    if (
+      template.template_format &&
+      template.template_format !== 'fastreport' &&
+      template.template_format !== 'carmen_report_designer'
+    ) {
+      problems.push('badTemplateFormat');
     }
     if (name) {
       if (seen.has(name)) problems.push('duplicateInFile');

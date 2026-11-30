@@ -32,6 +32,8 @@ export interface ReportTemplate {
   change_type?: 'import';
   report_group: string;
   template_type?: ReportTemplateType;
+  // set once on create, never sent on update; absent on backends that predate it (see templateFormat())
+  template_format?: 'fastreport' | 'carmen_report_designer';
   dialog: string;
   content: string;
   export_xml?: string | null;
@@ -202,10 +204,10 @@ const reportTemplateService = {
   },
 
   /**
-   * Data sources for the report designer (micro-report via the gateway). form templates get the
+   * Data sources for the Carmen Report Designer (micro-report via the gateway). form templates get the
    * columns their report group's .frx declares with a placeholder row; list templates the saved
    * template's dataset with real rows. An empty `sources` comes with a `note` saying why.
-   * แหล่งข้อมูลให้ report designer: form อ่านคอลัมน์จาก .frx ของกลุ่ม, list ใช้ข้อมูลจริงของ template
+   * แหล่งข้อมูลให้ Carmen Report Designer: form อ่านคอลัมน์จาก .frx ของกลุ่ม, list ใช้ข้อมูลจริงของ template
    */
   designerSources: async (
     buCode: string,

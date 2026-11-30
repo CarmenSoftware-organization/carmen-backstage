@@ -3,7 +3,6 @@ import { EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, highlightActiveLine } from '@codemirror/view';
 import { defaultKeymap, indentWithTab, history, historyKeymap } from '@codemirror/commands';
 import { xml } from '@codemirror/lang-xml';
-import { json } from '@codemirror/lang-json';
 import {
   foldGutter,
   foldKeymap,
@@ -25,8 +24,6 @@ import { Badge } from './ui/badge';
 import { ConfirmDialog } from './ui/confirm-dialog';
 import {
   formatXml,
-  formatJson,
-  validateJson,
   validateXml,
   countLines,
   byteSize,
@@ -49,11 +46,9 @@ export interface XmlEditorProps {
   onParseChange?: (status: XmlValidation) => void;
   readOnly?: boolean;
   uploadAccept?: string;
-  /** What the text is: Report Designer templates keep JSON in the Content field. Default 'xml'. */
-  format?: 'xml' | 'json';
 }
 
-const baseExtensions = (format: 'xml' | 'json') => [
+const baseExtensions = () => [
   lineNumbers(),
   foldGutter(),
   highlightActiveLine(),
@@ -64,7 +59,7 @@ const baseExtensions = (format: 'xml' | 'json') => [
   autocompletion(),
   syntaxHighlighting(carmenHighlightStyle, { fallback: true }),
   search({ top: true }),
-  format === 'json' ? json() : xml(),
+  xml(),
   // ไม่ตัดบรรทัด — บรรทัดยาว (ReportInfo, Expression=…) เลื่อนแนวนอนได้แทน ให้โครงสร้าง XML ตรงตามบรรทัดจริง
   keymap.of([
     ...defaultKeymap,
@@ -89,7 +84,6 @@ export const XmlEditor: React.FC<XmlEditorProps> = ({
   onParseChange,
   readOnly = false,
   uploadAccept = '.xml,.txt',
-  format = 'xml',
 }) => {
   const { t } = useI18n();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -102,11 +96,11 @@ export const XmlEditor: React.FC<XmlEditorProps> = ({
 
   const runValidate = useCallback(
     (text: string) => {
-      const result = format === 'json' ? validateJson(text) : validateXml(text);
+      const result = validateXml(text);
       setValidation(result);
       onParseChange?.(result);
     },
-    [onParseChange, format],
+    [onParseChange],
   );
 
   useEffect(() => {
@@ -121,7 +115,7 @@ export const XmlEditor: React.FC<XmlEditorProps> = ({
     const state = EditorState.create({
       doc: value,
       extensions: [
-        ...baseExtensions(format),
+        ...baseExtensions(),
         updateListener,
         EditorState.readOnly.of(readOnly),
         EditorView.editable.of(!readOnly),
@@ -136,7 +130,7 @@ export const XmlEditor: React.FC<XmlEditorProps> = ({
       viewRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [readOnly, format]);
+  }, [readOnly]);
 
   useEffect(() => {
     const view = viewRef.current;
@@ -161,13 +155,13 @@ export const XmlEditor: React.FC<XmlEditorProps> = ({
   };
 
   const handleFormat = () => {
-    const formatted = format === 'json' ? formatJson(latestValueRef.current) : formatXml(latestValueRef.current);
+    const formatted = formatXml(latestValueRef.current);
     if (formatted === latestValueRef.current) {
       toast.info(t('components.xmlEditor.alreadyFormatted'));
       return;
     }
     replaceAll(formatted);
-    toast.success(t(format === 'json' ? 'components.xmlEditor.formattedJson' : 'components.xmlEditor.formatted'));
+    toast.success(t('components.xmlEditor.formatted'));
   };
 
   const handleCopy = async () => {
@@ -197,7 +191,7 @@ export const XmlEditor: React.FC<XmlEditorProps> = ({
     const reader = new FileReader();
     reader.onload = () => {
       const text = reader.result as string;
-      const formatted = format === 'json' ? formatJson(text) : formatXml(text);
+      const formatted = formatXml(text);
       replaceAll(formatted);
       toast.success(t('components.xmlEditor.fileLoaded', { name: file.name }));
     };
@@ -288,7 +282,7 @@ export const XmlEditor: React.FC<XmlEditorProps> = ({
         ) : validation.valid ? (
           <div className="flex items-center gap-2 text-success-ink">
             <Check className="h-3.5 w-3.5" />
-            <span>{t(format === 'json' ? 'components.xmlEditor.validJson' : 'components.xmlEditor.validXml')}</span>
+            <span>{t('components.xmlEditor.validXml')}</span>
           </div>
         ) : (
           <div className="flex items-center gap-2 text-destructive-ink">
@@ -299,7 +293,7 @@ export const XmlEditor: React.FC<XmlEditorProps> = ({
                     validation.column ? t('components.xmlEditor.colLabel', { column: validation.column }) : ''
                   }: `
                 : ''}
-              {validation.message || t(format === 'json' ? 'components.xmlEditor.invalidJson' : 'components.xml.invalidXml')}
+              {validation.message || t('components.xml.invalidXml')}
             </span>
           </div>
         )}
