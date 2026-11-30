@@ -1,0 +1,163 @@
+/** FastReport band tree -> flat, ordered designer bands. */
+import type { Band, BandType } from "../../types";
+import { bandBorderElements, convertObject, type BandInfo } from "./elements";
+import { issue, uniqueId, type ConvCtx } from "./ctx";
+import { colorAttr, num, round2 } from "./style";
+import type { XNode } from "./xmlReader";
+
+const OBJECT_TAGS = ["TextObject", "PictureObject", "LineObject", "ShapeObject"];
+const BAND_TAGS = [
+  "ReportTitleBand", "PageHeaderBand", "ColumnHeaderBand", "DataHeaderBand", "GroupHeaderBand",
+  "DataBand", "GroupFooterBand", "ReportSummaryBand", "PageFooterBand",
+];
+
+interface GroupLevel {
+  expr?: string;
+  sort?: string;
+}
+
+export interface BandLists {
+  reportHeader: Band[];
+  pageHeader: Band[];
+  /** Column/data headers, group headers, data, group footers in document order. */
+  body: Band[];
+  reportFooter: Band[];
+  pageFooter: Band[];
+}
+
+/** `[Src.Field]` -> `Field` when Src is the main source. */
+function mainField(ctx: ConvCtx, expr: string): string | null {
+  const m = /^\[([A-Za-z_]\w*)\.(\w+)\]$/.exec(expr.trim());
+  return m && m[1] === ctx.mainSource ? m[2] : null;
+}
+
+function makeBand(ctx: ConvCtx, n: XNode, type: BandType, contentWidth: number, extra: Partial<Band>): Band {
+  const a = n.attrs;
+  const id = uniqueId(ctx, a.Name, type);
+  const info: BandInfo = { id, type, name: a.Name || id };
+  const height = round2(num(a.Height, 20));
+  const ids: string[] = bandBorderElements(ctx, n, info, num(a.Width, contentWidth), height);
+  for (let i = 0; i < n.children.length; i++) {
+    const c = n.children[i];
+    if (BAND_TAGS.indexOf(c.tag) >= 0 || c.tag === "Sort") continue;
+    const eid = convertObject(ctx, c, info);
+    if (eid) ids.push(eid);
+  }
+  if (a.VisibleExpression) issue(ctx, "warning", "Band VisibleExpression is not converted; the band is always shown", info.name, undefined, a.VisibleExpression);
+  const band: Band = {
+    id,
+    type,
+    height,
+    backgroundColor: colorAttr(a["Fill.Color"], "transparent", (raw) => issue(ctx, "warning", "Colour '" + raw + "' is not known; a default was used", info.name)),
+    visible: true,
+    elements: ids,
+    ...extra,
+  };
+  return band;
+}
+
+function sortExpressions(ctx: ConvCtx, n: XNode, band: string): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < n.children.length; i++) {
+    const s = n.children[i];
+    if (s.tag !== "Sort") continue;
+    for (let j = 0; j < s.children.length; j++) {
+      const e = s.children[j].attrs.Expression || "";
+      const f = mainField(ctx, e);
+      if (f) out.push(s.children[j].attrs.Descending === "true" ? "-" + f : f);
+      else issue(ctx, "warning", "Sort expression was not converted", band, undefined, e);
+    }
+  }
+  return out;
+}
+
+export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): BandLists {
+  const lists: BandLists = { reportHeader: [], pageHeader: [], body: [], reportFooter: [], pageFooter: [] };
+  const dataSourceId = ctx.mainSource;
+  const groups: GroupLevel[] = [];
+  let dataBands = 0;
+
+  const visit = (n: XNode): void => {
+    switch (n.tag) {
+      case "ReportTitleBand":
+        lists.reportHeader.push(makeBand(ctx, n, "reportHeader", contentWidth, {}));
+        return;
+      case "PageHeaderBand":
+        lists.pageHeader.push(makeBand(ctx, n, "pageHeader", contentWidth, {}));
+        return;
+      case "PageFooterBand":
+        lists.pageFooter.push(makeBand(ctx, n, "pageFooter", contentWidth, {}));
+        return;
+      case "ReportSummaryBand":
+        lists.reportFooter.push(makeBand(ctx, n, "reportFooter", contentWidth, {}));
+        return;
+      case "ColumnHeaderBand":
+      case "DataHeaderBand":
+        lists.body.push(makeBand(ctx, n, "groupHeader", contentWidth, { repeatOnEveryPage: true }));
+        return;
+      case "GroupHeaderBand": {
+        const level: GroupLevel = {};
+        const cond = n.attrs.Condition;
+        const f = cond ? mainField(ctx, cond) : null;
+        const extra: Partial<Band> = {};
+        if (dataSourceId) extra.dataSourceId = dataSourceId;
+        if (f) {
+          level.expr = "{" + f + "}";
+          extra.groupExpression = level.expr;
+          if (n.attrs.SortOrder === "Ascending") level.sort = f;
+          else if (n.attrs.SortOrder === "Descending") level.sort = "-" + f;
+        } else {
+          issue(ctx, "warning", "Group condition was not converted; the group header prints once for the whole report", n.attrs.Name, undefined, cond);
+        }
+        if (n.attrs.RepeatOnEveryPage === "true") extra.repeatOnEveryPage = true;
+        lists.body.push(makeBand(ctx, n, "groupHeader", contentWidth, extra));
+        groups.push(level);
+        visitChildren(n);
+        groups.pop();
+        return;
+      }
+      case "GroupFooterBand": {
+        const extra: Partial<Band> = {};
+        if (dataSourceId) extra.dataSourceId = dataSourceId;
+        const top = groups.length > 0 ? groups[groups.length - 1] : undefined;
+        if (top && top.expr) extra.groupExpression = top.expr;
+        lists.body.push(makeBand(ctx, n, "groupFooter", contentWidth, extra));
+        return;
+      }
+      case "DataBand": {
+        // A DataHeaderBand inside the data band prints before it.
+        for (let i = 0; i < n.children.length; i++) if (n.children[i].tag === "DataHeaderBand") visit(n.children[i]);
+        const sorts: string[] = [];
+        for (let i = 0; i < groups.length; i++) if (groups[i].sort) sorts.push(groups[i].sort as string);
+        const own = sortExpressions(ctx, n, n.attrs.Name || "DataBand");
+        for (let i = 0; i < own.length; i++) sorts.push(own[i]);
+        const extra: Partial<Band> = {};
+        const src = n.attrs.DataSource || ctx.mainSource;
+        if (src && ctx.sourceNames.indexOf(src) >= 0) extra.dataSourceId = src;
+        else if (src) issue(ctx, "warning", "Data band source '" + src + "' is not declared in the template", n.attrs.Name);
+        if (sorts.length > 0) extra.sortExpressions = sorts;
+        dataBands++;
+        if (dataBands > 1) issue(ctx, "warning", "More than one DataBand; the designer prints one data band, check the extra one", n.attrs.Name);
+        lists.body.push(makeBand(ctx, n, "data", contentWidth, extra));
+        for (let i = 0; i < n.children.length; i++) {
+          const c = n.children[i];
+          if (c.tag !== "DataHeaderBand" && BAND_TAGS.indexOf(c.tag) >= 0) visit(c);
+        }
+        return;
+      }
+      default:
+        issue(ctx, "info", "not converted: " + n.tag, undefined, n.attrs.Name);
+    }
+  };
+
+  const visitChildren = (n: XNode): void => {
+    for (let i = 0; i < n.children.length; i++) {
+      const c = n.children[i];
+      if (BAND_TAGS.indexOf(c.tag) >= 0) visit(c);
+      else if (OBJECT_TAGS.indexOf(c.tag) < 0 && c.tag !== "Sort") issue(ctx, "info", "not converted: " + c.tag, n.attrs.Name, c.attrs.Name);
+    }
+  };
+
+  visitChildren(page);
+  return lists;
+}
