@@ -74,7 +74,10 @@ function devNow(): string | undefined {
   }
 }
 
-/** Optional host hooks. `hostData` supplies rows for `type === "host"` sources; a rejection propagates like a failing API source. */
+/**
+ * Optional host hooks. `hostData` supplies rows for `type === "host"` sources, and preview rows for
+ * `json` sources that embed none (never stored on the source); a rejection propagates like a failing API source.
+ */
 export interface RenderOpts {
   hostData?: (key: string) => Promise<Record<string, unknown>[]>;
   /** Locale of the calling instance; falls back to the module-global one. */
@@ -86,7 +89,10 @@ async function loadRows(report: Report, opts: RenderOpts): Promise<RowsBySource>
   const data: RowsBySource = {};
   await Promise.all(
     report.dataSources.map(async (ds) => {
-      if (ds.type === "json") data[ds.id] = ds.data || [];
+      if (ds.type === "json") {
+        // Embedded rows win; a row-less source borrows the host's preview rows for it, if any.
+        data[ds.id] = ds.data?.length ? ds.data : opts.hostData ? ((await opts.hostData(ds.id)) ?? []) : [];
+      }
       else if (ds.type === "host") data[ds.id] = (await opts.hostData?.(ds.id)) ?? [];
       else data[ds.id] = await getDataSourceData(ds.id);
     }),
