@@ -276,6 +276,7 @@ describe('ReportTemplateEdit — Template Type in Template Info', () => {
     asMock(reportTemplateService.getById).mockResolvedValue({ data: fakeTemplate });
     renderAt('/report-templates/new');
 
+    await user.selectOptions(await screen.findByLabelText(/Template format/), 'fastreport');
     await user.selectOptions(await screen.findByLabelText(/Template Type/), 'list');
     await user.type(screen.getByLabelText(/^Name \(EN\)/), 'My Report');
     await user.type(screen.getByLabelText(/Report Group/), 'inventory');
@@ -331,6 +332,7 @@ describe('ReportTemplateEdit — Report Group forks on Template Type', () => {
     asMock(reportTemplateService.getById).mockResolvedValue({ data: fakeTemplate });
     renderAt('/report-templates/new');
 
+    await user.selectOptions(await screen.findByLabelText(/Template format/), 'fastreport');
     await user.selectOptions(await screen.findByLabelText(/Template Type/), 'form');
     await user.type(screen.getByLabelText(/^Name \(EN\)/), 'Form Report');
     await user.selectOptions(screen.getByLabelText(/Report Group/), 'PO');
@@ -378,6 +380,7 @@ describe('ReportTemplateEdit — Standard hidden + forced in form mode', () => {
     asMock(reportTemplateService.getById).mockResolvedValue({ data: fakeTemplate });
     renderAt('/report-templates/new');
 
+    await user.selectOptions(await screen.findByLabelText(/Template format/), 'fastreport');
     // Uncheck Standard while in list mode…
     await user.selectOptions(await screen.findByLabelText(/Template Type/), 'list');
     await user.click(screen.getByLabelText('Standard'));
@@ -415,6 +418,7 @@ describe('ReportTemplateEdit — BU Scope read-only in form mode', () => {
     asMock(reportTemplateService.getById).mockResolvedValue({ data: fakeTemplate });
     renderAt('/report-templates/new');
 
+    await user.selectOptions(await screen.findByLabelText(/Template format/), 'fastreport');
     // Add an Allow chip in list mode…
     await user.selectOptions(await screen.findByLabelText(/Template Type/), 'list');
     await user.type(screen.getByLabelText('Allow'), 'BU1{Enter}');

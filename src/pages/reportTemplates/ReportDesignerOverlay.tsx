@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ReportDesigner, type HostDataSource, type Report } from '../../reportDesigner';
+import { parseReportContent, serializeReportXml } from '../../reportDesigner/engine/xml';
 import { Check, X } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
@@ -16,12 +17,12 @@ const ASSET_BASE_URL = '/report-designer/';
 const CHANGE_DEBOUNCE_MS = 300;
 
 interface ReportDesignerOverlayProps {
-  /** Designer JSON in `content`, or '' to start a blank report. Read once on mount. */
+  /** CarmenReport XML (or legacy designer JSON) in `content`, or '' to start a blank report. Read once on mount. */
   initialContent: string;
   lang: Lang;
   title: string;
-  /** Receives the report as pretty-printed JSON for `content`. */
-  onChange: (json: string) => void;
+  /** Receives the report as CarmenReport XML for `content`. */
+  onChange: (xml: string) => void;
   /** Sources offered in the designer's Data panel; omitted = paste JSON as before. Read on mount. */
   dataSources?: HostDataSource[];
   /** Save & close: the edits are already in `content` (via onChange); just close. */
@@ -30,13 +31,13 @@ interface ReportDesignerOverlayProps {
   onCancel: () => void;
 }
 
-const toJson = (r: Report) => JSON.stringify(r, null, 2);
+const toXml = (r: Report) => serializeReportXml(r);
 
 const ReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialContent, lang, title, onChange, dataSources, onClose, onCancel }) => {
   const { t } = useI18n();
   // อ่านครั้งเดียว: ReportDesigner ใช้ `report` แค่ตอน mount อยู่แล้ว
   const [initialReport] = React.useState<Report | undefined>(() =>
-    initialContent.trim() ? (JSON.parse(initialContent) as Report) : undefined,
+    initialContent.trim() ? parseReportContent(initialContent) : undefined,
   );
 
   // ReportDesigner wants a stable dataSources identity; the overlay mounts once per open.
@@ -55,7 +56,7 @@ const ReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialCo
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = null;
     if (discardedRef.current) return;
-    if (pendingRef.current) onChangeRef.current(toJson(pendingRef.current));
+    if (pendingRef.current) onChangeRef.current(toXml(pendingRef.current));
     pendingRef.current = null;
   };
 

@@ -32,6 +32,8 @@ export interface ReportTemplate {
   change_type?: 'import';
   report_group: string;
   template_type?: ReportTemplateType;
+  // set once on create, never sent on update; absent on backends that predate it (see templateFormat())
+  template_format?: 'fastreport' | 'carmen_report_designer';
   dialog: string;
   content: string;
   export_xml?: string | null;

@@ -12,6 +12,8 @@ import { getErrorDetail } from '../../utils/errorParser';
 import { useI18n } from '../../hooks/useI18n';
 import { useAuth } from '../../context/AuthContext';
 import type { TKey } from '../../i18n/types';
+import { templateFormat } from '../../utils/designerReport';
+import { TEMPLATE_FORMAT_LABEL_KEYS } from './templateFormat';
 
 type Status = 'new' | 'conflict' | 'invalid';
 type Action = 'create' | 'overwrite' | 'skip';
@@ -248,6 +250,7 @@ export default function ReportTemplateImportDialog({ open, onOpenChange, onImpor
                     <th className="px-3 py-2">{t('pages.reportTemplates.importDialog.colName')}</th>
                     <th className="px-3 py-2">{t('pages.reportTemplates.importDialog.colGroup')}</th>
                     <th className="px-3 py-2">{t('pages.reportTemplates.importDialog.colType')}</th>
+                    <th className="px-3 py-2">{t('pages.reportTemplates.importDialog.colFormat')}</th>
                     <th className="px-3 py-2">{t('pages.reportTemplates.importDialog.colStatus')}</th>
                     <th className="px-3 py-2">{t('pages.reportTemplates.importDialog.colAction')}</th>
                   </tr>
@@ -270,6 +273,9 @@ export default function ReportTemplateImportDialog({ open, onOpenChange, onImpor
                         </td>
                         <td className="px-3 py-2">{r.template.report_group}</td>
                         <td className="px-3 py-2">{r.template.template_type ?? 'list'}</td>
+                        <td className="px-3 py-2">
+                          {t(TEMPLATE_FORMAT_LABEL_KEYS[templateFormat({ template_format: r.template.template_format, content: r.template.content ?? '' })])}
+                        </td>
                         <td className="px-3 py-2">{statusBadge(r.status)}</td>
                         <td className="px-3 py-2">
                           {r.outcome ? (

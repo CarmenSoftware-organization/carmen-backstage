@@ -35,7 +35,9 @@ import { RevisionBumpToggle } from './reportTemplates/RevisionBumpToggle';
 import { normalizeAudit } from '../utils/audit';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
 import { countLines, type XmlValidation } from '../utils/xml';
-import { contentKind } from '../utils/designerReport';
+import { templateFormat, type TemplateFormat } from '../utils/designerReport';
+import { parseReportContent, ReportXmlError } from '../reportDesigner/engine/xml';
+import { TEMPLATE_FORMAT_LABEL_KEYS } from './reportTemplates/templateFormat';
 import { lintExportXml } from '../utils/exportXml';
 import { ReadOnlyField } from '../components/ReadOnlyField';
 import { HIT_SLOP_44 } from '../lib/hitSlop';
@@ -49,6 +51,7 @@ const REQUIRED_FIELD_LABEL_KEYS: Record<string, TKey> = {
   name: 'common.field.name',
   report_group: 'pages.reportTemplates.fieldLabelReportGroup',
   template_type: 'pages.reportTemplates.fieldLabelTemplateType',
+  template_format: 'pages.reportTemplates.fieldLabelTemplateFormat',
 };
 
 const SOURCE_NAME_PLACEHOLDER_KEYS: Record<'view' | 'function' | 'procedure', TKey> = {
@@ -97,6 +100,8 @@ interface ReportTemplateFormData {
   content: string;
   export_xml: string;
   template_type: '' | 'form' | 'list';
+  // เลือกตอนสร้างเท่านั้น (create-only) · ของเดิมอ่านอย่างเดียว ไม่ส่งตอน update
+  template_format: '' | TemplateFormat;
   is_standard: boolean;
   is_default: boolean;
   allow_run: boolean;
@@ -121,6 +126,7 @@ const initialFormData: ReportTemplateFormData = {
   content: '',
   export_xml: '',
   template_type: '',
+  template_format: '',
   is_standard: true,
   is_default: false,
   allow_run: true,
@@ -302,6 +308,8 @@ const ReportTemplateEdit: React.FC = () => {
         content: template.content || '',
         export_xml: template.export_xml ?? '',
         template_type: (template.template_type as 'form' | 'list') || '',
+        // backend รุ่นเก่าไม่ส่ง template_format → เดาจากเนื้อหา
+        template_format: templateFormat({ template_format: template.template_format, content: template.content || '' }),
         is_standard: template.is_standard ?? true,
         is_default: template.is_default ?? false,
         allow_run: template.allow_run ?? true,
@@ -381,6 +389,16 @@ const ReportTemplateEdit: React.FC = () => {
   // content ตอนเปิด designer · ปุ่ม ยกเลิก คืนค่านี้ (onChange เขียนลงฟอร์มสดระหว่างแก้)
   const designerSnapshotRef = useRef('');
   const openDesigner = async () => {
+    // ตรวจเนื้อหาก่อนเปิด: XML เสียต้องไม่ทำให้ designer ล้ม — แจ้ง toast แล้วพาไปแท็บ Content
+    if (formData.content.trim()) {
+      try {
+        parseReportContent(formData.content);
+      } catch (err) {
+        toast.error(t('pages.reportTemplates.designer.openFailed', { error: describeContentError(err) }));
+        setActiveTab('content');
+        return;
+      }
+    }
     setDesignerSources(null);
     setDesignerSourcesError('');
     if (probeBuCode && formData.report_group && formData.template_type) {
@@ -402,6 +420,31 @@ const ReportTemplateEdit: React.FC = () => {
     designerSnapshotRef.current = formData.content;
     setDesignerOpen(true);
   };
+
+  // "Line L, column C: message" — ReportXmlError ต่อ "(line L, column C)" ท้ายข้อความอยู่แล้ว ตัดออกก่อนจัดรูป
+  const describeContentError = (err: unknown): string => {
+    if (err instanceof ReportXmlError) {
+      return t('pages.reportTemplates.designer.contentError', {
+        line: err.line,
+        column: err.column,
+        message: err.message.replace(/\s*\(line \d+, column \d+\)$/, ''),
+      });
+    }
+    return err instanceof Error ? err.message : String(err);
+  };
+
+  const isDesignerFormat = formData.template_format === 'carmen_report_designer';
+  // designer: ตรวจด้วย parser ของ designer (รับ XML หรือ JSON เดิม) · fastreport: ตรวจ XML ตามเดิม
+  const contentError = useMemo(() => {
+    if (!isDesignerFormat || !formData.content.trim()) return '';
+    try {
+      parseReportContent(formData.content);
+      return '';
+    } catch (err) {
+      return describeContentError(err);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDesignerFormat, formData.content, t]);
 
   const handleXmlChange = (field: 'dialog' | 'content' | 'export_xml') => (val: string) => {
     setFormData((prev) => ({ ...prev, [field]: val }));
@@ -433,6 +476,10 @@ const ReportTemplateEdit: React.FC = () => {
       errs.template_type = t('common.validation.selectRequired', {
         label: t('pages.reportTemplates.fieldLabelTemplateType'),
       });
+    if (isNew && !formData.template_format)
+      errs.template_format = t('common.validation.selectRequired', {
+        label: t('pages.reportTemplates.fieldLabelTemplateFormat'),
+      });
     if (!formData.name.trim())
       errs.name = t('common.validation.requiredMessage', { label: t('common.field.name') });
     if (!formData.report_group.trim())
@@ -455,7 +502,7 @@ const ReportTemplateEdit: React.FC = () => {
       .map(p => ({ filter: p.filter.trim(), type: p.type.trim(), nullable: p.nullable }))
       .filter(p => p.filter.length > 0);
 
-    const { name_th, description_th, ...rest } = formData;
+    const { name_th, description_th, template_format, ...rest } = formData;
     const nameEn = rest.name.trim();
     const nameTh = name_th.trim();
     const descEn = rest.description.trim();
@@ -470,6 +517,8 @@ const ReportTemplateEdit: React.FC = () => {
       // formData.template_type is validated non-empty by the errs check above;
       // narrow it here since ReportTemplateFormData widens it to '' | 'form' | 'list'.
       template_type: formData.template_type as 'form' | 'list',
+      // create-only: backend ตอบ 400 ถ้า update ส่งค่าที่ต่างจากที่เก็บ จึงไม่ส่งตอน update เลย
+      ...(isNew ? { template_format: template_format as TemplateFormat } : {}),
       is_standard: isForm ? true : formData.is_standard,
       // Meaningful only for form templates — omit for list templates so the
       // server's "omitting on update preserves the stored value" rule applies
@@ -554,15 +603,13 @@ const ReportTemplateEdit: React.FC = () => {
   const dialogLines = countLines(formData.dialog);
   const contentLines = countLines(formData.content);
   const exportLines = countLines(formData.export_xml);
-  const kind = contentKind(formData.content);
 
   const XML_TABS: TabStripItem<typeof activeTab>[] = [
     { id: 'dialog', label: t('pages.reportTemplates.dialogXmlTab'), count: dialogLines, hasError: !dialogValidation.valid },
-    // JSON ของ designer ไม่ใช่ XML: ไม่นับเป็น error ของแท็บนี้
-    { id: 'content', label: t('pages.reportTemplates.contentXmlTab'), count: contentLines, hasError: kind === 'xml' && !contentValidation.valid },
+    { id: 'content', label: t('pages.reportTemplates.contentXmlTab'), count: contentLines, hasError: isDesignerFormat ? contentError !== '' : !contentValidation.valid },
     { id: 'export', label: t('pages.reportTemplates.exportXmlTab'), count: exportLines, hasError: !exportValidation.valid },
     { id: 'preview', label: t('pages.reportTemplates.previewTab') },
-    { id: 'designer', label: t('pages.reportTemplates.designer.tab') },
+    ...(isDesignerFormat ? [{ id: 'designer' as const, label: t('pages.reportTemplates.designer.tab') }] : []),
   ];
 
   return (
@@ -744,6 +791,44 @@ const ReportTemplateEdit: React.FC = () => {
                               ? t(TEMPLATE_TYPE_OPTION_KEYS[formData.template_type])
                               : '-'}
                           </Badge>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="template_format">{t('pages.reportTemplates.templateFormatLabel')} {isNew && '*'}</Label>
+                        {isNew ? (
+                          <>
+                            <select
+                              id="template_format"
+                              name="template_format"
+                              value={formData.template_format}
+                              onFocus={() => setFieldErrors((prev) => ({ ...prev, template_format: '' }))}
+                              onChange={(e) => {
+                                const next = e.target.value as '' | TemplateFormat;
+                                setFormData((prev) => ({ ...prev, template_format: next }));
+                                if (next !== 'carmen_report_designer' && activeTab === 'designer') setActiveTab('content');
+                                setFieldErrors((prev) => ({ ...prev, template_format: '' }));
+                                setError('');
+                              }}
+                              className={`flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring ${
+                                fieldErrors.template_format ? 'border-destructive' : 'border-input'
+                              }`}
+                            >
+                              <option value="" disabled>{t('pages.reportTemplates.selectFormatPlaceholder')}</option>
+                              <option value="fastreport">{t(TEMPLATE_FORMAT_LABEL_KEYS.fastreport)}</option>
+                              <option value="carmen_report_designer">{t(TEMPLATE_FORMAT_LABEL_KEYS.carmen_report_designer)}</option>
+                            </select>
+                            {fieldErrors.template_format && (
+                              <p className="text-xs text-destructive-ink">{fieldErrors.template_format}</p>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            <div className="text-sm font-medium">
+                              {formData.template_format ? t(TEMPLATE_FORMAT_LABEL_KEYS[formData.template_format]) : '-'}
+                            </div>
+                            <p className="text-xs text-muted-foreground">{t('pages.reportTemplates.templateFormatLockedHint')}</p>
+                          </>
                         )}
                       </div>
 
@@ -1387,16 +1472,10 @@ const ReportTemplateEdit: React.FC = () => {
                         />
                       </div>
                       <div hidden={activeTab !== 'content'}>
-                        {kind === 'designer' && (
-                          <p className="mb-3 rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-                            {t('pages.reportTemplates.designer.contentIsJson')}
-                          </p>
-                        )}
                         <XmlEditor
                           value={formData.content}
                           onChange={handleXmlChange('content')}
                           onParseChange={setContentValidation}
-                          format={kind === 'designer' ? 'json' : 'xml'}
                           label="Content"
                           filename="content.xml"
                           uploadAccept=".frx,.xml,.txt"
@@ -1404,6 +1483,11 @@ const ReportTemplateEdit: React.FC = () => {
                           minHeight={360}
                           maxHeight={EDITOR_MAX_HEIGHT}
                         />
+                        {contentError && (
+                          <p role="alert" className="mt-2 text-xs text-destructive-ink">
+                            {contentError}
+                          </p>
+                        )}
                       </div>
                       <div hidden={activeTab !== 'export'}>
                         <XmlEditor
@@ -1435,27 +1519,23 @@ const ReportTemplateEdit: React.FC = () => {
                           onDragActiveChange={handleDialogDragActive}
                         />
                       </div>
-                      <div hidden={activeTab !== 'designer'}>
+                      <div hidden={activeTab !== 'designer' || !isDesignerFormat}>
                         <div className="flex flex-col items-start gap-3 rounded-md border p-4">
                           <LayoutTemplate className="h-5 w-5 text-muted-foreground" aria-hidden />
                           <p className="text-sm">
-                            {kind === 'designer'
+                            {formData.content.trim()
                               ? t('pages.reportTemplates.designer.statusDesigner')
-                              : kind === 'empty'
-                                ? t('pages.reportTemplates.designer.statusEmpty')
-                                : t('pages.reportTemplates.designer.statusXml')}
+                              : t('pages.reportTemplates.designer.statusEmpty')}
                           </p>
-                          {kind !== 'xml' && (
-                            editing ? (
-                              <Button type="button" onClick={openDesigner} disabled={loadingDesignerSources}>
-                                {loadingDesignerSources && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-                                {kind === 'designer'
-                                  ? t('pages.reportTemplates.designer.open')
-                                  : t('pages.reportTemplates.designer.create')}
-                              </Button>
-                            ) : (
-                              <p className="text-xs text-muted-foreground">{t('pages.reportTemplates.designer.editFirst')}</p>
-                            )
+                          {editing ? (
+                            <Button type="button" onClick={openDesigner} disabled={loadingDesignerSources}>
+                              {loadingDesignerSources && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+                              {formData.content.trim()
+                                ? t('pages.reportTemplates.designer.open')
+                                : t('pages.reportTemplates.designer.create')}
+                            </Button>
+                          ) : (
+                            <p className="text-xs text-muted-foreground">{t('pages.reportTemplates.designer.editFirst')}</p>
                           )}
                           <p className="text-xs text-muted-foreground">
                             {probeBuCode
@@ -1494,7 +1574,7 @@ const ReportTemplateEdit: React.FC = () => {
       {designerOpen && editing && (
         <Suspense fallback={null}>
           <ReportDesignerOverlay
-            initialContent={kind === 'designer' ? formData.content : ''}
+            initialContent={formData.content}
             lang={lang}
             title={
               pickLocalized({ en: formData.name, th: formData.name_th }, '', lang) ||

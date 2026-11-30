@@ -30,32 +30,6 @@ export function formatXml(xml: string): string {
   }
 }
 
-/** JSON counterpart of validateXml (Report Designer content is JSON), with line/column when the engine reports a position. */
-export function validateJson(text: string): XmlValidation {
-  if (!text.trim()) return { valid: true };
-  try {
-    JSON.parse(text);
-    return { valid: true };
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Invalid JSON';
-    const pos = message.match(/position (\d+)/);
-    if (!pos) return { valid: false, message };
-    const before = text.slice(0, Number(pos[1]));
-    const lines = before.split('\n');
-    return { valid: false, message, line: lines.length, column: lines[lines.length - 1].length + 1 };
-  }
-}
-
-/** Pretty-print JSON with 2-space indents; returns the input unchanged when it does not parse. */
-export function formatJson(text: string): string {
-  if (!text.trim()) return text;
-  try {
-    return JSON.stringify(JSON.parse(text), null, 2);
-  } catch {
-    return text;
-  }
-}
-
 export function validateXml(xml: string): XmlValidation {
   if (!xml.trim()) return { valid: true };
   try {

@@ -46,6 +46,7 @@ const SCALAR_FIELDS: Array<{ key: string; read: (s: Partial<ReportTemplateSnapsh
   { key: 'description.th', read: (s) => s.description_i18n?.th ?? '' },
   { key: 'report_group', read: (s) => s.report_group },
   { key: 'template_type', read: (s) => s.template_type },
+  { key: 'template_format', read: (s) => s.template_format },
   { key: 'is_active', read: (s) => s.is_active },
   { key: 'is_standard', read: (s) => s.is_standard },
   { key: 'builder_key', read: (s) => s.builder_key ?? '' },
@@ -66,7 +67,7 @@ const SCALAR_FIELDS: Array<{ key: string; read: (s: Partial<ReportTemplateSnapsh
 ];
 
 /** ฟิลด์ที่ snapshot เก่าอาจไม่มี — from เป็น undefined = ไม่แสดงเป็นความต่าง */
-const OPTIONAL_IN_SNAPSHOT = new Set(['calculation_methods', 'allow_run', 'allow_export']);
+const OPTIONAL_IN_SNAPSHOT = new Set(['calculation_methods', 'allow_run', 'allow_export', 'template_format']);
 
 const fmt = (v: unknown) => (v === '' || v == null ? '—' : String(v));
 
