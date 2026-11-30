@@ -3,6 +3,7 @@
 // จึงเดาจากเนื้อหา: JSON ของ designer แบบเดิม (`bands` เป็น array) หรือ <CarmenReport> = designer
 // `template_format` says what `content` holds; until the backend returns it, sniff the content.
 import { isCarmenReportXml, parseReportContent } from '../carmenReportDesigner/engine/xml';
+import { PARAM_PREFIX, type ReportParams } from '../carmenReportDesigner/engine/params';
 
 export type TemplateFormat = 'fastreport' | 'carmen_report_designer';
 
@@ -52,4 +53,42 @@ export function bindPreviewSources<T extends { key: string; name: string }>(
     claimed.add(hit.id);
     return { ...s, previewFor: hit.id };
   });
+}
+
+/**
+ * Names of the Dialog controls (`Date` and `Lookup` Name attributes, also inside `Group`) in
+ * document order, de-duplicated. Malformed or empty XML gives [].
+ * ชื่อ control ใน Dialog XML ที่ผู้ใช้กรอก (Date/Lookup) ไว้ให้ designer แสดงเป็น Param.<ชื่อ>
+ */
+export function dialogParamNames(dialogXml: string): string[] {
+  if (!dialogXml.trim()) return [];
+  const doc = new DOMParser().parseFromString(dialogXml, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length > 0) return [];
+  const names: string[] = [];
+  const seen = new Set<string>();
+  for (const el of Array.from(doc.getElementsByTagName('*'))) {
+    if (el.localName !== 'Date' && el.localName !== 'Lookup') continue;
+    const name = el.getAttribute('Name')?.trim();
+    if (name && !seen.has(name)) {
+      seen.add(name);
+      names.push(name);
+    }
+  }
+  return names;
+}
+
+/**
+ * Sample values for the designer Preview: the BU's `BU.*` values plus one `Param.<name>` per Dialog
+ * control — `today` for date-like names (ending in Date, DateFrom, DateTo), else a `‹name›` marker.
+ */
+export function previewParams(
+  names: string[],
+  bu: Record<string, string> | undefined,
+  today: string,
+): ReportParams {
+  const out: Record<string, string> = { ...(bu ?? {}) };
+  for (const name of names) {
+    out[PARAM_PREFIX + name] = /(Date|DateFrom|DateTo)$/.test(name) ? today : `\u2039${name}\u203a`;
+  }
+  return out;
 }

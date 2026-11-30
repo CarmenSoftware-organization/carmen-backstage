@@ -39,7 +39,7 @@ import { buScopePayload, deriveBuScope, normalizeCodes, type BuScope } from './r
 import { normalizeAudit } from '../utils/audit';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
 import { countLines, type XmlValidation } from '../utils/xml';
-import { bindPreviewSources, templateFormat, type TemplateFormat } from '../utils/designerReport';
+import { bindPreviewSources, dialogParamNames, previewParams, templateFormat, type TemplateFormat } from '../utils/designerReport';
 import { parseReportContent, ReportXmlError } from '../carmenReportDesigner/engine/xml';
 import { TEMPLATE_FORMAT_LABEL_KEYS } from './reportTemplates/templateFormat';
 import { lintExportXml } from '../utils/exportXml';
@@ -442,6 +442,17 @@ const ReportTemplateEdit: React.FC = () => {
         ? bindPreviewSources(designerSnapshotRef.current, designerSources.sources, formData.template_type)
         : undefined,
     [designerOpen, designerSources, formData.template_type],
+  );
+
+  // ชื่อพารามิเตอร์จาก Dialog และค่าตัวอย่างสำหรับ Preview — designer อ่านค่าตอนกด Preview ภายในการเปิดครั้งเดียว
+  // Date uses the browser time zone: the page has no BU time zone.
+  const parameterNames = useMemo(() => dialogParamNames(formData.dialog), [formData.dialog]);
+  const previewParameters = useMemo(
+    () =>
+      designerOpen
+        ? previewParams(parameterNames, designerSources?.bu, new Intl.DateTimeFormat('en-CA').format(new Date()))
+        : undefined,
+    [designerOpen, parameterNames, designerSources],
   );
 
   // "Line L, column C: message" — ReportXmlError ต่อ "(line L, column C)" ท้ายข้อความอยู่แล้ว ตัดออกก่อนจัดรูป
@@ -1596,6 +1607,8 @@ const ReportTemplateEdit: React.FC = () => {
             }
             onChange={handleXmlChange('content')}
             dataSources={designerPreviewSources}
+            parameterNames={parameterNames}
+            previewParameters={previewParameters}
             onClose={() => setDesignerOpen(false)}
             onCancel={() => {
               handleXmlChange('content')(designerSnapshotRef.current);

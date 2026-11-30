@@ -218,7 +218,7 @@ const reportTemplateService = {
       body,
     );
     const data = (response.data?.data ?? response.data) as Partial<DesignerSourcesResult> | undefined;
-    return { sources: data?.sources ?? [], origin: data?.origin ?? '', note: data?.note };
+    return { sources: data?.sources ?? [], origin: data?.origin ?? '', note: data?.note, bu: data?.bu };
   },
 };
 
@@ -239,6 +239,8 @@ export interface DesignerSourcesResult {
   /** `frx:<template name>` or `data:<source>`; '' when there are no sources. */
   origin: string;
   note?: string;
+  /** Business-unit values (`BU.HotelName`, ...) for the designer Preview; absent on older backends. */
+  bu?: Record<string, string>;
 }
 
 export default reportTemplateService;
