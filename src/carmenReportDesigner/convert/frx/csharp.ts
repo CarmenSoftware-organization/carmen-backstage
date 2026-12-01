@@ -1,0 +1,192 @@
+/**
+ * A small subset of FastReport C# expressions -> designer formula code. DOM-free, ES5-safe.
+ *
+ * Covered: string/number/true/false/null literals, `[...]` references (resolved by the caller),
+ * parentheses, `! -` prefixes, the binary operators the formula engine shares with C#
+ * (`== != < > <= >= && || ?? + - * / %`) and the ternary `a ? b : c`, which becomes `If(a, b, c)`.
+ * Anything else (method calls, member access, casts, char literals) returns null: the caller keeps
+ * the text unconverted rather than guessing.
+ */
+
+/** Resolve the inside of a `[...]` reference to formula code, or a reason it cannot be resolved. */
+export type RefResolver = (inner: string) => { code: string } | { error: string };
+
+export type CsharpResult = { code: string; hasString: boolean } | { error: string };
+
+type Tok = { t: "str" | "num" | "code" | "op" | "lp" | "rp" | "q" | "colon"; v: string };
+
+const BINARY = ["??", "&&", "||", "==", "!=", ">=", "<=", ">", "<", "+", "-", "*", "/", "%"];
+
+function quote(s: string): string {
+  return "'" + s.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+}
+
+function tokenize(src: string, resolve: RefResolver): Tok[] | { error: string } {
+  const out: Tok[] = [];
+  let i = 0;
+  while (i < src.length) {
+    const ch = src.charAt(i);
+    if (/\s/.test(ch)) {
+      i++;
+      continue;
+    }
+    if (ch === '"') {
+      let s = "";
+      i++;
+      while (i < src.length && src.charAt(i) !== '"') {
+        if (src.charAt(i) === "\\" && i + 1 < src.length) {
+          const e = src.charAt(i + 1);
+          s += e === "n" ? "\n" : e === "t" ? "\t" : e;
+          i += 2;
+          continue;
+        }
+        s += src.charAt(i++);
+      }
+      if (i >= src.length) return { error: "has an unterminated string" };
+      i++;
+      out.push({ t: "str", v: s });
+      continue;
+    }
+    if (ch === "[") {
+      const close = src.indexOf("]", i + 1);
+      const inner = close < 0 ? "" : src.substring(i + 1, close);
+      if (close < 0 || inner.indexOf("[") >= 0) return { error: "has a nested or unbalanced bracket" };
+      const r = resolve(inner);
+      if ("error" in r) return r;
+      out.push({ t: "code", v: r.code });
+      i = close + 1;
+      continue;
+    }
+    if (/\d/.test(ch)) {
+      let n = "";
+      while (i < src.length && /[\d.]/.test(src.charAt(i))) n += src.charAt(i++);
+      // C# numeric suffixes (1m, 2.5d, 3f) carry no meaning for the formula engine
+      if (i < src.length && /[mMdDfFlL]/.test(src.charAt(i))) i++;
+      out.push({ t: "num", v: n });
+      continue;
+    }
+    if (/[A-Za-z_]/.test(ch)) {
+      let id = "";
+      while (i < src.length && /\w/.test(src.charAt(i))) id += src.charAt(i++);
+      if (id === "true" || id === "false") out.push({ t: "code", v: id });
+      else if (id === "null") out.push({ t: "code", v: "''" });
+      else return { error: "uses '" + id + "', which has no designer equivalent" };
+      continue;
+    }
+    if (ch === "(") {
+      out.push({ t: "lp", v: ch });
+      i++;
+      continue;
+    }
+    if (ch === ")") {
+      out.push({ t: "rp", v: ch });
+      i++;
+      continue;
+    }
+    if (ch === "?" && src.charAt(i + 1) !== "?") {
+      out.push({ t: "q", v: ch });
+      i++;
+      continue;
+    }
+    if (ch === ":") {
+      out.push({ t: "colon", v: ch });
+      i++;
+      continue;
+    }
+    const two = src.substring(i, i + 2);
+    if (BINARY.indexOf(two) >= 0) {
+      out.push({ t: "op", v: two });
+      i += 2;
+      continue;
+    }
+    if (BINARY.indexOf(ch) >= 0 || ch === "!") {
+      out.push({ t: "op", v: ch });
+      i++;
+      continue;
+    }
+    return { error: "uses '" + ch + "', which has no designer equivalent" };
+  }
+  return out;
+}
+
+class Parser {
+  private p = 0;
+  hasString = false;
+  constructor(private toks: Tok[]) {}
+
+  private peek(): Tok | undefined {
+    return this.toks[this.p];
+  }
+
+  done(): boolean {
+    return this.p >= this.toks.length;
+  }
+
+  /** ternary := seq ('?' ternary ':' ternary)? */
+  ternary(): string {
+    const cond = this.seq();
+    const t = this.peek();
+    if (!t || t.t !== "q") return cond;
+    this.p++;
+    const a = this.ternary();
+    const c = this.peek();
+    if (!c || c.t !== "colon") throw new Error("has '?' without ':'");
+    this.p++;
+    const b = this.ternary();
+    return "If(" + cond + ", " + a + ", " + b + ")";
+  }
+
+  /** seq := unit (binop unit)* — the engine's precedence matches C# for these operators. */
+  private seq(): string {
+    let s = this.unit();
+    for (;;) {
+      const t = this.peek();
+      if (!t || t.t !== "op" || t.v === "!") return s;
+      this.p++;
+      s += " " + t.v + " " + this.unit();
+    }
+  }
+
+  private unit(): string {
+    const t = this.peek();
+    if (t && t.t === "op" && (t.v === "!" || t.v === "-")) {
+      this.p++;
+      return t.v + this.unit();
+    }
+    return this.primary();
+  }
+
+  private primary(): string {
+    const t = this.peek();
+    if (!t) throw new Error("ends early");
+    this.p++;
+    if (t.t === "str") {
+      this.hasString = true;
+      return quote(t.v);
+    }
+    if (t.t === "num" || t.t === "code") return t.v;
+    if (t.t === "lp") {
+      const inner = this.ternary();
+      const c = this.peek();
+      if (!c || c.t !== "rp") throw new Error("has an unbalanced '('");
+      this.p++;
+      return "(" + inner + ")";
+    }
+    throw new Error("has an unexpected '" + t.v + "'");
+  }
+}
+
+/** Translate a C# expression (the inside of a FastReport `[...]`) to designer formula code. */
+export function translateCsharp(src: string, resolve: RefResolver): CsharpResult {
+  const toks = tokenize(src, resolve);
+  if (!Array.isArray(toks)) return toks;
+  if (toks.length === 0) return { error: "is empty" };
+  const parser = new Parser(toks);
+  try {
+    const code = parser.ternary();
+    if (!parser.done()) return { error: "has trailing tokens" };
+    return { code, hasString: parser.hasString };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}

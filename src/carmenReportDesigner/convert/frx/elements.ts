@@ -102,6 +102,7 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo, scopeFor: (name: str
   if (r.converted) {
     el.content = r.content !== undefined ? r.content : "";
     if (r.expression !== undefined) el.expression = r.expression;
+    if (r.translated) issue(ctx, "warning", "C# expression was translated to " + r.expression + ". Check it", band.name, a.Name, text);
   } else {
     el.content = text.replace(/\r\n/g, "\n");
     el.font.color = UNCONVERTED_RED;
@@ -121,6 +122,9 @@ export function totalScope(name: string, bandType: string): "group" | "report" {
   return bandType === "groupHeader" || bandType === "groupFooter" ? "group" : "report";
 }
 
+/** `[Src.F] != "" ? 1 : 0` (or `!= null`), optionally parenthesised before the `?`. */
+const COUNT_IF_SET = /^\(?\s*\[(\w+)\.(\w+)\]\s*!=\s*(?:""|null)\s*\)?\s*\?\s*1\s*:\s*0$/;
+
 const AGG: Record<string, string> = { sum: "Sum", avg: "Avg", min: "Min", max: "Max", count: "Count" };
 
 /** `[Total]` -> `Sum('Field', 'scope')`. The engine takes the field as a quoted name, not `{Field}`. */
@@ -133,10 +137,18 @@ function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group"
   if (type === "count" && (!t.expression || t.expression === "0")) return { code: "Count('" + scope + "')" };
 
   let field: string | null = null;
-  const m = /^\[(\w+)\.(\w+)\]$/.exec(t.expression.trim());
+  let m = /^\[(\w+)\.(\w+)\]$/.exec(t.expression.trim());
   if (m) {
     if (m[1] !== ctx.mainSource) return { error: "Total [" + name + "] sums a field of '" + m[1] + "', which is not the main source" };
     field = m[2];
+  } else if ((m = COUNT_IF_SET.exec(t.expression.trim())) && (type === "sum" || type === "count")) {
+    // `[Src.F] != "" ? 1 : 0` counts the rows where F is set: FastReport's way of writing Count
+    if (m[1] !== ctx.mainSource) return { error: "Total [" + name + "] counts a field of '" + m[1] + "', which is not the main source" };
+    if (!ctx.inferredTotals[name]) {
+      ctx.inferredTotals[name] = true;
+      issue(ctx, "warning", "Total [" + name + "] (" + t.expression + ") became Count of '" + m[2] + "', which also counts rows where it is an empty string. Check it", band.name);
+    }
+    return { code: "Count('" + m[2] + "', '" + scope + "')" };
   } else if (t.expression.trim() === "0" || t.expression.trim() === "") {
     const stem = name.replace(/^(sum|group|total|grp|avg|min|max|count)_/i, "");
     const cols = ctx.mainSource ? ctx.fields[ctx.mainSource] || [] : [];
