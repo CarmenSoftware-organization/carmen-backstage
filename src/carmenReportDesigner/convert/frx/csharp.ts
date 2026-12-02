@@ -13,7 +13,7 @@
 /** Resolve the inside of a `[...]` reference to formula code, or a reason it cannot be resolved. */
 export type RefResolver = (inner: string) => { code: string } | { error: string };
 
-export type CsharpResult = { code: string; hasString: boolean } | { error: string };
+export type CsharpResult = { code: string; hasString: boolean; dateMask?: boolean } | { error: string };
 
 type Tok = { t: "str" | "num" | "code" | "op" | "lp" | "rp" | "q" | "colon" | "id" | "dot" | "comma"; v: string };
 
@@ -34,11 +34,90 @@ function has(o: object, k: string): boolean {
   return Object.prototype.hasOwnProperty.call(o, k);
 }
 
-/** .NET composite format `{0:spec}` -> a Format() mask, or null when it is anything else. */
-function netMask(fmt: string): string | null {
-  const m = /^\{0:([^{}]+)\}$/.exec(fmt);
-  if (!m) return null;
-  const spec = m[1];
+const STD_DATE: Record<string, string> = {
+  d: "[th]d/M/bbbb",
+  D: "[th]d MMMM bbbb",
+  g: "[th]d/M/bbbb H:mm",
+  G: "[th]d/M/bbbb H:mm:ss",
+  M: "[th]d MMMM",
+  m: "[th]d MMMM",
+  Y: "[th]MMMM bbbb",
+  y: "[th]MMMM bbbb",
+  t: "H:mm",
+  T: "H:mm:ss",
+};
+
+/** Token per .NET custom date letter: run length -> Carmen token (null = not supported). */
+function dateToken(ch: string, n: number): string | null {
+  if (ch === "y") return n === 4 ? "bbbb" : n === 2 ? "bb" : null;
+  if (ch === "M" || ch === "d") return n >= 1 && n <= 4 ? new Array(n + 1).join(ch) : null;
+  if (ch === "H" || ch === "h" || ch === "m" || ch === "s") return n === 1 && (ch === "H" || ch === "h") ? ch : n === 2 ? ch + ch : null;
+  if (ch === "t") return n === 2 ? "tt" : null;
+  return null;
+}
+
+/**
+ * A .NET date format spec, read as th-TH (so `yyyy` is the Buddhist year), -> a Carmen Format() mask.
+ * Null when the spec is not a date spec or uses something with no Carmen token.
+ */
+export function netDateMask(spec: string): string | null {
+  if (has(STD_DATE, spec)) return STD_DATE[spec];
+  let out = "";
+  let lit = "";
+  let inLit = false;
+  let names = false;
+  let hasToken = false;
+  const flush = () => {
+    if (inLit && lit !== "") out += "'" + lit.replace(/'/g, "''") + "'";
+    lit = "";
+    inLit = false;
+  };
+  let i = 0;
+  while (i < spec.length) {
+    let ch = spec.charAt(i);
+    if (ch === "'" || ch === '"') {
+      const close = spec.indexOf(ch, i + 1);
+      if (close < 0) return null;
+      lit += spec.substring(i + 1, close);
+      inLit = true;
+      i = close + 1;
+      continue;
+    }
+    if (ch === "\\") {
+      if (i + 1 >= spec.length) return null;
+      lit += spec.charAt(i + 1);
+      inLit = true;
+      i += 2;
+      continue;
+    }
+    flush();
+    if (ch === "%") {
+      // "%x": the next letter is one custom specifier, not a standard spec
+      if (!/[A-Za-z]/.test(spec.charAt(i + 1))) return null;
+      i++;
+      ch = spec.charAt(i);
+    }
+    if (/[A-Za-z]/.test(ch)) {
+      let n = 1;
+      while (spec.charAt(i + n) === ch) n++;
+      const tok = dateToken(ch, n);
+      if (tok === null) return null;
+      if ((ch === "M" && n >= 3) || (ch === "d" && n >= 3) || ch === "t") names = true;
+      hasToken = true;
+      out += tok;
+      i += n;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  flush();
+  if (!hasToken) return null;
+  return names ? "[th]" + out : out;
+}
+
+/** The numeric or date mask for a .NET spec, and whether it is a date one. */
+export function netSpecMask(spec: string): { mask: string; date: boolean } | null {
   const std = /^([NnFf])(\d*)$/.exec(spec);
   if (std) {
     const digits = std[2] === "" ? 2 : parseInt(std[2], 10);
@@ -47,10 +126,18 @@ function netMask(fmt: string): string | null {
       mask += ".";
       for (let i = 0; i < digits; i++) mask += "0";
     }
-    return mask;
+    return { mask, date: false };
   }
   // a custom numeric mask: placeholders, separators, sections and the literals we know print as-is
-  return /^[#0,.;()\- ]+$/.test(spec) && /[#0]/.test(spec) ? spec : null;
+  if (/^[#0,.;()\- ]+$/.test(spec) && /[#0]/.test(spec)) return { mask: spec, date: false };
+  const d = netDateMask(spec);
+  return d === null ? null : { mask: d, date: true };
+}
+
+/** .NET composite format `{0:spec}` -> a Format() mask, or null when it is anything else. */
+function netMask(fmt: string): { mask: string; date: boolean } | null {
+  const m = /^\{0:([^{}]+)\}$/.exec(fmt);
+  return m ? netSpecMask(m[1]) : null;
 }
 
 const BINARY = ["??", "&&", "||", "==", "!=", ">=", "<=", ">", "<", "+", "-", "*", "/", "%"];
@@ -160,6 +247,7 @@ function tokenize(src: string, resolve: RefResolver): Tok[] | { error: string } 
 class Parser {
   private p = 0;
   hasString = false;
+  dateMask = false;
   constructor(private toks: Tok[]) {}
 
   private peek(): Tok | undefined {
@@ -243,6 +331,14 @@ class Parser {
       if (!m || !call || call.t !== "lp") throw new Error("uses '." + name.v + "', which has no designer equivalent");
       this.p += 3;
       const a = this.args();
+      if (name.v === "ToString" && a.length === 1 && a[0].str !== undefined) {
+        const sm = netSpecMask(a[0].str);
+        if (sm === null) throw new Error("uses the format '" + a[0].str + "', which has no designer equivalent");
+        if (sm.date) this.dateMask = true;
+        this.hasString = true;
+        code = "Format(" + code + ", " + quote(sm.mask) + ")";
+        continue;
+      }
       if (a.length < m.min || a.length > m.max) throw new Error("uses '." + name.v + "' with arguments that have no designer equivalent");
       const parts = [code];
       for (let i = 0; i < a.length; i++) parts.push(a[i].code);
@@ -266,10 +362,11 @@ class Parser {
     this.p++;
     const a = this.args();
     if (name === "Format" && a.length === 2 && a[0].str !== undefined) {
-      const mask = netMask(a[0].str);
-      if (mask === null) throw new Error("uses the format '" + a[0].str + "', which has no designer equivalent");
+      const nm = netMask(a[0].str);
+      if (nm === null) throw new Error("uses the format '" + a[0].str + "', which has no designer equivalent");
       this.hasString = true;
-      return "Format(" + a[1].code + ", " + quote(mask) + ")";
+      if (nm.date) this.dateMask = true;
+      return "Format(" + a[1].code + ", " + quote(nm.mask) + ")";
     }
     if (TO_NUMBER.indexOf(name) >= 0 && a.length === 1) return "ToNumber(" + a[0].code + ")";
     throw new Error("uses '" + name + "', which has no designer equivalent");
@@ -305,7 +402,7 @@ export function translateCsharp(src: string, resolve: RefResolver): CsharpResult
   try {
     const code = parser.ternary();
     if (!parser.done()) return { error: "has trailing tokens" };
-    return { code, hasString: parser.hasString };
+    return parser.dateMask ? { code, hasString: parser.hasString, dateMask: true } : { code, hasString: parser.hasString };
   } catch (e) {
     return { error: (e as Error).message };
   }

@@ -8,6 +8,15 @@ import { devLog } from "./devLog";
  *  - If/IIf (lazy), Sum/Avg/Min/Max/Count (scoped), RunningSum/RunningTotal/RunningCount,
  *    Now, Concat, Upper, Lower, Trim, Replace, Substring, Length, ToString, ToNumber,
  *    Format (number masks incl. "pos;neg;zero" sections, date masks), Abs, Round, Ceil, Floor
+ *  - date functions: Today, Date(y,m,d), ToDate(text[, mask]), Year, Month, Day, Hour, Minute,
+ *    Second, DayOfWeek (Sunday = 1), AddDays, AddMonths, AddYears (clamped to month end),
+ *    DateDiff('d'|'m'|'y', start, end). They take Dates or ISO text and give "" for a non date.
+ *    A Date that reaches text (Concat, ToString, {…} substitution, a whole-cell result) prints
+ *    yyyy-MM-dd HH:mm:ss.
+ *  - date masks: yyyy yy (year) bbbb bb (Buddhist year) MMMM MMM MM M (month) dddd ddd dd d (day)
+ *    HH H hh h (hour) mm ss tt (AM/PM). A leading [th] or [en] picks the language of month and
+ *    weekday names and of tt. Quote literal text: 'Due: 'dd/MM/yyyy ('' is one quote). Unmasked
+ *    dates and Now() print yyyy-MM-dd HH:mm:ss.
  *  - system identifiers PageNumber, TotalPages, RowIndex
  */
 
@@ -368,10 +377,22 @@ export class Evaluator {
     const asBool = (v: any) => (v === "true" || v === true ? true : v === "false" || v === false ? false : v);
     const cl = asBool(l);
     const cr = asBool(r);
+    // two dates (Date or ISO text) compare by instant
+    const dl = toDate(l);
+    const dr = dl ? toDate(r) : null;
+    const bothDates = dl !== null && dr !== null;
+
+    // Date objects are not numbers: arithmetic on them is bad input -> blank (AddDays etc. exist)
+    if (
+      (l instanceof Date || r instanceof Date) &&
+      (op === "+" || op === "-" || op === "*" || op === "/" || op === "%")
+    ) {
+      return "";
+    }
 
     switch (op) {
       case "+":
-        if (typeof l === "string" || typeof r === "string") return String(l ?? "") + String(r ?? "");
+        if (typeof l === "string" || typeof r === "string") return toText(l) + toText(r);
         return Number(l ?? 0) + Number(r ?? 0);
       case "-":
         return Number(l ?? 0) - Number(r ?? 0);
@@ -386,19 +407,21 @@ export class Evaluator {
         return d === 0 ? 0 : Number(l ?? 0) % d;
       }
       case "==":
+        if (bothDates) return dl!.getTime() === dr!.getTime();
          
         return cl == cr;
       case "!=":
+        if (bothDates) return dl!.getTime() !== dr!.getTime();
          
         return cl != cr;
       case ">":
-        return compareValues(cl, cr) > 0;
+        return bothDates ? dl!.getTime() > dr!.getTime() : compareValues(cl, cr) > 0;
       case "<":
-        return compareValues(cl, cr) < 0;
+        return bothDates ? dl!.getTime() < dr!.getTime() : compareValues(cl, cr) < 0;
       case ">=":
-        return compareValues(cl, cr) >= 0;
+        return bothDates ? dl!.getTime() >= dr!.getTime() : compareValues(cl, cr) >= 0;
       case "<=":
-        return compareValues(cl, cr) <= 0;
+        return bothDates ? dl!.getTime() <= dr!.getTime() : compareValues(cl, cr) <= 0;
     }
     return undefined;
   }
@@ -439,38 +462,87 @@ export class Evaluator {
     switch (fn) {
       case "now": {
         const d = new Date();
-        return typeof a[0] === "string" ? formatDateTime(d, a[0]) : d.toLocaleString("zh-CN");
+        return typeof a[0] === "string" ? formatDateTime(d, a[0]) : defaultDateText(datePartsOfDate(d));
       }
       case "concat":
-        return a.map((v) => v ?? "").join("");
+        return a.map((v) => toText(v)).join("");
       case "upper":
-        return String(a[0] ?? "").toUpperCase();
+        return toText(a[0]).toUpperCase();
       case "lower":
-        return String(a[0] ?? "").toLowerCase();
+        return toText(a[0]).toLowerCase();
       case "trim":
-        return String(a[0] ?? "").trim();
+        return toText(a[0]).trim();
       case "replace": {
-        const find = String(a[1] ?? "");
-        const text = String(a[0] ?? "");
-        return find === "" ? text : text.split(find).join(String(a[2] ?? ""));
+        const find = toText(a[1]);
+        const text = toText(a[0]);
+        return find === "" ? text : text.split(find).join(toText(a[2]));
       }
       case "substring": {
-        const text = String(a[0] ?? "");
+        const text = toText(a[0]);
         const start = Math.max(0, Math.floor(Number(a[1]) || 0));
         if (a[2] === undefined || a[2] === null) return text.substring(start);
         return text.substring(start, start + Math.max(0, Math.floor(Number(a[2]) || 0)));
       }
       case "length":
-        return String(a[0] ?? "").length;
+        return toText(a[0]).length;
       case "tostring":
-        return String(a[0] ?? "");
+        return toText(a[0]);
       case "tonumber": {
         const n = Number(typeof a[0] === "string" ? a[0].replace(/,/g, "") : a[0]);
         return isNaN(n) ? 0 : n;
       }
       case "format":
         if (a[0] == null) return "";
-        return typeof a[1] === "string" ? applyFormatting(a[0], a[1]) : String(a[0]);
+        return typeof a[1] === "string" ? applyFormatting(a[0], a[1]) : toText(a[0]);
+      case "today": {
+        const n = new Date();
+        return makeDate(n.getFullYear(), n.getMonth() + 1, n.getDate(), 0, 0, 0);
+      }
+      case "date": {
+        if (!a.every(isFiniteArg) || a.length < 3) return "";
+        return makeDate(whole(a[0]), whole(a[1]), whole(a[2]), 0, 0, 0);
+      }
+      case "todate": {
+        if (typeof a[1] === "string" && a[1] !== "") return parseDateMask(a[0], a[1]) ?? "";
+        return toDate(a[0]) ?? "";
+      }
+      case "year":
+      case "month":
+      case "day":
+      case "hour":
+      case "minute":
+      case "second":
+      case "dayofweek": {
+        const p = partsOf(a[0]);
+        if (!p) return "";
+        return fn === "year" ? p.y : fn === "month" ? p.mo : fn === "day" ? p.d : fn === "hour" ? p.h : fn === "minute" ? p.mi : fn === "second" ? p.s : p.dow + 1;
+      }
+      case "adddays":
+      case "addmonths":
+      case "addyears": {
+        const p = partsOf(a[0]);
+        if (!p || !isFiniteArg(a[1])) return "";
+        const n = whole(a[1]);
+        if (fn === "adddays") return makeDate(p.y, p.mo, p.d + n, p.h, p.mi, p.s);
+        const months = fn === "addmonths" ? n : n * 12;
+        const idx = p.y * 12 + (p.mo - 1) + months;
+        const y = Math.floor(idx / 12);
+        const mo = idx - y * 12 + 1;
+        const last = makeDate(y, mo + 1, 0, 0, 0, 0).getDate();
+        return makeDate(y, mo, Math.min(p.d, last), p.h, p.mi, p.s);
+      }
+      case "datediff": {
+        const unit = typeof a[0] === "string" ? a[0].toLowerCase() : "";
+        const s = partsOf(a[1]);
+        const e = partsOf(a[2]);
+        if (!s || !e || (unit !== "d" && unit !== "m" && unit !== "y")) return "";
+        if (unit === "d") return Math.round((Date.UTC(e.y, e.mo - 1, e.d) - Date.UTC(s.y, s.mo - 1, s.d)) / 86400000);
+        const tod = (p: DateParts) => p.d * 86400 + p.h * 3600 + p.mi * 60 + p.s;
+        let months = (e.y - s.y) * 12 + (e.mo - s.mo);
+        if (months > 0 && tod(e) < tod(s)) months--;
+        else if (months < 0 && tod(e) > tod(s)) months++;
+        return unit === "m" ? months : months < 0 ? Math.ceil(months / 12) : Math.floor(months / 12);
+      }
       case "abs":
         return Math.abs(Number(a[0]) || 0);
       case "round":
@@ -573,54 +645,228 @@ export class Evaluator {
 
 // ─── Formatting helpers ──────────────────────────────────────────
 
-const DATE_TOKENS = /yyyy|yy|MM|dd|HH|mm|ss/g;
+const TH_MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+const TH_MONTHS_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+const TH_DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+const TH_DAYS_SHORT = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const EN_MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const EN_DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/** Format a date with the tokens yyyy yy MM dd HH mm ss (local time of the render clock). */
+/** Date mask tokens, longest first at each position. */
+const DATE_TOKEN_LIST = ["yyyy", "yy", "bbbb", "bb", "MMMM", "MMM", "MM", "M", "dddd", "ddd", "dd", "d", "HH", "H", "hh", "h", "mm", "ss", "tt"];
+const MASK_LANG_TAG = /^\[(th|en)\]/i;
+
+type DateParts = { y: number; mo: number; d: number; h: number; mi: number; s: number; dow: number };
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+function datePartsOfDate(date: Date): DateParts {
+  return {
+    y: date.getFullYear(),
+    mo: date.getMonth() + 1,
+    d: date.getDate(),
+    h: date.getHours(),
+    mi: date.getMinutes(),
+    s: date.getSeconds(),
+    dow: date.getDay(),
+  };
+}
+
+function formatDateMask(p: DateParts, mask: string): string {
+  let th = false;
+  let i = 0;
+  const tag = MASK_LANG_TAG.exec(mask);
+  if (tag) {
+    th = tag[1].toLowerCase() === "th";
+    i = tag[0].length;
+  }
+  const months = th ? TH_MONTHS : EN_MONTHS;
+  const monthsShort = th ? TH_MONTHS_SHORT : EN_MONTHS_SHORT;
+  const days = th ? TH_DAYS : EN_DAYS;
+  const daysShort = th ? TH_DAYS_SHORT : EN_DAYS_SHORT;
+  const h12 = p.h % 12 === 0 ? 12 : p.h % 12;
+  const value = (tok: string): string => {
+    switch (tok) {
+      case "yyyy": return String(p.y).padStart(4, "0");
+      case "yy": return pad2(p.y % 100);
+      case "bbbb": return String(p.y + 543);
+      case "bb": return pad2((p.y + 543) % 100);
+      case "MMMM": return months[p.mo - 1];
+      case "MMM": return monthsShort[p.mo - 1];
+      case "MM": return pad2(p.mo);
+      case "M": return String(p.mo);
+      case "dddd": return days[p.dow];
+      case "ddd": return daysShort[p.dow];
+      case "dd": return pad2(p.d);
+      case "d": return String(p.d);
+      case "HH": return pad2(p.h);
+      case "H": return String(p.h);
+      case "hh": return pad2(h12);
+      case "h": return String(h12);
+      case "mm": return pad2(p.mi);
+      case "ss": return pad2(p.s);
+      default: return p.h < 12 ? (th ? "ก่อนเที่ยง" : "AM") : th ? "หลังเที่ยง" : "PM"; // tt
+    }
+  };
+  let out = "";
+  while (i < mask.length) {
+    const c = mask[i];
+    if (c === "'") {
+      i++;
+      while (i < mask.length) {
+        if (mask[i] === "'") {
+          if (mask[i + 1] === "'") {
+            out += "'";
+            i += 2;
+            continue;
+          }
+          i++;
+          break;
+        }
+        out += mask[i++];
+      }
+      continue;
+    }
+    const tok = DATE_TOKEN_LIST.find((t) => mask.startsWith(t, i));
+    if (tok) {
+      out += value(tok);
+      i += tok.length;
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out;
+}
+
+/** Text of a date with no mask: yyyy-MM-dd HH:mm:ss. */
+function defaultDateText(p: DateParts): string {
+  return formatDateMask(p, "yyyy-MM-dd HH:mm:ss");
+}
+
+/** Format a Date in the local time of the render clock; "" when it is invalid. */
 function formatDateTime(date: Date, fmt: string): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return formatDateParts(
-    {
-      yyyy: String(date.getFullYear()),
-      yy: pad(date.getFullYear() % 100),
-      MM: pad(date.getMonth() + 1),
-      dd: pad(date.getDate()),
-      HH: pad(date.getHours()),
-      mm: pad(date.getMinutes()),
-      ss: pad(date.getSeconds()),
-    },
-    fmt,
-  );
+  const p = partsOf(date);
+  return p ? formatDateMask(p, fmt) : "";
 }
 
-function formatDateParts(parts: Record<string, string>, fmt: string): string {
-  return fmt.replace(DATE_TOKENS, (tok) => parts[tok]);
-}
-
-/** A mask that formats a date: it has a date token and no number placeholder. */
+/** A mask that formats a date: it has a date token and no number placeholder outside quotes. */
 function isDateMask(mask: string): boolean {
-  return mask.indexOf("#") < 0 && mask.indexOf("0") < 0 && mask.search(DATE_TOKENS) >= 0;
+  const bare = mask.replace(/'[^']*(?:''[^']*)*'/g, "").replace(MASK_LANG_TAG, "");
+  return bare.indexOf("#") < 0 && bare.indexOf("0") < 0 && DATE_TOKEN_LIST.some((t) => bare.includes(t));
 }
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$/;
 
 /**
- * Format a Date or an ISO 8601 string with a date mask; null when the value is not a date.
- * A string without a zone is wall-clock time and is formatted as written; one with a zone is
+ * Calendar parts of a Date or an ISO 8601 string; null when the value is not a date.
+ * A string without a zone is wall-clock time and is read as written; one with a zone is
  * converted to the render clock's zone first.
  */
-function formatDateValue(value: any, mask: string): string | null {
-  if (value instanceof Date) return isNaN(value.getTime()) ? null : formatDateTime(value, mask);
+function partsOf(value: unknown): DateParts | null {
+  if (value instanceof Date) return isNaN(value.getTime()) ? null : datePartsOfDate(value);
   if (typeof value !== "string") return null;
   const m = ISO_DATE.exec(value.trim());
   if (!m) return null;
   if (m[7]) {
     const d = new Date(value.trim());
-    return isNaN(d.getTime()) ? null : formatDateTime(d, mask);
+    return isNaN(d.getTime()) ? null : datePartsOfDate(d);
   }
-  return formatDateParts(
-    { yyyy: m[1], yy: m[1].substring(2), MM: m[2], dd: m[3], HH: m[4] || "00", mm: m[5] || "00", ss: m[6] || "00" },
-    mask,
-  );
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const h = Number(m[4] || 0);
+  const mi = Number(m[5] || 0);
+  const sec = Number(m[6] || 0);
+  if (mo < 1 || mo > 12 || d < 1 || h > 23 || mi > 59 || sec > 59) return null;
+  const check = new Date(Date.UTC(2000, mo - 1, d));
+  check.setUTCFullYear(y); // Date.UTC maps years 0-99 to 1900+
+  if (check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;
+  return { y, mo, d, h, mi, s: sec, dow: check.getUTCDay() };
+}
+
+/** A Date in the render clock's zone (years 0-99 kept as written); month/day overflow rolls like JS. */
+function makeDate(y: number, mo: number, d: number, h: number, mi: number, s: number): Date {
+  const dt = new Date(2000, 0, 1, h, mi, s);
+  dt.setFullYear(y, mo - 1, d);
+  return dt;
+}
+
+/** A Date from a Date or ISO text; null when the value is not a date. */
+function toDate(value: unknown): Date | null {
+  const p = partsOf(value);
+  return p ? makeDate(p.y, p.mo, p.d, p.h, p.mi, p.s) : null;
+}
+
+/** Text of a value at the boundary: a Date prints yyyy-MM-dd HH:mm:ss, null/undefined print nothing. */
+function toText(value: unknown): string {
+  if (value instanceof Date) {
+    const p = partsOf(value);
+    return p ? defaultDateText(p) : "";
+  }
+  return value === null || value === undefined ? "" : String(value);
+}
+
+/** True for a number argument that is finite (blank text is not a number here). */
+function isFiniteArg(v: unknown): boolean {
+  if (v === null || v === undefined || v === "" || typeof v === "boolean") return false;
+  return isFinite(Number(v));
+}
+
+function whole(v: unknown): number {
+  const n = Number(v);
+  return n < 0 ? Math.ceil(n) : Math.floor(n);
+}
+
+/** Parse text written to a mask of d dd M MM yyyy bbbb H HH mm ss; null when it does not fit or is no real date. */
+function parseDateMask(text: unknown, mask: string): Date | null {
+  if (typeof text !== "string") return null;
+  const src = text.trim();
+  let pos = 0;
+  let y = NaN;
+  let mo = 1;
+  let d = 1;
+  let h = 0;
+  let mi = 0;
+  let sec = 0;
+  let i = 0;
+  while (i < mask.length) {
+    const rest = mask.substring(i);
+    const tok = /^(yyyy|bbbb|dd|MM|HH|mm|ss|d|M|H)/.exec(rest);
+    if (!tok) {
+      if (src.charAt(pos) !== mask.charAt(i)) return null;
+      pos++;
+      i++;
+      continue;
+    }
+    const t = tok[1];
+    const width = t === "yyyy" || t === "bbbb" ? 4 : 2;
+    const fixed = t.length > 1;
+    const m = new RegExp("^\\d{" + (fixed ? width : 1) + "," + width + "}").exec(src.substring(pos));
+    if (!m) return null;
+    const n = Number(m[0]);
+    pos += m[0].length;
+    i += t.length;
+    if (t === "yyyy") y = n;
+    else if (t === "bbbb") y = n - 543;
+    else if (t === "dd" || t === "d") d = n;
+    else if (t === "MM" || t === "M") mo = n;
+    else if (t === "HH" || t === "H") h = n;
+    else if (t === "mm") mi = n;
+    else sec = n;
+  }
+  if (pos !== src.length || isNaN(y)) return null;
+  if (mo < 1 || mo > 12 || d < 1 || h > 23 || mi > 59 || sec > 59) return null;
+  const dt = makeDate(y, mo, d, h, mi, sec);
+  return dt.getMonth() === mo - 1 && dt.getDate() === d ? dt : null;
+}
+
+/** Format a Date or an ISO 8601 string with a date mask; null when the value is not a date. */
+function formatDateValue(value: any, mask: string): string | null {
+  const p = partsOf(value);
+  return p ? formatDateMask(p, mask) : null;
 }
 
 /**
@@ -643,6 +889,7 @@ function applyFormatting(value: any, mask: string): string {
     const d = formatDateValue(value, mask);
     if (d !== null) return d;
   }
+  if (value instanceof Date) return toText(value);
   if (mask.indexOf(";") >= 0) return applySectionedMask(value, mask);
   const num = Number(value);
   if (isNaN(num) || !(mask.includes("#") || mask.includes("0"))) return String(value);
@@ -699,7 +946,8 @@ export function evaluateFormula(expression: string, data?: any, renderContext?: 
   try {
     if (trimmed.startsWith("=")) {
       const ast = new Parser(new Lexer(trimmed.substring(1).trim()).tokenize()).parse();
-      return new Evaluator(data, renderContext).evaluate(ast);
+      const result = new Evaluator(data, renderContext).evaluate(ast);
+      return result instanceof Date ? toText(result) : result;
     }
 
     if (trimmed.startsWith("{") && trimmed.endsWith("}") && !trimmed.slice(1, -1).includes("{")) {
@@ -728,7 +976,7 @@ export function evaluateFormula(expression: string, data?: any, renderContext?: 
       out = out.replace(/\{([^{}]+)\}/g, (_m, inner: string) => {
         const sub = SIMPLE_REF.test(inner.trim()) ? `{${inner}}` : `=${inner}`;
         const v = evaluateFormula(sub, data, renderContext);
-        return v !== undefined && v !== null ? String(v) : "";
+        return toText(v);
       });
     }
 
@@ -736,11 +984,11 @@ export function evaluateFormula(expression: string, data?: any, renderContext?: 
       out = out.replace(/\[([^[\]]+)\]/g, (match, inner: string) => {
         const key = inner.trim();
         const params = renderContext?.parameters;
-        if (params && params[key] !== undefined) return String(params[key]);
-        if (renderContext && renderContext[key] !== undefined) return String(renderContext[key]);
+        if (params && params[key] !== undefined) return toText(params[key]);
+        if (renderContext && renderContext[key] !== undefined) return toText(renderContext[key]);
         const sub = SIMPLE_REF.test(key) ? `[${inner}]` : `=${inner}`;
         const v = evaluateFormula(sub, data, renderContext);
-        return v !== undefined && v !== null ? String(v) : match;
+        return v !== undefined && v !== null ? toText(v) : match;
       });
     }
 
