@@ -1266,6 +1266,8 @@ export function layoutBandElements(
         }
       });
       if (growth > 0) el.height = item.originalHeight + growth;
+    } else if (el.type === "subreport" && subreportDepth() >= 1) {
+      // depth 1: a subreport inside a child prints empty (dropped when the child's parts are built)
     } else if (el.type === "subreport" && isPerRowSubreport(el as SubreportElement)) {
       layoutSubreportRows(el as SubreportElement, dataRow, renderContext);
     } else if (el.type === "subreport") {
@@ -1379,8 +1381,18 @@ function layoutSubreportRows(el: SubreportElement, dataRow: Row | undefined, ren
   }
 
   // a private copy: element layout mutates what it is given, and the child is reused for every parent row
-  const copy: Report = JSON.parse(JSON.stringify({ ...child, bands: child.bands.filter((b) => b.type !== "pageHeader" && b.type !== "pageFooter") }));
-  copy.dataSources = copy.dataSources.map((d: Report["dataSources"][number]) => (d.id === mainSource.id ? { ...d, data: shown } : d));
+  // (cloned without source data: the cost per parent row must not grow with the child's total rows)
+  const dataOf = new Map(child.dataSources.map((d) => [d.id, d.data]));
+  const copy: Report = JSON.parse(
+    JSON.stringify({
+      ...child,
+      bands: child.bands.filter((b) => b.type !== "pageHeader" && b.type !== "pageFooter"),
+      dataSources: child.dataSources.map(({ data: _data, ...d }) => d),
+    }),
+  );
+  copy.dataSources = copy.dataSources.map((d) =>
+    d.id === mainSource.id ? { ...d, data: shown } : dataOf.get(d.id) ? { ...d, data: dataOf.get(d.id) } : d,
+  );
 
   const parts: { height: number; elements: ReportElement[] }[] = [];
   inChildReport(() => {
@@ -1389,7 +1401,9 @@ function layoutSubreportRows(el: SubreportElement, dataRow: Row | undefined, ren
       const layout = layoutBandElements(band.elements, band.dataRow, band.renderContext);
       parts.push({
         height: Math.max(band.height, layout.height),
-        elements: layout.elements.map((e) => JSON.parse(JSON.stringify(e)) as ReportElement),
+        elements: layout.elements
+          .filter((e) => e.type !== "subreport")
+          .map((e) => JSON.parse(JSON.stringify(e)) as ReportElement),
       });
     }
   });
