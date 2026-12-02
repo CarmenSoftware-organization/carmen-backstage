@@ -94,6 +94,19 @@ describe("FastReport bands", () => {
     expect(c.band("data").filterExpression).toBe("=({Qty} ?? 0) > 0");
   });
 
+  it("groups by a translated expression when the Condition is not a plain field", () => {
+    const xml = frx(text('Text="x"')).replace('Condition="[Main.Code]"', 'Condition="[Main.GroupBy].ToLower() == &quot;vendor&quot; ? [Main.Code] : &quot;&quot;"');
+    const c = convert(xml);
+    const key = "=If(Lower(({GroupBy} ?? '')) == 'vendor', ({Code} ?? ''), '')";
+    expect(c.band("groupHeader").groupExpression).toBe(key);
+    expect(c.band("groupFooter").groupExpression).toBe(key);
+  });
+
+  it("sorts by a translated expression", () => {
+    const c = convert(frx(text('Text="x"') + '<Sort><Sort Expression="[Main.GroupBy] + [Main.Code]"/></Sort>'));
+    expect(c.band("data").sortExpressions).toEqual(["=({GroupBy} ?? '') + ({Code} ?? '')"]);
+  });
+
   it("sums a computed total row by row", () => {
     const totals = '<Total Name="All_Price" Expression="[Main.Net] + [Main.Disc]" Evaluator="Data1"/>';
     const c = convert(frx(text('Text="[All_Price]"'), { totals }));
