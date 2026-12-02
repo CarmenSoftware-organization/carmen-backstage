@@ -475,6 +475,40 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    cursor: pointer;
+  }
+
+  .band-item.active {
+    border-color: var(--c-accent, var(--c-line));
+  }
+
+  .band-sort-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 4px;
+  }
+
+  .band-sort-row .prop-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .band-sort-btn {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--c-line);
+    border-radius: 4px;
+    background: var(--c-bg-sunken);
+    color: var(--c-text);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .band-sort-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
 
   .band-item-type {
