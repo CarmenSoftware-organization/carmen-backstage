@@ -5,7 +5,7 @@
         {
           "bandId": "b_data",
           "bandType": "data",
-          "height": 260,
+          "height": 320,
           "backgroundColor": "transparent",
           "elements": [
             {
@@ -722,6 +722,171 @@
               "verticalAlign": "middle",
               "wordWrap": true,
               "autoSize": false
+            },
+            {
+              "id": "d_14",
+              "type": "text",
+              "x": 0,
+              "y": 260,
+              "width": 700,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_14",
+              "zOrder": 14,
+              "content": "0000-00-00",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_15",
+              "type": "text",
+              "x": 0,
+              "y": 280,
+              "width": 700,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_15",
+              "zOrder": 15,
+              "content": "2026-13-45",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_16",
+              "type": "text",
+              "x": 0,
+              "y": 300,
+              "width": 700,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_16",
+              "zOrder": 16,
+              "content": "2026-02-30",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
             }
           ],
           "dataRow": {
@@ -729,6 +894,9 @@
             "d2": "2026-12-03T21:05:07+07:00",
             "bad": "not a date",
             "empty": "",
+            "zero": "0000-00-00",
+            "badmonth": "2026-13-45",
+            "feb30": "2026-02-30",
             "__rowIndex": 0
           },
           "dataIndex": 0,
@@ -740,7 +908,10 @@
                 "d1": "2026-12-03T09:05:00",
                 "d2": "2026-12-03T21:05:07+07:00",
                 "bad": "not a date",
-                "empty": ""
+                "empty": "",
+                "zero": "0000-00-00",
+                "badmonth": "2026-13-45",
+                "feb30": "2026-02-30"
               }
             ],
             "reportName": "dates",
@@ -750,6 +921,9 @@
                 "d2": "2026-12-03T21:05:07+07:00",
                 "bad": "not a date",
                 "empty": "",
+                "zero": "0000-00-00",
+                "badmonth": "2026-13-45",
+                "feb30": "2026-02-30",
                 "__rowIndex": 0
               }
             ]
@@ -757,7 +931,7 @@
         }
       ],
       "pageNumber": 1,
-      "totalContentHeight": 260,
+      "totalContentHeight": 320,
       "pageSettings": {
         "width": 794,
         "height": 1123,

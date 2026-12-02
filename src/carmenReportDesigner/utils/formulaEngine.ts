@@ -606,11 +606,6 @@ function datePartsOfDate(date: Date): DateParts {
   };
 }
 
-/** Day of week (0 = Sunday) of a calendar date, independent of any time zone. */
-function dayOfWeek(y: number, mo: number, d: number): number {
-  return new Date(Date.UTC(y, mo - 1, d)).getUTCDay();
-}
-
 function formatDateMask(p: DateParts, mask: string): string {
   let th = false;
   let i = 0;
@@ -714,7 +709,14 @@ function partsOf(value: unknown): DateParts | null {
   const y = Number(m[1]);
   const mo = Number(m[2]);
   const d = Number(m[3]);
-  return { y, mo, d, h: Number(m[4] || 0), mi: Number(m[5] || 0), s: Number(m[6] || 0), dow: dayOfWeek(y, mo, d) };
+  const h = Number(m[4] || 0);
+  const mi = Number(m[5] || 0);
+  const sec = Number(m[6] || 0);
+  if (mo < 1 || mo > 12 || d < 1 || h > 23 || mi > 59 || sec > 59) return null;
+  const check = new Date(Date.UTC(2000, mo - 1, d));
+  check.setUTCFullYear(y); // Date.UTC maps years 0-99 to 1900+
+  if (check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;
+  return { y, mo, d, h, mi, s: sec, dow: check.getUTCDay() };
 }
 
 /** Format a Date or an ISO 8601 string with a date mask; null when the value is not a date. */
