@@ -437,8 +437,8 @@ const ReportTemplateEdit: React.FC = () => {
     }
     return out.slice(0, CAP);
   };
-  // Designer templates other than this one, for subreports. Same paging and cap as loadDatasetOptions; the list items carry
-  // template_format/content (ReportTemplateManagement reads them), so the format filter runs client-side.
+  // Designer templates other than this one, for subreports. Same paging and cap as loadDatasetOptions; the list endpoint does
+  // not return `content`, so the format filter runs on the server (template_format), as ReportTemplateManagement does.
   const loadSubreportOptions = useCallback(async (): Promise<{ id: string; name: string }[]> => {
     const PER_PAGE = 100;
     const CAP = 500;
@@ -449,17 +449,12 @@ const ReportTemplateEdit: React.FC = () => {
           page,
           perpage: PER_PAGE,
           sort: 'name:asc',
-          advance: JSON.stringify({ where: { deleted_at: null } }),
+          advance: JSON.stringify({ where: { template_format: 'carmen_report_designer', deleted_at: null } }),
         });
         const inner = res?.data?.data ?? res?.data ?? res;
         const items: ReportTemplate[] = Array.isArray(inner) ? inner : (inner?.data ?? []);
         for (const it of items) {
-          if (
-            it.id !== id &&
-            templateFormat({ template_format: it.template_format, content: it.content ?? '' }) === 'carmen_report_designer' &&
-            templateAvailableForBu(it, probeBuCode)
-          )
-            out.push({ id: it.id, name: it.name });
+          if (it.id !== id && templateAvailableForBu(it, probeBuCode)) out.push({ id: it.id, name: it.name });
         }
         const total = (inner?.paginate ?? res?.paginate)?.total ?? items.length;
         if (items.length < PER_PAGE || page * PER_PAGE >= total) break;
