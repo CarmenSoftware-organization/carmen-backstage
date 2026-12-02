@@ -953,10 +953,16 @@ const SIMPLE_REF = /^[A-Za-z0-9_$.[\]]+$/;
 /**
  * One piece of a text expression. `raw` (a `{…}`/`[…]` match as written) and `whole` (the piece is
  * the entire expression) are extras the evaluator needs to stay byte-for-byte faithful.
+ *
+ * `lookupKey` is set on a `formula` part that came from a `[…]` reference whose inner is not a
+ * simple name (spaces, Thai: `[Report Title]`). At run time it is tried first as a key of
+ * `renderContext.parameters` and then of `renderContext`; only if neither has it is `source`
+ * parsed as a formula. So a checker must treat `lookupKey` as a possible parameter name and not
+ * syntax-check `source` as a formula unless the key is known to be absent.
  */
 export type TextPart =
   | { kind: "text"; text: string }
-  | { kind: "formula"; source: string; raw?: string; whole?: boolean }
+  | { kind: "formula"; source: string; raw?: string; whole?: boolean; lookupKey?: string }
   | { kind: "field"; path: string; raw?: string; whole?: boolean }
   | { kind: "param"; path: string; raw?: string; whole?: boolean };
 
@@ -983,7 +989,7 @@ function splitRefs(text: string, braces: boolean): TextPart[] {
     const inner = m[1];
     const key = inner.trim();
     if (SIMPLE_REF.test(key)) parts.push({ kind: braces ? "field" : "param", path: key, raw: m[0] });
-    else parts.push({ kind: "formula", source: inner, raw: m[0] });
+    else parts.push({ kind: "formula", source: inner, raw: m[0], ...(braces ? {} : { lookupKey: key }) });
     last = m.index + m[0].length;
   }
   if (last < text.length) parts.push({ kind: "text", text: text.substring(last) });
@@ -1106,7 +1112,7 @@ export function evaluateFormula(expression: string, data?: any, renderContext?: 
         result += p.text;
         continue;
       }
-      const key = p.kind === "param" ? p.path : p.kind === "formula" ? p.source.trim() : "";
+      const key = p.kind === "param" ? p.path : p.kind === "formula" ? p.lookupKey ?? p.source.trim() : "";
       const params = renderContext?.parameters;
       if (params && params[key] !== undefined) {
         result += toText(params[key]);
