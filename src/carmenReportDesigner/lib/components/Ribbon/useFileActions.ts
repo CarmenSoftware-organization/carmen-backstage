@@ -71,6 +71,7 @@ export function useFileActions() {
   /** Ref for the hidden file input backing "Open". */
   const pickerRef = useRef<HTMLInputElement>(null);
   const hostData = host.resolveHostData;
+  const loadSubreport = host.loadSubreport;
 
   // ── New / Save / Open ──────────────────────────────────────────────
 
@@ -140,7 +141,7 @@ export function useFileActions() {
   const handleExportPDF = async () => {
     const report = api.getState().report;
     try {
-      const bytes = await renderPdf(report, undefined, { hostData, locale });
+      const bytes = await renderPdf(report, undefined, { hostData, locale, loadSubreport });
       const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
       download(url, `${fileBase(report.name)}.pdf`);
       setTimeout(() => URL.revokeObjectURL(url), 10000);
@@ -171,7 +172,7 @@ export function useFileActions() {
         used.add(candidate.toLowerCase());
         wb.addWorksheet(candidate).addRows(rows);
       };
-      const { pages } = await paginateDetached(report, { hostData, locale });
+      const { pages } = await paginateDetached(report, { hostData, locale, loadSubreport });
 
       pages.forEach((page, pageIndex) => {
         const rows: (string | number)[][] = [];
@@ -257,7 +258,7 @@ export function useFileActions() {
   const handlePrint = async () => {
     const report = api.getState().report;
     try {
-      const bytes = await renderPdf(report, undefined, { hostData, locale });
+      const bytes = await renderPdf(report, undefined, { hostData, locale, loadSubreport });
       printPdf(bytes);
     } catch (err) {
       devLog("Direct print error:", err);

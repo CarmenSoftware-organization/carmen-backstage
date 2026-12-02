@@ -10,6 +10,7 @@ import type { DataSource, Report } from "../types";
 import { getDataSourceData } from "../utils/dataRegistry";
 import { getLocale, setCurrentLocale, type Locale } from "../i18n/locale";
 import { paginateReport, type RowsBySource } from "../engine/paginate";
+import { subreportIds, type Subreports } from "../engine/subreports";
 import { withRenderClock } from "../engine/clock";
 import { type ReportParams } from "../engine/params";
 import { imageSources, renderPdf as renderEnginePdf, type FontSet } from "../engine/pdf";
@@ -106,6 +107,8 @@ export interface RenderOpts {
   locale?: Locale;
   /** Preview-only report parameters (`Param.*`, `BU.*`); never written into the report. */
   parameters?: ReportParams;
+  /** Child template of a per-row subreport; null / a throw leaves that subreport empty in the print. */
+  loadSubreport?: (id: string) => Promise<Report | null>;
 }
 
 /**
@@ -151,6 +154,8 @@ function underLocale<T>(locale: Locale | undefined, fn: () => T): T {
 interface Entry {
   report: Report;
   locale: Locale;
+  /** Child templates the pagination used, so Export PDF loads their fonts too. */
+  subreports: Subreports;
 }
 
 /** The input behind each preview result, so Export PDF reuses the exact same pagination. */
@@ -158,22 +163,40 @@ const results = new WeakMap<RenderedReport, Entry>();
 /** The preview the user currently sees (see `markLive`). */
 let latest: RenderedReport | null = null;
 
-async function paginateNow(report: Report, opts: RenderOpts): Promise<RenderedReport> {
-  const data = await loadRows(report, opts);
+/** Loads every picked child template; a missing or failing one is left out (its subreport prints empty). */
+async function loadSubreports(report: Report, opts: RenderOpts): Promise<Subreports> {
+  const ids = opts.loadSubreport ? subreportIds(report) : [];
+  const out: Record<string, { report: Report; data: RowsBySource }> = {};
+  await Promise.all(
+    ids.map(async (id) => {
+      try {
+        const child = await opts.loadSubreport!(id);
+        if (child) out[id] = { report: child, data: {} };
+      } catch {
+        // unavailable child: that subreport prints empty
+      }
+    }),
+  );
+  return out;
+}
+
+async function paginateNow(report: Report, opts: RenderOpts): Promise<{ rendered: RenderedReport; subreports: Subreports }> {
+  const [data, subreports] = await Promise.all([loadRows(report, opts), loadSubreports(report, opts)]);
   const locale = opts.locale ?? getLocale();
-  return underLocale(locale, () => withRenderClock({ now: devNow() }, () => paginateReport(report, data, opts.parameters)));
+  const rendered = underLocale(locale, () => withRenderClock({ now: devNow() }, () => paginateReport(report, data, opts.parameters, subreports)));
+  return { rendered, subreports };
 }
 
 /** Paginates the report (data from json sources, or API / database / host sources). */
 export async function paginate(report: Report, opts: RenderOpts = {}): Promise<RenderedReport> {
-  const rendered = await paginateNow(report, opts);
-  results.set(rendered, { report, locale: opts.locale ?? getLocale() });
+  const { rendered, subreports } = await paginateNow(report, opts);
+  results.set(rendered, { report, locale: opts.locale ?? getLocale(), subreports });
   return rendered;
 }
 
 /** Paginates for one-shot consumers (Excel export); never becomes the live preview. */
 export function paginateDetached(report: Report, opts: RenderOpts = {}): Promise<RenderedReport> {
-  return paginateNow(report, opts);
+  return paginateNow(report, opts).then((r) => r.rendered);
 }
 
 /**
@@ -198,9 +221,13 @@ export function releaseSession(rendered: RenderedReport): void {
  */
 export async function renderPdf(report: Report, rendered?: RenderedReport, opts: RenderOpts = {}): Promise<Uint8Array> {
   const target = rendered ?? (latest && results.get(latest)?.report === report ? latest : null);
-  const pages = target ?? (await paginateNow(report, opts));
+  const fresh = target ? null : await paginateNow(report, opts);
+  const pages = target ?? fresh!.rendered;
+  const subreports = (target ? results.get(target)?.subreports : fresh!.subreports) ?? {};
   const locale = (target && results.get(target)?.locale) ?? opts.locale ?? getLocale();
-  const [{ fonts, families }, images] = await Promise.all([loadFonts(usedFamilies(report)), fetchImagesWithinBudget(imageSources(report, pages), browserFetch)]);
+  const wanted = new Set(usedFamilies(report));
+  for (const sub of Object.values(subreports)) for (const f of usedFamilies(sub.report)) wanted.add(f);
+  const [{ fonts, families }, images] = await Promise.all([loadFonts(Array.from(wanted)), fetchImagesWithinBudget(imageSources(report, pages), browserFetch)]);
   // [Date] / NOW() drawn by the PDF stage read the same clock source as the pagination
   return underLocale(locale, () => withRenderClock({ now: devNow() }, () => renderEnginePdf(report, pages, { fonts, families, images })));
 }
