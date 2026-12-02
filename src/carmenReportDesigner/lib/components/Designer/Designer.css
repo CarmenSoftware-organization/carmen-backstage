@@ -24,6 +24,9 @@
     background: var(--c-bg-sunken);
     border-right: 1px solid var(--c-line);
     overflow: hidden;
+    /* Lets the tab strip drop its labels by the dock's own width (see .dock-tab-label). */
+    container-type: inline-size;
+    container-name: dock;
   }
 
   .dock-content {
@@ -72,6 +75,17 @@
       border-bottom-color: var(--c-accent);
       color: var(--c-accent-strong);
     }
+  }
+
+  /*
+   * Tabs never clip. Needed width with labels at 12px: 4 x (10+10 padding + 15 icon + 6 gap) = 164,
+   * labels ~154 (EN: Properties 62 + Data 25 + Layers 37 + Check 30; TH ~159), 3 x 2 gaps = 6,
+   * strip padding 12, badge ~22 => ~358-363px. Below 400px (margin for font metrics) the labels
+   * drop: 4 x (10+15+10) = 140 + 6 + 12 + 22 = 180px, which fits the 220px minimum.
+   */
+  @container dock (max-width: 399px) {
+    .dock-tab-label { display: none; }
+    .dock-tab { gap: 4px; padding-inline: 10px; }
   }
 
   .sidebar-resizer {

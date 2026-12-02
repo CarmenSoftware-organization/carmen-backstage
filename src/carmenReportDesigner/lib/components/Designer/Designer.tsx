@@ -154,11 +154,13 @@ export function Designer() {
                 role="tab"
                 aria-selected={dockTab === tab.id}
                 aria-controls={panelId}
+                aria-label={tab.label}
+                title={tab.label}
                 className={`dock-tab${dockTab === tab.id ? " active" : ""}`}
                 onClick={() => setDockTab(tab.id)}
               >
                 <Icon name={tab.icon} size={15} />
-                <span>{tab.label}</span>
+                <span className="dock-tab-label">{tab.label}</span>
                 {tab.badge ? <span className="dock-badge">{tab.badge}</span> : null}
               </button>
             ))}
