@@ -1,6 +1,7 @@
 /** FastReport page objects (TextObject, PictureObject, LineObject, ShapeObject) -> designer elements. */
 import type { Borders, ElementType, ReportElement } from "../../types";
 import { defaultElement } from "../../engine/xml/defaults";
+import { netDateMask } from "./csharp";
 import { convertCondition, convertText, fieldCode, quote, type FrxFormat, type TextContext } from "./text";
 import { issue, uniqueId, type ConvCtx } from "./ctx";
 import { borderEdges, borderLook, colorAttr, num, parseBorders, parseFont, round2 } from "./style";
@@ -53,7 +54,19 @@ function formatOf(ctx: ConvCtx, a: Record<string, string>, band: BandInfo): FrxF
     if (a["Format.NegativePattern"] === "0") mask = mask + ";(" + mask + ")";
     return { kind: "Number", mask };
   }
-  if (f === "Date") return { kind: "Date", mask: "dd/MM/yyyy" };
+  if (f === "Date") {
+    const spec = a["Format.Format"] ?? "d";
+    const mask = netDateMask(spec);
+    if (mask === null) {
+      issue(ctx, "info", "Date format '" + spec + "' is not converted; printed as dd/MM/bbbb", band.name, a.Name);
+      return { kind: "Date", mask: "dd/MM/bbbb" };
+    }
+    if (!ctx.dateNoted) {
+      ctx.dateNoted = true;
+      issue(ctx, "info", "Dates read as th-TH: yyyy printed as Buddhist year");
+    }
+    return { kind: "Date", mask };
+  }
   issue(ctx, "info", "Format '" + f + "' is not converted", band.name, a.Name);
   return null;
 }

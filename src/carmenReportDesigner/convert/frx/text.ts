@@ -61,7 +61,7 @@ function resolveRef(inner: string, sources: string[], ctx: TextContext): Piece |
   const ref = inner.trim();
   if (ref === "Page#") return { code: "PageNumber" };
   if (ref === "TotalPages#") return { code: "TotalPages" };
-  if (ref === "Date") return { code: "Format(Now(), 'dd/MM/yyyy')" };
+  if (ref === "Date") return { code: "Format(Today(), 'dd/MM/bbbb')" };
   if (ref === "ADMIN_Bu.Name") return { code: "[BU.Name]" };
   if (ref.indexOf("ADMIN_Bu.") === 0) return "[" + ref + "] has no designer equivalent";
   const m = REF.exec(ref);

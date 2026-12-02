@@ -34,6 +34,67 @@ function has(o: object, k: string): boolean {
   return Object.prototype.hasOwnProperty.call(o, k);
 }
 
+const STD_DATE: Record<string, string> = {
+  d: "[th]d/M/bbbb",
+  D: "[th]d MMMM bbbb",
+  g: "[th]d/M/bbbb H:mm",
+  G: "[th]d/M/bbbb H:mm:ss",
+  t: "H:mm",
+  T: "H:mm:ss",
+};
+
+/** Token per .NET custom date letter: run length -> Carmen token (null = not supported). */
+function dateToken(ch: string, n: number): string | null {
+  if (ch === "y") return n === 4 ? "bbbb" : n === 2 ? "bb" : null;
+  if (ch === "M" || ch === "d") return n >= 1 && n <= 4 ? new Array(n + 1).join(ch) : null;
+  if (ch === "H" || ch === "h" || ch === "m" || ch === "s") return n === 1 && (ch === "H" || ch === "h") ? ch : n === 2 ? ch + ch : null;
+  if (ch === "t") return n === 2 ? "tt" : null;
+  return null;
+}
+
+/**
+ * A .NET date format spec, read as th-TH (so `yyyy` is the Buddhist year), -> a Carmen Format() mask.
+ * Null when the spec is not a date spec or uses something with no Carmen token.
+ */
+export function netDateMask(spec: string): string | null {
+  if (has(STD_DATE, spec)) return STD_DATE[spec];
+  let out = "";
+  let names = false;
+  let hasToken = false;
+  let i = 0;
+  while (i < spec.length) {
+    const ch = spec.charAt(i);
+    if (ch === "'" || ch === '"') {
+      const close = spec.indexOf(ch, i + 1);
+      if (close < 0) return null;
+      out += "'" + spec.substring(i + 1, close).replace(/'/g, "''") + "'";
+      i = close + 1;
+      continue;
+    }
+    if (ch === "\\") {
+      if (i + 1 >= spec.length) return null;
+      out += "'" + (spec.charAt(i + 1) === "'" ? "''" : spec.charAt(i + 1)) + "'";
+      i += 2;
+      continue;
+    }
+    if (/[A-Za-z]/.test(ch)) {
+      let n = 1;
+      while (spec.charAt(i + n) === ch) n++;
+      const tok = dateToken(ch, n);
+      if (tok === null) return null;
+      if ((ch === "M" && n >= 3) || (ch === "d" && n >= 3) || ch === "t") names = true;
+      hasToken = true;
+      out += tok;
+      i += n;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  if (!hasToken) return null;
+  return names ? "[th]" + out : out;
+}
+
 /** .NET composite format `{0:spec}` -> a Format() mask, or null when it is anything else. */
 function netMask(fmt: string): string | null {
   const m = /^\{0:([^{}]+)\}$/.exec(fmt);
@@ -50,7 +111,8 @@ function netMask(fmt: string): string | null {
     return mask;
   }
   // a custom numeric mask: placeholders, separators, sections and the literals we know print as-is
-  return /^[#0,.;()\- ]+$/.test(spec) && /[#0]/.test(spec) ? spec : null;
+  if (/^[#0,.;()\- ]+$/.test(spec) && /[#0]/.test(spec)) return spec;
+  return netDateMask(spec);
 }
 
 const BINARY = ["??", "&&", "||", "==", "!=", ">=", "<=", ">", "<", "+", "-", "*", "/", "%"];
