@@ -361,31 +361,41 @@ export function pagesToDataTable(pages: RenderedPage[]): DataTable {
     const covers = (it: Item, c: Item): boolean =>
       overlapWidth(it.x0, it.x1, c.x0, c.x1) >= Math.max(1, c.x1 - c.x0) * 0.5;
     const coverCount = (it: Item): number => cols.filter((c) => covers(it, c)).length;
+    // Per column: the lowest single-column text heading it, else the lowest multi-column one.
+    const pickFor = (list: Item[], c: Item): { text: string; single: boolean } | null => {
+      let single: Item | null = null;
+      let multi: Item | null = null;
+      list.forEach((it) => {
+        if (!covers(it, c)) return;
+        if (coverCount(it) === 1) {
+          if (!single || it.y + it.h > single.y + single.h) single = it;
+        } else if (!multi || it.y + it.h > multi.y + multi.h) multi = it;
+      });
+      if (single) return { text: (single as Item).text, single: true };
+      if (multi) return { text: (multi as Item).text, single: false };
+      return null;
+    };
     // above[] is nearest-first, so a strict > keeps the nearest band on ties.
-    let bestTexts: Item[] = [];
+    let bestPicks: ({ text: string; single: boolean } | null)[] = [];
     let bestScore = 0;
     above.forEach((b) => {
       const list = textsOf(b);
-      const score = list.filter((it) => coverCount(it) > 0).length;
+      const picks = cols.map((c) => pickFor(list, c));
+      let score = 0;
+      picks.forEach((pk) => {
+        if (pk) score += pk.single ? 2 : 1;
+      });
       if (score > bestScore) {
         bestScore = score;
-        bestTexts = list;
+        bestPicks = picks;
       }
     });
-    for (let pass = 0; pass < 2 && bestScore > 0; pass++) {
-      cols.forEach((c, ci) => {
-        if (resolved[ci]) return;
-        for (let k = 0; k < bestTexts.length; k++) {
-          if (!covers(bestTexts[k], c)) continue;
-          const n = coverCount(bestTexts[k]);
-          if (pass === 0 ? n === 1 : n > 1) {
-            header[ci] = bestTexts[k].text;
-            resolved[ci] = true;
-            break;
-          }
-        }
-      });
-    }
+    bestPicks.forEach((pk, ci) => {
+      if (pk) {
+        header[ci] = pk.text;
+        resolved[ci] = true;
+      }
+    });
   }
   // Fallback: the data element's field or name.
   const firstElems: TextElement[] = [];
