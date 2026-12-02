@@ -658,7 +658,9 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
   const closePage = () => {
     flushColumns();
     add(makePageFooterBand(pageNum, 0));
-    const pageData = bands.filter((b) => b.bandType === "data" && b.dataRow).map((b) => b.dataRow!);
+    // a split row's parts share one dataRow: count it once per page (a page holding only the
+    // continuation still counts the row)
+    const pageData = [...new Set(bands.filter((b) => b.bandType === "data" && b.dataRow).map((b) => b.dataRow!))];
     for (const b of bands) (b.renderContext as any).pageData = pageData;
     pages.push({ bands, pageNumber: pageNum, totalContentHeight: used });
   };
@@ -724,6 +726,10 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
 
       let forcePlace = false;
       if (band.bandType !== "title" && band.height > usableHeight && hasSplittable(band)) {
+        // fresh: the cursor sits at the top of an empty column / page for this band. Repeated group
+        // headers make a new page's room smaller than usableHeight, so room alone cannot tell.
+        let fresh = false;
+        const atColumnTop = () => !inColumns || columnY === 0;
         for (;;) {
           const room = roomNow();
           if (band.height <= room) break;
@@ -733,13 +739,16 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
             parts[0].renderContext = { ...parts[0].renderContext, pageNumber: pageNum };
             add(parts[0]);
             advance(band);
+            fresh = atColumnTop();
             band = parts[1];
             continue;
           }
-          if (room < usableHeight) {
+          if (!fresh && room < usableHeight) {
             advance(band);
+            fresh = atColumnTop();
             continue;
           }
+          // not even the first row (plus header) fits an empty column: place it and let it clip
           forcePlace = true;
           break;
         }
@@ -903,8 +912,11 @@ function computeVariables(report: Report, pages: RenderedPage[]): void {
   if (entries.length === 0) return;
 
   for (const page of pages) {
+    // the parts of a split row share one dataRow: evaluate it once per page
+    const seen = new Set<Row>();
     for (const band of page.bands) {
-      if (!band.dataRow) continue;
+      if (!band.dataRow || seen.has(band.dataRow)) continue;
+      seen.add(band.dataRow);
       for (const [key, expr] of entries) {
         try {
           band.dataRow[key] = evaluateExpression(expr as string, band.dataRow, band.renderContext);
