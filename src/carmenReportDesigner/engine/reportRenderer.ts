@@ -1436,7 +1436,10 @@ function layoutSubreportRows(el: SubreportElement, dataRow: Row | undefined, ren
         height: Math.max(band.height, layout.height),
         elements: layout.elements
           .filter((e) => e.type !== "subreport")
-          .map((e) => JSON.parse(JSON.stringify(e)) as ReportElement),
+          .map((e) => JSON.parse(JSON.stringify(e)) as ReportElement)
+          // layout already resolved the text into `content`; the PDF would re-evaluate the expression
+          // against the PARENT row, so a child's text must not carry its expression out of here
+          .map((e) => (e.type === "text" ? ({ ...e, expression: "", dataField: "" } as ReportElement) : e)),
       });
     }
   });
