@@ -307,3 +307,12 @@ export function validateReport(report: Report, ctx: ValidateContext): Problem[] 
   }
   return out;
 }
+
+/** Check one expression text with no field scope (field checks are skipped). Same Problem shape, `where: "content"`, no target. */
+export function validateExpressionText(text: string, ctx: ValidateContext): Problem[] {
+  const out: Problem[] = [];
+  const names: Names = { host: ctx && ctx.parameterNames ? toSet(ctx.parameterNames, false) : undefined };
+  const scope: Scope = { src: undefined, sources: [] };
+  checkText(text, scope, names, { where: "content", seen: Object.create(null), out });
+  return out;
+}

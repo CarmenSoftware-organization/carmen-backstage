@@ -3,6 +3,75 @@
  * string values widen to `string`; `th.ts` is typed as `Dict` and must supply
  * the same keys. Entries needing interpolation are functions.
  */
+import type { CatalogKey, FunctionCategory } from "../utils/formulaCatalog";
+
+/** Function-list help text; `items` is keyed by `CatalogKey`, so a function without text is a type error. */
+export interface FnDict {
+  categories: Record<FunctionCategory, string>;
+  groupTitle: string;
+  aliasOf: (name: string) => string;
+  example: string;
+  items: Record<CatalogKey, { desc: string; example: string }>;
+}
+
+const fn: FnDict = {
+  categories: {
+    text: "Text",
+    number: "Number",
+    date: "Date",
+    logic: "Logic",
+    aggregate: "Aggregate",
+    system: "System",
+  },
+  groupTitle: "Functions",
+  aliasOf: (name: string) => `Same as ${name}`,
+  example: "Example",
+  items: {
+    if: { desc: "Returns one value when the condition is true, another when it is false.", example: "=If({Qty} > 10, 'Bulk', 'Single')" },
+    iif: { desc: "Returns one value when the condition is true, another when it is false.", example: "=IIf({Qty} > 10, 'Bulk', 'Single')" },
+    format: { desc: "Formats a number or date with a mask.", example: "=Format({Amount}, '#,##0.00')" },
+    now: { desc: "The current date and time; an optional mask formats it as text.", example: "=Now('dd/MM/yyyy HH:mm')" },
+    concat: { desc: "Joins all the values into one text.", example: "=Concat({FirstName}, ' ', {LastName})" },
+    upper: { desc: "Converts text to upper case.", example: "=Upper({Code})" },
+    lower: { desc: "Converts text to lower case.", example: "=Lower({Code})" },
+    trim: { desc: "Removes spaces from both ends of the text.", example: "=Trim({Name})" },
+    replace: { desc: "Replaces every occurrence of a text with another.", example: "=Replace({Phone}, '-', '')" },
+    substring: { desc: "Part of the text from a 0-based start, optionally limited in length.", example: "=Substring({Code}, 0, 3)" },
+    length: { desc: "Number of characters in the text.", example: "=Length({Name})" },
+    tostring: { desc: "Converts a value to text.", example: "=ToString({Qty})" },
+    tonumber: { desc: "Converts text to a number (commas are ignored; invalid gives 0).", example: "=ToNumber({AmountText})" },
+    abs: { desc: "Absolute value of a number.", example: "=Abs({Variance})" },
+    round: { desc: "Rounds a number to the given number of decimal places.", example: "=Round({Amount}, 2)" },
+    ceil: { desc: "Rounds a number up to the next whole number.", example: "=Ceil({Qty} / 12)" },
+    floor: { desc: "Rounds a number down to the whole number.", example: "=Floor({Qty} / 12)" },
+    today: { desc: "Today's date without a time.", example: "=Format(Today(), 'dd/MM/yyyy')" },
+    date: { desc: "Builds a date from year, month and day.", example: "=Date(2026, 12, 31)" },
+    todate: { desc: "Converts text to a date; an optional mask says how the text is laid out.", example: "=ToDate({DateText}, 'dd/MM/yyyy')" },
+    year: { desc: "The year of a date.", example: "=Year({InvoiceDate})" },
+    month: { desc: "The month of a date (1-12).", example: "=Month({InvoiceDate})" },
+    day: { desc: "The day of the month of a date.", example: "=Day({InvoiceDate})" },
+    hour: { desc: "The hour of a date (0-23).", example: "=Hour({CreatedAt})" },
+    minute: { desc: "The minute of a date (0-59).", example: "=Minute({CreatedAt})" },
+    second: { desc: "The second of a date (0-59).", example: "=Second({CreatedAt})" },
+    dayofweek: { desc: "Day of the week, 1 = Sunday to 7 = Saturday.", example: "=DayOfWeek({InvoiceDate})" },
+    adddays: { desc: "Adds a number of days to a date (negative subtracts).", example: "=AddDays({InvoiceDate}, 30)" },
+    addmonths: { desc: "Adds a number of months to a date (negative subtracts).", example: "=AddMonths({InvoiceDate}, 1)" },
+    addyears: { desc: "Adds a number of years to a date (negative subtracts).", example: "=AddYears({InvoiceDate}, 1)" },
+    datediff: { desc: "Whole units between two dates; unit is 'd' days, 'm' months or 'y' years.", example: "=DateDiff('d', {InvoiceDate}, {DueDate})" },
+    runningtotal: { desc: "Running sum of a field up to the current row; scope is 'group' or 'report' (default).", example: "=RunningTotal('Amount', 'group')" },
+    runningsum: { desc: "Running sum of a field up to the current row; scope is 'group' or 'report' (default).", example: "=RunningSum('Amount', 'group')" },
+    runningcount: { desc: "Position of the current row in its scope: 'group' or 'report' (default).", example: "=RunningCount('group')" },
+    sum: { desc: "Sum of a field over the scope ('group', 'page' or 'report'); the field may be a '=…' formula.", example: "=Sum('Amount', 'group')" },
+    avg: { desc: "Average of a field over the scope ('group', 'page' or 'report').", example: "=Avg('Amount', 'report')" },
+    min: { desc: "Smallest value of a field over the scope ('group', 'page' or 'report').", example: "=Min('Amount', 'group')" },
+    max: { desc: "Largest value of a field over the scope ('group', 'page' or 'report').", example: "=Max('Amount', 'group')" },
+    count: { desc: "Number of rows in the scope, or rows where the field has a value.", example: "=Count('Amount', 'group')" },
+    pagenumber: { desc: "The current page number.", example: "=Concat('Page ', PageNumber)" },
+    totalpages: { desc: "The total number of pages.", example: "=Concat(PageNumber, ' / ', TotalPages)" },
+    rowindex: { desc: "Position of the current row in the data source.", example: "=RowIndex" },
+  },
+};
+
 export const en = {
   common: {
     noData: "No data",
@@ -173,7 +242,9 @@ export const en = {
     deleteRow: "Delete Row",
     deleteColumn: "Delete Column",
   },
+  fn,
   props: {
+    moreProblems: (n: number) => `+${n} more`,
     emptyHint: "Select an element to edit its properties",
     searchPlaceholder: "Search properties",
     sortAlpha: "Sort A–Z",
