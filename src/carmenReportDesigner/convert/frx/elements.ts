@@ -4,6 +4,7 @@ import { defaultElement } from "../../engine/xml/defaults";
 import { netDateMask } from "./csharp";
 import { convertCondition, convertText, fieldCode, quote, type FrxFormat, type TextContext } from "./text";
 import { issue, uniqueId, type ConvCtx } from "./ctx";
+import { stripHtmlTags } from "./htmlTags";
 import { borderEdges, borderLook, colorAttr, num, parseBorders, parseFont, round2 } from "./style";
 import type { XNode } from "./xmlReader";
 
@@ -208,7 +209,6 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo): string {
     const visible = visibleExpression(ctx, a.VisibleExpression, band, a.Name);
     if (visible) el.expressions = { visible };
   }
-  if (a.TextRenderType === "HtmlTags") issue(ctx, "warning", "TextRenderType HtmlTags is not converted; tags such as <b> print as text", band.name, a.Name);
   if (a.HideZeros === "true") issue(ctx, "warning", "HideZeros is not converted; a zero value prints", band.name, a.Name);
   if (a.AutoShrink === "FontSize") {
     el.autoShrink = true;
@@ -217,7 +217,13 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo): string {
     issue(ctx, "info", "AutoShrink " + a.AutoShrink + " is not converted; long text is clipped instead of shrunk", band.name, a.Name);
   }
 
-  const text = a.Text || "";
+  let text = a.Text || "";
+  if (a.TextRenderType === "HtmlTags") {
+    const h = stripHtmlTags(text);
+    text = h.text;
+    if (h.lostFormatting) issue(ctx, "info", "HtmlTags: bold/italic/underline on part of the text is not converted; that part prints in the element's own font", band.name, a.Name);
+    if (h.unknownTags.length > 0) issue(ctx, "warning", "HtmlTags: <" + h.unknownTags.join(">, <") + "> is not converted and prints as text", band.name, a.Name);
+  }
   const r = convertText(text, formatOf(ctx, a, band), ctx.sourceNames, textContext(ctx, band));
   if (r.converted) {
     // One Text field: a formula replaces the label it used to sit beside (that label never printed).

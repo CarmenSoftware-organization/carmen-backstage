@@ -39,7 +39,7 @@ function makeBand(ctx: ConvCtx, n: XNode, type: BandType, contentWidth: number, 
   const ids: string[] = bandBorderElements(ctx, n, info, num(a.Width, contentWidth), height);
   for (let i = 0; i < n.children.length; i++) {
     const c = n.children[i];
-    if (BAND_TAGS.indexOf(c.tag) >= 0 || c.tag === "Sort") continue;
+    if (BAND_TAGS.indexOf(c.tag) >= 0 || c.tag === "Sort" || c.tag === "ChildBand") continue;
     const eid = convertObject(ctx, c, info);
     if (eid) {
       ids.push(eid);
@@ -90,7 +90,38 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
   const groups: GroupLevel[] = [];
   let dataBands = 0;
 
+  /**
+   * FastReport ChildBand prints right after its parent band. Under a group header it becomes another
+   * header of the same group (same expression, placed after the parent), which the engine prints at
+   * the same level in band order — once per group. Without PrintIfParentInvisible it also needs the
+   * parent to be visible, so the parent's condition is folded into its own.
+   */
+  const childBands = (parent: XNode, parentBand: Band, group: Partial<Band>): void => {
+    for (let i = 0; i < parent.children.length; i++) {
+      const c = parent.children[i];
+      if (c.tag !== "ChildBand") continue;
+      const extra: Partial<Band> = {};
+      if (group.dataSourceId) extra.dataSourceId = group.dataSourceId;
+      if (group.groupExpression) extra.groupExpression = group.groupExpression;
+      const band = makeBand(ctx, c, "groupHeader", contentWidth, extra);
+      const parentVisible = parentBand.expressions && parentBand.expressions.visible;
+      if (parentVisible && c.attrs.PrintIfParentInvisible !== "true") {
+        const own = band.expressions && band.expressions.visible;
+        band.expressions = { ...band.expressions, visible: own ? "=(" + parentVisible.slice(1) + ") && (" + own.slice(1) + ")" : parentVisible };
+      }
+      lists.body.push(band);
+      childBands(c, band, group);
+    }
+  };
+
+  const unconvertedChildBands = (n: XNode): void => {
+    for (let i = 0; i < n.children.length; i++) {
+      if (n.children[i].tag === "ChildBand") issue(ctx, "warning", "ChildBand under " + n.tag + " is not converted; its contents do not print", n.attrs.Name, n.children[i].attrs.Name);
+    }
+  };
+
   const visit = (n: XNode): void => {
+    if (n.tag !== "GroupHeaderBand") unconvertedChildBands(n);
     switch (n.tag) {
       case "ReportTitleBand":
         lists.reportHeader.push(makeBand(ctx, n, "reportHeader", contentWidth, {}));
@@ -133,7 +164,9 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
         if (n.attrs.StartNewPage === "true") extra.newPageBefore = true;
         // the header must not be left alone at the foot of a page
         if (n.attrs.KeepWithData === "true") extra.keepTogether = true;
-        lists.body.push(makeBand(ctx, n, "groupHeader", contentWidth, extra));
+        const header = makeBand(ctx, n, "groupHeader", contentWidth, extra);
+        lists.body.push(header);
+        childBands(n, header, extra);
         groups.push(level);
         visitChildren(n);
         groups.pop();
@@ -182,6 +215,7 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
     for (let i = 0; i < n.children.length; i++) {
       const c = n.children[i];
       if (BAND_TAGS.indexOf(c.tag) >= 0) visit(c);
+      else if (c.tag === "ChildBand") continue; // printed by childBands right after its group header
       // a band's own objects were converted by makeBand; only objects directly on the page are lost
       else if (OBJECT_TAGS.indexOf(c.tag) >= 0) {
         if (n.tag === "ReportPage") issue(ctx, "info", "not converted: " + c.tag + " placed on the page outside any band", n.attrs.Name, c.attrs.Name);
