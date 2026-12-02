@@ -176,6 +176,10 @@ export interface TextElement extends BaseElement {
   verticalAlign: VerticalAlign;
   wordWrap: boolean;
   autoSize: boolean;
+  /** Shrink the font (down to autoShrinkMinSize) when the text does not fit the box. */
+  autoShrink?: boolean;
+  /** Smallest font size autoShrink may use, same unit as font.size. Default 6. */
+  autoShrinkMinSize?: number;
 }
 
 export interface RectangleElement extends BaseElement {
