@@ -86,7 +86,7 @@ export function PropertyPanel() {
     [storeApi],
   );
   const updateBandExpr = useCallback(
-    (id: string, u: { expressions?: Record<string, string> }) => editBand(id, u, true),
+    (id: string, u: { expressions?: Record<string, string> }) => editBand(id, u),
     [editBand],
   );
 
