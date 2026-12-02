@@ -20,7 +20,7 @@
               "visible": true,
               "name": "rh_now",
               "zOrder": 90,
-              "content": "Now: 2026-01-15 10:04:05 | default: 2026/1/15 10:04:05",
+              "content": "Now: 2026-01-15 10:04:05 | default: 2026-01-15 10:04:05",
               "font": {
                 "family": "Tahoma",
                 "size": 10,

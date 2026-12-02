@@ -8,6 +8,10 @@ import { devLog } from "./devLog";
  *  - If/IIf (lazy), Sum/Avg/Min/Max/Count (scoped), RunningSum/RunningTotal/RunningCount,
  *    Now, Concat, Upper, Lower, Trim, Replace, Substring, Length, ToString, ToNumber,
  *    Format (number masks incl. "pos;neg;zero" sections, date masks), Abs, Round, Ceil, Floor
+ *  - date masks: yyyy yy (year) bbbb bb (Buddhist year) MMMM MMM MM M (month) dddd ddd dd d (day)
+ *    HH H hh h (hour) mm ss tt (AM/PM). A leading [th] or [en] picks the language of month and
+ *    weekday names and of tt. Quote literal text: 'Due: 'dd/MM/yyyy ('' is one quote). Unmasked
+ *    dates and Now() print yyyy-MM-dd HH:mm:ss.
  *  - system identifiers PageNumber, TotalPages, RowIndex
  */
 
@@ -439,7 +443,7 @@ export class Evaluator {
     switch (fn) {
       case "now": {
         const d = new Date();
-        return typeof a[0] === "string" ? formatDateTime(d, a[0]) : d.toLocaleString("zh-CN");
+        return typeof a[0] === "string" ? formatDateTime(d, a[0]) : defaultDateText(datePartsOfDate(d));
       }
       case "concat":
         return a.map((v) => v ?? "").join("");
@@ -573,54 +577,150 @@ export class Evaluator {
 
 // ─── Formatting helpers ──────────────────────────────────────────
 
-const DATE_TOKENS = /yyyy|yy|MM|dd|HH|mm|ss/g;
+const TH_MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+const TH_MONTHS_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+const TH_DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+const TH_DAYS_SHORT = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const EN_MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const EN_DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/** Format a date with the tokens yyyy yy MM dd HH mm ss (local time of the render clock). */
+/** Date mask tokens, longest first at each position. */
+const DATE_TOKEN_LIST = ["yyyy", "yy", "bbbb", "bb", "MMMM", "MMM", "MM", "M", "dddd", "ddd", "dd", "d", "HH", "H", "hh", "h", "mm", "ss", "tt"];
+const MASK_LANG_TAG = /^\[(th|en)\]/i;
+
+type DateParts = { y: number; mo: number; d: number; h: number; mi: number; s: number; dow: number };
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+function datePartsOfDate(date: Date): DateParts {
+  return {
+    y: date.getFullYear(),
+    mo: date.getMonth() + 1,
+    d: date.getDate(),
+    h: date.getHours(),
+    mi: date.getMinutes(),
+    s: date.getSeconds(),
+    dow: date.getDay(),
+  };
+}
+
+/** Day of week (0 = Sunday) of a calendar date, independent of any time zone. */
+function dayOfWeek(y: number, mo: number, d: number): number {
+  return new Date(Date.UTC(y, mo - 1, d)).getUTCDay();
+}
+
+function formatDateMask(p: DateParts, mask: string): string {
+  let th = false;
+  let i = 0;
+  const tag = MASK_LANG_TAG.exec(mask);
+  if (tag) {
+    th = tag[1].toLowerCase() === "th";
+    i = tag[0].length;
+  }
+  const months = th ? TH_MONTHS : EN_MONTHS;
+  const monthsShort = th ? TH_MONTHS_SHORT : EN_MONTHS_SHORT;
+  const days = th ? TH_DAYS : EN_DAYS;
+  const daysShort = th ? TH_DAYS_SHORT : EN_DAYS_SHORT;
+  const h12 = p.h % 12 === 0 ? 12 : p.h % 12;
+  const value = (tok: string): string => {
+    switch (tok) {
+      case "yyyy": return String(p.y).padStart(4, "0");
+      case "yy": return pad2(p.y % 100);
+      case "bbbb": return String(p.y + 543);
+      case "bb": return pad2((p.y + 543) % 100);
+      case "MMMM": return months[p.mo - 1];
+      case "MMM": return monthsShort[p.mo - 1];
+      case "MM": return pad2(p.mo);
+      case "M": return String(p.mo);
+      case "dddd": return days[p.dow];
+      case "ddd": return daysShort[p.dow];
+      case "dd": return pad2(p.d);
+      case "d": return String(p.d);
+      case "HH": return pad2(p.h);
+      case "H": return String(p.h);
+      case "hh": return pad2(h12);
+      case "h": return String(h12);
+      case "mm": return pad2(p.mi);
+      case "ss": return pad2(p.s);
+      default: return p.h < 12 ? (th ? "ก่อนเที่ยง" : "AM") : th ? "หลังเที่ยง" : "PM"; // tt
+    }
+  };
+  let out = "";
+  while (i < mask.length) {
+    const c = mask[i];
+    if (c === "'") {
+      i++;
+      while (i < mask.length) {
+        if (mask[i] === "'") {
+          if (mask[i + 1] === "'") {
+            out += "'";
+            i += 2;
+            continue;
+          }
+          i++;
+          break;
+        }
+        out += mask[i++];
+      }
+      continue;
+    }
+    const tok = DATE_TOKEN_LIST.find((t) => mask.startsWith(t, i));
+    if (tok) {
+      out += value(tok);
+      i += tok.length;
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out;
+}
+
+/** Text of a date with no mask: yyyy-MM-dd HH:mm:ss. */
+function defaultDateText(p: DateParts): string {
+  return formatDateMask(p, "yyyy-MM-dd HH:mm:ss");
+}
+
+/** Format a Date in the local time of the render clock; "" when it is invalid. */
 function formatDateTime(date: Date, fmt: string): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return formatDateParts(
-    {
-      yyyy: String(date.getFullYear()),
-      yy: pad(date.getFullYear() % 100),
-      MM: pad(date.getMonth() + 1),
-      dd: pad(date.getDate()),
-      HH: pad(date.getHours()),
-      mm: pad(date.getMinutes()),
-      ss: pad(date.getSeconds()),
-    },
-    fmt,
-  );
+  const p = partsOf(date);
+  return p ? formatDateMask(p, fmt) : "";
 }
 
-function formatDateParts(parts: Record<string, string>, fmt: string): string {
-  return fmt.replace(DATE_TOKENS, (tok) => parts[tok]);
-}
-
-/** A mask that formats a date: it has a date token and no number placeholder. */
+/** A mask that formats a date: it has a date token and no number placeholder outside quotes. */
 function isDateMask(mask: string): boolean {
-  return mask.indexOf("#") < 0 && mask.indexOf("0") < 0 && mask.search(DATE_TOKENS) >= 0;
+  const bare = mask.replace(/'[^']*(?:''[^']*)*'/g, "").replace(MASK_LANG_TAG, "");
+  return bare.indexOf("#") < 0 && bare.indexOf("0") < 0 && DATE_TOKEN_LIST.some((t) => bare.includes(t));
 }
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$/;
 
 /**
- * Format a Date or an ISO 8601 string with a date mask; null when the value is not a date.
- * A string without a zone is wall-clock time and is formatted as written; one with a zone is
+ * Calendar parts of a Date or an ISO 8601 string; null when the value is not a date.
+ * A string without a zone is wall-clock time and is read as written; one with a zone is
  * converted to the render clock's zone first.
  */
-function formatDateValue(value: any, mask: string): string | null {
-  if (value instanceof Date) return isNaN(value.getTime()) ? null : formatDateTime(value, mask);
+function partsOf(value: unknown): DateParts | null {
+  if (value instanceof Date) return isNaN(value.getTime()) ? null : datePartsOfDate(value);
   if (typeof value !== "string") return null;
   const m = ISO_DATE.exec(value.trim());
   if (!m) return null;
   if (m[7]) {
     const d = new Date(value.trim());
-    return isNaN(d.getTime()) ? null : formatDateTime(d, mask);
+    return isNaN(d.getTime()) ? null : datePartsOfDate(d);
   }
-  return formatDateParts(
-    { yyyy: m[1], yy: m[1].substring(2), MM: m[2], dd: m[3], HH: m[4] || "00", mm: m[5] || "00", ss: m[6] || "00" },
-    mask,
-  );
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  return { y, mo, d, h: Number(m[4] || 0), mi: Number(m[5] || 0), s: Number(m[6] || 0), dow: dayOfWeek(y, mo, d) };
+}
+
+/** Format a Date or an ISO 8601 string with a date mask; null when the value is not a date. */
+function formatDateValue(value: any, mask: string): string | null {
+  const p = partsOf(value);
+  return p ? formatDateMask(p, mask) : null;
 }
 
 /**
