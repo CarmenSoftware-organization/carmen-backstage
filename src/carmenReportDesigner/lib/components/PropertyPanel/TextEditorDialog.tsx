@@ -195,7 +195,7 @@ export function TextEditorDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="flex max-h-[85vh] max-w-[min(92vw,960px)] flex-col gap-3 p-5"
+        className="flex max-h-[85vh] max-w-[min(92vw,960px)] flex-col gap-3 overflow-y-auto p-5"
         onKeyDown={onKeyDown}
       >
         <DialogHeader>
@@ -205,14 +205,14 @@ export function TextEditorDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid min-h-0 flex-1 gap-3 md:grid-cols-[1fr_240px]">
+        <div className="grid gap-3 md:min-h-0 md:flex-1 md:grid-cols-[1fr_240px]">
           <div className="flex min-h-0 flex-col gap-2">
             <textarea
               ref={areaRef}
               autoFocus
               spellCheck={false}
               aria-label={t.props.text}
-              className="min-h-[200px] w-full resize-none rounded-md border bg-background px-3 py-2 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-[320px]"
+              className="min-h-[160px] w-full resize-none rounded-md border bg-background px-3 py-2 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-[320px]"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
             />
@@ -252,7 +252,7 @@ export function TextEditorDialog({
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
-            <div className="h-[240px] overflow-auto rounded-md border md:h-[320px]">
+            <div className="h-[160px] overflow-auto rounded-md border md:h-[320px]">
               {groups.length === 0 && (
                 <div className="px-3 py-6 text-center text-xs text-muted-foreground">
                   {t.props.noInsertables}

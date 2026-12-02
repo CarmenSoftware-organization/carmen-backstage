@@ -57,7 +57,7 @@ export const FORMULA_CATALOG: readonly CatalogEntry[] = [
   entry("lower", "Lower", "text", "Lower(text)", "Lower()"),
   entry("trim", "Trim", "text", "Trim(text)", "Trim()"),
   entry("replace", "Replace", "text", "Replace(text, find, with)", "Replace(, , )"),
-  entry("substring", "Substring", "text", "Substring(text, start, length?)", "Substring(, 0, )"),
+  entry("substring", "Substring", "text", "Substring(text, start, length?)", "Substring(, 0)"),
   entry("length", "Length", "text", "Length(text)", "Length()"),
   entry("tostring", "ToString", "text", "ToString(value)", "ToString()"),
   entry("tonumber", "ToNumber", "text", "ToNumber(text)", "ToNumber()"),
