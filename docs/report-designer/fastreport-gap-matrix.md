@@ -21,7 +21,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 3. ตัวแปลง C# ยังไม่รับ date method (`Convert.ToDateTime`, `.AddDays`, `.Year`, `DateTime.Now`) — engine มีฟังก์ชันปลายทางครบแล้ว (#539)
 4. หลาย data band, ThaiBahtText, Excel ตาม layout + CSV, Viewer page navigation, cut/select-all/nudge, FRX data-band StartNewPage
 
-**ปิดไปแล้วตั้งแต่รอบ 2026-12-02:** Validate report — แท็บ ตรวจสอบ / Check (ตรวจ syntax, ฟังก์ชัน/field/param/ชื่อที่หาไม่เจอ + บันทึกจากตัวแปลง FRX พร้อมปุ่ม ตรวจแล้ว และ Attach notes จาก FRX ต้นฉบับ) · ฟังก์ชัน Date + ปีพุทธศักราช/ชื่อเดือน-วันไทย (#539) · Group ซ้อนหลายชั้นพร้อม footer ต่อชั้น (#536)
+**ปิดไปแล้วตั้งแต่รอบ 2026-12-02 (รวม Validate report ของ 2026-12-03):** Validate report — แท็บ ตรวจสอบ / Check (ตรวจ syntax, ฟังก์ชัน/field/param/ชื่อที่หาไม่เจอ + บันทึกจากตัวแปลง FRX พร้อมปุ่ม ตรวจแล้ว และ Attach notes จาก FRX ต้นฉบับ) · ฟังก์ชัน Date + ปีพุทธศักราช/ชื่อเดือน-วันไทย (#539) · Group ซ้อนหลายชั้นพร้อม footer ต่อชั้น (#536)
 
 | | P0 | P1 | P2 | Won't do |
 |---|---|---|---|---|
@@ -168,7 +168,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | Property grid + search + events | ✅ | 🟡 ไม่มี events (ไม่มี script) | — | |
 | Format painter | ✅ | ❌ | P2 | |
 | Expression editor (รายการฟังก์ชัน + ตรวจ syntax) | ✅ (Functions tree) | ❌ `R/lib/components/PropertyPanel/TextEditorDialog.tsx:27-70` แทรกได้แค่ field/param/BU | P1 | ไปคู่กับการเพิ่มฟังก์ชัน — #533 เพิ่มฟังก์ชันแล้ว ความจำเป็นจึงมากขึ้น |
-| Validate report (Messages panel) | ✅ | ✅ `R/utils/validateReport.ts`, `R/lib/components/ValidatePanel/ValidatePanel.tsx`, `R/utils/attachReviewNotes.ts` | — | — | แท็บ dock "ตรวจสอบ / Check" มี badge: error/warning จากการตรวจแบบ static (syntax, unknownFunction, unknownField, unknownParam, unknownName) + กลุ่ม Converter notes จาก `report.reviewNotes` (ติ๊ก "ตรวจแล้ว" ได้) + ปุ่ม Attach notes จาก FRX ต้นฉบับ (host `loadFrxSourceOptions`/`loadFrxSource`) สำหรับ template ที่แปลงไว้ก่อนหน้า; ตรวจ 56 template บน DEV ไม่มี syntax/unknownFunction ผิดพลาด, พบ `unknownField` จริง 10 จุดใน EOP_Adjustment_Report (`LocationName` ใน groupExpression ที่ main source ไม่ประกาศ) |
+| Validate report (Messages panel) | ✅ | ✅ `R/utils/validateReport.ts`, `R/lib/components/ValidatePanel/ValidatePanel.tsx`, `R/utils/attachReviewNotes.ts` | — | แท็บ dock "ตรวจสอบ / Check" มี badge: error/warning จากการตรวจแบบ static (syntax, unknownFunction, unknownField, unknownParam, unknownName) + กลุ่ม Converter notes จาก `report.reviewNotes` (ติ๊ก "ตรวจแล้ว" ได้) + ปุ่ม Attach notes จาก FRX ต้นฉบับ (host `loadFrxSourceOptions`/`loadFrxSource`) สำหรับ template ที่แปลงไว้ก่อนหน้า; ตรวจ 56 template บน DEV ไม่มี syntax/unknownFunction ผิดพลาด, พบ `unknownField` จริง 10 จุดใน EOP_Adjustment_Report (`LocationName` ใน groupExpression ที่ main source ไม่ประกาศ) |
 | Data wizard / new-report wizard | ✅ | ❌ | P2 | |
 | Parameter / variable / style editor | ✅ | ❌ `R/lib/components/PropertyPanel/DataSourcePanel.tsx:239` | P1 | ไปคู่กับ 2.3 Parameters; แท็บ Data แสดง param แบบอ่านอย่างเดียว |
 | Hotkeys dialog, ภาษา UI | ✅ (29 ภาษา) | 🟡 th/en | — | |
