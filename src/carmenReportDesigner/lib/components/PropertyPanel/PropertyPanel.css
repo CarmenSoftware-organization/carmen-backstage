@@ -414,6 +414,25 @@
     color: var(--c-line-strong);
   }
 
+  /* "…" beside a text box: opens the text editor dialog */
+  .prop-edit-btn {
+    align-self: flex-start;
+    flex: none;
+    width: 26px;
+    height: 24px;
+    padding: 0;
+    background: var(--c-bg-sunken);
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--c-text);
+    font-size: var(--fs-md);
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover { border-color: var(--c-text-muted); }
+    &:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
+  }
+
   .prop-btn {
     padding: 6px 12px;
     background: var(--c-bg-sunken);

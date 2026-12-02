@@ -1,4 +1,5 @@
 /** Editor for the selected table cell. */
+import { useState } from "react";
 import type {
   ReportElement, TableElement, TableCell, FontConfig, Padding, Borders, BorderStyle,
 } from "../../../types";
@@ -9,6 +10,7 @@ import { PropSwitch } from "./PropSwitch";
 import { Segmented } from "./Segmented";
 import { StyleButtons } from "./StyleButtons";
 import { BorderEdit } from "./BorderEdit";
+import { TextEditorDialog } from "./TextEditorDialog";
 
 const FONT_FAMILIES = [
   "Microsoft YaHei", "SimSun", "SimHei", "KaiTi", "FangSong",
@@ -31,6 +33,7 @@ export interface CellPropertiesProps {
 
 export function CellProperties({ element, rowIndex, colIndex, onUpdate }: CellPropertiesProps) {
   const t = useT();
+  const [editorOpen, setEditorOpen] = useState(false);
   const cell = element.tableData.cells[rowIndex]?.[colIndex];
   // Cells covered by a merge have nothing to edit.
   if (!cell || !(cell.rowSpan > 0 && cell.colSpan > 0)) return null;
@@ -68,18 +71,15 @@ export function CellProperties({ element, rowIndex, colIndex, onUpdate }: CellPr
   return (
     <>
       <PropSection title={t.props.cellContent}>
-        <PropRow label={t.props.content}>
-          <input type="text" className="prop-input" value={cell.content} onChange={(e) => patchCell({ content: e.target.value })} />
-        </PropRow>
-        <PropRow label={t.props.dataField}>
-          <input type="text" className="prop-input" value={cell.dataField || ""} placeholder="{fieldName}"
-            onChange={(e) => patchCell({ dataField: e.target.value })} />
-        </PropRow>
-        <PropRow label={t.props.expression}>
-          <input type="text" className="prop-input" value={cell.expression || ""} placeholder="=Sum(field)"
-            onChange={(e) => patchCell({ expression: e.target.value })} />
+        <PropRow label={t.props.text}>
+          <input type="text" className="prop-input" value={cell.content} placeholder="{fieldName}"
+            onChange={(e) => patchCell({ content: e.target.value })} />
+          <button type="button" className="prop-edit-btn" title={t.props.editText} aria-label={t.props.editText}
+            onClick={() => setEditorOpen(true)}>…</button>
         </PropRow>
       </PropSection>
+      <TextEditorDialog open={editorOpen} onOpenChange={setEditorOpen} value={cell.content}
+        onSave={(v) => patchCell({ content: v })} />
 
       <PropSection title={t.props.cellFont}>
         <PropRow label={t.props.font}>
