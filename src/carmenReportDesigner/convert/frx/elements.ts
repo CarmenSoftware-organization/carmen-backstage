@@ -40,6 +40,12 @@ function unknownColor(ctx: ConvCtx, band: BandInfo, name: string | undefined): (
   return (raw) => issue(ctx, "warning", "Colour '" + raw + "' is not known; a default was used", band.name, name);
 }
 
+function noteDates(ctx: ConvCtx): void {
+  if (ctx.dateNoted) return;
+  ctx.dateNoted = true;
+  issue(ctx, "info", "Dates read as th-TH: yyyy printed as Buddhist year");
+}
+
 function formatOf(ctx: ConvCtx, a: Record<string, string>, band: BandInfo): FrxFormat | null {
   const f = a.Format;
   if (!f) return null;
@@ -61,10 +67,7 @@ function formatOf(ctx: ConvCtx, a: Record<string, string>, band: BandInfo): FrxF
       issue(ctx, "info", "Date format '" + spec + "' is not converted; printed as dd/MM/bbbb", band.name, a.Name);
       return { kind: "Date", mask: "dd/MM/bbbb" };
     }
-    if (!ctx.dateNoted) {
-      ctx.dateNoted = true;
-      issue(ctx, "info", "Dates read as th-TH: yyyy printed as Buddhist year");
-    }
+    noteDates(ctx);
     return { kind: "Date", mask };
   }
   issue(ctx, "info", "Format '" + f + "' is not converted", band.name, a.Name);
@@ -93,6 +96,7 @@ function padding(v: string | undefined): { top: number; right: number; bottom: n
 function textContext(ctx: ConvCtx, band: BandInfo): TextContext {
   return {
     mainSource: ctx.mainSource,
+    onDateMask: () => noteDates(ctx),
     resolveTotal: (name) => resolveTotal(ctx, name, band, totalScope(name, band.type)),
     fieldKind: (src, field) => {
       const k = ctx.fieldTypes[src + "." + field];

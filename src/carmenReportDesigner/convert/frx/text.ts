@@ -21,6 +21,8 @@ export interface TextContext {
   resolveTotal?: (name: string) => { code: string } | { error: string } | null;
   /** Designer type of `[Src.Field]`, so a multi-piece text formats only the pieces the format fits. */
   fieldKind?: (src: string, field: string) => "number" | "date" | "string" | undefined;
+  /** Called when a date mask was converted through an expression or `[Date]` (th-TH note). */
+  onDateMask?: () => void;
 }
 
 export interface TextResult {
@@ -61,7 +63,10 @@ function resolveRef(inner: string, sources: string[], ctx: TextContext): Piece |
   const ref = inner.trim();
   if (ref === "Page#") return { code: "PageNumber" };
   if (ref === "TotalPages#") return { code: "TotalPages" };
-  if (ref === "Date") return { code: "Format(Today(), 'dd/MM/bbbb')" };
+  if (ref === "Date") {
+    if (ctx.onDateMask) ctx.onDateMask();
+    return { code: "Format(Today(), 'dd/MM/bbbb')" };
+  }
   if (ref === "ADMIN_Bu.Name") return { code: "[BU.Name]" };
   if (ref.indexOf("ADMIN_Bu.") === 0) return "[" + ref + "] has no designer equivalent";
   const m = REF.exec(ref);
@@ -114,7 +119,9 @@ export function convertCondition(expr: string, sources: string[], ctx: TextConte
     if (typeof p === "string") return { error: p };
     return { code: nullSafe(p) };
   });
-  return "error" in t ? t : { code: t.code };
+  if ("error" in t) return t;
+  if (t.dateMask && ctx.onDateMask) ctx.onDateMask();
+  return { code: t.code };
 }
 
 /** A format always applies to a lone reference; among other pieces only to a field/total of its own type. */
@@ -154,6 +161,7 @@ export function convertText(text: string, format: FrxFormat | null, sources: str
       });
       if ("error" in t) return { converted: false, reason: "C# expression [" + inner + "] " + t.error };
       translated = true;
+      if (t.dateMask && ctx.onDateMask) ctx.onDateMask();
       // a format fits the whole value only when the expression builds no text of its own
       r = { code: t.code, fmt: !t.hasString };
     }
