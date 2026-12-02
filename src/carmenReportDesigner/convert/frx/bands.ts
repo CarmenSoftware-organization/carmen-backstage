@@ -1,6 +1,6 @@
 /** FastReport band tree -> flat, ordered designer bands. */
 import type { Band, BandType } from "../../types";
-import { bandBorderElements, convertObject, type BandInfo } from "./elements";
+import { bandBorderElements, convertObject, filterExpression, visibleExpression, type BandInfo } from "./elements";
 import { issue, uniqueId, type ConvCtx } from "./ctx";
 import { colorAttr, num, round2 } from "./style";
 import type { XNode } from "./xmlReader";
@@ -46,7 +46,7 @@ function makeBand(ctx: ConvCtx, n: XNode, type: BandType, contentWidth: number, 
       ctx.objectCount++;
     }
   }
-  if (a.VisibleExpression) issue(ctx, "warning", "Band VisibleExpression is not converted; the band is always shown", info.name, undefined, a.VisibleExpression);
+  const visible = a.VisibleExpression ? visibleExpression(ctx, a.VisibleExpression, info, undefined) : null;
   const band: Band = {
     id,
     type,
@@ -56,6 +56,11 @@ function makeBand(ctx: ConvCtx, n: XNode, type: BandType, contentWidth: number, 
     elements: ids,
     ...extra,
   };
+  if (visible) band.expressions = { visible };
+  if (type === "data" && a.Filter) {
+    const filter = filterExpression(ctx, a.Filter, info);
+    if (filter) band.filterExpression = filter;
+  }
   return band;
 }
 
@@ -113,6 +118,9 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
           issue(ctx, "warning", "Group condition was not converted; the group header prints once for the whole report", n.attrs.Name, undefined, cond);
         }
         if (n.attrs.RepeatOnEveryPage === "true") extra.repeatOnEveryPage = true;
+        if (n.attrs.StartNewPage === "true") extra.newPageBefore = true;
+        // the header must not be left alone at the foot of a page
+        if (n.attrs.KeepWithData === "true") extra.keepTogether = true;
         lists.body.push(makeBand(ctx, n, "groupHeader", contentWidth, extra));
         groups.push(level);
         visitChildren(n);
@@ -140,7 +148,6 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
         else if (src) issue(ctx, "warning", "Data band source '" + src + "' is not declared in the template", n.attrs.Name);
         if (sorts.length > 0) extra.sortExpressions = sorts;
         const a = n.attrs;
-        if (a.Filter) issue(ctx, "warning", "Data band Filter is not converted; rows FastReport hid will print", n.attrs.Name, undefined, a.Filter);
         if (a.StartNewPage === "true") issue(ctx, "warning", "StartNewPage is not converted; the data band does not start a new page", n.attrs.Name, undefined, 'StartNewPage="true"');
         if (a.KeepTogether === "true") issue(ctx, "info", "KeepTogether is not converted", n.attrs.Name, undefined, 'KeepTogether="true"');
         if (a.CanBreak === "false") issue(ctx, "info", "CanBreak is not converted", n.attrs.Name, undefined, 'CanBreak="false"');
@@ -163,8 +170,10 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
     for (let i = 0; i < n.children.length; i++) {
       const c = n.children[i];
       if (BAND_TAGS.indexOf(c.tag) >= 0) visit(c);
-      else if (OBJECT_TAGS.indexOf(c.tag) >= 0) issue(ctx, "info", "not converted: " + c.tag + " placed on the page outside any band", n.attrs.Name, c.attrs.Name);
-      else if (c.tag !== "Sort") issue(ctx, "info", "not converted: " + c.tag, n.attrs.Name, c.attrs.Name);
+      // a band's own objects were converted by makeBand; only objects directly on the page are lost
+      else if (OBJECT_TAGS.indexOf(c.tag) >= 0) {
+        if (n.tag === "ReportPage") issue(ctx, "info", "not converted: " + c.tag + " placed on the page outside any band", n.attrs.Name, c.attrs.Name);
+      } else if (c.tag !== "Sort" && !(n.tag !== "ReportPage" && c.tag === "Highlight")) issue(ctx, "info", "not converted: " + c.tag, n.attrs.Name, c.attrs.Name);
     }
   };
 

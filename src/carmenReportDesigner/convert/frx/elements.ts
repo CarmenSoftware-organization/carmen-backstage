@@ -1,7 +1,7 @@
 /** FastReport page objects (TextObject, PictureObject, LineObject, ShapeObject) -> designer elements. */
 import type { Borders, ElementType, ReportElement } from "../../types";
 import { defaultElement } from "../../engine/xml/defaults";
-import { convertText, fieldCode, type FrxFormat } from "./text";
+import { convertCondition, convertText, fieldCode, quote, type FrxFormat, type TextContext } from "./text";
 import { issue, uniqueId, type ConvCtx } from "./ctx";
 import { borderEdges, borderLook, colorAttr, num, parseBorders, parseFont, round2 } from "./style";
 import type { XNode } from "./xmlReader";
@@ -49,6 +49,8 @@ function formatOf(ctx: ConvCtx, a: Record<string, string>, band: BandInfo): FrxF
       mask += ".";
       for (let i = 0; i < digits; i++) mask += "0";
     }
+    // NegativePattern 0 is "(n)"; the default 1 is "-n", which a plain mask already prints
+    if (a["Format.NegativePattern"] === "0") mask = mask + ";(" + mask + ")";
     return { kind: "Number", mask };
   }
   if (f === "Date") return { kind: "Date", mask: "dd/MM/yyyy" };
@@ -74,12 +76,95 @@ function padding(v: string | undefined): { top: number; right: number; bottom: n
   return { left: num(p[0], 2), top: num(p[1], 1), right: num(p[2], 2), bottom: num(p[3], 1) };
 }
 
-function textObject(ctx: ConvCtx, n: XNode, band: BandInfo, scopeFor: (name: string) => "group" | "report"): string {
+/** What a reference inside a text or a condition of this band resolves against. */
+function textContext(ctx: ConvCtx, band: BandInfo): TextContext {
+  return {
+    mainSource: ctx.mainSource,
+    resolveTotal: (name) => resolveTotal(ctx, name, band, totalScope(name, band.type)),
+    fieldKind: (src, field) => {
+      const k = ctx.fieldTypes[src + "." + field];
+      return k === "boolean" ? "string" : k;
+    },
+  };
+}
+
+/**
+ * FastReport `VisibleExpression` -> the `visible` property expression of an element or a band.
+ * Returns null (with a warning) when the condition cannot be translated: the target stays shown.
+ */
+export function visibleExpression(ctx: ConvCtx, expr: string, band: BandInfo, element: string | undefined): string | null {
+  const what = element === undefined ? "Band VisibleExpression" : "VisibleExpression";
+  const r = convertCondition(expr, ctx.sourceNames, textContext(ctx, band));
+  if ("error" in r) {
+    issue(ctx, "warning", what + " is not converted (" + r.error + "); the " + (element === undefined ? "band" : "element") + " is always shown", band.name, element, expr);
+    return null;
+  }
+  issue(ctx, "warning", what + " was translated to =" + r.code + ". Check it", band.name, element, expr);
+  return "=" + r.code;
+}
+
+/** A data band `Filter` as a `filterExpression`, or null (with a warning) when it cannot be translated. */
+export function filterExpression(ctx: ConvCtx, expr: string, band: BandInfo): string | null {
+  const r = convertCondition(expr, ctx.sourceNames, textContext(ctx, band));
+  if ("error" in r) {
+    issue(ctx, "warning", "Data band Filter is not converted (" + r.error + "); rows FastReport hid will print", band.name, undefined, expr);
+    return null;
+  }
+  issue(ctx, "warning", "Data band Filter was translated to =" + r.code + ". Check it", band.name, undefined, expr);
+  return "=" + r.code;
+}
+
+/**
+ * FastReport `<Highlight><Condition .../></Highlight>` -> `font.color` / `font.bold` property
+ * expressions. The first condition that holds wins, as in FastReport.
+ */
+function highlight(ctx: ConvCtx, n: XNode, band: BandInfo, el: Obj): void {
+  const conds: XNode[] = [];
+  for (let i = 0; i < n.children.length; i++) {
+    if (n.children[i].tag !== "Highlight") continue;
+    const kids = n.children[i].children;
+    for (let j = 0; j < kids.length; j++) if (kids[j].tag === "Condition") conds.push(kids[j]);
+  }
+  if (conds.length === 0) return;
+  const name = n.attrs.Name;
+  let color = quote(el.font.color as string);
+  let bold = el.font.bold ? "true" : "false";
+  let colored = false;
+  let bolded = false;
+  for (let i = conds.length - 1; i >= 0; i--) {
+    const c = conds[i].attrs;
+    const expr = c.Expression || "";
+    const r = convertCondition(expr, ctx.sourceNames, textContext(ctx, band));
+    if ("error" in r) {
+      issue(ctx, "warning", "Highlight condition is not converted (" + r.error + ")", band.name, name, expr);
+      continue;
+    }
+    const raw = c["TextFill.Color"] !== undefined ? c["TextFill.Color"] : c.TextColor;
+    // FastReport's highlight text colour defaults to red
+    const to = colorAttr(raw, "#ff0000", unknownColor(ctx, band, name));
+    color = "If(" + r.code + ", " + quote(to) + ", " + color + ")";
+    colored = true;
+    if (c.ApplyFont === "true" && parseFont(c.Font).bold !== el.font.bold) {
+      bold = "If(" + r.code + ", " + (parseFont(c.Font).bold ? "true" : "false") + ", " + bold + ")";
+      bolded = true;
+    }
+    if (c["Fill.Color"] !== undefined || c.ApplyFill === "true") issue(ctx, "info", "Highlight fill colour is not converted", band.name, name, expr);
+  }
+  if (!colored) return;
+  const exprs: Record<string, string> = el.expressions || {};
+  exprs["font.color"] = "=" + color;
+  if (bolded) exprs["font.bold"] = "=" + bold;
+  el.expressions = exprs;
+}
+
+function textObject(ctx: ConvCtx, n: XNode, band: BandInfo): string {
   const a = n.attrs;
   const el = make(ctx, "text", a, "text");
   const font = parseFont(a.Font);
   const bad = unknownColor(ctx, band, a.Name);
-  el.font = { family: "Sarabun", size: font.size, bold: font.bold, italic: font.italic, underline: font.underline, color: colorAttr(a.TextColor, "#000000", bad) };
+  // the designer writes the text colour as TextFill.Color; older hand-written templates use TextColor
+  const textColor = a["TextFill.Color"] !== undefined ? a["TextFill.Color"] : a.TextColor;
+  el.font = { family: "Sarabun", size: font.size, bold: font.bold, italic: font.italic, underline: font.underline, color: colorAttr(textColor, "#000000", bad) };
   el.backgroundColor = colorAttr(a["Fill.Color"], "transparent", bad);
   const borders: Borders | undefined = parseBorders(a, bad);
   if (borders) el.borders = borders;
@@ -88,17 +173,16 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo, scopeFor: (name: str
   el.verticalAlign = vert(a.VertAlign);
   el.wordWrap = a.WordWrap !== "false";
   el.autoSize = a.CanGrow === "true";
-  if (a.VisibleExpression) issue(ctx, "warning", "VisibleExpression is not converted; the element is always shown", band.name, a.Name, a.VisibleExpression);
+  if (a.VisibleExpression) {
+    const visible = visibleExpression(ctx, a.VisibleExpression, band, a.Name);
+    if (visible) el.expressions = { visible };
+  }
+  if (a.TextRenderType === "HtmlTags") issue(ctx, "warning", "TextRenderType HtmlTags is not converted; tags such as <b> print as text", band.name, a.Name);
+  if (a.HideZeros === "true") issue(ctx, "warning", "HideZeros is not converted; a zero value prints", band.name, a.Name);
+  if (a.AutoShrink !== undefined && a.AutoShrink !== "None") issue(ctx, "info", "AutoShrink is not converted; long text is clipped instead of shrunk", band.name, a.Name);
 
   const text = a.Text || "";
-  const r = convertText(text, formatOf(ctx, a, band), ctx.sourceNames, {
-    mainSource: ctx.mainSource,
-    resolveTotal: (name) => resolveTotal(ctx, name, band, scopeFor(name)),
-    fieldKind: (src, field) => {
-      const k = ctx.fieldTypes[src + "." + field];
-      return k === "boolean" ? "string" : k;
-    },
-  });
+  const r = convertText(text, formatOf(ctx, a, band), ctx.sourceNames, textContext(ctx, band));
   if (r.converted) {
     // One Text field: a formula replaces the label it used to sit beside (that label never printed).
     el.content = r.expression !== undefined ? r.expression : r.content !== undefined ? r.content : "";
@@ -108,6 +192,7 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo, scopeFor: (name: str
     el.font.color = UNCONVERTED_RED;
     issue(ctx, "warning", "Text was not converted: " + (r.reason || "unsupported expression"), band.name, a.Name, text);
   }
+  highlight(ctx, n, band, el);
   return store(ctx, el);
 }
 
@@ -157,6 +242,21 @@ function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group"
       ctx.inferredTotals[name] = true;
       issue(ctx, "warning", "Total [" + name + "] has no expression in the template; " + fn + " of '" + field + "' was inferred from its name. Check it", band.name);
     }
+  } else if (type !== "count") {
+    // a computed total: the aggregate evaluates the translated expression for every row
+    const r = convertCondition(t.expression, ctx.sourceNames, {
+      mainSource: ctx.mainSource,
+      fieldKind: (src, f) => {
+        const k = ctx.fieldTypes[src + "." + f];
+        return k === "boolean" ? "string" : k;
+      },
+    });
+    if ("error" in r) return { error: "Total [" + name + "] uses a C# expression (" + t.expression + ") that " + r.error };
+    if (!ctx.inferredTotals[name]) {
+      ctx.inferredTotals[name] = true;
+      issue(ctx, "warning", "Total [" + name + "] (" + t.expression + ") became " + fn + " of =" + r.code + ". Check it", band.name);
+    }
+    return { code: fn + "(" + quote("=" + r.code) + ", '" + scope + "')" };
   } else {
     return { error: "Total [" + name + "] uses a C# expression (" + t.expression + ")" };
   }
@@ -261,10 +361,9 @@ export function bandBorderElements(ctx: ConvCtx, n: XNode, band: BandInfo, width
 
 /** Convert one child of a band; returns the element id, or null (with an issue) when not convertible. */
 export function convertObject(ctx: ConvCtx, n: XNode, band: BandInfo): string | null {
-  const scopeFor = (name: string) => totalScope(name, band.type);
   switch (n.tag) {
     case "TextObject":
-      return textObject(ctx, n, band, scopeFor);
+      return textObject(ctx, n, band);
     case "PictureObject":
       return pictureObject(ctx, n, band);
     case "LineObject":

@@ -511,7 +511,10 @@ export class Evaluator {
     }
   }
 
-  /** Sum/Avg/Min/Max/Count over the scope's records: (field?, scope?). */
+  /**
+   * Sum/Avg/Min/Max/Count over the scope's records: (field?, scope?). A field written as a
+   * formula (`'={Net} + {Tax}'`) is evaluated for every record.
+   */
   private aggregate(fn: string, a: any[]): any {
     let field = a[0];
     let scope = a[1];
@@ -548,7 +551,10 @@ export class Evaluator {
     }
 
     if (typeof field !== "string") return 0;
-    const nums = list.map((row) => Number(getNestedProperty(row, field))).filter((v) => !isNaN(v));
+    const perRow = field.charAt(0) === "=" ? new Parser(new Lexer(field.substring(1)).tokenize()).parse() : null;
+    const nums = list
+      .map((row) => Number(perRow ? new Evaluator(row, this.ctx).evaluate(perRow) : getNestedProperty(row, field)))
+      .filter((v) => !isNaN(v));
     if (nums.length === 0) return 0;
 
     switch (fn) {
