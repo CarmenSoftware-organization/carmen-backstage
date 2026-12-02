@@ -974,7 +974,17 @@ export function applyConditionalFormatting(
 ): ReportElement {
   const formats = element.conditionalFormats;
   if (!formats || formats.length === 0) return element;
-  const out = JSON.parse(JSON.stringify(element)) as ReportElement;
+  // Render-only fields (a subreport's parts each carry the whole child row set) are kept out of
+  // the deep clone and re-attached by reference, so formatting cost doesn't scale with child rows.
+  const { subParts, boundRow, boundContext, ...light } = element as ReportElement & {
+    subParts?: unknown;
+    boundRow?: unknown;
+    boundContext?: unknown;
+  };
+  const out = JSON.parse(JSON.stringify(light)) as ReportElement;
+  if (subParts !== undefined) (out as any).subParts = subParts;
+  if (boundRow !== undefined) (out as any).boundRow = boundRow;
+  if (boundContext !== undefined) (out as any).boundContext = boundContext;
 
   for (const cf of formats) {
     if (!cf.condition) continue;

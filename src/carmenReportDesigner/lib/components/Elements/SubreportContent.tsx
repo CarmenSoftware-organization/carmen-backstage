@@ -15,7 +15,7 @@ export function SubreportContent({ element, dataRow, previewMode }: SubreportCon
         .join(", ")
     : "";
 
-  if (element.reportId && (!element.masterField || !element.childField)) {
+  if (!previewMode && element.reportId && (!element.masterField || !element.childField)) {
     return (
       <div
         role="alert"
