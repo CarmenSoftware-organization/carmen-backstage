@@ -38,7 +38,7 @@ export function BandConditions({
   const patch = onPatch;
 
   const [editing, setEditing] = useState<ExprKey | null>(null);
-  const hasRows = band.type === "data" || band.type === "detail";
+  const hasRows = band.type === "data"; // the engine sorts/filters only the data band (reportRenderer.ts sortAndFilterData callers)
 
   const source = band.dataSourceId
     ? sources.find((d) => d.id === band.dataSourceId)

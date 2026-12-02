@@ -27,8 +27,8 @@ alternative — a separate band dialog — was not considered further: every oth
 section, and the Check tab (#547) already lists problems in these fields.
 
 ## Decided
-- **Which bands:** `printIf` and `keepTogether` on every band. `filterExpression` and `sortExpressions` only on
-  `data` and `detail` bands — the only bands the engine sorts/filters (`reportRenderer.ts:319, 1105, 1170, 1450`).
+- **Which bands:** `printIf` and `keepTogether` on every band. `filterExpression` and `sortExpressions` only on `data` bands (correction 2026-12-03: the engine sorts/filters only the first data band; `:1450` is a subreport's child data band, not a detail band — the original text said
+  `data` and `detail` bands — the only bands the engine sorts/filters (`reportRenderer.ts:319, 1105, 1170`)).
 - **Print if** (`printIf`) and **Filter** (`filterExpression`): single-line text input plus a button that opens
   `TextEditorDialog` (#548: function list, help, live check). Empty → property removed (`undefined`).
 - **Sort**: a list of rows, each = text input (field name, or `=formula`) + ascending/descending toggle +
