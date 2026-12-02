@@ -102,7 +102,8 @@ export function Designer() {
       ) {
         return;
       }
-      if (target?.closest('[role="dialog"]')) return;
+      // open dialogs and menus (File menu, context menu) own their keys
+      if (target?.closest('[role="dialog"],[role="menu"],[role="listbox"],[aria-haspopup][aria-expanded="true"]')) return;
       const s = api.getState();
       if (s.previewMode) return;
       const mod = e.ctrlKey || e.metaKey;

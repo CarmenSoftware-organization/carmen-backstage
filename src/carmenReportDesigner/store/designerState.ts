@@ -35,8 +35,12 @@ import { canonicalizeFontsIn, migrateFontFamilies } from "../engine/fontFamilies
 
 /** Last overlay edit, for coalescing continuous edits (src typing, opacity drag) into one history entry. */
 let lastOverlayEdit = { key: "", at: 0 };
-/** Last arrow-key nudge: a burst on the same selection is one undo step. */
-let lastNudge = { key: "", at: 0 };
+/**
+ * Last arrow-key nudge: a burst on the same selection is one undo step. `index` is the history
+ * index right after that nudge, so any other history write in between (undo, a property edit)
+ * starts a new step instead of merging into it.
+ */
+let lastNudge = { key: "", at: 0, index: -2 };
 
 // ─── Defaults ─────────────────────────────────────────────────────────────
 // A4 portrait at 96 DPI (794x1123 px, i.e. 21.01 x 29.71 cm) with 40 px (1.06 cm) margins.
@@ -611,8 +615,9 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
     if (ids.length === 0) return;
     const key = [...ids].sort().join(",");
     const now = Date.now();
-    if (!(key === lastNudge.key && now - lastNudge.at < 1000)) get().pushHistory();
-    lastNudge = { key, at: now };
+    const same = key === lastNudge.key && now - lastNudge.at < 1000 && get().historyIndex === lastNudge.index;
+    if (!same) get().pushHistory();
+    lastNudge = { key, at: now, index: get().historyIndex };
     get().moveElements(ids, dx, dy);
   },
 
