@@ -13,10 +13,10 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 
 ## 1. สรุป
 
-เทียบ Carmen Report Designer (`src/carmenReportDesigner`, ~21k บรรทัด ts/tsx รวมเทสต์) กับ FastReport Online Designer demo และ FastReport .NET รวม **100 แถวใน 8 หมวด** — Carmen ✅ 33 · 🟡 41 · ❌ 26 (นับจากคอลัมน์ Carmen ของ 2.1–2.8 ไม่รวมบั๊ก B1–B14; รอบ 2026-12-02 เป็น ✅ 26 · 🟡 42 · ❌ 32 — ฟังก์ชัน Date, Date format และ Group header/footer ขยับเป็น ✅; รอบ Validate report (#547) ขยับ ❌ → ✅ เป็น ✅ 30 · 🟡 41 · ❌ 29; รอบนี้ Expression editor ขยับ ❌ → ✅ จึงเป็น ✅ 31 · 🟡 41 · ❌ 28; รอบ UI เงื่อนไขของ band (2026-12-03) Print-if และ Filter/sort ต่อ band ขยับ 🟡 → ✅ เป็น ✅ 33 · 🟡 39 · ❌ 28; รอบ Can shrink / Print on bottom / Keep group together (2026-12-03) Can shrink และ Print on bottom ขยับ ❌ → 🟡 เป็น ✅ 33 · 🟡 41 · ❌ 26)
+เทียบ Carmen Report Designer (`src/carmenReportDesigner`, ~21k บรรทัด ts/tsx รวมเทสต์) กับ FastReport Online Designer demo และ FastReport .NET รวม **100 แถวใน 8 หมวด** — Carmen ✅ 36 · 🟡 40 · ❌ 24 (นับจากคอลัมน์ Carmen ของ 2.1–2.8 ไม่รวมบั๊ก B1–B14; รอบ 2026-12-02 เป็น ✅ 26 · 🟡 42 · ❌ 32 — ฟังก์ชัน Date, Date format และ Group header/footer ขยับเป็น ✅; รอบ Validate report (#547) ขยับ ❌ → ✅ เป็น ✅ 30 · 🟡 41 · ❌ 29; รอบนี้ Expression editor ขยับ ❌ → ✅ จึงเป็น ✅ 31 · 🟡 41 · ❌ 28; รอบ UI เงื่อนไขของ band (2026-12-03) Print-if และ Filter/sort ต่อ band ขยับ 🟡 → ✅ เป็น ✅ 33 · 🟡 39 · ❌ 28; รอบ Can shrink / Print on bottom / Keep group together (2026-12-03) Can shrink และ Print on bottom ขยับ ❌ → 🟡 เป็น ✅ 33 · 🟡 41 · ❌ 26)
 
 **สิ่งที่ยังขาดมากที่สุด (เรียงตามผลกระทบ)**
-1. หลาย data band, ThaiBahtText, Excel ตาม layout + CSV, Viewer page navigation, cut/select-all/nudge
+1. หลาย data band, Excel ตาม layout + CSV
 2. (ย้ายไป P2 เพราะ 0 จาก 56 template ใช้) ตัวแปลง C# date method และ FRX data-band StartNewPage
 
 **ปิดไปแล้วตั้งแต่รอบ 2026-12-02 (รวม Validate report, UI เงื่อนไขของ band และ Can shrink / Print on bottom / Keep group together ของ 2026-12-03):** Can shrink (text + band), Print on bottom (report summary), Keep group together — engine + ตัวแปลง FRX + designer (ยังไม่ได้ลองพิมพ์จริงผ่าน micro-report) · UI เงื่อนไขของ band — Print if / Filter rows / Sort list / Keep together ในพาเนลของ band ปัจจุบัน (`R/lib/components/PropertyPanel/BandConditions.tsx`) และแก้ band ในพาเนลแล้ว undo ได้ · Validate report — แท็บ ตรวจสอบ / Check (ตรวจ syntax, ฟังก์ชัน/field/param/ชื่อที่หาไม่เจอ + บันทึกจากตัวแปลง FRX พร้อมปุ่ม ตรวจแล้ว และ Attach notes จาก FRX ต้นฉบับ) · ฟังก์ชัน Date + ปีพุทธศักราช/ชื่อเดือน-วันไทย (#539) · Group ซ้อนหลายชั้นพร้อม footer ต่อชั้น (#536)
@@ -71,7 +71,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | Barcode (1D) | demo (~34 แบบ) | 🟡 `R/engine/pdf/barcode.ts:294-303` | 0<!--n:BarcodeObject--> | P2 | มีแค่ CODE128, EAN13, CODE39 |
 | QR / 2D barcode | demo (QR, PDF417, DataMatrix, Aztec, MaxiCode) | 🟡 `R/engine/pdf/barcode.ts:372-376` | (รวมใน BarcodeObject) | P2 | error level L/M/Q/H แก้แล้ว (B12, #535); ยังไม่มี PDF417/DataMatrix |
 | Chart | .NET (MS Chart) | 🟡 `R/types/index.ts:37` | 0<!--n:MSChartObject--> | P1 | bar/line/pie/area เท่านั้น, **ข้อมูล static ไม่ผูก data source**, ไม่มี series editor |
-| CheckBox | demo | ❌ | 1<!--n:CheckBoxObject--> | P1 | ใช้บ่อยในเอกสารฟอร์ม |
+| CheckBox | demo | 🟡 ตัวแปลงเท่านั้น `R/convert/frx/elements.ts` | 1<!--n:CheckBoxObject--> | P2 | ยังไม่มี element CheckBox; ตัวแปลงแปลง CheckBox ที่ `HideIfUnchecked="true"` เป็นข้อความ ✓ (IBM Plex Sans Thai — ฟอนต์เดียวที่มี U+2713) แสดงเมื่อ Expression จริง (Product_Category_Report); ไม่มี HideIfUnchecked → เตือน |
 | Rich Text / HTML | .NET / demo | ❌ | Rich 0 · Html 0<!--n:RichObject,HtmlObject--> | P2 | |
 | Cellular Text, ZipCode | demo / OS | ❌ | CellularText 0 · ZipCode 0<!--n:CellularTextObject,ZipCodeObject--> | Won't do | ไม่ใช้กับเอกสารไทย |
 | Gauge, Map, Sparkline, SVG, Digital signature, Container | demo / .NET | ❌ | Gauge 0 · Map 0 · Sparkline 0 · SVG 0 · DigitalSignature 0 · Container 0<!--n:GaugeObject,MapObject,SparklineObject,SVGObject,DigitalSignatureObject,ContainerObject--> | P2 / Won't do | 0 ทุกตัวใน 56 template |
@@ -158,7 +158,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | Feature | FastReport (demo) | Carmen | Priority | Note |
 |---|---|---|---|---|
 | Undo/redo, copy/paste | ✅ | ✅ `R/store/designerState.ts:687, 696, 737, 755` | — | |
-| Cut, select all, nudge ด้วยลูกศร | ✅ | 🟡 `R/lib/components/Designer/Designer.tsx:77-125` | P1 | ไม่มี cut, Ctrl+A, nudge ด้วยลูกศร; มีแค่ "Select all in band" ในเมนูคลิกขวา (`R/lib/components/ContextMenu/ContextMenu.tsx:73, 125`) |
+| Cut, select all, nudge ด้วยลูกศร | ✅ | ✅ `R/lib/components/Designer/Designer.tsx` (keydown), `R/store/designerState.ts` (`cutSelected`, `selectAllOnPage`, `nudgeSelected`, `deleteSelected`) | — | แก้แล้ว: Ctrl/⌘+X, Ctrl/⌘+A (ทุก element ในหน้าที่เปิด), ลูกศร 1px / Shift 10px / ตาม grid เมื่อ snap; กดรัวนับเป็น undo ครั้งเดียว; Delete หลายตัว undo ครั้งเดียว (เดิมทีละตัว); ไม่ทำงานในช่องกรอก, dialog, preview; ยังไม่มีหน้ารวม shortcut |
 | Group / ungroup elements | ✅ | ❌ | P2 | |
 | Align / distribute / same size | ✅ | 🟡 `R/store/designerState.ts:817` | P2 | มี align ซ้าย/กลาง/ขวา/บน/ล่าง + distribute H/V; ไม่มี same-size, size-to-grid |
 | Grid, snap, guides, rulers, zoom | ✅ | ✅ `R/lib/hooks/useDragEngine.ts:19-21, 396` | — | |
@@ -178,8 +178,8 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 |---|---|---|---|---|
 | Preview ใน designer | demo (แท็บ Preview แสดงผลว่างใน demo วันที่ตรวจ) | ✅ `R/lib/components/Canvas/Canvas.tsx:96-131` | — | preview วาด overlay (#537), band หลายคอลัมน์ (#535) และ subreport (#538) แล้ว |
 | Zoom / fit width | ✅ | ✅ `R/lib/CarmenReportViewer.tsx:30-45` | — | Viewer toolbar มีปุ่ม PDF, Print, Excel อยู่แล้ว |
-| Parameter ใน Viewer | ✅ | 🟡 `R/lib/CarmenReportViewer.tsx:44-47, 90` | P1 | **Viewer host ไม่ส่ง preview parameter (มีแค่ `resolveHostData`) — รายงานที่ขับด้วย param รันโดยไม่มี param ใน Viewer** |
-| Page navigation (หน้าถัดไป/ไปหน้า) | ✅ | ❌ เลื่อนยาวทุกหน้า `R/lib/components/Canvas/Canvas.tsx:296-304` | P1 | มีแค่ป้าย "Page n of N" ใต้แต่ละหน้า; รายงานหลายร้อยหน้าใช้ยาก |
+| Parameter ใน Viewer | ✅ | ✅ `R/lib/CarmenReportViewer.tsx` (`parameters` prop) | — | แก้แล้ว: prop `parameters` ส่งเป็น `previewParameters` ของ host, เทียบตามค่า (object literal ใหม่ทุก render ไม่ re-paginate); ยังไม่มีหน้าไหนในระบบเรียก Viewer |
+| Page navigation (หน้าถัดไป/ไปหน้า) | ✅ | ✅ `R/lib/components/Canvas/PageNavigator.tsx` | — | แก้แล้ว: ⏮ ◀ [n] / M ▶ ⏭ ใน Viewer toolbar และ preview ของ designer; หน้าปัจจุบันตามการเลื่อน (หน้าสั้นสุดท้ายนับเมื่อเลื่อนถึงล่างสุด), กระโดดวัดตำแหน่งจาก DOM จึงถูกทุก zoom; ซ่อนเมื่อมีหน้าเดียว |
 | Search ใน preview | ยืนยันไม่ได้ | ❌ | P2 | |
 | Outline / bookmarks / thumbnails | OS | ❌ | P2 | |
 | Hyperlink / drill-down / interactive sort | OS | ❌ | P2 | |
@@ -215,12 +215,12 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | 5 | UI ตั้ง filter/sort/visible/keep-together/print-if ของ band | **เสร็จ** — `R/lib/components/PropertyPanel/BandConditions.tsx` (Print if, Filter rows, Sort list, Keep together; แถวใน band list คลิกเลือก band ที่ไม่มี element ได้; แก้ band ในพาเนล undo ได้ผ่าน `editBand`). **Parameter editor ตัดออก** (ผู้ใช้ตัดสิน 2026-12-03: parameter มาจาก Dialog XML ที่ backstage แก้ได้อยู่แล้ว). CanShrink/PrintOnBottom/keep group together เสร็จแล้ว (#15); Keep together ของ band ยังคุมได้แค่ band ถัดไป 1 ตัว |
 | 6 | หลาย data band ต่อหน้า + Child band (FRX) | **เปิด (หลาย data band)** — engine ใช้ data band แรกตัวเดียว (`:273`). Child band **เสร็จฝั่งตัวแปลง** — ChildBand ใต้ GroupHeader → group header ที่ `groupExpression` เดียวกัน วางต่อจาก parent, ไม่มี `PrintIfParentInvisible` = AND เงื่อนไข visible ของ parent (`R/convert/frx/bands.ts` `childBands`); ใต้ band อื่น 0 template ใช้ ยังเตือน |
 | 7 | ThaiBahtText + Conversion functions | **ทำบางส่วน** — มี `ToNumber`/`ToString` แล้ว; เหลือ ThaiBahtText (+ ToInt/ToDecimal เป็น alias ถ้าต้องการ) |
-| 8 | Viewer page navigation + ส่ง parameter ให้ Viewer | **เปิด** — ไปหน้า/หน้าถัดไป/จำนวนหน้า; Viewer host ยังไม่ส่ง preview parameter |
+| 8 | Viewer page navigation + ส่ง parameter ให้ Viewer | **เสร็จ** — `PageNavigator` ใน Viewer และ preview ของ designer; Viewer prop `parameters` |
 | 9 | Excel ตาม layout + CSV | **ทำบางส่วน** — Excel มีชีตข้อมูลดิบต่อ data source แล้ว; เหลือ Excel ตามตำแหน่ง/format และ CSV (ใน Viewer และ CLI) |
-| 10 | Cut / select all / nudge ด้วยลูกศร | **ทำบางส่วน** — มีแค่ "Select all in band" ในเมนูคลิกขวา; เหลือ shortcut ใน designer |
+| 10 | Cut / select all / nudge ด้วยลูกศร | **เสร็จ** — Ctrl/⌘+X, Ctrl/⌘+A, ลูกศร/Shift+ลูกศร, Delete หลายตัว undo ครั้งเดียว |
 | 11 | ตัวแปลง FRX: data-band StartNewPage (+ KeepTogether, CanBreak) | **ย้ายเป็น P2** (2026-12-03) — 0 จาก 56 template ใช้ data-band StartNewPage; VisibleExpression/Filter แปลงแล้ว (#533), GroupHeader KeepTogether แปลงแล้ว |
 | 12 | Chart ผูก data source + series editor (FRX) | **เปิด** (chartData ยัง static) |
-| 13 | CheckBox element (FRX) | **เปิด** — engine + PDF + UI + ตัวแปลง FRX |
+| 13 | CheckBox element (FRX) | **ทำบางส่วน** — ตัวแปลง: CheckBox + HideIfUnchecked → ข้อความ ✓ ที่ visible ตาม Expression (1 ใน 56 template); element CheckBox จริง (กล่องว่างตอนไม่ติ๊ก) → P2. ปิดพร้อมกัน: **HideZeros** → text `hideZeros` (เก็บเป็น `<Extra>`; Credit_Note 3 ช่อง) และ **script bool flag** (`public bool X;` + กำหนดค่าครั้งเดียวที่ไม่อยู่ใต้เงื่อนไข → แทนในสูตร; Stock_Card_Detailed `IsAvg` 4 จุด) |
 | 14 | Number format: percent, currency ตาม locale; Currency/Percent/Custom ในตัวแปลง (FRX) | **ทำบางส่วน** — ค่าติดลบในวงเล็บ (`pos;neg;zero`) และ FRX NegativePattern เสร็จแล้ว (#533) |
 | 15 | Print on bottom, Can shrink, Keep group together | **เสร็จ** — engine (`R/engine/reportRenderer.ts`, `R/types/index.ts`) + ตัวแปลง FRX + สวิตช์ใน designer; เก็บเป็น `<Extra>` จึงไม่มีลำดับ deploy กับ micro-report (report-render เก่าเมิน key เหล่านี้) แต่ **ต้อง rebuild/vendor `report-render` ใน micro-report** ก่อนพิมพ์ฝั่งเซิร์ฟเวอร์จะได้พฤติกรรมนี้ และ template ที่แปลงไว้บน DEV แล้วต้องแปลงใหม่หรือแก้ใน designer. ยังไม่ทำ: PrintOnBottom บน band อื่นนอกจาก report summary, CanShrink บน element ที่ไม่ใช่ text, ShiftMode |
 | 16 | Master-detail หลาย key / หลายชั้น (FRX) | **ทำบางส่วน** — subreport ต่อแถวใช้ key เดียวได้แล้ว (#538); เหลือหลาย key/หลายชั้น |
@@ -230,7 +230,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | 20 | ตัวแปลง FRX: AutoShrink + Total ที่กลายเป็น Count (FRX: 9 / 5) | **เสร็จ** — Total แบบ `[x] != "" ? 1 : 0` แปลงเป็น `Sum('=If(({x} ?? "") != "", 1, 0)')` (#544); AutoShrink=FontSize → text `autoShrink` + `autoShrinkMinSize` ย่อตอนวาดทั้ง PDF (`R/engine/pdf/text.ts` `fitFontSize`) และ preview — ข้อความตัดบรรทัดที่มีคำยาวเกินกล่องยังถูกหักกลางคำแทนการย่อ; template ที่แปลงไปแล้วต้องแปลงใหม่ |
 | 21 | ตัวแปลง FRX: TextRenderType HtmlTags (FRX: 3) | **เสร็จ** — `<br>` → ขึ้นบรรทัดใหม่, `<b>/<i>/<u>` ถอดออก (info: ตัวหนาบางส่วนหาย — designer ไม่มี rich text ในช่องเดียว), `.Replace("&", "&amp;")` ที่ template ใส่ไว้ escape ก็ถอดด้วย, แท็กอื่นเตือน (`R/convert/frx/htmlTags.ts`) |
 
-ลำดับที่แนะนำตอนนี้: Viewer page navigation → ThaiBahtText → Excel ตาม layout/CSV → cut/select-all/nudge → หลาย data band (ตัวแปลง C# date method และ FRX data-band StartNewPage ย้ายไป P2 เพราะ 0 จาก 56 template ใช้)
+ลำดับที่แนะนำตอนนี้: Excel ตาม layout/CSV → หลาย data band (ThaiBahtText ไม่ต้องทำสำหรับ FRX: PO ทั้ง 2 ตัวอ่าน field `BahtText` จาก backend; ทุก template มี data band ตัวเดียว) (ตัวแปลง C# date method และ FRX data-band StartNewPage ย้ายไป P2 เพราะ 0 จาก 56 template ใช้)
 
 ### P2 — เมื่อมีเวลา
 ตัวแปลง FRX Table/Barcode/Matrix/Subreport (0 จาก 56 template — เดิม P0 #3), ตัวแปลง C# date method (เดิม P1 #19), FRX data-band StartNewPage (เดิม P1 #11), PrintOnBottom บน band อื่น/CanShrink บน element อื่น/ShiftMode, Shapes เพิ่ม (ellipse, polygon), หัวลูกศรของ Line, SVG/WebP-alpha ใน Picture, barcode symbology อื่น + PDF417/DataMatrix, Rich text/HTML, Column header/footer, Can break ของ band ทั่วไป, Reset page number, Mirror margins/duplex, Calculated column UI, Hierarchy band, System variables ที่เหลือ, Text functions ที่เหลือ (PadLeft, IndexOf, Contains, …), Math/Program-flow functions ที่เหลือ, Format dialog, Named styles, Line spacing/trimming, PDF bookmarks/hyperlink/password, Word/HTML/PNG หลายหน้า, Print options, Group/ungroup, same-size, Format painter, Wizards, Open XML จาก UI, Search/outline/thumbnails/drill-down ใน Viewer, Gauge/Map/Sparkline/SVG/Signature (ดูคอลัมน์ FRX ก่อน)
