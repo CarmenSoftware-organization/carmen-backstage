@@ -26,6 +26,7 @@ import type {
   ReportPage,
 } from "../types";
 import { activePageIdOf, listPages, syncPages } from "../utils/reportPages";
+import { normalizeTextFields } from "../utils/normalizeTextFields";
 
 // ─── Defaults ─────────────────────────────────────────────────────────────
 // A4 portrait at 96 DPI (794x1123 px, i.e. 21.01 x 29.71 cm) with 40 px (1.06 cm) margins.
@@ -869,7 +870,7 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
   /** Load a report and reset selection, editing, parameters and history. */
   loadReport: (report) =>
     set({
-      report,
+      report: normalizeTextFields(report),
       selectedElementIds: [],
       history: [],
       historyIndex: -1,

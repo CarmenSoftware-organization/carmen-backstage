@@ -130,8 +130,10 @@ export function TableContent({ element, previewMode, dataRow, renderContext }: T
     } else {
       const num = Number(text);
       if (!isNaN(num) && text.trim() !== "" && !text.startsWith("[")) {
-        const ref = cell.content || cell.dataField || "";
-        if (/price|amount|Price|Amount|金额|单价/.test(ref)) {
+        const ref = cell.content || "";
+        if (ref.trim().startsWith("=")) {
+          // a formula: leave the value as evaluated (the name heuristic is for plain field refs)
+        } else if (/price|amount|Price|Amount|金额|单价/.test(ref)) {
           text = num.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         } else if (/qty|Qty|no|数量/.test(ref)) {
           text = num.toLocaleString("zh-CN");

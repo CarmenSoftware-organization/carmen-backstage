@@ -86,8 +86,10 @@ export interface TableCell {
   rowSpan: number;
   colSpan: number;
   content: string;
+  /** @deprecated Folded into `content` on load (normalizeTextFields); optional so old JSON and the engine fallback still type-check. */
   dataField?: string;
-  expression?: string; // overrides dataField
+  /** @deprecated Folded into `content` on load (normalizeTextFields); optional so old JSON and the engine fallback still type-check. */
+  expression?: string;
   font?: FontConfig;
   backgroundColor?: string;
   borders?: Borders;
@@ -159,8 +161,10 @@ export interface BaseElement {
 export interface TextElement extends BaseElement {
   type: "text";
   content: string;
+  /** @deprecated Folded into `content` on load (normalizeTextFields); optional so old JSON and the engine fallback still type-check. */
   dataField?: string;
-  expression?: string; // overrides content/dataField
+  /** @deprecated Folded into `content` on load (normalizeTextFields); optional so old JSON and the engine fallback still type-check. */
+  expression?: string;
   font: FontConfig;
   backgroundColor: string;
   borders: Borders;

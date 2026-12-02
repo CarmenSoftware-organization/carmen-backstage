@@ -56,11 +56,15 @@ function estimateWidth(text: string, sizePt: number, bold: boolean): number {
   return w;
 }
 
-/** Where an element's text begins / ends horizontally (estimated); an expression can't be measured, so its box stands in. */
+/**
+ * Where an element's text begins / ends horizontally (estimated); an expression can't be measured,
+ * so its box stands in. Converted formulas live in `content` ("=…"), legacy ones in `expression`.
+ */
 function textSpan(el: Obj): { start: number; end: number } {
   const x = el.x as number;
   const w = el.width as number;
-  if (el.type !== "text" || el.expression || !el.content) return { start: x, end: x + w };
+  const formula = el.expression || (typeof el.content === "string" && el.content.trim().charAt(0) === "=");
+  if (el.type !== "text" || formula || !el.content) return { start: x, end: x + w };
   const size = el.font && el.font.size ? el.font.size : 10;
   const lines = String(el.content).split("\n");
   let tw = 0;

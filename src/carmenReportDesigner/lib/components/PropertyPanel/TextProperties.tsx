@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ReportElement, TextElement, FontConfig } from "../../../types";
 import { useT } from "../../i18n";
 import { PropSection } from "./PropSection";
@@ -6,6 +7,7 @@ import { PropSwitch } from "./PropSwitch";
 import { Segmented } from "./Segmented";
 import { StyleButtons } from "./StyleButtons";
 import { BorderEdit } from "./BorderEdit";
+import { TextEditorDialog } from "./TextEditorDialog";
 
 const FONT_FAMILIES = [
   "Microsoft YaHei", "SimSun", "SimHei", "KaiTi", "FangSong",
@@ -22,6 +24,7 @@ export interface TextPropertiesProps {
 
 export function TextProperties({ element, onUpdate }: TextPropertiesProps) {
   const t = useT();
+  const [editorOpen, setEditorOpen] = useState(false);
   const set = (patch: Partial<TextElement>) => onUpdate(element.id, patch as Partial<ReportElement>);
   const setFont = (patch: Partial<FontConfig>) => set({ font: { ...element.font, ...patch } });
   const toggleFont = (k: "bold" | "italic" | "underline") => setFont({ [k]: !element.font[k] });
@@ -40,18 +43,15 @@ export function TextProperties({ element, onUpdate }: TextPropertiesProps) {
   return (
     <>
       <PropSection title={t.props.textContent}>
-        <PropRow label={t.props.content}>
-          <textarea className="prop-textarea" rows={2} value={element.content} onChange={(e) => set({ content: e.target.value })} />
-        </PropRow>
-        <PropRow label={t.props.dataField}>
-          <input type="text" className="prop-input" value={element.dataField || ""} placeholder="{fieldName}"
-            onChange={(e) => set({ dataField: e.target.value })} />
-        </PropRow>
-        <PropRow label={t.props.expression}>
-          <input type="text" className="prop-input" value={element.expression || ""} placeholder="=Sum(field)"
-            onChange={(e) => set({ expression: e.target.value })} />
+        <PropRow label={t.props.text}>
+          <textarea className="prop-textarea" rows={3} value={element.content} placeholder="{fieldName}"
+            onChange={(e) => set({ content: e.target.value })} />
+          <button type="button" className="prop-edit-btn" title={t.props.editText} aria-label={t.props.editText}
+            onClick={() => setEditorOpen(true)}>…</button>
         </PropRow>
       </PropSection>
+      <TextEditorDialog open={editorOpen} onOpenChange={setEditorOpen} value={element.content}
+        onSave={(v) => set({ content: v })} />
 
       <PropSection title={t.props.font}>
         <PropRow label={t.props.font} bind="font.family">

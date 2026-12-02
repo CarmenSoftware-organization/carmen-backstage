@@ -25,6 +25,10 @@ export function getBinding(
   if (el.type === "text" && content && FIELD_REF.test(content)) {
     return { kind: "field", source: cleanFieldName(content) };
   }
+  // A formula now lives in `content` (expression is folded into it on load).
+  if (el.type === "text" && content && content.charAt(0) === "=") {
+    return { kind: "expression", source: content };
+  }
 
   const perProp = Object.entries(el.expressions ?? {}).filter(([, v]) => v?.trim());
   if (perProp.length > 0) {

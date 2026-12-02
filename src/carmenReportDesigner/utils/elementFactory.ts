@@ -73,7 +73,6 @@ function createDefaultTable(): TableData {
       rowSpan: 1,
       colSpan: 1,
       content: ri === 0 ? t.defaults.tableHeader(ci + 1) : "",
-      dataField: ri === 0 ? undefined : "",
       font: { ...defaultFont, bold: ri === 0, size: ri === 0 ? 13 : 12 },
       backgroundColor: ri === 0 ? "#f0f4f8" : "#ffffff",
       borders: { top: { ...edge }, right: { ...edge }, bottom: { ...edge }, left: { ...edge } },

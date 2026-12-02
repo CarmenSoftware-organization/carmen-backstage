@@ -185,7 +185,6 @@ export function Canvas() {
 
       const el = createElement("text", (e.clientX - box.left) / s.zoom, (e.clientY - box.top) / s.zoom) as any;
       el.content = field;
-      el.dataField = field;
       s.addElement(el, bandId);
     },
     [api],

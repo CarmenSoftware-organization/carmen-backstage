@@ -25,7 +25,7 @@ const MIN_COL_WIDTH = 30;
 const MIN_ROW_HEIGHT = 16;
 
 /** Style defaults for a freshly created cell; header cells are bold on a tinted fill. */
-const freshCellStyle = (header = false): Omit<TableCell, 'id' | 'content' | 'dataField'> => {
+const freshCellStyle = (header = false): Omit<TableCell, 'id' | 'content'> => {
   const edge = { style: 'solid' as const, width: 1, color: '#d0d5dd' };
   return {
     rowSpan: 1, colSpan: 1,
@@ -527,7 +527,7 @@ export function TableEditor({ element, onUpdate }: TableEditorProps) {
                             onKeyDown={(e) => { if (e.key === "Enter") commitEdit(); }}
                           />
                         ) : (
-                          <span>{cell.content || cell.dataField || (cell.diagonalLine ? "/" : "")}</span>
+                          <span>{cell.content || (cell.diagonalLine ? "/" : "")}</span>
                         )}
                       </td>
                     ),
