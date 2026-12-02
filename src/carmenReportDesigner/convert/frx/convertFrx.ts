@@ -3,7 +3,7 @@
  *
  * Mapping follows docs/superpowers/specs/2026-11-30-fastreport-to-designer-conversion-design.md.
  */
-import type { DataField, DataSource, Report } from "../../types";
+import type { DataField, DataSource, Report, ReviewNote, ReviewNoteTarget } from "../../types";
 import { normalizeReport, serializeReportXml } from "../../engine/xml";
 import { convertBands } from "./bands";
 import { issue, type ConvCtx, type ConversionIssue, type TotalDef } from "./ctx";
@@ -89,6 +89,36 @@ function pickMain(ctx: ConvCtx, page: XNode): string | undefined {
   return undefined;
 }
 
+/** The converter's warnings as review notes (info issues are not for the team to act on). */
+export function notesFromIssues(issues: ConversionIssue[]): ReviewNote[] {
+  const out: ReviewNote[] = [];
+  for (let i = 0; i < issues.length; i++) {
+    const is = issues[i];
+    if (is.level !== "warning") continue;
+    const n: ReviewNote = { id: "n" + out.length, message: is.message };
+    if (is.target) n.target = is.target;
+    if (is.original !== undefined) n.original = is.original;
+    out.push(n);
+  }
+  return out;
+}
+
+/** Point each issue at its element (by FRX name) or band; done once the report is built. */
+function resolveTargets(ctx: ConvCtx): void {
+  const byName: Record<string, string> = Object.create(null);
+  for (const id in ctx.elements) {
+    const nm = (ctx.elements[id] as { name?: string }).name;
+    if (nm && byName[nm] === undefined) byName[nm] = id;
+  }
+  for (let i = 0; i < ctx.issues.length; i++) {
+    const is = ctx.issues[i];
+    let t: ReviewNoteTarget | undefined;
+    if (is.element !== undefined && byName[is.element] !== undefined) t = { kind: "element", id: byName[is.element], name: is.element };
+    else if (is.band !== undefined && ctx.bandIds[is.band] !== undefined) t = { kind: "band", id: ctx.bandIds[is.band], name: is.band };
+    if (t) is.target = t;
+  }
+}
+
 /** Build the report, including the baked print header. */
 export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreResult {
   const root = readXml(frxXml);
@@ -103,6 +133,7 @@ export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreRes
     inferredTotals: Object.create(null),
     elements: {},
     usedIds: Object.create(null),
+    bandIds: Object.create(null),
     z: 0,
     objectCount: 0,
   };
@@ -168,6 +199,9 @@ export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreRes
   bakePrintHeader(ctx, report, { dialogXml: opts.dialogXml, declaresCalculationMethod: mainFields.indexOf("CalculationMethod") >= 0 });
 
   issue(ctx, "info", "Revision, QR and file name are not printed by Carmen Report Designer");
+  resolveTargets(ctx);
+  const notes = notesFromIssues(ctx.issues);
+  if (notes.length > 0) report.reviewNotes = notes;
   return { report, issues: ctx.issues, mainFields, objectCount: ctx.objectCount };
 }
 

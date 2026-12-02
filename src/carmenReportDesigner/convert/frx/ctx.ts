@@ -1,5 +1,5 @@
 /** Conversion state shared by the element, band and source converters. */
-import type { ReportElement } from "../../types";
+import type { ReportElement, ReviewNoteTarget } from "../../types";
 
 export type ConversionIssue = {
   level: "warning" | "info";
@@ -7,6 +7,8 @@ export type ConversionIssue = {
   element?: string;
   message: string;
   original?: string;
+  /** The designer element/band the issue is about, resolved once the report is built. */
+  target?: ReviewNoteTarget;
 };
 
 export interface TotalDef {
@@ -31,6 +33,8 @@ export interface ConvCtx {
   inferredTotals: Record<string, boolean>;
   elements: Record<string, ReportElement>;
   usedIds: Record<string, number>;
+  /** Designer band id per FRX band name. */
+  bandIds: Record<string, string>;
   z: number;
   /** FRX objects (text, picture, line, shape) that became designer elements. */
   objectCount: number;
