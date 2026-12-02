@@ -1,6 +1,6 @@
 /**
  * File operations behind the ribbon's File menu: New, Open, Save and the
- * export targets (PDF, Excel, PNG image, print). Open needs a hidden file
+ * export targets (PDF, Excel layout/data, CSV, PNG image, print). Open needs a hidden file
  * picker: render `<input type="file" ref={pickerRef} accept=".json,.rpt.json"
  * hidden onChange={handleFileChange} />` once in the Ribbon.
  */
@@ -11,19 +11,15 @@ import { useDesignerStoreApi } from "../../store";
 import { useT, useLocale } from "../../i18n";
 import { useHost, stripHost } from "../../host";
 import { useRootQuery } from "../../root";
-import type { TextElement, TableElement, BarcodeElement, QRCodeElement, ChartElement } from "../../../types";
+import type { Workbook } from "exceljs";
+import type { RenderedPage } from "../../../engine/reportRenderer";
+import { dataTableToCsv, pagesToDataTable, pagesToLayoutGrid } from "../../../utils/exportGrid";
+import { addDataSheet, addLayoutSheet, addRawDataSheets } from "../../export/writeWorkbook";
 import { paginateDetached, renderPdf } from "../../../core/reportCore";
 import { syncPages } from "../../../utils/reportPages";
 
 /** Base name for downloaded files. */
 const fileBase = (name: string | undefined) => name || "report";
-
-/** A data-source value as an Excel cell: primitives pass through, objects become JSON text. */
-function cellValue(v: unknown): string | number | boolean | Date | null {
-  if (v == null) return null;
-  if (typeof v === "string" || typeof v === "number" || typeof v === "boolean" || v instanceof Date) return v;
-  return JSON.stringify(v);
-}
 
 /** Trigger a browser download for a Blob / URL. */
 function download(href: string, filename: string) {
@@ -151,79 +147,47 @@ export function useFileActions() {
     }
   };
 
-  /**
-   * Workbook export: one sheet per rendered page (text, table cells, chart
-   * series, barcode/QR values), followed by one sheet per data source that
-   * has rows. exceljs is loaded lazily.
-   */
-  const handleExportExcel = async () => {
+  /** Paginate, build a workbook with `fill`, append raw data sheets and download it. */
+  const exportWorkbook = async (suffix: string, fill: (wb: Workbook, pages: RenderedPage[]) => void) => {
     const report = api.getState().report;
     try {
       const ExcelJS = (await import("exceljs")).default;
       const wb = new ExcelJS.Workbook();
-      const used = new Set<string>();
-      const addSheet = (name: string, rows: unknown[][]) => {
-        const base = name.replace(/[\\/?*[\]:]/g, " ").trim().slice(0, 31) || "Sheet";
-        let candidate = base;
-        for (let i = 2; used.has(candidate.toLowerCase()); i++) {
-          const suffix = ` (${i})`;
-          candidate = base.slice(0, 31 - suffix.length) + suffix;
-        }
-        used.add(candidate.toLowerCase());
-        wb.addWorksheet(candidate).addRows(rows);
-      };
       const { pages } = await paginateDetached(report, { hostData, locale, loadSubreport });
-
-      pages.forEach((page, pageIndex) => {
-        const rows: (string | number)[][] = [];
-        for (const band of page.bands) {
-          for (const el of band.elements) {
-            if (el.type === "text") {
-              const text = el as TextElement;
-              rows.push([text.content || text.dataField || ""]);
-            } else if (el.type === "table") {
-              for (const row of (el as TableElement).tableData.cells) {
-                // Cells swallowed by a merge have a span of 0 or less.
-                rows.push(row.filter((c) => c.rowSpan > 0 && c.colSpan > 0).map((c) => c.content || ""));
-              }
-            } else if (el.type === "chart") {
-              const { series, categories } = (el as ChartElement).chartData;
-              rows.push([t.menu.excelCategory, ...series.map((s) => s.name)]);
-              categories.forEach((cat, i) => rows.push([cat, ...series.map((s) => s.data[i] ?? "")]));
-            } else if (el.type === "barcode") {
-              rows.push([t.menu.excelBarcode((el as BarcodeElement).value)]);
-            } else if (el.type === "qrcode") {
-              rows.push([t.menu.excelQRCode((el as QRCodeElement).value)]);
-            }
-          }
-        }
-        if (rows.length > 0) {
-          addSheet(t.menu.excelPage(pageIndex + 1), rows);
-        }
-      });
-
-      for (const ds of report.dataSources) {
-        if (ds.data?.length) {
-          // Header = every key in order of first appearance (what xlsx's json_to_sheet did).
-          const header: string[] = [];
-          for (const row of ds.data) for (const k of Object.keys(row)) if (!header.includes(k)) header.push(k);
-          addSheet(ds.name, [header, ...ds.data.map((row) => header.map((k) => cellValue(row[k])))]);
-        }
-      }
-
-      // A workbook needs at least one sheet.
-      if (wb.worksheets.length === 0) {
-        addSheet("Sheet1", [[t.common.noData]]);
-      }
+      fill(wb, pages);
+      addRawDataSheets(wb, report, new Set<string>());
       const buf = await wb.xlsx.writeBuffer();
       const url = URL.createObjectURL(
         new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
       );
-      download(url, `${fileBase(report.name)}.xlsx`);
+      download(url, `${fileBase(report.name)}${suffix}.xlsx`);
       setTimeout(() => URL.revokeObjectURL(url), 0);
     } catch (err) {
       devLog("Excel export error:", err);
       toast.error(t.menu.excelFailed);
+    }
+  };
+
+  /** Excel laid out like the rendered pages (merged cells, fonts, fills, borders). */
+  const handleExportExcelLayout = () =>
+    exportWorkbook("", (wb, pages) => addLayoutSheet(wb, t.menu.excelLayoutSheet, pagesToLayoutGrid(pages)));
+
+  /** Excel with one flat data table (header, rows, group and footer rows). */
+  const handleExportExcelData = () =>
+    exportWorkbook("-data", (wb, pages) => addDataSheet(wb, t.menu.excelDataSheet, pagesToDataTable(pages)));
+
+  /** CSV of the same flat data table (UTF-8 BOM, CRLF, formula-guarded). */
+  const handleExportCsv = async () => {
+    const report = api.getState().report;
+    try {
+      const { pages } = await paginateDetached(report, { hostData, locale, loadSubreport });
+      const csv = dataTableToCsv(pagesToDataTable(pages));
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      download(url, `${fileBase(report.name)}.csv`);
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    } catch (err) {
+      devLog("CSV export error:", err);
+      toast.error(t.menu.csvFailed);
     }
   };
 
@@ -272,7 +236,9 @@ export function useFileActions() {
     handleLoad,
     handleFileChange,
     handleExportPDF,
-    handleExportExcel,
+    handleExportExcelLayout,
+    handleExportExcelData,
+    handleExportCsv,
     handleExportImage,
     handlePrint,
     pickerRef,

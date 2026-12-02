@@ -109,7 +109,9 @@ export function Ribbon() {
     ...(onCancel ? [{ icon: "close", label: t.menu.cancel, run: onCancel } as MenuEntry] : []),
     "sep",
     { icon: "export", label: `${t.menu.export} PDF`, run: actions.handleExportPDF },
-    { icon: "export", label: `${t.menu.export} Excel`, run: actions.handleExportExcel },
+    { icon: "export", label: t.menu.exportExcelLayout, run: actions.handleExportExcelLayout },
+    { icon: "export", label: t.menu.exportExcelData, run: actions.handleExportExcelData },
+    { icon: "export", label: t.menu.exportCsv, run: actions.handleExportCsv },
     { icon: "export", label: `${t.menu.export} ${t.menu.image}`, run: actions.handleExportImage },
     "sep",
     { icon: "print", label: t.menu.print, run: actions.handlePrint },
@@ -359,7 +361,9 @@ export function Ribbon() {
               </RibbonGroup>
               <RibbonGroup label={t.ribbon.exportGroup}>
                 <RibbonBigButton icon="export" label="PDF" onClick={actions.handleExportPDF} />
-                <RibbonBigButton icon="export" label="Excel" onClick={actions.handleExportExcel} />
+                <RibbonBigButton icon="export" label={t.menu.excelButton} onClick={actions.handleExportExcelLayout} />
+                <RibbonBigButton icon="export" label={t.menu.excelDataButton} onClick={actions.handleExportExcelData} />
+                <RibbonBigButton icon="export" label="CSV" onClick={actions.handleExportCsv} />
                 <RibbonBigButton icon="image" label={t.menu.image} onClick={actions.handleExportImage} />
                 <RibbonBigButton icon="print" label={t.menu.print} onClick={actions.handlePrint} />
               </RibbonGroup>
