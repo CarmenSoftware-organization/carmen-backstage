@@ -100,8 +100,8 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo, scopeFor: (name: str
     },
   });
   if (r.converted) {
-    el.content = r.content !== undefined ? r.content : "";
-    if (r.expression !== undefined) el.expression = r.expression;
+    // One Text field: a formula replaces the label it used to sit beside (that label never printed).
+    el.content = r.expression !== undefined ? r.expression : r.content !== undefined ? r.content : "";
     if (r.translated) issue(ctx, "warning", "C# expression was translated to " + r.expression + ". Check it", band.name, a.Name, text);
   } else {
     el.content = text.replace(/\r\n/g, "\n");
@@ -300,11 +300,6 @@ export function addPlainText(ctx: ConvCtx, p: PlainText): string {
   el.verticalAlign = "top";
   el.wordWrap = !!p.wrap;
   el.autoSize = !!p.wrap;
-  if (p.text.charAt(0) === "=") {
-    el.content = "";
-    el.expression = p.text;
-  } else {
-    el.content = p.text;
-  }
+  el.content = p.text;
   return store(ctx, el);
 }

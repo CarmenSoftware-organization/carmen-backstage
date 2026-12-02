@@ -18,14 +18,10 @@ function textPadding(p: TextElement["padding"]): string {
   return `${p?.top || 2}px ${p?.right || 4}px ${p?.bottom || 2}px ${p?.left || 4}px`;
 }
 
-/** Design-mode text: expression, then content ("{x}" shown as "[x]"), then field. */
+/** Design-mode text: the content, a lone "{x}" shown as "[x]". */
 function designText(el: TextElement): string {
-  const expression = el.expression?.trim();
-  if (expression) return expression;
   const content = el.content?.trim();
   if (content) return FIELD_REF.test(content) ? `[${cleanFieldName(content)}]` : el.content;
-  const field = el.dataField?.trim();
-  if (field) return `[${cleanFieldName(field)}]`;
   return "";
 }
 
@@ -35,7 +31,8 @@ function formatByFieldName(text: string, element: TextElement): string {
   if (isNaN(num) || text.trim() === "" || text.startsWith("[") || text.trim() === "0") {
     return text;
   }
-  const ref = element.content || element.dataField || "";
+  const ref = element.content || "";
+  if (ref.trim().startsWith("=")) return text;
   if (/price|amount|Price|Amount|金额|单价/.test(ref)) {
     return num.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
