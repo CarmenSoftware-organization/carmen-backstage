@@ -17,7 +17,7 @@
     {
       "id": "b_data",
       "type": "data",
-      "height": 320,
+      "height": 780,
       "backgroundColor": "transparent",
       "visible": true,
       "elements": [
@@ -36,7 +36,30 @@
         "d_13",
         "d_14",
         "d_15",
-        "d_16"
+        "d_16",
+        "d_17",
+        "d_18",
+        "d_19",
+        "d_20",
+        "d_21",
+        "d_22",
+        "d_23",
+        "d_24",
+        "d_25",
+        "d_26",
+        "d_27",
+        "d_28",
+        "d_29",
+        "d_30",
+        "d_31",
+        "d_32",
+        "d_33",
+        "d_34",
+        "d_35",
+        "d_36",
+        "d_37",
+        "d_38",
+        "d_39"
       ],
       "dataSourceId": "dt"
     }
@@ -880,6 +903,1271 @@
       "name": "d_16",
       "zOrder": 16,
       "content": "=Format({feb30}, 'dddd')",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_17": {
+      "id": "d_17",
+      "type": "text",
+      "x": 0,
+      "y": 320,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_17",
+      "zOrder": 17,
+      "content": "=Format(AddDays({d1}, 30), '[th]d MMMM bbbb')",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_18": {
+      "id": "d_18",
+      "type": "text",
+      "x": 0,
+      "y": 340,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_18",
+      "zOrder": 18,
+      "content": "=Format(AddMonths({jan31}, 1), 'yyyy-MM-dd')",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_19": {
+      "id": "d_19",
+      "type": "text",
+      "x": 0,
+      "y": 360,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_19",
+      "zOrder": 19,
+      "content": "=Format(AddYears({leap}, 1), 'yyyy-MM-dd')",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_20": {
+      "id": "d_20",
+      "type": "text",
+      "x": 0,
+      "y": 380,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_20",
+      "zOrder": 20,
+      "content": "=DateDiff('d', {jan31}, {feb28})",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_21": {
+      "id": "d_21",
+      "type": "text",
+      "x": 0,
+      "y": 400,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_21",
+      "zOrder": 21,
+      "content": "=DateDiff('m', {jan31}, {feb28})",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_22": {
+      "id": "d_22",
+      "type": "text",
+      "x": 0,
+      "y": 420,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_22",
+      "zOrder": 22,
+      "content": "=DateDiff('d', {feb28}, {jan31})",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_23": {
+      "id": "d_23",
+      "type": "text",
+      "x": 0,
+      "y": 440,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_23",
+      "zOrder": 23,
+      "content": "=DateDiff('q', {jan31}, {feb28})",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_24": {
+      "id": "d_24",
+      "type": "text",
+      "x": 0,
+      "y": 460,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_24",
+      "zOrder": 24,
+      "content": "=Year({d1}) + 543",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_25": {
+      "id": "d_25",
+      "type": "text",
+      "x": 0,
+      "y": 480,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_25",
+      "zOrder": 25,
+      "content": "=Month({d1})",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_26": {
+      "id": "d_26",
+      "type": "text",
+      "x": 0,
+      "y": 500,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_26",
+      "zOrder": 26,
+      "content": "=Day({d1})",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_27": {
+      "id": "d_27",
+      "type": "text",
+      "x": 0,
+      "y": 520,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_27",
+      "zOrder": 27,
+      "content": "=Hour({d2})",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_28": {
+      "id": "d_28",
+      "type": "text",
+      "x": 0,
+      "y": 540,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_28",
+      "zOrder": 28,
+      "content": "=DayOfWeek({d1})",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_29": {
+      "id": "d_29",
+      "type": "text",
+      "x": 0,
+      "y": 560,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_29",
+      "zOrder": 29,
+      "content": "=Format(Today(), 'yyyy-MM-dd HH:mm')",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_30": {
+      "id": "d_30",
+      "type": "text",
+      "x": 0,
+      "y": 580,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_30",
+      "zOrder": 30,
+      "content": "=Format(Date(2026, 13, 1), 'yyyy-MM-dd')",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_31": {
+      "id": "d_31",
+      "type": "text",
+      "x": 0,
+      "y": 600,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_31",
+      "zOrder": 31,
+      "content": "=Format(ToDate('03/12/2569', 'dd/MM/bbbb'), 'yyyy-MM-dd')",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_32": {
+      "id": "d_32",
+      "type": "text",
+      "x": 0,
+      "y": 620,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_32",
+      "zOrder": 32,
+      "content": "=ToDate('31/02/2026', 'dd/MM/yyyy')",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_33": {
+      "id": "d_33",
+      "type": "text",
+      "x": 0,
+      "y": 640,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_33",
+      "zOrder": 33,
+      "content": "=AddDays({bad}, 1)",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_34": {
+      "id": "d_34",
+      "type": "text",
+      "x": 0,
+      "y": 660,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_34",
+      "zOrder": 34,
+      "content": "=Year({empty})",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_35": {
+      "id": "d_35",
+      "type": "text",
+      "x": 0,
+      "y": 680,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_35",
+      "zOrder": 35,
+      "content": "=AddDays({d1}, 0) == {d1}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_36": {
+      "id": "d_36",
+      "type": "text",
+      "x": 0,
+      "y": 700,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_36",
+      "zOrder": 36,
+      "content": "=Concat('due ', AddDays({d1}, 1))",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_37": {
+      "id": "d_37",
+      "type": "text",
+      "x": 0,
+      "y": 720,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_37",
+      "zOrder": 37,
+      "content": "Due {AddDays(Today(), 1)}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_38": {
+      "id": "d_38",
+      "type": "text",
+      "x": 0,
+      "y": 740,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_38",
+      "zOrder": 38,
+      "content": "Due [AddDays(Today(), 2)]",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "d_39": {
+      "id": "d_39",
+      "type": "text",
+      "x": 0,
+      "y": 760,
+      "width": 700,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_39",
+      "zOrder": 39,
+      "content": "=Format(Today(), '#,##0')",
       "font": {
         "family": "helvetica",
         "size": 11,
