@@ -27,6 +27,7 @@ import type {
 } from "../types";
 import { activePageIdOf, listPages, syncPages } from "../utils/reportPages";
 import { normalizeTextFields } from "../utils/normalizeTextFields";
+import { canonicalFamily, migrateFontFamilies } from "../engine/fontFamilies";
 
 // ─── Defaults ─────────────────────────────────────────────────────────────
 // A4 portrait at 96 DPI (794x1123 px, i.e. 21.01 x 29.71 cm) with 40 px (1.06 cm) margins.
@@ -175,6 +176,22 @@ function growBands(bands: Band[], elements: Record<string, ReportElement>, ids?:
 
 /** Display unit for rulers. Report geometry is stored in px at 96 DPI. */
 export type RulerUnit = "cm" | "mm" | "px";
+
+/** Copy of `element` with every `font.family` (element, cells, ...) replaced by its catalogue name. */
+function canonicalizeFonts(element: ReportElement): ReportElement {
+  const walk = (node: unknown): unknown => {
+    if (Array.isArray(node)) return node.map(walk);
+    if (typeof node !== "object" || node === null) return node;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(node)) {
+      out[k] = k === "font" && typeof v === "object" && v !== null && typeof (v as { family?: unknown }).family === "string"
+        ? { ...(walk(v) as object), family: canonicalFamily((v as { family: string }).family) }
+        : walk(v);
+    }
+    return out;
+  };
+  return walk(element) as ReportElement;
+}
 
 /** Pixels per one ruler unit at 96 DPI. */
 export const PX_PER_UNIT: Record<RulerUnit, number> = {
@@ -443,8 +460,9 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
   // ─── Elements ──────────────────────────────────────────────────────
 
   /** Add an element to a band (undoable); grows the band and selects the element. */
-  addElement: (element, bandId) => {
+  addElement: (rawElement, bandId) => {
     get().pushHistory();
+    const element = canonicalizeFonts(rawElement);
     set((state) => {
       const elements = { ...state.report.elements, [element.id]: element };
       const bands = state.report.bands.map((b) => {
@@ -870,7 +888,7 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
   /** Load a report and reset selection, editing, parameters and history. */
   loadReport: (report) =>
     set({
-      report: normalizeTextFields(report),
+      report: migrateFontFamilies(normalizeTextFields(report)),
       selectedElementIds: [],
       history: [],
       historyIndex: -1,

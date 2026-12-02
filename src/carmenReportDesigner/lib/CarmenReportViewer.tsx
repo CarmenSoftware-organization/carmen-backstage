@@ -4,6 +4,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { configureAssets } from "../core/reportCore";
+import { ensureFontFaces } from "./fontFaces";
 import type { Locale } from "../i18n/locale";
 import type { Report } from "../types";
 import { Canvas } from "./components/Canvas/Canvas";
@@ -66,7 +67,7 @@ function bindHostSources(report: Report, data: CarmenReportViewerProps["data"]):
 }
 
 export function CarmenReportViewer({ report, data, locale = "th", assetBaseUrl, className }: CarmenReportViewerProps) {
-  useState(() => configureAssets(assetBaseUrl));
+  useState(() => { configureAssets(assetBaseUrl); ensureFontFaces(assetBaseUrl); });
   const rootRef = useRef<HTMLDivElement>(null);
   const [store] = useState(() => {
     const s = createDesignerStore(bindHostSources(report, data));

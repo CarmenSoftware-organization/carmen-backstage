@@ -5,6 +5,7 @@
  * CSS conversion, and snap-to-grid / snap-guide helpers.
  */
 import type { CSSProperties } from "react";
+import { canonicalFamily } from "../engine/fontFamilies";
 import type {
   ReportElement,
   ElementType,
@@ -354,7 +355,7 @@ export function applyFormat(value: string, format: string): string {
 /** FontConfig -> CSS properties (size in px). */
 export function fontToCSS(font: FontConfig): CSSProperties {
   return {
-    fontFamily: font.family,
+    fontFamily: `"${canonicalFamily(font.family)}", "Sarabun", sans-serif`,
     fontSize: `${font.size}px`,
     fontWeight: font.bold ? "bold" : "normal",
     fontStyle: font.italic ? "italic" : "normal",
