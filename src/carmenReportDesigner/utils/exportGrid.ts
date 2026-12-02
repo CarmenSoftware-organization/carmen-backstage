@@ -57,18 +57,23 @@ export function parseNumericText(text: string): { value: number; numFmt: string 
   let s = text.trim();
   if (!s) return null;
   let percent = false;
-  if (s.charAt(s.length - 1) === "%") {
-    percent = true;
-    s = s.substring(0, s.length - 1);
-  }
   let paren = false;
-  if (s.charAt(0) === "(" && s.charAt(s.length - 1) === ")") {
-    paren = true;
-    s = s.substring(1, s.length - 1);
+  // Accept "(15)%" and "(15%)".
+  for (let i = 0; i < 2; i++) {
+    if (!percent && s.charAt(s.length - 1) === "%") {
+      percent = true;
+      s = s.substring(0, s.length - 1);
+    }
+    if (!paren && s.charAt(0) === "(" && s.charAt(s.length - 1) === ")") {
+      paren = true;
+      s = s.substring(1, s.length - 1);
+    }
   }
   const grouped = RE_GROUPED.test(s);
   if (!grouped && !RE_PLAIN.test(s)) return null;
   if (/^-?0\d/.test(s)) return null;
+  // Doubles hold 15 digits exactly; longer strings are identifiers and stay text.
+  if (s.replace(/[^0-9]/g, "").length > 15) return null;
   const dot = s.indexOf(".");
   const decimals = dot >= 0 ? s.length - dot - 1 : 0;
   let value = parseFloat(s.replace(/,/g, ""));
@@ -481,9 +486,22 @@ export function pagesToDataTable(pages: RenderedPage[]): DataTable {
 
 // ─── CSV ─────────────────────────────────────────────────────────
 
+function plainNumber(n: number): string {
+  const t = String(n);
+  if (t.indexOf("e") < 0) return t;
+  const f = n.toFixed(20);
+  return f.indexOf(".") >= 0 ? f.replace(/0+$/, "").replace(/\.$/, "") : f;
+}
+
+// Same OWASP guard as src/utils/csvExport.ts: a real negative number stays as is.
+function neutraliseFormula(v: string): string {
+  if (/^-\d+(\.\d+)?$/.test(v)) return v;
+  return /^[=+@\t\r-]/.test(v) ? "'" + v : v;
+}
+
 function csvField(v: string | number | null): string {
   if (v === null) return "";
-  const s = typeof v === "number" ? String(v) : v;
+  const s = typeof v === "number" ? plainNumber(v) : neutraliseFormula(v);
   return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
