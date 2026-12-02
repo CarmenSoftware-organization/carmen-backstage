@@ -205,7 +205,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 ลำดับในแต่ละระดับเรียงจากผลกระทบต่อผู้ใช้ — ข้อที่มี **(FRX)** ควรเลื่อนขึ้น/ลงตามคอลัมน์ FRX เมื่อเติมตัวเลขแล้ว
 
 **ปิดแล้ว (ตัดออกจากรายการ):** P0 เดิม #1 B1–B14 (#535, #537, #538) · P1 เดิม #18 ตัวแปลง C# method call/Convert.*/string.Format/ToString (#533, เหลือเฉพาะ method อื่น/cast/Convert.ToDateTime) · ครึ่ง "ฟังก์ชัน Text" ของ P0 เดิม #2 (#533)
-**งาน deploy แยก:** re-vendor `report-render` ไป micro-report (`bun run build:report-render`) — micro-report ได้ผลของ B1–B14 ก็ต่อเมื่อ build ใหม่ถูก vendor และ deploy
+**งาน deploy:** micro-report ได้ผลของ B1–B14 แล้ว (`report-render` จาก main `851bc9c3`, micro-report #116, ขึ้น DEV 2026-12-02); ทุกครั้งที่ engine เปลี่ยนต้อง `bun run build:report-render` แล้ว vendor ใหม่ — frontend backstage ยังไม่ deploy
 
 ### P0 — ทำก่อน
 | # | งาน | สถานะ / ขอบเขตที่เหลือ |
