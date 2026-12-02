@@ -98,6 +98,8 @@ interface Item {
   style: GridCellStyle;
   /** "chart"/"code" items exist only in layout mode. */
   kind: "text" | "chart" | "code";
+  /** Source element identity, for the data-only header fallback. */
+  src?: { dataField?: string; name?: string };
 }
 interface WalkedBand {
   band: RenderedBand;
@@ -128,7 +130,7 @@ function textStyle(
   return st;
 }
 
-function elementItems(el: ReportElement, bx: number, layout: boolean): Item[] {
+function elementItems(el: ReportElement, bx: number, layout: boolean, skipHeaderRows = false): Item[] {
   if (el.visible === false) return [];
   const ox = bx + el.x;
   const out: Item[] = [];
@@ -142,6 +144,7 @@ function elementItems(el: ReportElement, bx: number, layout: boolean): Item[] {
       text: t.content == null ? "" : String(t.content),
       style: textStyle(t.font, t.backgroundColor, t.horizontalAlign, t.verticalAlign, t.wordWrap, t.borders),
       kind: "text",
+      src: { dataField: t.dataField, name: t.name },
     });
   } else if (el.type === "table") {
     const tb = el as TableElement;
@@ -152,6 +155,8 @@ function elementItems(el: ReportElement, bx: number, layout: boolean): Item[] {
     const rowY: number[] = [0];
     td.rows.forEach((r, i) => rowY.push(rowY[i] + r.height));
     td.cells.forEach((rowCells, r) => {
+      // A continuation part carries a copy of the repeated header rows; the first part already has them.
+      if (skipHeaderRows && tb.repeatHeader && td.rows[r] && td.rows[r].isHeader) return;
       rowCells.forEach((cell, c) => {
         if (!cell || cell.rowSpan <= 0 || cell.colSpan <= 0) return;
         const c2 = Math.min(c + cell.colSpan, td.columns.length);
@@ -199,22 +204,58 @@ function elementItems(el: ReportElement, bx: number, layout: boolean): Item[] {
   return out;
 }
 
+/** Page furniture signature: texts in (y, x) order with digits removed, so "Page 2 of 5" equals "Page 1 of 5". */
+function signature(items: Item[]): string {
+  return items
+    .filter((it) => it.text !== "")
+    .slice()
+    .sort((a, b) => a.y - b.y || a.x0 - b.x0)
+    .map((it) => it.text.replace(/[0-9]/g, ""))
+    .join("\u0001");
+}
+
 function walkBands(pages: RenderedPage[], layout: boolean): WalkedBand[] {
   const out: WalkedBand[] = [];
   const seenRepeat: Record<string, boolean> = {};
+  const seenHeader: Record<string, boolean> = {};
+  const seenFooter: Record<string, boolean> = {};
+  const lastFooterSigs: Record<string, boolean> = {};
+  const last = pages.length - 1;
+  const itemsOf = (band: RenderedBand): Item[] => {
+    const items: Item[] = [];
+    band.elements.forEach((el) => {
+      const skipHdr = !!band.continuation && band.continuation.elementId === el.id;
+      // Data-only output ignores the multi-column offset so every column's rows line up.
+      elementItems(el, layout ? (band.x ?? 0) : 0, layout, skipHdr).forEach((it) => items.push(it));
+    });
+    return items;
+  };
+  if (last >= 0) {
+    pages[last].bands.forEach((band) => {
+      if (band.bandType === "pageFooter") lastFooterSigs[signature(itemsOf(band))] = true;
+    });
+  }
   pages.forEach((page, p) => {
     page.bands.forEach((band) => {
-      if (band.bandType === "pageHeader" && p > 0) return;
-      if (band.bandType === "pageFooter" && p < pages.length - 1) return;
+      const items = itemsOf(band);
+      if (band.bandType === "pageHeader") {
+        const sig = signature(items);
+        if (seenHeader[sig]) return;
+        seenHeader[sig] = true;
+      }
+      if (band.bandType === "pageFooter") {
+        const sig = signature(items);
+        // The last page's footers always print (once per signature); an earlier page's footer prints
+        // only when its text differs from the closing footers and from any footer already kept.
+        if (p < last && (lastFooterSigs[sig] || seenFooter[sig])) return;
+        if (p === last && seenFooter[sig]) return;
+        seenFooter[sig] = true;
+      }
       if (band.bandType === "groupHeader" && band.repeatOnEveryPage) {
         const key = band.bandId + "|" + (band.groupKey ?? "");
         if (seenRepeat[key]) return;
         seenRepeat[key] = true;
       }
-      const items: Item[] = [];
-      band.elements.forEach((el) => {
-        elementItems(el, band.x ?? 0, layout).forEach((it) => items.push(it));
-      });
       out.push({ band, items });
     });
   });
@@ -292,6 +333,7 @@ export function pagesToLayoutGrid(pages: RenderedPage[]): LayoutGrid {
     rows.forEach((rowItems) => {
       const rowIdx = rowHeights.length;
       rowHeights.push(h);
+      const rowCells: GridCell[] = [];
       rowItems.forEach((it) => {
         const li = edgeIndex(it.x0);
         let ri = edgeIndex(it.x1);
@@ -306,8 +348,24 @@ export function pagesToLayoutGrid(pages: RenderedPage[]): LayoutGrid {
           style: it.style,
         };
         if (num) cell.numFmt = num.numFmt;
-        cells.push(cell);
+        rowCells.push(cell);
       });
+      // Spans in one row must not overlap (a merge over another merge throws in exceljs).
+      rowCells.sort((a, b) => a.col - b.col);
+      const kept: GridCell[] = [];
+      rowCells.forEach((cell) => {
+        const prev = kept.length > 0 ? kept[kept.length - 1] : null;
+        if (prev && cell.col < prev.col + prev.colSpan) {
+          if (cell.col === prev.col) {
+            prev.value = String(prev.value) + " " + String(cell.value);
+            delete prev.numFmt;
+            return;
+          }
+          prev.colSpan = cell.col - prev.col;
+        }
+        kept.push(cell);
+      });
+      kept.forEach((c) => cells.push(c));
     });
   });
   return { columnWidths, rowHeights, cells };
@@ -334,12 +392,38 @@ export function pagesToDataTable(pages: RenderedPage[]): DataTable {
   for (let i = 0; i < walked.length; i++) {
     if (walked[i].band.bandType === "data") {
       firstBand = walked[i].band;
-      firstItems = walked[i].items.slice().sort((a, b) => a.x0 - b.x0);
+      firstItems = walked[i].items.filter((it) => it.kind === "text").sort((a, b) => a.x0 - b.x0);
       break;
     }
   }
   if (!firstBand || firstItems.length === 0) return { header: [], rows: [] };
-  const cols = firstItems;
+  // Distinct columns: items that sit on top of each other (a code line over a description line) share one.
+  interface Col {
+    x0: number;
+    x1: number;
+    src: Item[];
+  }
+  const cols: Col[] = [];
+  firstItems.forEach((it) => {
+    const w = Math.max(1, it.x1 - it.x0);
+    let hit: Col | null = null;
+    cols.forEach((c) => {
+      if (hit) return;
+      c.src.forEach((o) => {
+        const ow = Math.max(1, o.x1 - o.x0);
+        if (overlapWidth(it.x0, it.x1, o.x0, o.x1) >= Math.min(w, ow) * 0.5) hit = c;
+      });
+    });
+    if (hit) {
+      const h = hit as Col;
+      h.src.push(it);
+      h.x0 = Math.min(h.x0, it.x0);
+      h.x1 = Math.max(h.x1, it.x1);
+    } else {
+      cols.push({ x0: it.x0, x1: it.x1, src: [it] });
+    }
+  });
+  cols.sort((a, b) => a.x0 - b.x0);
 
   // Header: nearest band above the first data band on its own page.
   const header: string[] = cols.map(() => "");
@@ -359,15 +443,15 @@ export function pagesToDataTable(pages: RenderedPage[]): DataTable {
     const textsOf = (b: RenderedBand): Item[] => {
       const bi: Item[] = [];
       b.elements.forEach((el) => {
-        if (el.type === "text") elementItems(el, b.x ?? 0, false).forEach((it) => bi.push(it));
+        if (el.type === "text") elementItems(el, 0, false).forEach((it) => bi.push(it));
       });
       return bi.filter((it) => it.text !== "");
     };
-    const covers = (it: Item, c: Item): boolean =>
+    const covers = (it: Item, c: Col): boolean =>
       overlapWidth(it.x0, it.x1, c.x0, c.x1) >= Math.max(1, c.x1 - c.x0) * 0.5;
     const coverCount = (it: Item): number => cols.filter((c) => covers(it, c)).length;
     // Per column: the lowest single-column text heading it, else the lowest multi-column one.
-    const pickFor = (list: Item[], c: Item): { text: string; single: boolean } | null => {
+    const pickFor = (list: Item[], c: Col): { text: string; single: boolean } | null => {
       let single: Item | null = null;
       let multi: Item | null = null;
       list.forEach((it) => {
@@ -402,16 +486,11 @@ export function pagesToDataTable(pages: RenderedPage[]): DataTable {
       }
     });
   }
-  // Fallback: the data element's field or name.
-  const firstElems: TextElement[] = [];
-  firstBand.elements.forEach((el) => {
-    if (el.type === "text" && el.visible !== false) firstElems.push(el as TextElement);
-  });
-  firstElems.sort((a, b) => a.x - b.x);
+  // Fallback: the column's own first source element (y order), by field then name.
   cols.forEach((c, ci) => {
     if (resolved[ci]) return;
-    const el = firstElems[ci];
-    header[ci] = (el && (el.dataField || el.name)) || "";
+    const first = c.src.slice().sort((p, q) => p.y - q.y || p.x0 - q.x0)[0];
+    header[ci] = (first && first.src && (first.src.dataField || first.src.name)) || "";
   });
 
   const bestCol = (it: Item): number => {
@@ -437,14 +516,22 @@ export function pagesToDataTable(pages: RenderedPage[]): DataTable {
     const texts = w.items.filter((it) => it.kind === "text" && it.text !== "");
     if (t === "data") {
       const row = blank();
+      const perCol: Item[][] = cols.map(() => []);
       w.items.forEach((it) => {
-        if (it.kind !== "text") return;
+        if (it.kind !== "text" || it.text === "") return;
         const ci = bestCol(it);
-        if (ci < 0) return;
-        const { v, fmt } = toValue(it.text);
-        if (v === null) return;
-        row.values[ci] = v;
-        row.numFmts[ci] = fmt;
+        if (ci >= 0) perCol[ci].push(it);
+      });
+      perCol.forEach((list, ci) => {
+        if (list.length === 0) return;
+        list.sort((p, q) => p.y - q.y || p.x0 - q.x0);
+        if (list.length === 1) {
+          const { v, fmt } = toValue(list[0].text);
+          row.values[ci] = v;
+          row.numFmts[ci] = fmt;
+        } else {
+          row.values[ci] = list.map((it) => it.text).join("\n");
+        }
       });
       rows.push(row);
     } else if (t === "groupHeader") {
