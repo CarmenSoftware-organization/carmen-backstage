@@ -205,6 +205,7 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo): string {
   el.verticalAlign = vert(a.VertAlign);
   el.wordWrap = a.WordWrap !== "false";
   el.autoSize = a.CanGrow === "true";
+  if (a.CanShrink === "true") el.canShrink = true;
   if (a.VisibleExpression) {
     const visible = visibleExpression(ctx, a.VisibleExpression, band, a.Name);
     if (visible) el.expressions = { visible };

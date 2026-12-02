@@ -91,6 +91,10 @@ export function TextProperties({ element, onUpdate }: TextPropertiesProps) {
           {/* off is stored as absent, so the XML gains no attribute */}
           <PropSwitch checked={element.autoShrink === true} onChange={(v) => set({ autoShrink: v ? true : undefined })} />
         </PropRow>
+        <PropRow label={t.props.canShrink}>
+          {/* off is stored as absent, so the XML gains no attribute */}
+          <PropSwitch checked={element.canShrink === true} onChange={(v) => set({ canShrink: v ? true : undefined })} />
+        </PropRow>
         {element.autoShrink === true && (
           <PropRow label={t.props.autoShrinkMinSize}>
             <input type="number" className="prop-input-sm" min={1} step={0.5} value={element.autoShrinkMinSize ?? 6}

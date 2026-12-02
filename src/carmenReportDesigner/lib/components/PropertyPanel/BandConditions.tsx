@@ -121,6 +121,19 @@ export function BandConditions({
       <PropRow label={t.props.keepTogether}>
         <PropSwitch checked={band.keepTogether || false} onChange={(v) => patch({ keepTogether: v }, true)} />
       </PropRow>
+      <PropRow label={t.props.canShrink}>
+        <PropSwitch checked={band.canShrink === true} onChange={(v) => patch({ canShrink: v ? true : undefined }, true)} />
+      </PropRow>
+      {band.type === "reportFooter" && (
+        <PropRow label={t.props.printOnBottom}>
+          <PropSwitch checked={band.printOnBottom === true} onChange={(v) => patch({ printOnBottom: v ? true : undefined }, true)} />
+        </PropRow>
+      )}
+      {band.type === "groupHeader" && (
+        <PropRow label={t.props.keepGroupTogether}>
+          <PropSwitch checked={band.keepGroupTogether === true} onChange={(v) => patch({ keepGroupTogether: v ? true : undefined }, true)} />
+        </PropRow>
+      )}
       {editing && (
         <TextEditorDialog open onOpenChange={(o) => { if (!o) setEditing(null); }}
           value={band[editing] ?? ""}
