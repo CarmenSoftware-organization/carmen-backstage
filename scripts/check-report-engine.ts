@@ -2,6 +2,7 @@
  * Compare the report engine's pagination against the frozen goldens.
  *
  *   bun run check:report-engine [name...]
+ *   bun run check:report-engine --update <name...>   write golden/<name>.json for the named fixtures only
  *
  * fixtures/golden/*.json were frozen from the TypeScript renderer at carmen-report-designer@97e04ad
  * (and the Rust engine was held to them by golden_check), so they are the contract for page
@@ -71,7 +72,25 @@ if (args.includes("--update-defaults")) {
   console.log(`wrote ${frozenPath}`);
   process.exit(0);
 }
-const requested = args;
+const updateIdx = args.indexOf("--update");
+const requested = updateIdx >= 0 ? args.slice(updateIdx + 1) : args;
+if (updateIdx >= 0) {
+  if (requested.length === 0) {
+    console.log("--update needs at least one fixture name");
+    process.exit(1);
+  }
+  const { paginateReport } = await import("../src/carmenReportDesigner/engine/paginate");
+  for (const name of requested) {
+    const report = JSON.parse(readFileSync(join(fixtures, `${name}.report.json`), "utf8"));
+    const dataFile = join(fixtures, `${name}.data.json`);
+    const data = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, "utf8")) : {};
+    const rendered = withRenderClock({ now: NOW, timeZone: TIME_ZONE }, () => paginateReport(report, data));
+    const out = join(fixtures, "golden", `${name}.json`);
+    writeFileSync(out, JSON.stringify(JSON.parse(JSON.stringify(rendered)), null, 2) + "\n");
+    console.log(`wrote ${out}`);
+  }
+  process.exit(0);
+}
 const names = readdirSync(fixtures)
   .filter((f) => f.endsWith(".report.json"))
   .map((f) => f.slice(0, -".report.json".length))

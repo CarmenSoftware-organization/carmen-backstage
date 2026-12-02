@@ -24,7 +24,7 @@ import type { Painter, PdfLocale } from "./context";
 import { drawCrosstab } from "./crosstab";
 import { FontBook } from "./fonts";
 import { drawImage, resolveImageSrc } from "./image";
-import { type BoxPx, type Paint, BLACK, drawLine, drawRect, parseColor } from "./shapes";
+import { type BoxPx, type Paint, BLACK, drawBorders, drawLine, drawRect, parseColor } from "./shapes";
 import { drawTable, numOr, pad } from "./table";
 import { type HAlign, drawText } from "./text";
 
@@ -129,12 +129,14 @@ function drawElement(p: Painter, el: ReportElement, bandX: number, bandY: number
       const color: Paint = (f ? parseColor(f.color) : null) ?? parseColor("#333333") ?? BLACK;
       const font = p.fonts.resolve(f?.family || "", f?.bold === true, f?.italic === true);
       const align: HAlign = el.horizontalAlign === "center" ? "center" : el.horizontalAlign === "right" ? "right" : "left";
-      drawText(p.pdf, p.fonts, { font, size, color }, text, {
+      drawText(p.pdf, p.fonts, { font, size, color, underline: f?.underline === true }, text, {
         rect: b,
         pad: pad(el.padding),
         h: align,
         baseline: b.y + b.h / 2 + size / 3,
+        v: el.verticalAlign === "top" || el.verticalAlign === "bottom" ? el.verticalAlign : "middle",
       });
+      drawBorders(p.pdf, b, el.borders);
       break;
     }
     case "table":

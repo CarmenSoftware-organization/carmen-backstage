@@ -5,6 +5,7 @@
  * `px_scaling` hotfix, so 1 px = 0.75 pt exactly like the Rust page transform.
  */
 import { GState, type jsPDF, type Matrix } from "jspdf";
+import type { Borders } from "../../types";
 
 export interface Paint {
   r: number;
@@ -148,6 +149,25 @@ export function drawLine(
     applyColors(pdf, null, [paint, width]);
     pdf.line(from[0], from[1], to[0], to[1], "S");
   });
+}
+
+/**
+ * Draw each present edge of `borders` inside the box with its own width and colour. Style
+ * "none" (or a non-positive width / unparseable colour) draws nothing. Solid only for now.
+ */
+export function drawBorders(pdf: jsPDF, b: BoxPx, borders: Borders | undefined): void {
+  if (!borders) return;
+  const edge = (e: Borders[keyof Borders], from: (w: number) => [number, number], to: (w: number) => [number, number]) => {
+    if (!e || e.style === "none") return;
+    const w = Number(e.width);
+    const c = parseColor(e.color);
+    if (!c || !(w > 0)) return;
+    drawLine(pdf, from(w), to(w), c, w);
+  };
+  edge(borders.top, (w) => [b.x, b.y + w / 2], (w) => [b.x + b.w, b.y + w / 2]);
+  edge(borders.right, (w) => [b.x + b.w - w / 2, b.y], (w) => [b.x + b.w - w / 2, b.y + b.h]);
+  edge(borders.bottom, (w) => [b.x, b.y + b.h - w / 2], (w) => [b.x + b.w, b.y + b.h - w / 2]);
+  edge(borders.left, (w) => [b.x + w / 2, b.y], (w) => [b.x + w / 2, b.y + b.h]);
 }
 
 /** A path recorded in design px (move / line / cubic / close), painted with `drawPath`. */
