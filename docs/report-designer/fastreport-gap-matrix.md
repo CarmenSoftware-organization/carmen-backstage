@@ -13,18 +13,17 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 
 ## 1. สรุป
 
-เทียบ Carmen Report Designer (`src/carmenReportDesigner`, ~21k บรรทัด ts/tsx รวมเทสต์) กับ FastReport Online Designer demo และ FastReport .NET รวม **100 แถวใน 8 หมวด** — Carmen ✅ 31 · 🟡 41 · ❌ 28 (นับจากคอลัมน์ Carmen ของ 2.1–2.8 ไม่รวมบั๊ก B1–B14; รอบ 2026-12-02 เป็น ✅ 26 · 🟡 42 · ❌ 32 — ฟังก์ชัน Date, Date format และ Group header/footer ขยับเป็น ✅; รอบ Validate report (#547) ขยับ ❌ → ✅ เป็น ✅ 30 · 🟡 41 · ❌ 29; รอบนี้ Expression editor ขยับ ❌ → ✅ จึงจาก ✅ 30 · 🟡 41 · ❌ 29)
+เทียบ Carmen Report Designer (`src/carmenReportDesigner`, ~21k บรรทัด ts/tsx รวมเทสต์) กับ FastReport Online Designer demo และ FastReport .NET รวม **100 แถวใน 8 หมวด** — Carmen ✅ 33 · 🟡 39 · ❌ 28 (นับจากคอลัมน์ Carmen ของ 2.1–2.8 ไม่รวมบั๊ก B1–B14; รอบ 2026-12-02 เป็น ✅ 26 · 🟡 42 · ❌ 32 — ฟังก์ชัน Date, Date format และ Group header/footer ขยับเป็น ✅; รอบ Validate report (#547) ขยับ ❌ → ✅ เป็น ✅ 30 · 🟡 41 · ❌ 29; รอบนี้ Expression editor ขยับ ❌ → ✅ จึงเป็น ✅ 31 · 🟡 41 · ❌ 28; รอบ UI เงื่อนไขของ band (2026-12-03) Print-if และ Filter/sort ต่อ band ขยับ 🟡 → ✅ เป็น ✅ 33 · 🟡 39 · ❌ 28)
 
 **สิ่งที่ยังขาดมากที่สุด (เรียงตามผลกระทบ)**
-1. UI ตั้ง filter/sort/visible/keep-together/print-if ของ band และ parameter editor — engine และตัวแปลงเขียนค่าเหล่านี้ได้แล้ว แต่ template ที่แปลงมามีค่าที่ไม่มีใครเห็นหรือแก้ได้
-2. ตัวแปลง C# ยังไม่รับ date method (`Convert.ToDateTime`, `.AddDays`, `.Year`, `DateTime.Now`) — engine มีฟังก์ชันปลายทางครบแล้ว (#539)
-3. หลาย data band, ThaiBahtText, Excel ตาม layout + CSV, Viewer page navigation, cut/select-all/nudge, FRX data-band StartNewPage
+1. ตัวแปลง C# ยังไม่รับ date method (`Convert.ToDateTime`, `.AddDays`, `.Year`, `DateTime.Now`) — engine มีฟังก์ชันปลายทางครบแล้ว (#539)
+2. หลาย data band, ThaiBahtText, Excel ตาม layout + CSV, Viewer page navigation, cut/select-all/nudge, FRX data-band StartNewPage
 
-**ปิดไปแล้วตั้งแต่รอบ 2026-12-02 (รวม Validate report ของ 2026-12-03):** Validate report — แท็บ ตรวจสอบ / Check (ตรวจ syntax, ฟังก์ชัน/field/param/ชื่อที่หาไม่เจอ + บันทึกจากตัวแปลง FRX พร้อมปุ่ม ตรวจแล้ว และ Attach notes จาก FRX ต้นฉบับ) · ฟังก์ชัน Date + ปีพุทธศักราช/ชื่อเดือน-วันไทย (#539) · Group ซ้อนหลายชั้นพร้อม footer ต่อชั้น (#536)
+**ปิดไปแล้วตั้งแต่รอบ 2026-12-02 (รวม Validate report และ UI เงื่อนไขของ band ของ 2026-12-03):** UI เงื่อนไขของ band — Print if / Filter rows / Sort list / Keep together ในพาเนลของ band ปัจจุบัน (`R/lib/components/PropertyPanel/BandConditions.tsx`) และแก้ band ในพาเนลแล้ว undo ได้ · Validate report — แท็บ ตรวจสอบ / Check (ตรวจ syntax, ฟังก์ชัน/field/param/ชื่อที่หาไม่เจอ + บันทึกจากตัวแปลง FRX พร้อมปุ่ม ตรวจแล้ว และ Attach notes จาก FRX ต้นฉบับ) · ฟังก์ชัน Date + ปีพุทธศักราช/ชื่อเดือน-วันไทย (#539) · Group ซ้อนหลายชั้นพร้อม footer ต่อชั้น (#536)
 
 | | P0 | P1 | P2 | Won't do |
 |---|---|---|---|---|
-| งานที่เหลือ (ตามหัวข้อ 3) | 0 | 18 | 26 | 5 กลุ่ม |
+| งานที่เหลือ (ตามหัวข้อ 3) | 0 | 17 | 26 | 5 กลุ่ม |
 
 **สิ่งที่ Carmen ทำได้ดีกว่า:** ตัดคำภาษาไทยและวางสระวรรณยุกต์ถูกตำแหน่ง, expression แบบ sandbox (ไม่รันโค้ด C# บน server), render ฝั่ง server ด้วย engine ตัวเดียวกับ designer ผ่าน Node CLI, มี golden test 27 ชุดคุม pagination
 
@@ -90,13 +89,13 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | Column header / footer | demo | ❌ | ColumnHeader 23 · ColumnFooter 0<!--n:ColumnHeaderBand,ColumnFooterBand--> | P2 | multi-column มีแล้ว (B2) แต่ยังไม่มี band type นี้ (`R/types/index.ts:21-31`); ตัวแปลง map ColumnHeaderBand เป็น groupHeader ที่ repeat ทุกหน้า (`R/convert/frx/bands.ts:107-110`) จึงไม่หาย |
 | Overlay (watermark band) | demo | ✅ `R/engine/pdf/index.ts:211-219` | 0<!--n:OverlayBand--> | — | วาดใน PDF + canvas + มี UI แล้ว (B3, #537) |
 | Multi-column | demo | ✅ `R/engine/reportRenderer.ts:584-690, 740-820` | 0<!--a:Columns.Count--> | — | แก้แล้ว (B2, #535): data/detail/group band ไหลเป็นคอลัมน์, keepTogether/split ต่อคอลัมน์; band อื่นเต็มความกว้าง |
-| Keep together | demo | 🟡 `R/engine/reportRenderer.ts:802-809, 895-903` | 1<!--a:KeepTogether--> | P1 | คุมได้แค่ band ถัดไป 1 ตัว, ไม่มี UI |
+| Keep together | demo | 🟡 `R/engine/reportRenderer.ts:802-809, 895-903` | 1<!--a:KeepTogether--> | P1 | คุมได้แค่ band ถัดไป 1 ตัว (engine ไม่เปลี่ยน); designer มีสวิตช์ Keep together ในพาเนลของ band แล้ว (`R/lib/components/PropertyPanel/BandConditions.tsx`) |
 | Start new page | demo | ✅ `R/engine/reportRenderer.ts:737, 834` | 3<!--a:StartNewPage--> | — | ตัวแปลง map group header เป็น `newPageBefore` แล้ว แต่ data band ยัง warning และทิ้ง (`R/convert/frx/bands.ts:121, 151`) → P1 ฝั่ง Interop |
 | Can grow | demo | ✅ `R/engine/reportRenderer.ts:1279-1305` | 48<!--a:CanGrow--> | — | |
 | Can shrink | demo | ❌ | 1<!--a:CanShrink--> | P1 | |
 | Can break (band แตกข้ามหน้า) | demo | 🟡 `R/engine/reportRenderer.ts:520-582` | 0<!--a:CanBreak--> | P2 | table และ subreport ต่อแถวแตกข้ามหน้าได้ที่ขอบแถว/ส่วน (`splitBand`); band ทั่วไปยังไม่ได้ |
 | Print on bottom | demo | ❌ | 2<!--a:PrintOnBottom--> | P1 | footer ของ group ชิดล่างหน้า — ใช้ในใบกำกับ/ใบเสร็จ |
-| Print-if / Visible expression (band) | demo | 🟡 `R/engine/reportRenderer.ts:253-259, 421-433` | 20<!--a:VisibleExpression--> | P1 | engine ทำได้ ตัวแปลง FRX map VisibleExpression ของ band เป็น `expressions.visible` แล้ว (`R/convert/frx/bands.ts:49-59`, #533) แต่ designer ไม่มี UI ให้ตั้ง |
+| Print-if / Visible expression (band) | demo | ✅ `R/engine/reportRenderer.ts:253-259, 421-433` | 20<!--a:VisibleExpression--> | P1 | engine ทำได้ ตัวแปลง FRX map VisibleExpression ของ band เป็น `expressions.visible` แล้ว (`R/convert/frx/bands.ts:49-59`, #533) designer ตั้งได้แล้วที่ช่อง Print if ในพาเนลของ band (`R/lib/components/PropertyPanel/BandConditions.tsx`; พิมพ์เองหรือเปิด expression editor) |
 | Reset page number / StartOnOddPage | demo | ❌ | 0<!--a:ResetPageNumber--> | P2 | |
 | Multiple design pages | demo | ✅ `R/lib/components/Designer/PageTabs.tsx` | — | — | ตัวแปลง FRX แปลงแค่หน้าแรก (เตือนเมื่อมี ReportPage > 1) |
 | Page size, orientation, margins, ต่อหน้าคนละกระดาษ | demo | ✅ `R/engine/pdf/index.ts:202-209, 269-276` | — | — | |
@@ -109,10 +108,10 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | Data source (json/api/database/host/dataset) | demo (XML/CSV/JSON); .NET + SQL drivers | ✅ `R/utils/dataRegistry.ts:61-86` | 56<!--d:TableDataSource--> | — | Carmen ดึงผ่าน backend ไม่ต่อ DB ตรง (ถูกต้องสำหรับ SaaS); มี source `role:"main"` และชนิด `dataset` (`datasetTemplateId`) แล้ว (`R/types/index.ts:279-300`) |
 | Relations / master-detail | demo (New Relation) | 🟡 `R/engine/reportRenderer.ts:275-283, 369-399, 1391-1408` | 0<!--d:Relation--> | P1 | key field เดียว ชั้นเดียว ไม่มี Relation object (subreport ต่อแถวจาก B14 ก็ใช้ key เดียว) |
 | Calculated column | demo | 🟡 `R/engine/reportRenderer.ts:941-965` | 0<!--a:Calculated--> | P2 | ไม่มี UI ให้แก้ variables |
-| Parameters (ชนิด, default, options, required) | demo | 🟡 `R/engine/params.ts:9-46`, `R/lib/host.tsx:29-33` | 0<!--d:Parameter--> | P1 | engine รับแค่ string map (`[Param.X]`, `[BU.X]`); แท็บ Data แสดงชื่อ param จาก host แบบอ่านอย่างเดียว ไม่มี parameter editor (SubreportProperties มีตาราง name/value ส่ง param ลง child ซึ่งไม่ใช่ตัวนิยาม param) |
+| Parameters (ชนิด, default, options, required) | demo | 🟡 `R/engine/params.ts:9-46`, `R/lib/host.tsx:29-33` | 0<!--d:Parameter--> | P1 | engine รับแค่ string map (`[Param.X]`, `[BU.X]`); แท็บ Data แสดงชื่อ param จาก host แบบอ่านอย่างเดียว ไม่มี parameter editor — **ตัดออกโดยผู้ใช้ 2026-12-03**: parameter มาจาก Dialog XML ของ template ซึ่ง Dialog layout editor ของ backstage แก้ได้อยู่แล้ว (SubreportProperties มีตาราง name/value ส่ง param ลง child ซึ่งไม่ใช่ตัวนิยาม param) |
 | Totals (Sum/Min/Max/Avg/Count + condition) | demo | ✅ `R/utils/formulaEngine.ts:518-575` | 40<!--d:Total--> | — | เป็นฟังก์ชัน inline ไม่ใช่ Total object; scope group/report/page; `Sum('={a}+{b}')` คิดต่อแถวได้; ไม่มี conditional total; ตัวแปลง FRX แปลง computed total แล้ว (`R/convert/frx/elements.ts:285-310`, #533) |
 | Running total / count | demo | ✅ `R/utils/formulaEngine.ts:483-501` | — | — | |
-| Filter / sort ต่อ band | demo | 🟡 `R/engine/reportRenderer.ts:128-196` | Filter 0 · Sort 30<!--a:Filter,Sort--> | P1 | engine มี, sort ด้วยสูตร `=…` / `-=…` ได้ (#536); ตัวแปลง FRX map data-band Filter → `filterExpression` และ Sort → `sortExpressions` แล้ว (`R/convert/frx/bands.ts:60-76, 141-149`, #533); designer ยังไม่มี UI |
+| Filter / sort ต่อ band | demo | ✅ `R/engine/reportRenderer.ts:128-196` | Filter 0 · Sort 30<!--a:Filter,Sort--> | P1 | engine มี, sort ด้วยสูตร `=…` / `-=…` ได้ (#536); ตัวแปลง FRX map data-band Filter → `filterExpression` และ Sort → `sortExpressions` แล้ว (`R/convert/frx/bands.ts:60-76, 141-149`, #533); designer ตั้งได้แล้วในพาเนลของ band — Filter rows (เฉพาะ data band — engine กรอง/เรียงเฉพาะ data band แรก; detail band ไม่ถูกกรอง/เรียง) และ Sort list (field หรือ `=สูตร`, asc/desc, ย้ายขึ้น/ลง, ลบ, เพิ่ม; มี field suggestion จาก source ของ band) ที่ `R/lib/components/PropertyPanel/BandConditions.tsx` |
 | Dialog form (หน้าถามเงื่อนไขก่อนรัน) | .NET | 🟡 host เป็นคนทำ `R/lib/host.tsx:29-33` | 0<!--n:DialogPage--> | — | backstage/micro-report สร้าง dialog เอง — ไม่จำเป็นต้องทำใน designer |
 | System variables (Page, TotalPages, Row#, PageNofM, …) | demo | 🟡 `R/utils/formulaEngine.ts:328-338` | — | P2 | มี PageNumber, TotalPages, RowIndex; ไม่มี AbsRow#, CopyName#, Hierarchy* |
 | Hierarchy (tree) data band | OS | ❌ | 0<!--a:IdColumn--> | P2 | |
@@ -169,7 +168,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | Expression editor (รายการฟังก์ชัน + ตรวจ syntax) | ✅ (Functions tree) | ✅ `R/lib/components/PropertyPanel/TextEditorDialog.tsx`, `R/utils/formulaCatalog.ts` | — | แก้แล้ว: dialog แก้ข้อความมีกลุ่ม Functions แยกตามหมวด (42 ฟังก์ชัน/ตัวระบุ), กดแทรกตรงตำแหน่ง caret, แผงช่วยเหลือ TH/EN (คำอธิบาย + ตัวอย่าง) และบรรทัดแจ้งปัญหาสดจาก `validateExpressionText`; catalog มี drift guard ใน `bun run check:report-engine`; **dialog ไม่ตรวจชื่อ field** (แท็บ Check ยังรายงาน unknownField) |
 | Validate report (Messages panel) | ✅ | ✅ `R/utils/validateReport.ts`, `R/lib/components/ValidatePanel/ValidatePanel.tsx`, `R/utils/attachReviewNotes.ts` | — | แท็บ dock "ตรวจสอบ / Check" มี badge: error/warning จากการตรวจแบบ static (syntax, unknownFunction, unknownField, unknownParam, unknownName) + กลุ่ม Converter notes จาก `report.reviewNotes` (ติ๊ก "ตรวจแล้ว" ได้) + ปุ่ม Attach notes จาก FRX ต้นฉบับ (host `loadFrxSourceOptions`/`loadFrxSource`) สำหรับ template ที่แปลงไว้ก่อนหน้า; ตรวจ 56 template บน DEV ไม่มี syntax/unknownFunction ผิดพลาด, พบ `unknownField` จริง 10 จุดใน EOP_Adjustment_Report (`LocationName` ใน groupExpression ที่ main source ไม่ประกาศ) |
 | Data wizard / new-report wizard | ✅ | ❌ | P2 | |
-| Parameter / variable / style editor | ✅ | ❌ `R/lib/components/PropertyPanel/DataSourcePanel.tsx:239` | P1 | ไปคู่กับ 2.3 Parameters; แท็บ Data แสดง param แบบอ่านอย่างเดียว |
+| Parameter / variable / style editor | ✅ | ❌ `R/lib/components/PropertyPanel/DataSourcePanel.tsx:239` | P1 | ไปคู่กับ 2.3 Parameters; ส่วน parameter ตัดออกโดยผู้ใช้ 2026-12-03 (แก้ผ่าน Dialog XML) แต่ variable/style editor ยังไม่มี จึงยัง ❌; แท็บ Data แสดง param แบบอ่านอย่างเดียว |
 | Hotkeys dialog, ภาษา UI | ✅ (29 ภาษา) | 🟡 th/en | — | |
 | Open XML template จาก UI | ✅ | 🟡 `useFileActions.ts:4`, `Ribbon.tsx:370` รับแค่ .json | P2 | File > Open ของ designer รับ `.json`/`.rpt.json`; หน้า host นำเข้า/แปลง XML เอง (`src/pages/reportTemplates/ReportTemplateImportDialog.tsx`) |
 
@@ -213,7 +212,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | # | งาน | สถานะ / ขอบเขตที่เหลือ |
 |---|---|---|
 | 4 | Expression editor + Validate report | **เสร็จ** — Validate (#547); function list + help + ตรวจสดใน `TextEditorDialog` (PR นี้) |
-| 5 | UI ตั้ง filter/sort/visible/keep-together/print-if ของ band + Parameter editor | **เปิด** — engine และตัวแปลงเขียนค่าได้แล้ว (`R/types/index.ts:289-293`) แต่ `lib/` ไม่มี UI; ตัวแปลงจึงสร้าง template ที่มีค่าที่ไม่มีใครเห็นหรือแก้ได้ |
+| 5 | UI ตั้ง filter/sort/visible/keep-together/print-if ของ band | **เสร็จ** — `R/lib/components/PropertyPanel/BandConditions.tsx` (Print if, Filter rows, Sort list, Keep together; แถวใน band list คลิกเลือก band ที่ไม่มี element ได้; แก้ band ในพาเนล undo ได้ผ่าน `editBand`). **Parameter editor ตัดออก** (ผู้ใช้ตัดสิน 2026-12-03: parameter มาจาก Dialog XML ที่ backstage แก้ได้อยู่แล้ว). ยังไม่ทำ CanShrink/PrintOnBottom (#15); Keep together ยังคุมได้แค่ band ถัดไป 1 ตัว |
 | 6 | หลาย data band ต่อหน้า + Child band (FRX) | **เปิด (หลาย data band)** — engine ใช้ data band แรกตัวเดียว (`:273`). Child band **เสร็จฝั่งตัวแปลง** — ChildBand ใต้ GroupHeader → group header ที่ `groupExpression` เดียวกัน วางต่อจาก parent, ไม่มี `PrintIfParentInvisible` = AND เงื่อนไข visible ของ parent (`R/convert/frx/bands.ts` `childBands`); ใต้ band อื่น 0 template ใช้ ยังเตือน |
 | 7 | ThaiBahtText + Conversion functions | **ทำบางส่วน** — มี `ToNumber`/`ToString` แล้ว; เหลือ ThaiBahtText (+ ToInt/ToDecimal เป็น alias ถ้าต้องการ) |
 | 8 | Viewer page navigation + ส่ง parameter ให้ Viewer | **เปิด** — ไปหน้า/หน้าถัดไป/จำนวนหน้า; Viewer host ยังไม่ส่ง preview parameter |
@@ -231,7 +230,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | 20 | ตัวแปลง FRX: AutoShrink + Total ที่กลายเป็น Count (FRX: 9 / 5) | **เสร็จ** — Total แบบ `[x] != "" ? 1 : 0` แปลงเป็น `Sum('=If(({x} ?? "") != "", 1, 0)')` (#544); AutoShrink=FontSize → text `autoShrink` + `autoShrinkMinSize` ย่อตอนวาดทั้ง PDF (`R/engine/pdf/text.ts` `fitFontSize`) และ preview — ข้อความตัดบรรทัดที่มีคำยาวเกินกล่องยังถูกหักกลางคำแทนการย่อ; template ที่แปลงไปแล้วต้องแปลงใหม่ |
 | 21 | ตัวแปลง FRX: TextRenderType HtmlTags (FRX: 3) | **เสร็จ** — `<br>` → ขึ้นบรรทัดใหม่, `<b>/<i>/<u>` ถอดออก (info: ตัวหนาบางส่วนหาย — designer ไม่มี rich text ในช่องเดียว), `.Replace("&", "&amp;")` ที่ template ใส่ไว้ escape ก็ถอดด้วย, แท็กอื่นเตือน (`R/convert/frx/htmlTags.ts`) |
 
-ลำดับที่แนะนำตอนนี้: (1) UI ของ band + parameter editor → (2) ตัวแปลง C# date method (งานเล็ก ปลายทางมีครบแล้ว) → (3) Viewer page navigation, ThaiBahtText, Excel ตาม layout/CSV, cut/select-all/nudge, FRX data-band StartNewPage
+ลำดับที่แนะนำตอนนี้: (1) ตัวแปลง C# date method (งานเล็ก ปลายทางมีครบแล้ว) → (2) Viewer page navigation, ThaiBahtText, Excel ตาม layout/CSV, cut/select-all/nudge, FRX data-band StartNewPage
 
 ### P2 — เมื่อมีเวลา
 ตัวแปลง FRX Table/Barcode/Matrix/Subreport (0 จาก 56 template — เดิม P0 #3), Shapes เพิ่ม (ellipse, polygon), หัวลูกศรของ Line, SVG/WebP-alpha ใน Picture, barcode symbology อื่น + PDF417/DataMatrix, Rich text/HTML, Column header/footer, Can break ของ band ทั่วไป, Reset page number, Mirror margins/duplex, Calculated column UI, Hierarchy band, System variables ที่เหลือ, Text functions ที่เหลือ (PadLeft, IndexOf, Contains, …), Math/Program-flow functions ที่เหลือ, Format dialog, Named styles, Line spacing/trimming, PDF bookmarks/hyperlink/password, Word/HTML/PNG หลายหน้า, Print options, Group/ungroup, same-size, Format painter, Wizards, Open XML จาก UI, Search/outline/thumbnails/drill-down ใน Viewer, Gauge/Map/Sparkline/SVG/Signature (ดูคอลัมน์ FRX ก่อน)

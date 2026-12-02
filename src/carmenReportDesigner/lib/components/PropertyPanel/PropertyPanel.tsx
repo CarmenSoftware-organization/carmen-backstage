@@ -24,6 +24,7 @@ import { ExprProvider } from "./ExprProvider";
 import { ElementProperties } from "./ElementProperties";
 import { ForceOpenContext } from "./exprContext";
 import { DetailBandBinding } from "./DetailBandBinding";
+import { BandConditions } from "./BandConditions";
 import "../PropertyPanel/PropertyPanel.css";
 
 /** Band kinds offered in the "add band" dropdown, in display order. */
@@ -47,11 +48,16 @@ export function PropertyPanel() {
   const activePageName = activePageNameOf(report);
 
   /** What the grid shows; with nothing selected the 'element' view falls back to the page. */
+  /** Band chosen from the band list; wins over the selected element's band. */
+  const [pickedBandId, setPickedBandId] = useState<string | null>(null);
   const [view, setView] = useState<"element" | "band" | "page">("element");
   // Selecting on the canvas returns the grid to that element.
   const selectionKey = selectedElementIds.join(",");
   useEffect(() => {
-    if (selectionKey !== "") setView("element");
+    if (selectionKey !== "") {
+      setView("element");
+      setPickedBandId(null);
+    }
   }, [selectionKey]);
   const activeView = view === "element" && selectedElementIds.length === 0 ? "page" : view;
 
@@ -66,14 +72,28 @@ export function PropertyPanel() {
     s.updateElement(id, updates);
   }, [storeApi]);
 
-  const updateBandExpr = useCallback(
-    (id: string, u: { expressions?: Record<string, string> }) =>
-      storeApi.getState().updateBand(id, u as never),
+  /** updateBand never records history; one undo step per burst of edits to the same fields. */
+  const lastBandEdit = useRef({ key: "", at: 0 });
+  const editBand = useCallback(
+    (id: string, patch: Record<string, unknown>, discrete = false) => {
+      const key = id + ":" + Object.keys(patch).sort().join(",");
+      const now = Date.now();
+      const s = storeApi.getState();
+      if (discrete || key !== lastBandEdit.current.key || now - lastBandEdit.current.at >= 1000) s.pushHistory();
+      lastBandEdit.current = { key, at: now };
+      s.updateBand(id, patch as never);
+    },
     [storeApi],
+  );
+  const updateBandExpr = useCallback(
+    (id: string, u: { expressions?: Record<string, string> }) => editBand(id, u),
+    [editBand],
   );
 
   const selectedElement = selectedElementIds.length === 1 ? report.elements[selectedElementIds[0]] : null;
-  const selectedBand = report.bands.find((b) => b.elements.some((eid) => selectedElementIds.includes(eid)));
+  const currentBand =
+    report.bands.find((b) => b.id === pickedBandId) ??
+    report.bands.find((b) => b.elements.some((eid) => selectedElementIds.includes(eid)));
   const ps = report.pageSettings;
   const overlay: OverlaySettings = { enabled: false, src: "", opacity: 0.3, printOnly: false, ...report.overlay };
   const updateOverlay = (patch: Partial<OverlaySettings>) => storeApi.getState().updateOverlay(patch);
@@ -100,10 +120,10 @@ export function PropertyPanel() {
 
   // --- band view helpers ---
   const bandName = (type: string) => (t.bands as Record<string, string>)[type] || type;
-  const patchBand = (patch: Record<string, unknown>) => {
-    if (selectedBand) storeApi.getState().updateBand(selectedBand.id, patch as never);
+  const patchBand = (patch: Record<string, unknown>, discrete = false) => {
+    if (currentBand) editBand(currentBand.id, patch, discrete);
   };
-  const bandFlag = (key: "newPageBefore" | "newPageAfter" | "repeatOnEveryPage", v: boolean) => patchBand({ [key]: v });
+  const bandFlag = (key: "newPageBefore" | "newPageAfter" | "repeatOnEveryPage", v: boolean) => patchBand({ [key]: v }, true);
   const onAddBand = (sel: HTMLSelectElement) => {
     if (sel.value) {
       storeApi.getState().addBand(sel.value as BandType);
@@ -216,8 +236,16 @@ export function PropertyPanel() {
               <PropSection title={t.props.bandManagement}>
                 <div className="band-list">
                   {report.bands.map((b) => (
-                    <div key={b.id} className="band-item" style={b.type === "detail" ? { flexWrap: "wrap", rowGap: 6 } : undefined}>
-                      <div className="band-item-info">
+                    <div key={b.id} className={`band-item${b.id === currentBand?.id ? " active" : ""}`} style={b.type === "detail" ? { flexWrap: "wrap", rowGap: 6 } : undefined}>
+                      <div className="band-item-info" role="button" tabIndex={0}
+                        aria-current={b.id === currentBand?.id ? "true" : undefined}
+                        onClick={() => setPickedBandId(b.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setPickedBandId(b.id);
+                          }
+                        }}>
                         <span className="band-item-type">{bandName(b.type)}</span>
                         <span className="band-item-height">{formatLength(b.height, rulerUnit)}{rulerUnit}</span>
                       </div>
@@ -244,34 +272,34 @@ export function PropertyPanel() {
                 </div>
               </PropSection>
 
-              {selectedBand && (
+              {currentBand && (
                 <PropSection title={t.props.currentBand}>
-                  <ExprProvider target={selectedBand} onUpdate={updateBandExpr}>
+                  <ExprProvider target={currentBand} onUpdate={updateBandExpr}>
                     <PropRow label={t.props.bandHeight} bind="height">
-                      <LengthInput value={selectedBand.height} onChange={(px) => patchBand({ height: px })} />
+                      <LengthInput value={currentBand.height} onChange={(px) => patchBand({ height: px })} />
                     </PropRow>
                     <PropRow label={t.props.bgColor} bind="backgroundColor">
-                      <input type="color" className="prop-color" value={selectedBand.backgroundColor}
+                      <input type="color" className="prop-color" value={currentBand.backgroundColor}
                         onChange={(e) => patchBand({ backgroundColor: e.target.value })} />
                     </PropRow>
                     <PropRow label={t.props.visible} bind="visible">
-                      <PropSwitch checked={selectedBand.visible} onChange={(v) => patchBand({ visible: v })} />
+                      <PropSwitch checked={currentBand.visible} onChange={(v) => patchBand({ visible: v }, true)} />
                     </PropRow>
                   </ExprProvider>
                   <PropRow label={t.props.groupExpression}>
-                    <input type="text" className="prop-input" value={selectedBand.groupExpression || ""}
+                    <input type="text" className="prop-input" value={currentBand.groupExpression || ""}
                       placeholder={t.props.groupExpressionPlaceholder}
                       onChange={(e) => patchBand({ groupExpression: e.target.value })} />
                   </PropRow>
                   {bandFlags.map(([key, label]) => (
                     <PropRow key={key} label={label}>
-                      <PropSwitch checked={selectedBand[key] || false} onChange={(v) => bandFlag(key, v)} />
+                      <PropSwitch checked={currentBand[key] || false} onChange={(v) => bandFlag(key, v)} />
                     </PropRow>
                   ))}
-                  {selectedBand.type === "data" && (
+                  {currentBand.type === "data" && (
                     <PropRow label={t.props.dataSource}>
-                      <select className="prop-select" value={selectedBand.dataSourceId || ""}
-                        onChange={(e) => patchBand({ dataSourceId: e.target.value || undefined })}>
+                      <select className="prop-select" value={currentBand.dataSourceId || ""}
+                        onChange={(e) => patchBand({ dataSourceId: e.target.value || undefined }, true)}>
                         <option value="">{t.props.unbound}</option>
                         {report.dataSources.filter((d) => d.type !== "dataset").map((ds) => (
                           <option key={ds.id} value={ds.id}>
@@ -281,6 +309,7 @@ export function PropertyPanel() {
                       </select>
                     </PropRow>
                   )}
+                  <BandConditions key={currentBand.id} band={currentBand} onPatch={patchBand} />
                 </PropSection>
               )}
             </div>
