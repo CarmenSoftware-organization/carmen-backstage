@@ -118,7 +118,8 @@
               "name": "c_rh_t",
               "zOrder": 100,
               "content": "Lines of 1",
-              "expression": "=\"Lines of \" + [Who]"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -174,7 +175,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "apple",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -230,7 +232,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "2",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -286,7 +289,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "pear",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -342,7 +346,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "3",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -398,7 +403,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "fig",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -454,7 +460,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "5",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -510,7 +517,8 @@
               "name": "c_f",
               "zOrder": 100,
               "content": "Total qty: 10",
-              "expression": "=Concat('Total qty: ', Sum('qty', 'report'))"
+              "expression": "",
+              "dataField": ""
             }
           ],
           "dataRow": {
@@ -764,7 +772,8 @@
               "name": "c_rh_t",
               "zOrder": 100,
               "content": "Lines of 3",
-              "expression": "=\"Lines of \" + [Who]"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -820,7 +829,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "kiwi",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -876,7 +886,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "7",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -932,7 +943,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "plum",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -988,7 +1000,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "1",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1044,7 +1057,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-03",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1100,7 +1114,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "1",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1156,7 +1171,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-04",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1212,7 +1228,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "2",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1268,7 +1285,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-05",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1324,7 +1342,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "3",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1380,7 +1399,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-06",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1436,7 +1456,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "4",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1492,7 +1513,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-07",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1548,7 +1570,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "5",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1604,7 +1627,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-08",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1660,7 +1684,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "6",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1716,7 +1741,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-09",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1772,7 +1798,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "7",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1828,7 +1855,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-10",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1884,7 +1912,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "8",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1940,7 +1969,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-11",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -1996,7 +2026,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "9",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2052,7 +2083,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-12",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2108,7 +2140,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "1",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2164,7 +2197,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-13",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2220,7 +2254,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "2",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2276,7 +2311,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-14",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2332,7 +2368,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "3",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2388,7 +2425,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-15",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2444,7 +2482,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "4",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2500,7 +2539,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-16",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2556,7 +2596,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "5",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2612,7 +2653,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-17",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2668,7 +2710,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "6",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2724,7 +2767,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-18",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2780,7 +2824,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "7",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2836,7 +2881,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-19",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2892,7 +2938,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "8",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -2948,7 +2995,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-20",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3004,7 +3052,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "9",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3060,7 +3109,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-21",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3116,7 +3166,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "1",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3172,7 +3223,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-22",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3228,7 +3280,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "2",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3284,7 +3337,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-23",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3340,7 +3394,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "3",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3396,7 +3451,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-24",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3452,7 +3508,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "4",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3508,7 +3565,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-25",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3564,7 +3622,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "5",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3620,7 +3679,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-26",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3676,7 +3736,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "6",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3732,7 +3793,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-27",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3788,7 +3850,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "7",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3844,7 +3907,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-28",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3900,7 +3964,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "8",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -3956,7 +4021,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-29",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4012,7 +4078,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "9",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4068,7 +4135,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-30",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4124,7 +4192,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "1",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4180,7 +4249,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-31",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4236,7 +4306,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "2",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4292,7 +4363,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-32",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4348,7 +4420,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "3",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4404,7 +4477,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-33",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4460,7 +4534,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "4",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4516,7 +4591,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-34",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4572,7 +4648,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "5",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4628,7 +4705,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-35",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4684,7 +4762,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "6",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4740,7 +4819,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-36",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4796,7 +4876,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "7",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4852,7 +4933,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-37",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4908,7 +4990,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "8",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -4964,7 +5047,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-38",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5020,7 +5104,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "9",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5076,7 +5161,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-39",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5132,7 +5218,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "1",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5188,7 +5275,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-40",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5244,7 +5332,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "2",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5300,7 +5389,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-41",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5356,7 +5446,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "3",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5412,7 +5503,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-42",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5468,7 +5560,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "4",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5524,7 +5617,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-43",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5580,7 +5674,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "5",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5636,7 +5731,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-44",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5692,7 +5788,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "6",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             }
           ],
           "pageBreakAfter": false,
@@ -5810,7 +5907,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-45",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5866,7 +5964,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "7",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5922,7 +6021,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-46",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -5978,7 +6078,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "8",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6034,7 +6135,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-47",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6090,7 +6192,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "9",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6146,7 +6249,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-48",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6202,7 +6306,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "1",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6258,7 +6363,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-49",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6314,7 +6420,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "2",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6370,7 +6477,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-50",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6426,7 +6534,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "3",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6482,7 +6591,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-51",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6538,7 +6648,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "4",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6594,7 +6705,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-52",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6650,7 +6762,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "5",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6706,7 +6819,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-53",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6762,7 +6876,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "6",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6818,7 +6933,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-54",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6874,7 +6990,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "7",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6930,7 +7047,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-55",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -6986,7 +7104,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "8",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7042,7 +7161,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-56",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7098,7 +7218,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "9",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7154,7 +7275,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-57",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7210,7 +7332,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "1",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7266,7 +7389,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-58",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7322,7 +7446,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "2",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7378,7 +7503,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-59",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7434,7 +7560,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "3",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7490,7 +7617,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-60",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7546,7 +7674,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "4",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7602,7 +7731,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-61",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7658,7 +7788,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "5",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7714,7 +7845,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-62",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7770,7 +7902,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "6",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7826,7 +7959,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-63",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7882,7 +8016,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "7",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7938,7 +8073,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-64",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -7994,7 +8130,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "8",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8050,7 +8187,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-65",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8106,7 +8244,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "9",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8162,7 +8301,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-66",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8218,7 +8358,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "1",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8274,7 +8415,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-67",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8330,7 +8472,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "2",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8386,7 +8529,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-68",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8442,7 +8586,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "3",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8498,7 +8643,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-69",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8554,7 +8700,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "4",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8610,7 +8757,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-70",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8666,7 +8814,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "5",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8722,7 +8871,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-71",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8778,7 +8928,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "6",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8834,7 +8985,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-72",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8890,7 +9042,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "7",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -8946,7 +9099,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-73",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9002,7 +9156,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "8",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9058,7 +9213,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-74",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9114,7 +9270,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "9",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9170,7 +9327,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-75",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9226,7 +9384,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "1",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9282,7 +9441,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-76",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9338,7 +9498,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "2",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9394,7 +9555,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-77",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9450,7 +9612,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "3",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9506,7 +9669,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-78",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9562,7 +9726,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "4",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9618,7 +9783,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-79",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9674,7 +9840,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "5",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9730,7 +9897,8 @@
               "name": "c_i",
               "zOrder": 100,
               "content": "item-80",
-              "expression": "{item}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9786,7 +9954,8 @@
               "name": "c_q",
               "zOrder": 100,
               "content": "6",
-              "expression": "{qty}"
+              "expression": "",
+              "dataField": ""
             },
             {
               "rotation": 0,
@@ -9842,7 +10011,8 @@
               "name": "c_f",
               "zOrder": 100,
               "content": "Total qty: 389",
-              "expression": "=Concat('Total qty: ', Sum('qty', 'report'))"
+              "expression": "",
+              "dataField": ""
             }
           ],
           "pageBreakBefore": false,
