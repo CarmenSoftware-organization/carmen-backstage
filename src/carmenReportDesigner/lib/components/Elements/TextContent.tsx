@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import type { TextElement, RenderContext } from "../../../types";
 import { fontToCSS, bordersToCSS, evaluateExpression } from "../../../utils/elementFactory";
 import { useDesignerStoreApi } from "../../store";
@@ -109,9 +109,39 @@ function TextEditor({ element }: { element: TextElement }) {
   );
 }
 
+/**
+ * Preview shrink-to-fit (autoShrink): from the set size, lower the node's font size by 0.5 while the text
+ * overflows the box, never below min(autoShrinkMinSize, size). Writes the style directly (no state), so
+ * there is no re-render loop and no flash. Mirrors fitFontSize in engine/pdf/text.ts.
+ */
+function useShrinkToFit(
+  ref: RefObject<HTMLDivElement | null>,
+  active: boolean,
+  text: string,
+  element: TextElement,
+): void {
+  const size = element.font?.size || 12;
+  const min = element.autoShrinkMinSize ?? 6;
+  const wrap = element.wordWrap !== false;
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    node.style.fontSize = `${size}px`;
+    if (!active) return;
+    const lo = Math.min(min > 0 ? min : size, size);
+    const overflows = () =>
+      node.scrollWidth > node.clientWidth || (wrap && node.scrollHeight > node.clientHeight);
+    let z = size;
+    while (z > lo && overflows()) {
+      z = Math.max(lo, z - 0.5);
+      node.style.fontSize = `${z}px`;
+    }
+  }, [ref, active, text, size, min, wrap, element.width, element.height]);
+}
+
 export function TextContent({ element, previewMode, isEditing, dataRow, renderContext }: TextContentProps) {
   const t = useT();
-  if (isEditing) return <TextEditor element={element} />;
+  const boxRef = useRef<HTMLDivElement>(null);
 
   const resolved = previewMode
     ? evaluateExpression(element.expression || element.content || element.dataField || "", dataRow, renderContext)
@@ -119,9 +149,12 @@ export function TextContent({ element, previewMode, isEditing, dataRow, renderCo
   const text = String(resolved !== undefined && resolved !== null ? resolved : "");
   const displayText = previewMode ? formatByFieldName(text, element) : text;
   const filled = element.backgroundColor !== "transparent";
+  useShrinkToFit(boxRef, previewMode && !isEditing && element.autoShrink === true, displayText, element);
+  if (isEditing) return <TextEditor element={element} />;
 
   return (
     <div
+      ref={boxRef}
       className="text-element-content"
       style={{ ...layoutStyle(element), backgroundColor: filled ? element.backgroundColor : undefined }}
     >
