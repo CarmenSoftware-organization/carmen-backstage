@@ -6,6 +6,8 @@
 import type { DataField, DataSource, Report, ReviewNote, ReviewNoteTarget } from "../../types";
 import { normalizeReport, serializeReportXml } from "../../engine/xml";
 import { convertBands } from "./bands";
+import { parseScriptFlags } from "./scriptFlags";
+import { convertCondition } from "./text";
 import { issue, type ConvCtx, type ConversionIssue, type TotalDef } from "./ctx";
 import { bakePrintHeader } from "./printHeader";
 import { mmToPx, num } from "./style";
@@ -119,6 +121,19 @@ function resolveTargets(ctx: ConvCtx): void {
   }
 }
 
+/** Keep the script's bool flags that translate; the others stay unconvertible (today's warning). */
+function collectScriptFlags(ctx: ConvCtx, script: string): void {
+  const found = parseScriptFlags(script);
+  const flags: Record<string, string> = Object.create(null);
+  for (const name in found) {
+    const r = convertCondition(found[name], ctx.sourceNames, { mainSource: ctx.mainSource });
+    if ("error" in r) continue;
+    flags[name] = found[name];
+    issue(ctx, "info", "Script flag " + name + " is replaced by its assignment " + name + " = " + found[name] + " (=" + r.code + ")");
+  }
+  if (Object.keys(flags).length > 0) ctx.scriptFlags = flags;
+}
+
 /** Build the report, including the baked print header. */
 export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreResult {
   const root = readXml(frxXml);
@@ -139,11 +154,13 @@ export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreRes
   };
 
   let dict: XNode | undefined;
+  let script: string | undefined;
   const pages: XNode[] = [];
   for (let i = 0; i < root.children.length; i++) {
     const c = root.children[i];
     if (c.tag === "Dictionary") dict = c;
     else if (c.tag === "ReportPage") pages.push(c);
+    else if (c.tag === "ScriptText") script = c.text || "";
     else issue(ctx, "info", "not converted: " + c.tag);
   }
   if (pages.length === 0) throw new FrxConvertError("The FastReport file has no <ReportPage>");
@@ -154,6 +171,10 @@ export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreRes
   ctx.mainSource = pickMain(ctx, page);
   for (let i = 0; i < dataSources.length; i++) if (dataSources[i].name === ctx.mainSource) dataSources[i].role = "main";
   if (!ctx.mainSource) issue(ctx, "warning", "The template declares no data source for its data band");
+  if (script !== undefined) {
+    issue(ctx, "info", "not converted: ScriptText");
+    collectScriptFlags(ctx, script);
+  }
 
   // Page: mm -> px, orientation from the size.
   const a = page.attrs;

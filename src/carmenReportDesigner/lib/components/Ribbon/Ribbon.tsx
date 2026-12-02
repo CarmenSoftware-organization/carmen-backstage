@@ -21,6 +21,7 @@ import { ELEMENT_TOOLS } from "../tools";
 import { ConfirmDialog } from "../../../../components/ui/confirm-dialog";
 import { useViewActions } from "../viewActions";
 import { useFileActions } from "./useFileActions";
+import { PageNavigator } from "../Canvas/PageNavigator";
 import { ElementOptions } from "./ElementOptions";
 import { RibbonGroup, RibbonBigButton, RibbonSmallButton, RibbonStack } from "./ribbonParts";
 import "../Ribbon/Ribbon.css";
@@ -84,6 +85,7 @@ export function Ribbon() {
   const selectedIds = useDesignerStore(useShallow((s) => s.selectedElementIds));
   const report = useDesignerStore((s) => s.report);
   const previewMode = useDesignerStore((s) => s.previewMode);
+  const previewPageCount = useDesignerStore((s) => s.previewPageCount);
   const clipboardLength = useDesignerStore((s) => s.clipboard.length);
   const activeTool = useDesignerStore((s) => s.activeTool);
   const zoom = useDesignerStore((s) => s.zoom);
@@ -361,6 +363,11 @@ export function Ribbon() {
                 <RibbonBigButton icon="image" label={t.menu.image} onClick={actions.handleExportImage} />
                 <RibbonBigButton icon="print" label={t.menu.print} onClick={actions.handlePrint} />
               </RibbonGroup>
+              {previewPageCount > 1 ? (
+                <RibbonGroup label={t.ribbon.pages}>
+                  <PageNavigator />
+                </RibbonGroup>
+              ) : null}
               {zoomGroup}
             </>
           ) : null}

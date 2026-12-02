@@ -23,6 +23,8 @@ export interface TextContext {
   fieldKind?: (src: string, field: string) => "number" | "date" | "string" | undefined;
   /** Called when a date mask was converted through an expression or `[Date]` (th-TH note). */
   onDateMask?: () => void;
+  /** Rewrite a C# expression before it is translated (script flags -> their assignment). */
+  substitute?: (csharp: string) => string;
 }
 
 export interface TextResult {
@@ -116,7 +118,7 @@ function nullSafe(p: Piece): string {
  * code without the leading `=`, or the reason it has no designer equivalent.
  */
 export function convertCondition(expr: string, sources: string[], ctx: TextContext = {}): { code: string } | { error: string } {
-  const t = translateCsharp(expr, (ref) => {
+  const t = translateCsharp(ctx.substitute ? ctx.substitute(expr) : expr, (ref) => {
     const p = resolveRef(ref, sources, ctx);
     if (typeof p === "string") return { error: p };
     return { code: nullSafe(p) };
@@ -156,7 +158,7 @@ export function convertText(text: string, format: FrxFormat | null, sources: str
     if (PLAIN.test(inner.trim())) {
       r = resolveRef(inner, sources, ctx);
     } else {
-      const t = translateCsharp(inner, (ref) => {
+      const t = translateCsharp(ctx.substitute ? ctx.substitute(inner) : inner, (ref) => {
         const p = resolveRef(ref, sources, ctx);
         if (typeof p === "string") return { error: p };
         return { code: nullSafe(p) };

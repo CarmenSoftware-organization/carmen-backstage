@@ -1088,6 +1088,20 @@ function evalParam(path: string, data: any, renderContext: any): any {
   return `[${path}]`;
 }
 
+/** Options of `evaluateFormula`. */
+export interface FormulaOptions {
+  /** A numerically-zero value prints as "" (FastReport HideZeros): a whole value, a `{field}` or `{=formula}` piece of a text, or a top-level `Format(zero, mask)`. */
+  hideZeros?: boolean;
+}
+
+/** True for the number 0 or a numeric string that parses to exactly 0 ("0", "0.00"); not "", null, "0 items". */
+export function isNumericZero(v: unknown): boolean {
+  if (typeof v === "number") return v === 0;
+  if (typeof v !== "string") return false;
+  const s = v.trim();
+  return /^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(s) && Number(s) === 0;
+}
+
 /**
  * Evaluate an expression string.
  *  - "=expr"          full formula
@@ -1097,7 +1111,13 @@ function evalParam(path: string, data: any, renderContext: any): any {
  *  - anything else    returned as is
  * The recognisers (`splitWhole`, `splitRefs`) are shared with `splitFormulaText`.
  */
-export function evaluateFormula(expression: string, data?: any, renderContext?: any): any {
+export function evaluateFormula(expression: string, data?: any, renderContext?: any, options?: FormulaOptions): any {
+  const result = evaluateFormulaRaw(expression, data, renderContext, options);
+  // a number result only: text a formula built (Format(-0.001, '0.00') = "-0.00") is not a zero value
+  return options && options.hideZeros && typeof result === "number" && result === 0 ? "" : result;
+}
+
+function evaluateFormulaRaw(expression: string, data?: any, renderContext?: any, options?: FormulaOptions): any {
   if (expression == null) return "";
   const trimmed = String(expression).trim();
 
@@ -1106,10 +1126,26 @@ export function evaluateFormula(expression: string, data?: any, renderContext?: 
     if (whole) {
       if (whole.kind === "formula") {
         const ast = new Parser(new Lexer(whole.source).tokenize()).parse();
-        const result = new Evaluator(data, renderContext).evaluate(ast);
+        const evaluator = new Evaluator(data, renderContext);
+        let node: ASTNode = ast;
+        if (options && options.hideZeros && ast.type === "FunctionCall" && ast.name.toLowerCase() === "format" && ast.arguments.length >= 2) {
+          // Format(0, '#,##0.00') prints blank; a non-zero that merely formats to "0.00" still prints.
+          // The first argument is evaluated once and handed on as a literal (Sum(...) scans are not repeated).
+          const first = ast.arguments[0];
+          const isNow = first.type === "FunctionCall" && first.name.toLowerCase() === "now";
+          if (!isNow) {
+            const v = evaluator.evaluate(first);
+            if (isNumericZero(v)) return "";
+            node = { type: "FunctionCall", name: ast.name, arguments: [{ type: "Literal", value: v } as ASTNode].concat(ast.arguments.slice(1)) };
+          }
+        }
+        const result = evaluator.evaluate(node);
         return result instanceof Date ? toText(result) : result;
       }
-      if (whole.kind === "field") return evalField(whole.path, data, renderContext);
+      if (whole.kind === "field") {
+        const fv = evalField(whole.path, data, renderContext);
+        return options && options.hideZeros && isNumericZero(fv) ? "" : fv;
+      }
       if (whole.kind === "param") return evalParam(whole.path, data, renderContext);
     }
 
@@ -1119,8 +1155,8 @@ export function evaluateFormula(expression: string, data?: any, renderContext?: 
     for (let i = 0; i < braced.length; i++) {
       const p = braced[i];
       if (p.kind === "text") out += p.text;
-      else if (p.kind === "field") out += toText(evaluateFormula(`{${p.path}}`, data, renderContext));
-      else if (p.kind === "formula") out += toText(evaluateFormula(`=${p.source}`, data, renderContext));
+      else if (p.kind === "field") out += toText(evaluateFormula(`{${p.path}}`, data, renderContext, options));
+      else if (p.kind === "formula") out += toText(evaluateFormula(`=${p.source}`, data, renderContext, options));
     }
 
     // pass 2: [...] references, over the text pass 1 produced
@@ -1142,7 +1178,7 @@ export function evaluateFormula(expression: string, data?: any, renderContext?: 
         result += toText(renderContext[key]);
         continue;
       }
-      const v = evaluateFormula(p.kind === "param" ? `[${p.path}]` : `=${(p as any).source}`, data, renderContext);
+      const v = evaluateFormula(p.kind === "param" ? `[${p.path}]` : `=${(p as any).source}`, data, renderContext, options);
       result += v !== undefined && v !== null ? toText(v) : (p as any).raw;
     }
 

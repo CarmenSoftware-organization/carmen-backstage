@@ -178,6 +178,8 @@ export interface TextElement extends BaseElement {
   autoSize: boolean;
   /** Height becomes 0 when the printed text is empty (after trim). Off when absent. */
   canShrink?: boolean;
+  /** A numerically-zero value prints blank (FastReport HideZeros). Off when absent. Stored as <Extra>, not an XML attribute. */
+  hideZeros?: boolean;
   /** Shrink the font (down to autoShrinkMinSize) when the text does not fit the box. */
   autoShrink?: boolean;
   /** Smallest font size autoShrink may use, same unit as font.size. Default 6. */

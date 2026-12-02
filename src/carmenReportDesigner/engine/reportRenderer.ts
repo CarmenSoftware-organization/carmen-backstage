@@ -1436,8 +1436,8 @@ export function applyPropertyExpressions(
 }
 
 /** Display text for a text element / table cell source. */
-function displayText(source: string, dataRow: Row | undefined, ctx: RenderContext): string {
-  const v = evaluateExpression(source, dataRow, ctx);
+function displayText(source: string, dataRow: Row | undefined, ctx: RenderContext, hideZeros?: boolean): string {
+  const v = evaluateExpression(source, dataRow, ctx, hideZeros ? { hideZeros: true } : undefined);
   return v !== undefined && v !== null ? String(v) : "";
 }
 
@@ -1465,7 +1465,7 @@ export function layoutBandElements(
 
     if (el.type === "text") {
       const t = el as TextElement;
-      const text = displayText(t.expression || t.content || t.dataField || "", dataRow, renderContext);
+      const text = displayText(t.expression || t.content || t.dataField || "", dataRow, renderContext, t.hideZeros === true);
       t.content = text;
       if (t.autoSize) {
         const h = measureTextHeight(text, t.width, t.font?.size || 11, t.font?.family, t.font?.bold, t.wordWrap);

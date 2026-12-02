@@ -29,7 +29,7 @@ import type {
   TableColumn,
   ChartData,
 } from "../types";
-import { evaluateFormula } from "./formulaEngine";
+import { evaluateFormula, type FormulaOptions } from "./formulaEngine";
 import { getT } from "../i18n/locale";
 
 /* ─── Style presets ─── */
@@ -276,8 +276,9 @@ export function evaluateExpression(
     allData?: any[];
     groupData?: any[];
   },
+  options?: FormulaOptions,
 ): any {
-  return evaluateFormula(expression, data, context);
+  return evaluateFormula(expression, data, context, options);
 }
 
 /* ─── Display mask & format ─── */

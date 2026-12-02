@@ -29,6 +29,14 @@ const DOCK_MIN = 220;
 const DOCK_MAX = 600;
 
 /** Digit keys that pick a tool. */
+/** Arrow key -> [dx, dy] unit direction. */
+const ARROW_KEYS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
 const TOOL_KEYS: Record<string, "select" | "text" | "rectangle" | "line" | "table"> = {
   "1": "select",
   "2": "text",
@@ -76,7 +84,8 @@ export function Designer() {
 
   /**
    * Global shortcuts: Ctrl/Cmd+Z undo, +Y redo, +C copy, +V paste,
-   * +=/+-/+0 zoom; Delete/Backspace delete selection; Escape clears the
+   * +X cut, +A select all on the page, arrows nudge (Shift 10, else grid when
+   * snapping), +=/+-/+0 zoom; Delete/Backspace delete selection; Escape clears the
    * selection and returns to the select tool; 1-5 switch tools.
    * Ignored while typing in a form field (inputs bubble keydown up to window).
    */
@@ -93,10 +102,26 @@ export function Designer() {
       ) {
         return;
       }
+      // open dialogs and menus (File menu, context menu) own their keys
+      if (target?.closest('[role="dialog"],[role="menu"],[role="listbox"],[aria-haspopup][aria-expanded="true"]')) return;
       const s = api.getState();
+      if (s.previewMode) return;
       const mod = e.ctrlKey || e.metaKey;
+      const arrow = ARROW_KEYS[e.key];
 
-      if (mod && e.key === "z") {
+      if (arrow && !mod && !e.altKey) {
+        if (s.selectedElementIds.length === 0) return;
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : s.snapEnabled ? s.gridSize : 1;
+        s.nudgeSelected(arrow[0] * step, arrow[1] * step);
+      } else if (mod && e.key === "x") {
+        if (s.selectedElementIds.length === 0) return;
+        e.preventDefault();
+        s.cutSelected();
+      } else if (mod && e.key === "a") {
+        e.preventDefault();
+        s.selectAllOnPage();
+      } else if (mod && e.key === "z") {
         e.preventDefault();
         s.undo();
       } else if (mod && e.key === "y") {
@@ -119,7 +144,7 @@ export function Designer() {
         s.setZoom(1);
       } else if (e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault();
-        s.selectedElementIds.forEach((id) => s.deleteElement(id));
+        s.deleteSelected();
       } else if (e.key === "Escape") {
         s.clearSelection();
         s.setActiveTool("select");

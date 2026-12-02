@@ -7,6 +7,8 @@ import { configureAssets } from "../core/reportCore";
 import { ensureFontFaces } from "./fontFaces";
 import type { Locale } from "../i18n/locale";
 import type { Report } from "../types";
+import type { ReportParams } from "../engine/params";
+import { PageNavigator } from "./components/Canvas/PageNavigator";
 import { Canvas } from "./components/Canvas/Canvas";
 import { useFileActions } from "./components/Ribbon/useFileActions";
 import { HostProvider, type HostConfig } from "./host";
@@ -22,6 +24,8 @@ export interface CarmenReportViewerProps {
   report: Report;
   /** Rows by data source id. Reactive (see `report`). */
   data: Record<string, Record<string, unknown>[]>;
+  /** Values for `Param.*` / `BU.*` tags. Reactive, compared by value (an inline object literal is fine). */
+  parameters?: ReportParams;
   locale?: Locale;
   assetBaseUrl: string;
   className?: string;
@@ -46,6 +50,7 @@ function ViewerToolbar() {
       <button type="button" title={t.status.fitWidth} onClick={fitPageToWidth}>
         {t.status.fitWidth}
       </button>
+      <PageNavigator />
       <span className="viewer-spacer" />
       <button type="button" onClick={actions.handleExportPDF}>PDF</button>
       <button type="button" onClick={actions.handlePrint}>{t.menu.print}</button>
@@ -66,7 +71,18 @@ function bindHostSources(report: Report, data: CarmenReportViewerProps["data"]):
   };
 }
 
-export function CarmenReportViewer({ report, data, locale = "th", assetBaseUrl, className }: CarmenReportViewerProps) {
+/** Returns the previous object while `value` is shallow-equal to it. */
+function useStableParams(value: ReportParams | undefined): ReportParams | undefined {
+  const ref = useRef(value);
+  const prev = ref.current;
+  const same =
+    prev === value ||
+    (!!prev && !!value && Object.keys(prev).length === Object.keys(value).length && Object.keys(value).every((k) => prev[k] === value[k]));
+  if (!same) ref.current = value;
+  return ref.current;
+}
+
+export function CarmenReportViewer({ report, data, parameters, locale = "th", assetBaseUrl, className }: CarmenReportViewerProps) {
   useState(() => { configureAssets(assetBaseUrl); ensureFontFaces(assetBaseUrl); });
   const rootRef = useRef<HTMLDivElement>(null);
   const [store] = useState(() => {
@@ -77,17 +93,21 @@ export function CarmenReportViewer({ report, data, locale = "th", assetBaseUrl, 
   const dataRef = useRef(data);
   dataRef.current = data;
 
-  // Reload when `report` or `data` changes after mount (previewMode stays on, so Canvas re-paginates).
-  const loaded = useRef({ report, data });
-  useEffect(() => {
-    if (loaded.current.report === report && loaded.current.data === data) return;
-    loaded.current = { report, data };
-    store.getState().loadReport(bindHostSources(report, data));
-  }, [store, report, data]);
+  // Value-stable identity: an inline `parameters={{...}}` must not reload or re-render hosts each render.
+  const stableParams = useStableParams(parameters);
   const host = useMemo<HostConfig>(
-    () => ({ embedded: true, resolveHostData: async (key) => dataRef.current[key] ?? [] }),
-    [],
+    () => ({ embedded: true, resolveHostData: async (key) => dataRef.current[key] ?? [], previewParameters: stableParams }),
+    [stableParams],
   );
+  // Reload when `report`, `data` or `parameters` changes after mount (previewMode stays on, so Canvas
+  // re-paginates; it reads parameters through a ref, so the reload is what triggers the new run).
+  const loaded = useRef({ report, data, parameters: stableParams });
+  useEffect(() => {
+    const l = loaded.current;
+    if (l.report === report && l.data === data && l.parameters === stableParams) return;
+    loaded.current = { report, data, parameters: stableParams };
+    store.getState().loadReport(bindHostSources(report, data));
+  }, [store, report, data, stableParams]);
 
   return (
     <div ref={rootRef} className={`rd-root rd-viewer${className ? ` ${className}` : ""}`} data-locale={locale}>

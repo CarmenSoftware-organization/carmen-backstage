@@ -189,6 +189,7 @@ export const en = {
     rendering: "Rendering...",
     previewFailed: "Preview failed to render.",
     pageOf: (page: number, total: number) => `Page ${page} of ${total}`,
+    pageNav: { first: "First page", prev: "Previous page", next: "Next page", last: "Last page", go: "Go to page", of: (total: number) => `of ${total}` },
     subreportMoreRows: (n: number) => `${n} more rows not printed`,
   },
   designer: {
@@ -211,6 +212,7 @@ export const en = {
     format: "Format",
     selectToFormat: "Select one element to format it",
     closePreview: "Close Preview",
+    pages: "Pages",
     collapse: "Collapse ribbon",
     expand: "Expand ribbon",
   },
@@ -292,6 +294,7 @@ export const en = {
     removeSort: "Remove sort",
     keepTogether: "Keep with next band",
     canShrink: "Shrink when empty",
+    hideZeros: "Hide zero values",
     printOnBottom: "Print at page bottom",
     keepGroupTogether: "Keep group on one page",
     editExpression: "Edit…",

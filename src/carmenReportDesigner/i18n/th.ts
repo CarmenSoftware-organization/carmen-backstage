@@ -116,6 +116,7 @@ export const th: Dict = {
     rendering: "กำลังแสดงผล...",
     previewFailed: "แสดงตัวอย่างไม่สำเร็จ",
     pageOf: (page: number, total: number) => `หน้า ${page} จาก ${total}`,
+    pageNav: { first: "หน้าแรก", prev: "หน้าก่อนหน้า", next: "หน้าถัดไป", last: "หน้าสุดท้าย", go: "ไปยังหน้า", of: (total: number) => `จาก ${total}` },
     subreportMoreRows: (n: number) => `ไม่ได้พิมพ์อีก ${n} แถว`,
   },
   designer: {
@@ -138,6 +139,7 @@ export const th: Dict = {
     format: "รูปแบบ",
     selectToFormat: "เลือกองค์ประกอบหนึ่งชิ้นเพื่อปรับรูปแบบ",
     closePreview: "ปิดตัวอย่าง",
+    pages: "หน้า",
     collapse: "ย่อแถบคำสั่ง",
     expand: "ขยายแถบคำสั่ง",
   },
@@ -277,6 +279,7 @@ export const th: Dict = {
     removeSort: "ลบการเรียง",
     keepTogether: "ให้อยู่หน้าเดียวกับ band ถัดไป",
     canShrink: "หดเมื่อว่าง",
+    hideZeros: "ซ่อนค่าศูนย์",
     printOnBottom: "พิมพ์ชิดล่างหน้า",
     keepGroupTogether: "ให้ทั้งกลุ่มอยู่หน้าเดียวกัน",
     editExpression: "แก้ไข…",
