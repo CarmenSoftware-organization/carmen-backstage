@@ -43,6 +43,8 @@ export const CATALOG_CATEGORIES: readonly FunctionCategory[] = ["text", "number"
 function entry(key: CatalogKey, name: string, category: FunctionCategory, signature: string, insert: string, aliasOf?: CatalogKey): CatalogEntry {
   const paren = insert.indexOf("(");
   const e: CatalogEntry = { key, name, category, signature, insert, caret: paren === -1 ? insert.length : paren + 1 };
+  // A leading empty quoted argument (field name) takes the caret inside the quotes.
+  if (paren !== -1 && insert.substr(paren + 1, 2) === "''") e.caret = paren + 2;
   if (aliasOf) e.aliasOf = aliasOf;
   return e;
 }
