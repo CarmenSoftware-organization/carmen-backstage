@@ -7,8 +7,6 @@
  *   -> per-element layout (expressions, auto-grow) and conditional formatting.
  */
 
-/** Inline style map for conditional formatting (framework-neutral). */
-type CSSProperties = Record<string, string | number>;
 import type {
   Report,
   Band,
@@ -618,29 +616,39 @@ function computeVariables(report: Report, pages: RenderedPage[]): void {
 
 // ─── Conditional formatting ──────────────────────────────────────
 
-/** CSS overrides from every conditional format of the element whose condition holds. */
+/**
+ * Copy of `element` with every matching conditional format written onto its own
+ * fields (backgroundColor, font.color/bold/italic/underline). Later formats win.
+ * A condition that throws is skipped. Height is never re-measured.
+ */
 export function applyConditionalFormatting(
   element: ReportElement,
-  dataRow?: Row,
-  _allData?: Row[],
-): CSSProperties {
-  if (!element.conditionalFormats || !dataRow) return {};
-  const css: CSSProperties = {};
+  dataRow: Row | undefined,
+  ctx: RenderContext = { pageNumber: 1, totalPages: 1, allData: [] },
+): ReportElement {
+  const formats = element.conditionalFormats;
+  if (!formats || formats.length === 0) return element;
+  const out = JSON.parse(JSON.stringify(element)) as ReportElement;
 
-  for (const cf of element.conditionalFormats) {
+  for (const cf of formats) {
     if (!cf.condition) continue;
     try {
-      if (!evaluateExpression(cf.condition, dataRow, { pageNumber: 1, totalPages: 1 })) continue;
-      if (cf.backgroundColor) css.backgroundColor = cf.backgroundColor;
-      if (cf.font?.color) css.color = cf.font.color;
-      if (cf.font?.bold) css.fontWeight = "bold";
-      if (cf.font?.italic) css.fontStyle = "italic";
-      if (cf.font?.underline) css.textDecoration = "underline";
+      const held = evaluateExpression(cf.condition, dataRow, ctx);
+      // evaluateFormula swallows parse errors and returns this (truthy) marker string.
+      if (!held || held === "[Expression Error]") continue;
     } catch {
-      /* ignore broken condition */
+      continue; // broken condition
+    }
+    if (cf.backgroundColor) (out as { backgroundColor?: string }).backgroundColor = cf.backgroundColor;
+    if (cf.font?.color || cf.font?.bold || cf.font?.italic || cf.font?.underline) {
+      const font = ((out as any).font ??= {});
+      if (cf.font.color) font.color = cf.font.color;
+      if (cf.font.bold) font.bold = true;
+      if (cf.font.italic) font.italic = true;
+      if (cf.font.underline) font.underline = true;
     }
   }
-  return css;
+  return out;
 }
 
 // ─── Cross tab ───────────────────────────────────────────────────
@@ -995,7 +1003,7 @@ export function layoutBandElements(
   const result: ReportElement[] = [];
   for (const item of items) {
     if (item.el.visible === false) continue;
-    result.push(item.el);
+    result.push(applyConditionalFormatting(item.el, dataRow, renderContext));
     if (item.embedded) result.push(...item.embedded);
   }
   return { elements: result, height: Math.max(20, maxBottom) };
