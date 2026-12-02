@@ -23,6 +23,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { withRenderClock } from "../src/carmenReportDesigner/engine/clock";
+import { catalogMismatch } from "../src/carmenReportDesigner/utils/formulaCatalog";
 import { defaultsSnapshot } from "../src/carmenReportDesigner/engine/xml/defaults";
 import {
   normalizeReport, parseReportContent, parseReportXml, ReportXmlError, serializeReportXml,
@@ -221,6 +222,16 @@ for (const [label, run] of negatives) {
     console.log(
       "FAIL element defaults changed: stored CarmenReport XML omits defaults; bump the dialect or update defaults.frozen.json deliberately (bun run check:report-engine --update-defaults)",
     );
+  }
+}
+
+// Formula function catalog (text-editor function list) must list exactly what the evaluator knows.
+{
+  const m = catalogMismatch();
+  if (m.missing.length === 0 && m.extra.length === 0) console.log("PASS formula catalog in sync");
+  else {
+    failed++;
+    console.log(`FAIL formula catalog: missing [${m.missing.join(", ")}] extra [${m.extra.join(", ")}]`);
   }
 }
 
