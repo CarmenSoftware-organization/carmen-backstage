@@ -6,7 +6,8 @@ import { devLog } from "./devLog";
  *  - arithmetic + - * / %, comparison < > <= >= == !=, logic && || !, nullish ??
  *  - {field.path} and {items[0].price} data references, [Param] parameter references
  *  - If/IIf (lazy), Sum/Avg/Min/Max/Count (scoped), RunningSum/RunningTotal/RunningCount,
- *    Now, Concat, Upper, Lower, Format, Abs, Round, Ceil, Floor
+ *    Now, Concat, Upper, Lower, Trim, Replace, Substring, Length, ToString, ToNumber,
+ *    Format (number masks incl. "pos;neg;zero" sections, date masks), Abs, Round, Ceil, Floor
  *  - system identifiers PageNumber, TotalPages, RowIndex
  */
 
@@ -391,13 +392,13 @@ export class Evaluator {
          
         return cl != cr;
       case ">":
-        return Number(cl) > Number(cr);
+        return compareValues(cl, cr) > 0;
       case "<":
-        return Number(cl) < Number(cr);
+        return compareValues(cl, cr) < 0;
       case ">=":
-        return Number(cl) >= Number(cr);
+        return compareValues(cl, cr) >= 0;
       case "<=":
-        return Number(cl) <= Number(cr);
+        return compareValues(cl, cr) <= 0;
     }
     return undefined;
   }
@@ -424,6 +425,15 @@ export class Evaluator {
       return this.evaluate(args[0]) ? this.evaluate(args[1]) : this.evaluate(args[2]);
     }
 
+    // Format(Now(), 'dd/MM/yyyy'): format the instant itself, not Now()'s default text
+    if (fn === "format" && args.length >= 2) {
+      const first = args[0];
+      if (first.type === "FunctionCall" && first.name.toLowerCase() === "now" && first.arguments.length === 0) {
+        const mask = this.evaluate(args[1]);
+        if (typeof mask === "string" && isDateMask(mask)) return formatDateTime(new Date(), mask);
+      }
+    }
+
     const a = args.map((n) => this.evaluate(n));
 
     switch (fn) {
@@ -437,6 +447,27 @@ export class Evaluator {
         return String(a[0] ?? "").toUpperCase();
       case "lower":
         return String(a[0] ?? "").toLowerCase();
+      case "trim":
+        return String(a[0] ?? "").trim();
+      case "replace": {
+        const find = String(a[1] ?? "");
+        const text = String(a[0] ?? "");
+        return find === "" ? text : text.split(find).join(String(a[2] ?? ""));
+      }
+      case "substring": {
+        const text = String(a[0] ?? "");
+        const start = Math.max(0, Math.floor(Number(a[1]) || 0));
+        if (a[2] === undefined || a[2] === null) return text.substring(start);
+        return text.substring(start, start + Math.max(0, Math.floor(Number(a[2]) || 0)));
+      }
+      case "length":
+        return String(a[0] ?? "").length;
+      case "tostring":
+        return String(a[0] ?? "");
+      case "tonumber": {
+        const n = Number(typeof a[0] === "string" ? a[0].replace(/,/g, "") : a[0]);
+        return isNaN(n) ? 0 : n;
+      }
       case "format":
         if (a[0] == null) return "";
         return typeof a[1] === "string" ? applyFormatting(a[0], a[1]) : String(a[0]);
@@ -536,23 +567,77 @@ export class Evaluator {
 
 // ─── Formatting helpers ──────────────────────────────────────────
 
-/** Format a date with the tokens yyyy MM dd HH mm ss. */
+const DATE_TOKENS = /yyyy|yy|MM|dd|HH|mm|ss/g;
+
+/** Format a date with the tokens yyyy yy MM dd HH mm ss (local time of the render clock). */
 function formatDateTime(date: Date, fmt: string): string {
   const pad = (n: number) => String(n).padStart(2, "0");
-  const parts: [string, string][] = [
-    ["yyyy", String(date.getFullYear())],
-    ["MM", pad(date.getMonth() + 1)],
-    ["dd", pad(date.getDate())],
-    ["HH", pad(date.getHours())],
-    ["mm", pad(date.getMinutes())],
-    ["ss", pad(date.getSeconds())],
-  ];
-  return parts.reduce((out, [k, v]) => out.replace(new RegExp(k, "g"), v), fmt);
+  return formatDateParts(
+    {
+      yyyy: String(date.getFullYear()),
+      yy: pad(date.getFullYear() % 100),
+      MM: pad(date.getMonth() + 1),
+      dd: pad(date.getDate()),
+      HH: pad(date.getHours()),
+      mm: pad(date.getMinutes()),
+      ss: pad(date.getSeconds()),
+    },
+    fmt,
+  );
+}
+
+function formatDateParts(parts: Record<string, string>, fmt: string): string {
+  return fmt.replace(DATE_TOKENS, (tok) => parts[tok]);
+}
+
+/** A mask that formats a date: it has a date token and no number placeholder. */
+function isDateMask(mask: string): boolean {
+  return mask.indexOf("#") < 0 && mask.indexOf("0") < 0 && mask.search(DATE_TOKENS) >= 0;
+}
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$/;
+
+/**
+ * Format a Date or an ISO 8601 string with a date mask; null when the value is not a date.
+ * A string without a zone is wall-clock time and is formatted as written; one with a zone is
+ * converted to the render clock's zone first.
+ */
+function formatDateValue(value: any, mask: string): string | null {
+  if (value instanceof Date) return isNaN(value.getTime()) ? null : formatDateTime(value, mask);
+  if (typeof value !== "string") return null;
+  const m = ISO_DATE.exec(value.trim());
+  if (!m) return null;
+  if (m[7]) {
+    const d = new Date(value.trim());
+    return isNaN(d.getTime()) ? null : formatDateTime(d, mask);
+  }
+  return formatDateParts(
+    { yyyy: m[1], yy: m[1].substring(2), MM: m[2], dd: m[3], HH: m[4] || "00", mm: m[5] || "00", ss: m[6] || "00" },
+    mask,
+  );
+}
+
+/**
+ * Order two values for < > <= >=: numerically when both are numbers (or numeric text),
+ * otherwise as text, so ISO dates and codes compare. NaN (always false) when only one side is numeric.
+ */
+function compareValues(l: any, r: any): number {
+  const textual = (v: any) => typeof v === "string" && (v.trim() === "" || isNaN(Number(v)));
+  if (textual(l) && textual(r)) return l < r ? -1 : l > r ? 1 : 0;
+  const a = Number(l);
+  const b = Number(r);
+  if (isNaN(a) || isNaN(b)) return NaN;
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 /** Number mask ('#', '0', ',', '.00', leading $ or ￥); non numeric values pass through. */
 function applyFormatting(value: any, mask: string): string {
   if (value == null) return "";
+  if (isDateMask(mask)) {
+    const d = formatDateValue(value, mask);
+    if (d !== null) return d;
+  }
+  if (mask.indexOf(";") >= 0) return applySectionedMask(value, mask);
   const num = Number(value);
   if (isNaN(num) || !(mask.includes("#") || mask.includes("0"))) return String(value);
 
@@ -566,6 +651,27 @@ function applyFormatting(value: any, mask: string): string {
   if (mask.startsWith("￥") || mask.startsWith("\\￥")) return "￥" + text;
   if (mask.startsWith("$")) return "$" + text;
   return text;
+}
+
+/**
+ * .NET style "positive;negative;zero" mask. The negative section formats the absolute value and
+ * keeps its own literals, so '#,##0.00;(#,##0.00)' prints -5 as (5.00). A missing or empty
+ * section falls back to the first one.
+ */
+function applySectionedMask(value: any, mask: string): string {
+  const sections = mask.split(";");
+  const num = Number(value);
+  if (isNaN(num)) return String(value);
+  const section = (s: string, n: number): string => {
+    const m = /[#0][#0,.]*/.exec(s);
+    if (!m) return s;
+    return s.substring(0, m.index) + applyFormatting(n, m[0]) + s.substring(m.index + m[0].length);
+  };
+  const decimals = sections[0].match(/\.(0+)/)?.[1].length ?? 0;
+  const rounded = Number(Math.abs(num).toFixed(decimals));
+  if (rounded === 0) return sections.length > 2 && sections[2] !== "" ? section(sections[2], 0) : section(sections[0], 0);
+  if (num < 0 && sections[1]) return section(sections[1], Math.abs(num));
+  return applyFormatting(num, sections[0]);
 }
 
 // ─── Public entry ────────────────────────────────────────────────

@@ -608,7 +608,7 @@
               "visible": true,
               "name": "d_dmask2",
               "zOrder": 83,
-              "content": "2024-01-15T10:00",
+              "content": "15/01/2024 10:00",
               "font": {
                 "family": "helvetica",
                 "size": 11,
@@ -1372,7 +1372,7 @@
               "visible": true,
               "name": "d_dmask2",
               "zOrder": 83,
-              "content": "2023-12-31T23:59",
+              "content": "31/12/2023 23:59",
               "font": {
                 "family": "helvetica",
                 "size": 11,
@@ -2136,7 +2136,7 @@
               "visible": true,
               "name": "d_dmask2",
               "zOrder": 83,
-              "content": "2024-02-29T00:00",
+              "content": "29/02/2024 00:00",
               "font": {
                 "family": "helvetica",
                 "size": 11,
@@ -2900,7 +2900,7 @@
               "visible": true,
               "name": "d_dmask2",
               "zOrder": 83,
-              "content": "2024-07-04T12:30",
+              "content": "04/07/2024 12:30",
               "font": {
                 "family": "helvetica",
                 "size": 11,
