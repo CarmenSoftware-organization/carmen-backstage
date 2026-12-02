@@ -31,6 +31,8 @@ export interface ConvCtx {
   dateNoted?: boolean;
   /** Totals already reported as inferred from their name (one issue each). */
   inferredTotals: Record<string, boolean>;
+  /** Script bool flags that qualify for substitution: name -> C# right-hand side. */
+  scriptFlags?: Record<string, string>;
   elements: Record<string, ReportElement>;
   usedIds: Record<string, number>;
   /** Designer band id per FRX band name. */

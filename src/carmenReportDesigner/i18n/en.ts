@@ -294,6 +294,7 @@ export const en = {
     removeSort: "Remove sort",
     keepTogether: "Keep with next band",
     canShrink: "Shrink when empty",
+    hideZeros: "Hide zero values",
     printOnBottom: "Print at page bottom",
     keepGroupTogether: "Keep group on one page",
     editExpression: "Edit…",

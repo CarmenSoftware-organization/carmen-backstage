@@ -2,6 +2,7 @@
 import type { Borders, ElementType, ReportElement } from "../../types";
 import { defaultElement } from "../../engine/xml/defaults";
 import { netDateMask } from "./csharp";
+import { substituteFlags } from "./scriptFlags";
 import { convertCondition, convertText, fieldCode, quote, type FrxFormat, type TextContext } from "./text";
 import { issue, uniqueId, type ConvCtx } from "./ctx";
 import { stripHtmlTags } from "./htmlTags";
@@ -97,6 +98,7 @@ function padding(v: string | undefined): { top: number; right: number; bottom: n
 function textContext(ctx: ConvCtx, band: BandInfo): TextContext {
   return {
     mainSource: ctx.mainSource,
+    substitute: ctx.scriptFlags ? (cs) => substituteFlags(cs, ctx.scriptFlags as Record<string, string>) : undefined,
     onDateMask: () => noteDates(ctx),
     resolveTotal: (name) => resolveTotal(ctx, name, band, totalScope(name, band.type)),
     fieldKind: (src, field) => {
@@ -210,7 +212,7 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo): string {
     const visible = visibleExpression(ctx, a.VisibleExpression, band, a.Name);
     if (visible) el.expressions = { visible };
   }
-  if (a.HideZeros === "true") issue(ctx, "warning", "HideZeros is not converted; a zero value prints", band.name, a.Name);
+  if (a.HideZeros === "true") el.hideZeros = true;
   if (a.AutoShrink === "FontSize") {
     el.autoShrink = true;
     el.autoShrinkMinSize = num(a.AutoShrinkMinSize, 6);
@@ -236,6 +238,54 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo): string {
     issue(ctx, "warning", "Text was not converted: " + (r.reason || "unsupported expression"), band.name, a.Name, text);
   }
   highlight(ctx, n, band, el);
+  return store(ctx, el);
+}
+
+/** Check mark glyph (U+2713) and the one bundled font that has it (Sarabun, Noto, Prompt, Kanit, Liberation do not). */
+const TICK = "\u2713";
+const TICK_FONT = "IBM Plex Sans Thai";
+
+/**
+ * `CheckBoxObject` with `HideIfUnchecked="true"`: a box that prints only when checked is a check mark
+ * in the same box, visible when the `Expression` holds. An always-printed box needs an empty square
+ * as well, which is not converted.
+ */
+function checkBoxObject(ctx: ConvCtx, n: XNode, band: BandInfo): string | null {
+  const a = n.attrs;
+  if (a.HideIfUnchecked !== "true") {
+    issue(ctx, "warning", "CheckBox without HideIfUnchecked is not converted", band.name, a.Name);
+    return null;
+  }
+  const expr = a.Expression || "";
+  if (!expr.trim()) {
+    issue(ctx, "warning", "CheckBox has no Expression; it is not converted", band.name, a.Name);
+    return null;
+  }
+  const r = convertCondition(expr, ctx.sourceNames, textContext(ctx, band));
+  if ("error" in r) {
+    issue(ctx, "warning", "CheckBox Expression is not converted (" + r.error + "); the box is not converted", band.name, a.Name, expr);
+    return null;
+  }
+  let code = r.code;
+  if (a.VisibleExpression) {
+    const v = convertCondition(a.VisibleExpression, ctx.sourceNames, textContext(ctx, band));
+    if ("error" in v) {
+      issue(ctx, "warning", "CheckBox VisibleExpression is not converted (" + v.error + "); the box is not converted", band.name, a.Name, a.VisibleExpression);
+      return null;
+    }
+    code = "(" + code + ") && (" + v.code + ")";
+  }
+  const el = make(ctx, "text", a, "checkBox");
+  el.font = { family: TICK_FONT, size: Math.max(6, Math.floor(Math.min(el.width as number, el.height as number) * 0.8)), bold: false, italic: false, underline: false, color: "#000000" };
+  el.backgroundColor = "transparent";
+  el.padding = { left: 0, top: 0, right: 0, bottom: 0 };
+  el.horizontalAlign = "center";
+  el.verticalAlign = "middle";
+  el.wordWrap = false;
+  el.autoSize = false;
+  el.content = TICK;
+  el.expressions = { visible: "=" + code };
+  issue(ctx, "warning", "CheckBox was converted to a check mark shown when =" + code + ". Check it", band.name, a.Name, expr);
   return store(ctx, el);
 }
 
@@ -414,6 +464,8 @@ export function convertObject(ctx: ConvCtx, n: XNode, band: BandInfo): string | 
       return lineObject(ctx, n, band);
     case "ShapeObject":
       return shapeObject(ctx, n, band);
+    case "CheckBoxObject":
+      return checkBoxObject(ctx, n, band);
     default:
       issue(ctx, "info", "not converted: " + n.tag, band.name, n.attrs.Name);
       return null;

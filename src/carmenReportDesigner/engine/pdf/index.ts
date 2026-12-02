@@ -102,8 +102,8 @@ function orderedElements(rb: RenderedBand): ReportElement[] {
 }
 
 /** `evalText`: expression result as a string, nullish -> "". */
-function evalText(source: string, rb: RenderedBand): string {
-  const v = evaluateExpression(source, rb.dataRow, rb.renderContext);
+function evalText(source: string, rb: RenderedBand, hideZeros?: boolean): string {
+  const v = evaluateExpression(source, rb.dataRow, rb.renderContext, hideZeros ? { hideZeros: true } : undefined);
   return v === undefined || v === null ? "" : String(v);
 }
 
@@ -155,7 +155,7 @@ function drawElementBody(p: Painter, el: ReportElement, b: BoxPx, rb: RenderedBa
     }
     case "text": {
       drawRect(p.pdf, b, parseColor(el.backgroundColor), null);
-      const text = evalText(el.expression || el.content || el.dataField || "", rb);
+      const text = evalText(el.expression || el.content || el.dataField || "", rb, el.hideZeros === true);
       const f = el.font;
       let size = f ? numOr(f.size, 12) : 12;
       const color: Paint = (f ? parseColor(f.color) : null) ?? parseColor("#333333") ?? BLACK;

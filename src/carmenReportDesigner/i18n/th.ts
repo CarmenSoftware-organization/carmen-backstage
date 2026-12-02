@@ -279,6 +279,7 @@ export const th: Dict = {
     removeSort: "ลบการเรียง",
     keepTogether: "ให้อยู่หน้าเดียวกับ band ถัดไป",
     canShrink: "หดเมื่อว่าง",
+    hideZeros: "ซ่อนค่าศูนย์",
     printOnBottom: "พิมพ์ชิดล่างหน้า",
     keepGroupTogether: "ให้ทั้งกลุ่มอยู่หน้าเดียวกัน",
     editExpression: "แก้ไข…",

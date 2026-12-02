@@ -153,7 +153,7 @@ export function TextContent({ element, previewMode, isEditing, dataRow, renderCo
   const boxRef = useRef<HTMLDivElement>(null);
 
   const resolved = previewMode
-    ? evaluateExpression(element.expression || element.content || element.dataField || "", dataRow, renderContext)
+    ? evaluateExpression(element.expression || element.content || element.dataField || "", dataRow, renderContext, element.hideZeros === true ? { hideZeros: true } : undefined)
     : designText(element) || t.renderer.textPlaceholder;
   const text = String(resolved !== undefined && resolved !== null ? resolved : "");
   const displayText = previewMode ? formatByFieldName(text, element) : text;

@@ -1,12 +1,14 @@
 /**
  * DOM-free, ES5-safe XML reader for FastReport (.frx) files.
- * Produces a plain element tree; text content is ignored.
+ * Produces a plain element tree; text content is ignored except `<ScriptText>`'s (`text`).
  */
 
 export interface XNode {
   tag: string;
   attrs: Record<string, string>;
   children: XNode[];
+  /** Decoded text of a `<ScriptText>` element (the report script); absent elsewhere. */
+  text?: string;
 }
 
 export class FrxConvertError extends Error {
@@ -156,7 +158,13 @@ export function readXml(xml: string): XNode {
       if (stack.length > 0) stack[stack.length - 1].children.push(node);
       else if (root) fail('Multiple root elements');
       else root = node;
-      if (!selfClose) stack.push(node);
+      if (!selfClose) {
+        stack.push(node);
+        if (node.tag === 'ScriptText') {
+          const end = xml.indexOf('<', i);
+          node.text = decodeEntities(xml.substring(i, end < 0 ? n : end));
+        }
+      }
     }
   }
 
