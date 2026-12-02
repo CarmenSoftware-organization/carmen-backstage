@@ -14,12 +14,14 @@ import { Canvas } from "../Canvas/Canvas";
 import { PropertyPanel } from "../PropertyPanel/PropertyPanel";
 import { DataSourcePanel } from "../PropertyPanel/DataSourcePanel";
 import { LayerPanel } from "../LayerPanel/LayerPanel";
-import { useDesignerStoreApi } from "../../store";
+import { ValidatePanel } from "../ValidatePanel/ValidatePanel";
+import { useProblems } from "../ValidatePanel/useProblems";
+import { useDesignerStore, useDesignerStoreApi } from "../../store";
 import { RootRefContext, ownsKeyEvent } from "../../root";
 import { useT } from "../../i18n";
 import "../Designer/Designer.css";
 
-type DockTab = "property" | "data" | "layer";
+type DockTab = "property" | "data" | "layer" | "check";
 
 /** Width of the toolbox rail; the dock begins right after it. */
 const TOOLBOX_WIDTH = 40;
@@ -40,6 +42,10 @@ export function Designer() {
   const api = useDesignerStoreApi();
   const panelId = useId();
   const rootRef = useContext(RootRefContext);
+
+  const problems = useProblems();
+  const noteCount = useDesignerStore((s) => s.report.reviewNotes?.length ?? 0);
+  const checkCount = problems.length + noteCount;
 
   const [dockTab, setDockTab] = useState<DockTab>("property");
   const [dockWidth, setDockWidth] = useState(300);
@@ -127,10 +133,11 @@ export function Designer() {
 
   useEffect(() => () => stopResize.current?.(), []);
 
-  const dockTabs: { id: DockTab; label: string; icon: IconName }[] = [
+  const dockTabs: { id: DockTab; label: string; icon: IconName; badge?: number }[] = [
     { id: "property", label: t.designer.properties, icon: "properties" },
     { id: "data", label: t.props.tabData, icon: "database" },
     { id: "layer", label: t.designer.layers, icon: "layers" },
+    { id: "check", label: t.check.tab, icon: "search", badge: checkCount },
   ];
 
   return (
@@ -152,6 +159,7 @@ export function Designer() {
               >
                 <Icon name={tab.icon} size={15} />
                 <span>{tab.label}</span>
+                {tab.badge ? <span className="dock-badge">{tab.badge}</span> : null}
               </button>
             ))}
           </div>
@@ -163,6 +171,7 @@ export function Designer() {
               </div>
             ) : null}
             {dockTab === "layer" ? <LayerPanel /> : null}
+            {dockTab === "check" ? <ValidatePanel problems={problems} /> : null}
           </div>
           <div className={`sidebar-resizer dock-resizer${resizing ? " is-dragging" : ""}`} onMouseDown={beginDockResize} />
         </aside>
