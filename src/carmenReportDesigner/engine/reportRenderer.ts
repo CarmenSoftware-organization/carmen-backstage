@@ -45,6 +45,9 @@ export interface RenderedBand {
   keepTogether?: boolean;
   /** Column index for multi-column layout (0-based) */
   columnIndex?: number;
+  /** Offset inside the content area (px). Set only when the page has more than one column. */
+  x?: number;
+  y?: number;
   /** Set on the second and later parts of a band that was split across pages (element = the one that continues). */
   continuation?: { elementId: string; part: number };
 }
@@ -546,6 +549,9 @@ export function splitBand(band: RenderedBand, room: number): [RenderedBand, Rend
 
 // ─── Pagination ──────────────────────────────────────────────────
 
+/** Band types that flow in columns; every other type is full width. */
+const COLUMN_BAND_TYPES = new Set(["data", "detail", "groupHeader", "groupFooter"]);
+
 function paginateBands(expanded: RenderedBand[], report: Report, numbering?: PageNumbering): RenderedPage[] {
   const { height, marginTop, marginBottom } = report.pageSettings;
   const contentHeight = height - marginTop - marginBottom;
@@ -593,14 +599,64 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
   let pageNum = 1;
   let openGroupHeaders: RenderedBand[] = [];
 
+  // Multi-column state (only used when the page has more than one column; see layoutColumns).
+  const columns = Math.floor(report.pageSettings.columns ?? 1);
+  const columnsMode = columns > 1;
+  const columnGap = Math.max(0, report.pageSettings.columnGap ?? 0);
+  const contentWidth = report.pageSettings.width - report.pageSettings.marginLeft - report.pageSettings.marginRight;
+  const columnWidth = (contentWidth - columnGap * (columns - 1)) / columns;
+  let inColumns = false;
+  let columnTop = 0; // page y where the column area starts
+  let columnIdx = 0;
+  let columnY = 0; // filled height of the current column
+  let columnExtent = 0; // height of the tallest column so far
+
+  /** Leave the column area: whatever follows is full width, below the tallest column. */
+  const flushColumns = () => {
+    if (!inColumns) return;
+    used = columnTop + columnExtent;
+    inColumns = false;
+    columnIdx = 0;
+    columnY = 0;
+    columnExtent = 0;
+  };
+
+  const place = (b: RenderedBand) => {
+    if (COLUMN_BAND_TYPES.has(b.bandType)) {
+      if (!inColumns) {
+        inColumns = true;
+        columnTop = used;
+        columnIdx = 0;
+        columnY = 0;
+        columnExtent = 0;
+      }
+      b.x = columnIdx * (columnWidth + columnGap);
+      b.y = columnTop + columnY;
+      b.columnIndex = columnIdx;
+      columnY += b.height;
+      columnExtent = Math.max(columnExtent, columnY);
+    } else {
+      flushColumns();
+      b.x = 0;
+      b.y = used;
+      used += b.height;
+    }
+    bands.push(b);
+  };
+
   const add = (b: RenderedBand | null) => {
     if (!b) return;
+    if (columnsMode) {
+      place(b);
+      return;
+    }
     bands.push(b);
     used += b.height;
   };
 
   /** Footer + page-wide data on the current page, then push it onto `pages`. */
   const closePage = () => {
+    flushColumns();
     add(makePageFooterBand(pageNum, 0));
     const pageData = bands.filter((b) => b.bandType === "data" && b.dataRow).map((b) => b.dataRow!);
     for (const b of bands) (b.renderContext as any).pageData = pageData;
@@ -625,7 +681,104 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
   let headerPlaced = false;
   const usableHeight = contentHeight - pageHeaderHeight - pageFooterHeight;
 
-  for (let i = 0; i < expanded.length; i++) {
+  /**
+   * Column layout (spec rule 3). Data-row bands flow down the current column, then into the next
+   * one, then onto a new page; every other band is full width, below the tallest column. A band
+   * that cannot fit even an empty column is cut like on a plain page (splitBand), the rest going
+   * to the next column first.
+   */
+  const layoutColumns = () => {
+    for (let i = 0; i < expanded.length; i++) {
+      let band = expanded[i];
+      const hasNext = i + 1 < expanded.length;
+      const isRow = COLUMN_BAND_TYPES.has(band.bandType);
+
+      if (band.bandType === "groupHeader") {
+        openGroupHeaders = openGroupHeaders.filter((gh) => gh.bandId !== band.bandId);
+        openGroupHeaders.push(band);
+      } else if (band.bandType === "groupFooter") {
+        openGroupHeaders = openGroupHeaders.filter((gh) => gh.groupKey !== band.groupKey);
+      }
+
+      if (band.pageBreakBefore && bands.length > 0) startNewPage(band);
+      if (!isRow) flushColumns();
+
+      /** Room below the cursor: in the current column, or below the full-width content. */
+      const roomNow = () =>
+        contentHeight - (inColumns ? columnTop + columnY : used) - (headerPlaced ? 0 : pageHeaderHeight) - pageFooterHeight;
+      /** Next column, or the next page after the last column / for full-width bands. */
+      const advance = (initiator: RenderedBand) => {
+        if (isRow && inColumns && columnY > 0 && columnIdx + 1 < columns) {
+          columnIdx++;
+          columnY = 0;
+        } else {
+          startNewPage(initiator);
+        }
+      };
+      const ensureHeader = () => {
+        if (!headerPlaced) {
+          add(makePageHeaderBand(pageNum, 0));
+          headerPlaced = true;
+        }
+      };
+
+      let forcePlace = false;
+      if (band.bandType !== "title" && band.height > usableHeight && hasSplittable(band)) {
+        for (;;) {
+          const room = roomNow();
+          if (band.height <= room) break;
+          const parts = splitBand(band, room);
+          if (parts) {
+            ensureHeader();
+            parts[0].renderContext = { ...parts[0].renderContext, pageNumber: pageNum };
+            add(parts[0]);
+            advance(band);
+            band = parts[1];
+            continue;
+          }
+          if (room < usableHeight) {
+            advance(band);
+            continue;
+          }
+          forcePlace = true;
+          break;
+        }
+      }
+      const h = band.height;
+
+      if (!forcePlace && h > roomNow() && roomNow() < usableHeight && bands.length > 0) advance(band);
+
+      if (!headerPlaced && band.bandType === "title") {
+        band.renderContext = { ...band.renderContext, pageNumber: pageNum };
+        add(band);
+        add(makePageHeaderBand(pageNum, 0));
+        headerPlaced = true;
+        if (band.pageBreakAfter && hasNext) startNewPage(band);
+        continue;
+      }
+      ensureHeader();
+
+      // keepTogether: the next data-row band must fit in this column too, else move this one
+      if (
+        band.keepTogether &&
+        hasNext &&
+        isRow &&
+        COLUMN_BAND_TYPES.has(expanded[i + 1].bandType) &&
+        h + expanded[i + 1].height > roomNow() &&
+        roomNow() < usableHeight
+      ) {
+        advance(band);
+      }
+
+      band.renderContext = { ...band.renderContext, pageNumber: pageNum };
+      add(band);
+
+      if (band.pageBreakAfter && hasNext) startNewPage(band);
+    }
+  };
+  if (columnsMode) layoutColumns();
+
+  for (let i = 0; i < (columnsMode ? 0 : expanded.length); i++) {
     let band = expanded[i];
     const hasNext = i + 1 < expanded.length;
 

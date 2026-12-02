@@ -189,9 +189,16 @@ function paintPage(p: Painter, pdf: jsPDF, paper: PageSettings, page: RenderedPa
   const contentW = w - marginLeft - num0(paper.marginRight);
   let bandY = num0(paper.marginTop);
   if (!page) return;
+  const columns = Math.floor(num0(paper.columns)) || 1;
+  const columnW = columns > 1 ? (contentW - num0(paper.columnGap) * (columns - 1)) / columns : contentW;
   for (const rb of page.bands) {
-    drawRect(pdf, { x: marginLeft, y: bandY, w: contentW, h: num0(rb.height) }, parseColor(rb.backgroundColor), null);
-    for (const el of orderedElements(rb)) drawElement(p, el, marginLeft, bandY, rb);
+    // multi-column pages carry explicit offsets; otherwise bands stack
+    const positioned = rb.x !== undefined && rb.y !== undefined;
+    const bx = positioned ? marginLeft + num0(rb.x) : marginLeft;
+    const by = positioned ? num0(paper.marginTop) + num0(rb.y) : bandY;
+    const bw = positioned && rb.columnIndex !== undefined ? columnW : contentW;
+    drawRect(pdf, { x: bx, y: by, w: bw, h: num0(rb.height) }, parseColor(rb.backgroundColor), null);
+    for (const el of orderedElements(rb)) drawElement(p, el, bx, by, rb);
     bandY += num0(rb.height);
   }
 }

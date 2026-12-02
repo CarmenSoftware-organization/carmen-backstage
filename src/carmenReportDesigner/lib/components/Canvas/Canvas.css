@@ -225,6 +225,17 @@
     }
   }
 
+  /* Column boundaries on data-row bands (design view only; rows are not flowed here) */
+  .band-column-guide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 1px dashed var(--c-paper-line);
+    pointer-events: none;
+    z-index: 1;
+  }
+
   .band-hover-overlay {
     position: absolute;
     inset: 0;
