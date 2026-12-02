@@ -13,7 +13,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 
 ## 1. สรุป
 
-เทียบ Carmen Report Designer (`src/carmenReportDesigner`, ~24k บรรทัด รวมเทสต์และ CSS) กับ FastReport Online Designer demo และ FastReport .NET รวม **100 แถวใน 8 หมวด** — Carmen ✅ 26 · 🟡 42 · ❌ 32 (นับจากคอลัมน์ Carmen ของ 2.1–2.8 หลังตรวจซ้ำ ไม่รวมบั๊ก B1–B14)
+เทียบ Carmen Report Designer (`src/carmenReportDesigner`, ~21k บรรทัด ts/tsx รวมเทสต์) กับ FastReport Online Designer demo และ FastReport .NET รวม **100 แถวใน 8 หมวด** — Carmen ✅ 26 · 🟡 42 · ❌ 32 (นับจากคอลัมน์ Carmen ของ 2.1–2.8 หลังตรวจซ้ำ ไม่รวมบั๊ก B1–B14)
 
 **สิ่งที่ยังขาดมากที่สุด (เรียงตามผลกระทบ)**
 1. ฟังก์ชัน Date (Year, Month, AddDays, DateDiff) และ date format ปีพุทธศักราช + ชื่อเดือน/วันภาษาไทย — ยังมีแค่ `Now()` และ token `yyyy yy MM dd HH mm ss`
@@ -33,7 +33,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 
 ### ข้อค้นพบเดิม "ตั้งค่าได้ แต่ PDF ไม่ทำตาม" — ปิดแล้ว (B1–B14)
 
-เดิมเอกสารนี้ชี้ว่ามีกลุ่มที่ **UI ให้ตั้งค่าได้แต่ engine/PDF ไม่อ่านค่า** ตอนนี้ทั้ง 14 ข้อเข้า main แล้ว: **#535 = B1, B2, B5–B13** (รวมการแบ่งตารางข้ามหน้า) · **#537 = B3, B4** · **#538 = B14** ข้อที่ยังเหลือเป็นช่องว่างเล็กในกลุ่มเดียวกัน (ดูตารางล่าง) และ micro-report จะได้ผลก็ต่อเมื่อ re-vendor `report-render` ใหม่และ deploy — ติดตามเป็นงาน deploy แยก
+เดิมเอกสารนี้ชี้ว่ามีกลุ่มที่ **UI ให้ตั้งค่าได้แต่ engine/PDF ไม่อ่านค่า** ตอนนี้ทั้ง 14 ข้อเข้า main แล้ว: **#535 = B1, B2, B5–B13** (รวมการแบ่งตารางข้ามหน้า) · **#537 = B3, B4** · **#538 = B14** ข้อที่ยังเหลือเป็นช่องว่างเล็กในกลุ่มเดียวกัน (ดูตารางล่าง) micro-report ได้ผลแล้ว: `report-render` rebuild จาก main `851bc9c3` ใน micro-report #116 และขึ้น DEV แล้ว (frontend ยังไม่ deploy)
 
 | # | ค่าที่ตั้งได้ | สถานะ | สิ่งที่เกิดจริงใน PDF ตอนนี้ | หลักฐาน |
 |---|---|---|---|---|
