@@ -258,13 +258,14 @@ function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group"
     if (m[1] !== ctx.mainSource) return { error: "Total [" + name + "] sums a field of '" + m[1] + "', which is not the main source" };
     field = m[2];
   } else if ((m = COUNT_IF_SET.exec(t.expression.trim())) && (type === "sum" || type === "count")) {
-    // `[Src.F] != "" ? 1 : 0` counts the rows where F is set: FastReport's way of writing Count
+    // `[Src.F] != "" ? 1 : 0` counts the rows where F is set. Not Count('F'): the engine's Count
+    // skips only null, and FastReport (ConvertNulls) reads null as "" and skips both.
     if (m[1] !== ctx.mainSource) return { error: "Total [" + name + "] counts a field of '" + m[1] + "', which is not the main source" };
     if (!ctx.inferredTotals[name]) {
       ctx.inferredTotals[name] = true;
-      issue(ctx, "warning", "Total [" + name + "] (" + t.expression + ") became Count of '" + m[2] + "', which also counts rows where it is an empty string. Check it", band.name);
+      issue(ctx, "info", "Total [" + name + "] (" + t.expression + ") counts rows where '" + m[2] + "' is not empty", band.name);
     }
-    return { code: "Count('" + m[2] + "', '" + scope + "')" };
+    return { code: "Sum('=If(({" + m[2] + '} ?? "") != "", 1, 0)\', \'' + scope + "')" };
   } else if (t.expression.trim() === "0" || t.expression.trim() === "") {
     const stem = name.replace(/^(sum|group|total|grp|avg|min|max|count)_/i, "");
     const cols = ctx.mainSource ? ctx.fields[ctx.mainSource] || [] : [];
