@@ -84,6 +84,11 @@ export class GlyphBoxes {
     return gid;
   }
 
+  /** Whether the font maps `cp` to a real glyph (not .notdef). */
+  has(cp: number): boolean {
+    return this.glyphOf(cp) !== 0;
+  }
+
   /** `[yMin, yMax]` of the glyph for `cp` in font units, or null when it has no outline. */
   yExtent(cp: number): [number, number] | null {
     const loca = this.tables.get("loca");

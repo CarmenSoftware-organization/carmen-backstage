@@ -10,8 +10,8 @@
  * one), a fixed document id, nothing random; every iteration that reaches the output runs over
  * ordered data.
  *
- * Fonts: `PdfAssets.fonts` is Sarabun; every family in the report falls back to it. A missing style
- * falls back along bolditalic -> bold -> italic -> regular, bold -> regular, italic -> regular.
+ * Fonts: `PdfAssets.fonts` is Sarabun; `PdfAssets.families` adds catalogue families, and any family without bytes falls back to
+ * Sarabun. A missing style falls back along bolditalic -> bold -> italic -> regular, bold -> regular, italic -> regular.
  */
 import { jsPDF } from "jspdf";
 import type { PageSettings, Report, ReportElement } from "../../types";
@@ -38,6 +38,11 @@ export interface FontSet {
 export interface PdfAssets {
   /** Sarabun; every family in the report falls back to it (as in Rust FALLBACK_FAMILY). */
   fonts: FontSet;
+  /**
+   * Further catalogue families by canonical name ("Noto Sans Thai", "Liberation Serif" ...). Optional,
+   * additive: a family not listed here (or without regular bytes) is drawn in Sarabun.
+   */
+  families?: Record<string, FontSet>;
   /** Image bytes by the exact src string returned from imageSources(); missing = skip the image. */
   images: Map<string, Uint8Array>;
   /**
@@ -224,7 +229,7 @@ export function renderPdf(report: Report, rendered: RenderedReport, assets: PdfA
   if (report.name) pdf.setProperties({ title: report.name });
 
   // fail early and clearly when even the fallback family is unusable
-  const fonts = new FontBook(pdf, assets.fonts);
+  const fonts = new FontBook(pdf, assets.fonts, assets.families);
   const painter: Painter = {
     pdf,
     fonts,
