@@ -19,6 +19,9 @@ export interface BandRendererProps {
   previewMode: boolean;
   /** Content width (page width minus left/right margins). */
   contentWidth: number;
+  /** Page columns; more than one draws dashed guides on data-row bands. */
+  columns?: number;
+  columnGap?: number;
   dataRow?: Record<string, any>;
   renderContext?: RenderContext;
   onBandMouseDown?: (bandId: string, e: MouseEvent) => void;
@@ -28,6 +31,26 @@ export interface BandRendererProps {
   onSelectElement?: (id: string, e: MouseEvent) => void;
 }
 
+/** Band types whose rows flow in columns; only these show the guides. */
+const COLUMN_GUIDE_TYPES = new Set(["data", "detail", "groupHeader", "groupFooter"]);
+
+/** Dashed vertical lines at the edges of every column gap. */
+function ColumnGuides({ contentWidth, columns, gap }: { contentWidth: number; columns: number; gap: number }) {
+  const colW = (contentWidth - gap * (columns - 1)) / columns;
+  const lines: number[] = [];
+  for (let c = 1; c < columns; c++) {
+    const left = c * colW + (c - 1) * gap;
+    lines.push(left, left + gap);
+  }
+  return (
+    <>
+      {lines.map((left, i) => (
+        <div key={i} className="band-column-guide" style={{ left }} />
+      ))}
+    </>
+  );
+}
+
 function BandRendererImpl({
   band,
   elements,
@@ -35,6 +58,8 @@ function BandRendererImpl({
   zoom,
   previewMode,
   contentWidth,
+  columns = 1,
+  columnGap = 0,
   dataRow,
   renderContext,
   onBandMouseDown,
@@ -56,6 +81,10 @@ function BandRendererImpl({
       onMouseDown={(e) => onBandMouseDown?.(band.id, e)}
     >
       {editing && <div className="band-hover-overlay" />}
+
+      {editing && columns > 1 && COLUMN_GUIDE_TYPES.has(band.type) && (
+        <ColumnGuides contentWidth={contentWidth} columns={columns} gap={columnGap} />
+      )}
 
       {ordered.map((el) => (
         <ElementRenderer

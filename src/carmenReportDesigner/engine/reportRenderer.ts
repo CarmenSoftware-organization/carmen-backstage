@@ -7,8 +7,6 @@
  *   -> per-element layout (expressions, auto-grow) and conditional formatting.
  */
 
-/** Inline style map for conditional formatting (framework-neutral). */
-type CSSProperties = Record<string, string | number>;
 import type {
   Report,
   Band,
@@ -16,6 +14,7 @@ import type {
   RenderContext,
   TextElement,
   TableElement,
+  TableCell,
   PageSettings,
 } from "../types";
 import { evaluateExpression } from "../utils/elementFactory";
@@ -46,6 +45,11 @@ export interface RenderedBand {
   keepTogether?: boolean;
   /** Column index for multi-column layout (0-based) */
   columnIndex?: number;
+  /** Offset inside the content area (px). Set only when the page has more than one column. */
+  x?: number;
+  y?: number;
+  /** Set on the second and later parts of a band that was split across pages (element = the one that continues). */
+  continuation?: { elementId: string; part: number };
 }
 
 export interface RenderedPage {
@@ -430,7 +434,123 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
   });
 }
 
+// ─── Splitting a band across pages ───────────────────────────────
+
+/**
+ * How one element type is cut at a row boundary. `room` is the height available from the
+ * element's own top edge. Returns null when nothing can be cut off to fit in `room`.
+ * `head` stays on this page, `tail` continues on the next; both carry their own `height`.
+ * Subreport joins this registry beside "table" in a later phase.
+ */
+type ElementSplitter = (
+  el: ReportElement,
+  room: number,
+  continued: boolean,
+) => { head: ReportElement; tail: ReportElement } | null;
+
+const rowHeight = (h: number | undefined): number => (typeof h === "number" && Number.isFinite(h) ? h : 0);
+
+/** True when a row span reaches over the boundary before row `k` (cutting there would tear a merged cell). */
+function spanCrosses(cells: TableCell[][], k: number): boolean {
+  for (let r = 0; r < k; r++) {
+    for (const c of cells[r] ?? []) {
+      if (c && typeof c.rowSpan === "number" && c.rowSpan > 1 && r + c.rowSpan > k) return true;
+    }
+  }
+  return false;
+}
+
+const splitTable: ElementSplitter = (el, room) => {
+  const t = el as TableElement;
+  const { rows, cells, columns } = t.tableData;
+  const headerCount = t.repeatHeader ? rows.findIndex((r) => !r.isHeader) : 0;
+  const header = headerCount < 0 ? rows.length : headerCount;
+  // keep at least one body row on this part, so every part makes progress
+  let sum = 0;
+  let cut = -1;
+  for (let k = 1; k < rows.length; k++) {
+    sum += rowHeight(rows[k - 1].height);
+    if (sum > room) break;
+    if (k > header && !spanCrosses(cells, k)) cut = k;
+  }
+  if (cut < 0) return null;
+  const headHeight = rows.slice(0, cut).reduce((a, r) => a + rowHeight(r.height), 0);
+  const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+  const tailRows = [...clone(rows.slice(0, header)), ...clone(rows.slice(cut))];
+  const tailCells = [...clone(cells.slice(0, header)), ...clone(cells.slice(cut))];
+  const tailHeight = tailRows.reduce((a, r) => a + rowHeight(r.height), 0);
+  const head = clone(el) as TableElement;
+  head.tableData = { columns: clone(columns), rows: clone(rows.slice(0, cut)), cells: clone(cells.slice(0, cut)) };
+  head.height = headHeight;
+  const tail = clone(el) as TableElement;
+  tail.tableData = { columns: clone(columns), rows: tailRows, cells: tailCells };
+  tail.height = tailHeight;
+  return { head, tail };
+};
+
+/** Elements starting within this many px above an element's old bottom count as beside it, not below (same tolerance as growth push-down). */
+const BELOW_TOLERANCE = 2;
+
+const SPLITTERS: Partial<Record<ReportElement["type"], ElementSplitter>> = { table: splitTable };
+
+/** True when the band holds an element a page break may cut (a table today). */
+export function hasSplittable(band: RenderedBand): boolean {
+  return band.elements.some((el) => el.visible !== false && SPLITTERS[el.type] !== undefined);
+}
+
+/**
+ * Cut `band` so its first part fits in `room`. The first splittable element that overruns `room`
+ * is cut at a row boundary; elements above or beside it stay in part 1, elements that start below
+ * it move to part 2, after the continued element (shifted up to follow it). Returns null when
+ * nothing fits, so the caller can try a fresh page or let the band overflow as before.
+ * Part 2 can itself be split again, so a table may span any number of pages.
+ */
+export function splitBand(band: RenderedBand, room: number): [RenderedBand, RenderedBand] | null {
+  const candidates = band.elements
+    .filter((el) => el.visible !== false && SPLITTERS[el.type] && el.y + el.height > room)
+    .sort((a, b) => a.y - b.y);
+  const target = candidates[0];
+  if (!target) return null;
+  const cut = SPLITTERS[target.type]!(target, room - target.y, band.continuation?.elementId === target.id);
+  if (!cut) return null;
+
+  const oldBottom = target.y + target.height;
+  const newBottom = cut.tail.height;
+  const first: ReportElement[] = [];
+  const second: ReportElement[] = [];
+  for (const el of band.elements) {
+    if (el === target) {
+      first.push(cut.head);
+      second.push({ ...cut.tail, y: 0 });
+    } else if (el.y >= oldBottom - BELOW_TOLERANCE) {
+      second.push({ ...el, y: el.y - oldBottom + newBottom });
+    } else {
+      first.push(el);
+    }
+  }
+  const bottomOf = (els: ReportElement[]) => els.reduce((m, el) => Math.max(m, el.y + el.height), 0);
+  const part = band.continuation?.elementId === target.id ? band.continuation.part + 1 : 1;
+  const p1: RenderedBand = {
+    ...band,
+    elements: first,
+    height: Math.max(20, bottomOf(first)),
+    pageBreakAfter: false,
+    keepTogether: false,
+  };
+  const p2: RenderedBand = {
+    ...band,
+    elements: second,
+    height: Math.max(20, bottomOf(second)),
+    pageBreakBefore: false,
+    continuation: { elementId: target.id, part },
+  };
+  return [p1, p2];
+}
+
 // ─── Pagination ──────────────────────────────────────────────────
+
+/** Band types that flow in columns; every other type is full width. */
+const COLUMN_BAND_TYPES = new Set(["data", "detail", "groupHeader", "groupFooter"]);
 
 function paginateBands(expanded: RenderedBand[], report: Report, numbering?: PageNumbering): RenderedPage[] {
   const { height, marginTop, marginBottom } = report.pageSettings;
@@ -479,16 +599,68 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
   let pageNum = 1;
   let openGroupHeaders: RenderedBand[] = [];
 
+  // Multi-column state (only used when the page has more than one column; see layoutColumns).
+  const columns = Math.floor(report.pageSettings.columns ?? 1);
+  const columnsMode = columns > 1;
+  const columnGap = Math.max(0, report.pageSettings.columnGap ?? 0);
+  const contentWidth = report.pageSettings.width - report.pageSettings.marginLeft - report.pageSettings.marginRight;
+  const columnWidth = (contentWidth - columnGap * (columns - 1)) / columns;
+  let inColumns = false;
+  let columnTop = 0; // page y where the column area starts
+  let columnIdx = 0;
+  let columnY = 0; // filled height of the current column
+  let columnExtent = 0; // height of the tallest column so far
+
+  /** Leave the column area: whatever follows is full width, below the tallest column. */
+  const flushColumns = () => {
+    if (!inColumns) return;
+    used = columnTop + columnExtent;
+    inColumns = false;
+    columnIdx = 0;
+    columnY = 0;
+    columnExtent = 0;
+  };
+
+  const place = (b: RenderedBand) => {
+    if (COLUMN_BAND_TYPES.has(b.bandType)) {
+      if (!inColumns) {
+        inColumns = true;
+        columnTop = used;
+        columnIdx = 0;
+        columnY = 0;
+        columnExtent = 0;
+      }
+      b.x = columnIdx * (columnWidth + columnGap);
+      b.y = columnTop + columnY;
+      b.columnIndex = columnIdx;
+      columnY += b.height;
+      columnExtent = Math.max(columnExtent, columnY);
+    } else {
+      flushColumns();
+      b.x = 0;
+      b.y = used;
+      used += b.height;
+    }
+    bands.push(b);
+  };
+
   const add = (b: RenderedBand | null) => {
     if (!b) return;
+    if (columnsMode) {
+      place(b);
+      return;
+    }
     bands.push(b);
     used += b.height;
   };
 
   /** Footer + page-wide data on the current page, then push it onto `pages`. */
   const closePage = () => {
+    flushColumns();
     add(makePageFooterBand(pageNum, 0));
-    const pageData = bands.filter((b) => b.bandType === "data" && b.dataRow).map((b) => b.dataRow!);
+    // a split row's parts share one dataRow: count it once per page (a page holding only the
+    // continuation still counts the row)
+    const pageData = Array.from(new Set(bands.filter((b) => b.bandType === "data" && b.dataRow).map((b) => b.dataRow!)));
     for (const b of bands) (b.renderContext as any).pageData = pageData;
     pages.push({ bands, pageNumber: pageNum, totalContentHeight: used });
   };
@@ -511,9 +683,112 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
   let headerPlaced = false;
   const usableHeight = contentHeight - pageHeaderHeight - pageFooterHeight;
 
-  for (let i = 0; i < expanded.length; i++) {
-    const band = expanded[i];
-    const h = band.height;
+  /**
+   * Column layout (spec rule 3). Data-row bands flow down the current column, then into the next
+   * one, then onto a new page; every other band is full width, below the tallest column. A band
+   * that cannot fit even an empty column is cut like on a plain page (splitBand), the rest going
+   * to the next column first.
+   */
+  const layoutColumns = () => {
+    for (let i = 0; i < expanded.length; i++) {
+      let band = expanded[i];
+      const hasNext = i + 1 < expanded.length;
+      const isRow = COLUMN_BAND_TYPES.has(band.bandType);
+
+      if (band.bandType === "groupHeader") {
+        openGroupHeaders = openGroupHeaders.filter((gh) => gh.bandId !== band.bandId);
+        openGroupHeaders.push(band);
+      } else if (band.bandType === "groupFooter") {
+        openGroupHeaders = openGroupHeaders.filter((gh) => gh.groupKey !== band.groupKey);
+      }
+
+      if (band.pageBreakBefore && bands.length > 0) startNewPage(band);
+      if (!isRow) flushColumns();
+
+      /** Room below the cursor: in the current column, or below the full-width content. */
+      const roomNow = () =>
+        contentHeight - (inColumns ? columnTop + columnY : used) - (headerPlaced ? 0 : pageHeaderHeight) - pageFooterHeight;
+      /** Next column, or the next page after the last column / for full-width bands. */
+      const advance = (initiator: RenderedBand) => {
+        if (isRow && inColumns && columnY > 0 && columnIdx + 1 < columns) {
+          columnIdx++;
+          columnY = 0;
+        } else {
+          startNewPage(initiator);
+        }
+      };
+      const ensureHeader = () => {
+        if (!headerPlaced) {
+          add(makePageHeaderBand(pageNum, 0));
+          headerPlaced = true;
+        }
+      };
+
+      let forcePlace = false;
+      if (band.bandType !== "title" && band.height > usableHeight && hasSplittable(band)) {
+        // fresh: the cursor sits at the top of an empty column / page for this band. Repeated group
+        // headers make a new page's room smaller than usableHeight, so room alone cannot tell.
+        let fresh = false;
+        const atColumnTop = () => !inColumns || columnY === 0;
+        for (;;) {
+          const room = roomNow();
+          if (band.height <= room) break;
+          const parts = splitBand(band, room);
+          if (parts) {
+            ensureHeader();
+            parts[0].renderContext = { ...parts[0].renderContext, pageNumber: pageNum };
+            add(parts[0]);
+            advance(band);
+            fresh = atColumnTop();
+            band = parts[1];
+            continue;
+          }
+          if (!fresh && room < usableHeight) {
+            advance(band);
+            fresh = atColumnTop();
+            continue;
+          }
+          // not even the first row (plus header) fits an empty column: place it and let it clip
+          forcePlace = true;
+          break;
+        }
+      }
+      const h = band.height;
+
+      if (!forcePlace && h > roomNow() && roomNow() < usableHeight && bands.length > 0) advance(band);
+
+      if (!headerPlaced && band.bandType === "title") {
+        band.renderContext = { ...band.renderContext, pageNumber: pageNum };
+        add(band);
+        add(makePageHeaderBand(pageNum, 0));
+        headerPlaced = true;
+        if (band.pageBreakAfter && hasNext) startNewPage(band);
+        continue;
+      }
+      ensureHeader();
+
+      // keepTogether: the next data-row band must fit in this column too, else move this one
+      if (
+        band.keepTogether &&
+        hasNext &&
+        isRow &&
+        COLUMN_BAND_TYPES.has(expanded[i + 1].bandType) &&
+        h + expanded[i + 1].height > roomNow() &&
+        roomNow() < usableHeight
+      ) {
+        advance(band);
+      }
+
+      band.renderContext = { ...band.renderContext, pageNumber: pageNum };
+      add(band);
+
+      if (band.pageBreakAfter && hasNext) startNewPage(band);
+    }
+  };
+  if (columnsMode) layoutColumns();
+
+  for (let i = 0; i < (columnsMode ? 0 : expanded.length); i++) {
+    let band = expanded[i];
     const hasNext = i + 1 < expanded.length;
 
     // track which group headers are currently open
@@ -526,9 +801,43 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
 
     if (band.pageBreakBefore && bands.length > 0) startNewPage(band);
 
+    // A band holding a table is cut at a row boundary only when it cannot fit even on an empty
+    // page: part 1 fills this page, the rest goes on the next page(s). A band that fits an empty
+    // page moves whole as before, so this block is skipped for it and for every non-table band.
+    let forcePlace = false;
+    if (band.bandType !== "title" && band.height > usableHeight && hasSplittable(band)) {
+      let fresh = false;
+      for (;;) {
+        const room = contentHeight - used - (headerPlaced ? 0 : pageHeaderHeight) - pageFooterHeight;
+        if (band.height <= room) break;
+        const parts = splitBand(band, room);
+        if (parts) {
+          if (!headerPlaced) {
+            add(makePageHeaderBand(pageNum, 0));
+            headerPlaced = true;
+          }
+          parts[0].renderContext = { ...parts[0].renderContext, pageNumber: pageNum };
+          add(parts[0]);
+          startNewPage(band);
+          fresh = true;
+          band = parts[1];
+          continue;
+        }
+        if (!fresh && bands.length > 0) {
+          startNewPage(band);
+          fresh = true;
+          continue;
+        }
+        // not even the first row (plus header) fits an empty page: place it and let it clip
+        forcePlace = true;
+        break;
+      }
+    }
+    const h = band.height;
+
     // room left once the first page's (not yet placed) header is accounted for
     const pendingHeader = headerPlaced ? 0 : pageHeaderHeight;
-    if (h > contentHeight - used - pendingHeader - pageFooterHeight && bands.length > 0) {
+    if (!forcePlace && h > contentHeight - used - pendingHeader - pageFooterHeight && bands.length > 0) {
       startNewPage(band);
     }
 
@@ -603,8 +912,11 @@ function computeVariables(report: Report, pages: RenderedPage[]): void {
   if (entries.length === 0) return;
 
   for (const page of pages) {
+    // the parts of a split row share one dataRow: evaluate it once per page
+    const seen = new Set<Row>();
     for (const band of page.bands) {
-      if (!band.dataRow) continue;
+      if (!band.dataRow || seen.has(band.dataRow)) continue;
+      seen.add(band.dataRow);
       for (const [key, expr] of entries) {
         try {
           band.dataRow[key] = evaluateExpression(expr as string, band.dataRow, band.renderContext);
@@ -618,29 +930,39 @@ function computeVariables(report: Report, pages: RenderedPage[]): void {
 
 // ─── Conditional formatting ──────────────────────────────────────
 
-/** CSS overrides from every conditional format of the element whose condition holds. */
+/**
+ * Copy of `element` with every matching conditional format written onto its own
+ * fields (backgroundColor, font.color/bold/italic/underline). Later formats win.
+ * A condition that throws is skipped. Height is never re-measured.
+ */
 export function applyConditionalFormatting(
   element: ReportElement,
-  dataRow?: Row,
-  _allData?: Row[],
-): CSSProperties {
-  if (!element.conditionalFormats || !dataRow) return {};
-  const css: CSSProperties = {};
+  dataRow: Row | undefined,
+  ctx: RenderContext = { pageNumber: 1, totalPages: 1, allData: [] },
+): ReportElement {
+  const formats = element.conditionalFormats;
+  if (!formats || formats.length === 0) return element;
+  const out = JSON.parse(JSON.stringify(element)) as ReportElement;
 
-  for (const cf of element.conditionalFormats) {
+  for (const cf of formats) {
     if (!cf.condition) continue;
     try {
-      if (!evaluateExpression(cf.condition, dataRow, { pageNumber: 1, totalPages: 1 })) continue;
-      if (cf.backgroundColor) css.backgroundColor = cf.backgroundColor;
-      if (cf.font?.color) css.color = cf.font.color;
-      if (cf.font?.bold) css.fontWeight = "bold";
-      if (cf.font?.italic) css.fontStyle = "italic";
-      if (cf.font?.underline) css.textDecoration = "underline";
+      const held = evaluateExpression(cf.condition, dataRow, ctx);
+      // evaluateFormula swallows parse errors and returns this (truthy) marker string.
+      if (!held || held === "[Expression Error]") continue;
     } catch {
-      /* ignore broken condition */
+      continue; // broken condition
+    }
+    if (cf.backgroundColor) (out as { backgroundColor?: string }).backgroundColor = cf.backgroundColor;
+    if (cf.font?.color || cf.font?.bold || cf.font?.italic || cf.font?.underline) {
+      const font = ((out as any).font ??= {});
+      if (cf.font.color) font.color = cf.font.color;
+      if (cf.font.bold) font.bold = true;
+      if (cf.font.italic) font.italic = true;
+      if (cf.font.underline) font.underline = true;
     }
   }
-  return css;
+  return out;
 }
 
 // ─── Cross tab ───────────────────────────────────────────────────
@@ -995,7 +1317,7 @@ export function layoutBandElements(
   const result: ReportElement[] = [];
   for (const item of items) {
     if (item.el.visible === false) continue;
-    result.push(item.el);
+    result.push(applyConditionalFormatting(item.el, dataRow, renderContext));
     if (item.embedded) result.push(...item.embedded);
   }
   return { elements: result, height: Math.max(20, maxBottom) };

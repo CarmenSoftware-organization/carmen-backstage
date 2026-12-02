@@ -345,7 +345,32 @@ export function drawImage(p: Painter, img: ImageElement, b: BoxPx, rb: RenderedB
   }
   if (!prepared || !(b.w > 0) || !(b.h > 0)) return;
   try {
-    p.pdf.addImage(prepared.data, prepared.format, b.x, b.y, b.w, b.h, prepared.alias, "FAST");
+    const fit = img.objectFit;
+    let box = b;
+    let pop: (() => void) | null = null;
+    if (fit === "contain" || fit === "cover") {
+      const props = p.pdf.getImageProperties(prepared.data);
+      const iw = props.width;
+      const ih = props.height;
+      if (iw > 0 && ih > 0) {
+        const sx = b.w / iw;
+        const sy = b.h / ih;
+        const scale = fit === "contain" ? Math.min(sx, sy) : Math.max(sx, sy);
+        const w = iw * scale;
+        const h = ih * scale;
+        box = { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, w, h };
+        if (fit === "cover") {
+          p.pdf.saveGraphicsState();
+          p.pdf.rect(b.x, b.y, b.w, b.h, null).clip().discardPath();
+          pop = () => p.pdf.restoreGraphicsState();
+        }
+      }
+    }
+    try {
+      p.pdf.addImage(prepared.data, prepared.format, box.x, box.y, box.w, box.h, prepared.alias, "FAST");
+    } finally {
+      pop?.();
+    }
   } catch {
     // a decoder rejecting the file draws nothing, like the TS `catch`; remember it
     p.images.set(src, null);

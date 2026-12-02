@@ -14,6 +14,10 @@ export interface PreviewPageProps {
 export function PreviewPage({ page, pageSettings, zoom }: PreviewPageProps) {
   const p = pageSettings;
   const contentWidth = p.width - p.marginLeft - p.marginRight;
+  const columns = p.columns > 1 ? p.columns : 1;
+  const columnWidth = (contentWidth - (p.columnGap || 0) * (columns - 1)) / columns;
+  // bands placed by x/y are absolute: keep the content box tall enough for the page
+  const positioned = page.bands.some((b) => b.x !== undefined);
 
   return (
     <div
@@ -39,10 +43,11 @@ export function PreviewPage({ page, pageSettings, zoom }: PreviewPageProps) {
           marginTop: `${p.marginTop}px`,
           marginBottom: `${p.marginBottom}px`,
           width: `${contentWidth}px`,
+          ...(positioned ? { height: `${page.totalContentHeight}px` } : null),
         }}
       >
         {page.bands.map((rb, idx) => (
-          <PreviewBand key={`${rb.bandId}-${idx}`} renderedBand={rb} contentWidth={contentWidth} />
+          <PreviewBand key={`${rb.bandId}-${idx}`} renderedBand={rb} contentWidth={contentWidth} columnWidth={columnWidth} />
         ))}
       </div>
     </div>

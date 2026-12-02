@@ -36,7 +36,9 @@
         "d_stock",
         "d_st",
         "d_only",
-        "d_hid"
+        "d_hid",
+        "d_nofield",
+        "d_syntax"
       ],
       "dataSourceId": "stk",
       "printIf": "={stock} != 10"
@@ -686,6 +688,138 @@
       "verticalAlign": "middle",
       "wordWrap": true,
       "autoSize": false
+    },
+    "d_nofield": {
+      "id": "d_nofield",
+      "type": "text",
+      "x": 620,
+      "y": 0,
+      "width": 80,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_nofield",
+      "zOrder": 70,
+      "content": "{id}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false,
+      "conditionalFormats": [
+        {
+          "id": "cfx0",
+          "condition": "={nosuchfield} > 1",
+          "font": {
+            "color": "#0000ff",
+            "bold": true
+          },
+          "backgroundColor": "#ffff00"
+        }
+      ]
+    },
+    "d_syntax": {
+      "id": "d_syntax",
+      "type": "text",
+      "x": 710,
+      "y": 0,
+      "width": 80,
+      "height": 20,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "d_syntax",
+      "zOrder": 71,
+      "content": "{id}",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false,
+      "conditionalFormats": [
+        {
+          "id": "cfx1",
+          "condition": "={stock} >> ((",
+          "font": {
+            "color": "#0000ff",
+            "bold": true
+          },
+          "backgroundColor": "#ffff00"
+        }
+      ]
     }
   },
   "dataSources": [

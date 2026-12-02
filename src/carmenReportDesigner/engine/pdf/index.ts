@@ -24,7 +24,7 @@ import type { Painter, PdfLocale } from "./context";
 import { drawCrosstab } from "./crosstab";
 import { FontBook } from "./fonts";
 import { drawImage, resolveImageSrc } from "./image";
-import { type BoxPx, type Paint, BLACK, drawLine, drawRect, parseColor } from "./shapes";
+import { type BoxPx, type Paint, BLACK, dashFor, drawBorders, drawLine, drawRect, parseColor, pushRotation } from "./shapes";
 import { drawTable, numOr, pad } from "./table";
 import { type HAlign, drawText } from "./text";
 
@@ -104,21 +104,37 @@ function evalTruthy(source: string, rb: RenderedBand, fallback: string): string 
 }
 
 function drawElement(p: Painter, el: ReportElement, bandX: number, bandY: number, rb: RenderedBand): void {
-  // `pdfGenerator.ts` never reads `rotation`
   const b: BoxPx = { x: bandX + num0(el.x), y: bandY + num0(el.y), w: num0(el.width), h: num0(el.height) };
+  const rotation = num0(el.rotation);
+  if (rotation === 0) {
+    drawElementBody(p, el, b, rb);
+    return;
+  }
+  const pop = pushRotation(p.pdf, p.pageHeightPt, b.x + b.w / 2, b.y + b.h / 2, rotation);
+  try {
+    drawElementBody(p, el, b, rb);
+  } finally {
+    pop();
+  }
+}
+
+function drawElementBody(p: Painter, el: ReportElement, b: BoxPx, rb: RenderedBand): void {
   switch (el.type) {
     case "rectangle": {
       const bw = num0(el.borderWidth);
       const stroke = parseColor(el.borderColor);
-      drawRect(p.pdf, b, parseColor(el.fillColor), stroke && bw > 0 ? [stroke, bw] : null);
+      drawRect(p.pdf, b, parseColor(el.fillColor), stroke && bw > 0 ? [stroke, bw] : null, num0(el.borderRadius));
+      drawBorders(p.pdf, b, el.borders);
       break;
     }
     case "line": {
       const color = parseColor(el.color || undefined) ?? BLACK;
       const width = numOr(el.lineWidth, 1);
-      if (el.direction === "horizontal") drawLine(p.pdf, [b.x, b.y + b.h / 2], [b.x + b.w, b.y + b.h / 2], color, width);
-      else if (el.direction === "vertical") drawLine(p.pdf, [b.x + b.w / 2, b.y], [b.x + b.w / 2, b.y + b.h], color, width);
-      else drawLine(p.pdf, [b.x, b.y], [b.x + b.w, b.y + b.h], color, width);
+      const dash = dashFor(el.style, width);
+      const round = el.style === "dotted";
+      if (el.direction === "horizontal") drawLine(p.pdf, [b.x, b.y + b.h / 2], [b.x + b.w, b.y + b.h / 2], color, width, dash, round);
+      else if (el.direction === "vertical") drawLine(p.pdf, [b.x + b.w / 2, b.y], [b.x + b.w / 2, b.y + b.h], color, width, dash, round);
+      else drawLine(p.pdf, [b.x, b.y], [b.x + b.w, b.y + b.h], color, width, dash, round);
       break;
     }
     case "text": {
@@ -129,12 +145,14 @@ function drawElement(p: Painter, el: ReportElement, bandX: number, bandY: number
       const color: Paint = (f ? parseColor(f.color) : null) ?? parseColor("#333333") ?? BLACK;
       const font = p.fonts.resolve(f?.family || "", f?.bold === true, f?.italic === true);
       const align: HAlign = el.horizontalAlign === "center" ? "center" : el.horizontalAlign === "right" ? "right" : "left";
-      drawText(p.pdf, p.fonts, { font, size, color }, text, {
+      drawText(p.pdf, p.fonts, { font, size, color, underline: f?.underline === true }, text, {
         rect: b,
         pad: pad(el.padding),
         h: align,
         baseline: b.y + b.h / 2 + size / 3,
+        v: el.verticalAlign === "top" || el.verticalAlign === "bottom" ? el.verticalAlign : "middle",
       });
+      drawBorders(p.pdf, b, el.borders);
       break;
     }
     case "table":
@@ -150,7 +168,7 @@ function drawElement(p: Painter, el: ReportElement, bandX: number, bandY: number
     }
     case "qrcode": {
       const value = evalTruthy(el.value || el.dataField || "", rb, "https://example.com");
-      drawQr(p, value, b);
+      drawQr(p, value, b, el.errorLevel);
       break;
     }
     case "chart":
@@ -171,9 +189,16 @@ function paintPage(p: Painter, pdf: jsPDF, paper: PageSettings, page: RenderedPa
   const contentW = w - marginLeft - num0(paper.marginRight);
   let bandY = num0(paper.marginTop);
   if (!page) return;
+  const columns = Math.floor(num0(paper.columns)) || 1;
+  const columnW = columns > 1 ? (contentW - num0(paper.columnGap) * (columns - 1)) / columns : contentW;
   for (const rb of page.bands) {
-    drawRect(pdf, { x: marginLeft, y: bandY, w: contentW, h: num0(rb.height) }, parseColor(rb.backgroundColor), null);
-    for (const el of orderedElements(rb)) drawElement(p, el, marginLeft, bandY, rb);
+    // multi-column pages carry explicit offsets; otherwise bands stack
+    const positioned = rb.x !== undefined && rb.y !== undefined;
+    const bx = positioned ? marginLeft + num0(rb.x) : marginLeft;
+    const by = positioned ? num0(paper.marginTop) + num0(rb.y) : bandY;
+    const bw = positioned && rb.columnIndex !== undefined ? columnW : contentW;
+    drawRect(pdf, { x: bx, y: by, w: bw, h: num0(rb.height) }, parseColor(rb.backgroundColor), null);
+    for (const el of orderedElements(rb)) drawElement(p, el, bx, by, rb);
     bandY += num0(rb.height);
   }
 }

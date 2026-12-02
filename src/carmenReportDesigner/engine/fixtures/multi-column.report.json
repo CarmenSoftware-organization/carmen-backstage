@@ -39,6 +39,16 @@
       "dataSourceId": "lab"
     },
     {
+      "id": "b_sum",
+      "type": "reportFooter",
+      "height": 30,
+      "backgroundColor": "transparent",
+      "visible": true,
+      "elements": [
+        "sum"
+      ]
+    },
+    {
       "id": "b_pf",
       "type": "pageFooter",
       "height": 24,
@@ -360,6 +370,61 @@
         "left": 4
       },
       "horizontalAlign": "right",
+      "verticalAlign": "middle",
+      "wordWrap": true,
+      "autoSize": false
+    },
+    "sum": {
+      "id": "sum",
+      "type": "text",
+      "x": 0,
+      "y": 2,
+      "width": 714,
+      "height": 24,
+      "rotation": 0,
+      "locked": false,
+      "visible": true,
+      "name": "sum",
+      "zOrder": 50,
+      "content": "=Concat('Labels: ', Count('code', 'report'))",
+      "font": {
+        "family": "helvetica",
+        "size": 11,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "color": "#222222"
+      },
+      "backgroundColor": "transparent",
+      "borders": {
+        "top": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "right": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        },
+        "left": {
+          "style": "none",
+          "width": 1,
+          "color": "#000000"
+        }
+      },
+      "padding": {
+        "top": 2,
+        "right": 4,
+        "bottom": 2,
+        "left": 4
+      },
+      "horizontalAlign": "left",
       "verticalAlign": "middle",
       "wordWrap": true,
       "autoSize": false

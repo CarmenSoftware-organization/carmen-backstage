@@ -398,6 +398,8 @@ export function Canvas() {
                 zoom={zoom}
                 previewMode={previewMode}
                 contentWidth={contentWidth}
+                columns={pageSettings.columns}
+                columnGap={pageSettings.columnGap}
                 onBandMouseDown={handleBandMouseDown}
                 onBandResizeStart={handleBandResizeStart}
                 onElementDragStart={handleElementDragStart}

@@ -5,12 +5,12 @@
  * dictionary), so Thai breaks at word boundaries and never inside a word. A single segment wider
  * than the box is split at grapheme-cluster boundaries. Hard newlines always break. Lines are
  * slices of the original text (trailing spaces kept); alignment and overflow use the width of the
- * line without its trailing whitespace. Nothing is clipped; `verticalAlign` is never read (the
- * caller picks the first baseline).
+ * line without its trailing whitespace. Nothing is clipped; `TextBox.v` picks the first baseline
+ * (top / middle / bottom), or the caller does when it is unset.
  */
 import { GState, type jsPDF } from "jspdf";
 import type { FontBook, ResolvedFont } from "./fonts";
-import { type BoxPx, type Paint } from "./shapes";
+import { type BoxPx, type Paint, drawLine } from "./shapes";
 import { stackMarks } from "./thai";
 
 /** jsPDF's default `lineHeightFactor`: successive lines sit this many font sizes apart. */
@@ -117,6 +117,7 @@ export interface TextStyle {
   /** px */
   size: number;
   color: Paint;
+  underline?: boolean;
 }
 
 /**
@@ -128,8 +129,10 @@ export interface TextBox {
   /** left, top, right, bottom padding in px (only left / right are used). */
   pad: readonly [number, number, number, number];
   h: HAlign;
-  /** Baseline of the first line, absolute in px. */
+  /** Baseline of the first line, absolute in px. Ignored when `v` is set. */
   baseline: number;
+  /** Vertical placement of the whole line block; when set it decides the first baseline. */
+  v?: "top" | "middle" | "bottom";
 }
 
 /** Colour of the next text (jsPDF text uses the text colour, opacity through a graphics state). */
@@ -164,7 +167,7 @@ function showText(pdf: jsPDF, fonts: FontBook, font: ResolvedFont, size: number,
 /**
  * Draw `text` like jsPDF `text(text, x, baseline, { align, maxWidth })`: split at `maxWidth`
  * (no splitting when it is not positive), every line aligned on the same anchor, lines
- * `size * 1.15` apart, nothing clipped, no underline.
+ * `size * 1.15` apart, nothing clipped, optional underline per line.
  */
 export function drawText(pdf: jsPDF, fonts: FontBook, style: TextStyle, text: string, tb: TextBox): void {
   if (text === "" || !(style.size > 0)) return;
@@ -174,6 +177,11 @@ export function drawText(pdf: jsPDF, fonts: FontBook, style: TextStyle, text: st
   const lines = wrapLines(measure, text, maxW, maxW > 0);
   const lh = style.size * LINE_HEIGHT;
   fonts.use(style.font, style.size);
+  const n = lines.length;
+  let first = tb.baseline;
+  if (tb.v === "top") first = r.y + tb.pad[1] + style.size * 0.8;
+  else if (tb.v === "bottom") first = r.y + r.h - tb.pad[3] - style.size * 0.2 - (n - 1) * lh;
+  else if (tb.v === "middle") first = r.y + r.h / 2 + style.size / 3 - ((n - 1) * lh) / 2;
   lines.forEach((line, i) => {
     if (line.trim() === "") return;
     const w = measure(line.trimEnd());
@@ -183,7 +191,12 @@ export function drawText(pdf: jsPDF, fonts: FontBook, style: TextStyle, text: st
         : tb.h === "center"
           ? r.x + r.w / 2 - w / 2
           : r.x + r.w - tb.pad[2] - w;
-    showText(pdf, fonts, style.font, style.size, line, x, tb.baseline + i * lh, style.color);
+    const baseline = first + i * lh;
+    showText(pdf, fonts, style.font, style.size, line, x, baseline, style.color);
+    if (style.underline) {
+      const uy = baseline + style.size * 0.1;
+      drawLine(pdf, [x, uy], [x + w, uy], style.color, Math.max(0.5, style.size / 16));
+    }
   });
 }
 
