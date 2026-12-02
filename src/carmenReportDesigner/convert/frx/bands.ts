@@ -35,6 +35,7 @@ function makeBand(ctx: ConvCtx, n: XNode, type: BandType, contentWidth: number, 
   const a = n.attrs;
   const id = uniqueId(ctx, a.Name, type);
   const info: BandInfo = { id, type, name: a.Name || id };
+  ctx.bandIds[info.name] = id;
   const height = round2(num(a.Height, 20));
   const ids: string[] = bandBorderElements(ctx, n, info, num(a.Width, contentWidth), height);
   for (let i = 0; i < n.children.length; i++) {

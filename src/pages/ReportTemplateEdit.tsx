@@ -476,6 +476,43 @@ const ReportTemplateEdit: React.FC = () => {
       return null;
     }
   }, []);
+  // FastReport templates, to attach the converter's notes from. Same paging and cap as loadSubreportOptions; not filtered by BU
+  // (the FRX is the source this report was converted from, whichever BU it was made for).
+  const loadFrxSourceOptions = useCallback(async (): Promise<{ id: string; name: string }[]> => {
+    const PER_PAGE = 100;
+    const CAP = 500;
+    const out: { id: string; name: string }[] = [];
+    try {
+      for (let page = 1; out.length < CAP; page++) {
+        const res: any = await reportTemplateService.getAll({
+          page,
+          perpage: PER_PAGE,
+          sort: 'name:asc',
+          advance: JSON.stringify({ where: { template_format: 'fastreport', deleted_at: null } }),
+        });
+        const inner = res?.data?.data ?? res?.data ?? res;
+        const items: ReportTemplate[] = Array.isArray(inner) ? inner : (inner?.data ?? []);
+        for (const it of items) out.push({ id: it.id, name: it.name });
+        const total = (inner?.paginate ?? res?.paginate)?.total ?? items.length;
+        if (items.length < PER_PAGE || page * PER_PAGE >= total) break;
+      }
+    } catch (err) {
+      toast.error(t('pages.reportTemplates.designer.frxSourceOptionsFailed', { error: getErrorDetail(err, t) }));
+      return [];
+    }
+    return out.slice(0, CAP);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const loadFrxSource = useCallback(async (rid: string): Promise<{ name: string; content: string; dialog?: string } | null> => {
+    try {
+      const res = await reportTemplateService.getById(rid);
+      const tpl = res?.data || res;
+      if (!tpl?.content) return null;
+      return { name: tpl.name, content: tpl.content, dialog: tpl.dialog || undefined };
+    } catch {
+      return null;
+    }
+  }, []);
   const openDesigner = async () => {
     // ตรวจเนื้อหาก่อนเปิด: XML เสียต้องไม่ทำให้ designer ล้ม — แจ้ง toast แล้วพาไปแท็บ Content
     if (formData.content.trim()) {
@@ -1707,6 +1744,8 @@ const ReportTemplateEdit: React.FC = () => {
             datasetOptions={formData.template_type === 'list' ? datasetOptions : undefined}
             loadSubreportOptions={loadSubreportOptions}
             loadSubreport={loadSubreport}
+            loadFrxSourceOptions={loadFrxSourceOptions}
+            loadFrxSource={loadFrxSource}
             parameterNames={parameterNames}
             previewParameters={previewParameters}
             onClose={() => setDesignerOpen(false)}

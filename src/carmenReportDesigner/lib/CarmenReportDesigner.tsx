@@ -40,6 +40,9 @@ export interface CarmenReportDesignerProps {
   loadSubreportOptions?: () => Promise<{ id: string; name: string }[]>;
   /** The child template of a subreport, parsed; null when it cannot be loaded. */
   loadSubreport?: (id: string) => Promise<Report | null>;
+  /** FastReport templates the Check panel can attach converter notes from (embedded hosts only). */
+  loadFrxSourceOptions?: () => Promise<{ id: string; name: string }[]>;
+  loadFrxSource?: (id: string) => Promise<{ name: string; content: string; dialog?: string } | null>;
   /** Dialog control names (no prefix) offered in the Data panel as `[Param.<name>]` tags. */
   parameterNames?: string[];
   /** Preview-only parameter values by full key (`Param.DateFrom`, `BU.HotelName`). */
@@ -47,7 +50,7 @@ export interface CarmenReportDesignerProps {
 }
 
 export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
-  const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false, mainSourceName, datasetOptions, loadSubreportOptions, loadSubreport, parameterNames, previewParameters } = props;
+  const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false, mainSourceName, datasetOptions, loadSubreportOptions, loadSubreport, loadFrxSourceOptions, loadFrxSource, parameterNames, previewParameters } = props;
   useState(() => { configureAssets(assetBaseUrl); ensureFontFaces(assetBaseUrl); });
   const [store] = useState(() => createDesignerStore(props.report));
   const [ownLocale, setOwnLocale] = useState<Locale>("th");
@@ -113,6 +116,8 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
       datasetOptions,
       loadSubreportOptions,
       loadSubreport,
+      loadFrxSourceOptions,
+      loadFrxSource,
       parameterNames,
       previewParameters,
       resolveHostData: async (key) => {
@@ -121,7 +126,7 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
         return (typeof sample === "function" ? await sample() : sample) ?? [];
       },
     }),
-    [standalone, onSave, onCancel, dataSources, mainSourceName, datasetOptions, loadSubreportOptions, loadSubreport, parameterNames, previewParameters],
+    [standalone, onSave, onCancel, dataSources, mainSourceName, datasetOptions, loadSubreportOptions, loadSubreport, loadFrxSourceOptions, loadFrxSource, parameterNames, previewParameters],
   );
 
   const locale = localeProp ?? ownLocale;

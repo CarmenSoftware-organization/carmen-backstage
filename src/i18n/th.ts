@@ -4502,6 +4502,7 @@ export const th: Translations = {
         sourcesNone: 'ไม่มีแหล่งข้อมูล: {{note}} ให้วาง JSON ตัวอย่างใน Carmen Report Designer แทน',
         datasetOptionsFailed: 'โหลดรายการเทมเพลตสำหรับแหล่งข้อมูลจากเทมเพลตไม่สำเร็จ: {{error}} Carmen Report Designer เปิดโดยไม่มีรายการนี้',
         subreportOptionsFailed: 'โหลดรายการเทมเพลตสำหรับ subreport ไม่สำเร็จ: {{error}} Carmen Report Designer เปิดโดยไม่มีรายการนี้',
+        frxSourceOptionsFailed: 'โหลดรายการเทมเพลต FastReport สำหรับแนบหมายเหตุไม่สำเร็จ: {{error}}',
         sourcesFailed: 'โหลดแหล่งข้อมูลไม่สำเร็จ: {{error}} Carmen Report Designer เปิดโดยไม่มีแหล่งข้อมูล',
         contentError: 'บรรทัด {{line}} คอลัมน์ {{column}}: {{message}}',
         openFailed: 'เปิด Carmen Report Designer ไม่ได้: {{error}}',

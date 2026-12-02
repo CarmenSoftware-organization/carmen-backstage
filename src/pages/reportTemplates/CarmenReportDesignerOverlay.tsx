@@ -33,6 +33,9 @@ interface ReportDesignerOverlayProps {
   /** Subreport pickers; the host passes stable (memoized) functions. */
   loadSubreportOptions?: () => Promise<{ id: string; name: string }[]>;
   loadSubreport?: (id: string) => Promise<Report | null>;
+  /** FRX source pickers for attaching converter notes; stable (memoized) functions. */
+  loadFrxSourceOptions?: () => Promise<{ id: string; name: string }[]>;
+  loadFrxSource?: (id: string) => Promise<{ name: string; content: string; dialog?: string } | null>;
   /** Dialog control names (no `Param.` prefix) offered as tags in the Data panel. */
   parameterNames?: string[];
   /** Preview-only values by full key (`Param.DateFrom`, `BU.HotelName`). */
@@ -45,7 +48,7 @@ interface ReportDesignerOverlayProps {
 
 const toXml = (r: Report) => serializeReportXml(r);
 
-const CarmenReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialContent, lang, title, onChange, dataSources, mainSourceName, datasetOptions, loadSubreportOptions, loadSubreport, parameterNames, previewParameters, onClose, onCancel }) => {
+const CarmenReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ initialContent, lang, title, onChange, dataSources, mainSourceName, datasetOptions, loadSubreportOptions, loadSubreport, loadFrxSourceOptions, loadFrxSource, parameterNames, previewParameters, onClose, onCancel }) => {
   const { t } = useI18n();
   // อ่านครั้งเดียว: CarmenReportDesigner ใช้ `report` แค่ตอน mount อยู่แล้ว
   const [initialReport] = React.useState<Report | undefined>(() =>
@@ -155,6 +158,8 @@ const CarmenReportDesignerOverlay: React.FC<ReportDesignerOverlayProps> = ({ ini
           datasetOptions={datasetOptions}
           loadSubreportOptions={loadSubreportOptions}
           loadSubreport={loadSubreport}
+          loadFrxSourceOptions={loadFrxSourceOptions}
+          loadFrxSource={loadFrxSource}
           parameterNames={parameterNames}
           previewParameters={previewParameters}
           className="h-full"

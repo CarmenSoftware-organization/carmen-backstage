@@ -335,6 +335,7 @@ export class Evaluator {
       }
 
       case "Identifier": {
+        // keep FORMULA_IDENTIFIERS (below the class) in step with the names handled here
         const n = node.name.toLowerCase();
         if (n === "pagenumber") return this.ctx?.pageNumber ?? 1;
         if (n === "totalpages") return this.ctx?.totalPages ?? 1;
@@ -438,6 +439,18 @@ export class Evaluator {
     if (idx === -1) idx = list.length - 1;
     return idx;
   }
+
+  // Lower-case names `call()` understands. EVERY `case` in the switch below, plus the names it
+  // handles before the switch (if/iif/format), must be listed here: the validator reads this list.
+  static readonly FUNCTION_NAMES: readonly string[] = [
+    "if", "iif", "format",
+    "now", "concat", "upper", "lower", "trim", "replace", "substring", "length", "tostring", "tonumber",
+    "today", "date", "todate", "year", "month", "day", "hour", "minute", "second", "dayofweek",
+    "adddays", "addmonths", "addyears", "datediff",
+    "abs", "round", "ceil", "floor",
+    "runningtotal", "runningsum", "runningcount",
+    "sum", "avg", "min", "max", "count",
+  ];
 
   private call(name: string, args: ASTNode[]): any {
     const fn = name.toLowerCase();
@@ -929,7 +942,131 @@ function applySectionedMask(value: any, mask: string): string {
 
 // ─── Public entry ────────────────────────────────────────────────
 
+/** Lower-case names of the function calls the evaluator knows. */
+export const FORMULA_FUNCTIONS: readonly string[] = Evaluator.FUNCTION_NAMES;
+
+/** Bare identifiers the evaluator knows (`=PageNumber`, `[RowIndex]` is a parameter form). */
+export const FORMULA_IDENTIFIERS: readonly string[] = ["pagenumber", "totalpages", "rowindex"];
+
 const SIMPLE_REF = /^[A-Za-z0-9_$.[\]]+$/;
+
+/**
+ * One piece of a text expression. `raw` (a `{…}`/`[…]` match as written) and `whole` (the piece is
+ * the entire expression) are extras the evaluator needs to stay byte-for-byte faithful.
+ *
+ * `lookupKey` is set on a `formula` part that came from a `[…]` reference whose inner is not a
+ * simple name (spaces, Thai: `[Report Title]`). At run time it is tried first as a key of
+ * `renderContext.parameters` and then of `renderContext`; only if neither has it is `source`
+ * parsed as a formula. So a checker must treat `lookupKey` as a possible parameter name and not
+ * syntax-check `source` as a formula unless the key is known to be absent.
+ */
+export type TextPart =
+  | { kind: "text"; text: string }
+  | { kind: "formula"; source: string; raw?: string; whole?: boolean; lookupKey?: string }
+  | { kind: "field"; path: string; raw?: string; whole?: boolean }
+  | { kind: "param"; path: string; raw?: string; whole?: boolean };
+
+/** The expression forms that take the whole text: `=formula`, `{field}`, `[param]`; else null. */
+function splitWhole(trimmed: string): TextPart | null {
+  if (trimmed.startsWith("=")) return { kind: "formula", source: trimmed.substring(1).trim(), whole: true };
+  if (trimmed.startsWith("{") && trimmed.endsWith("}") && !trimmed.slice(1, -1).includes("{")) {
+    return { kind: "field", path: trimmed.slice(1, -1).trim(), whole: true };
+  }
+  if (trimmed.startsWith("[") && trimmed.endsWith("]") && !trimmed.slice(1, -1).includes("[")) {
+    return { kind: "param", path: trimmed.slice(1, -1).trim(), whole: true };
+  }
+  return null;
+}
+
+/** Inline references of one kind: `{…}` (braces) or `[…]`; a non-simple inner is a formula. */
+function splitRefs(text: string, braces: boolean): TextPart[] {
+  const re = braces ? /\{([^{}]+)\}/g : /\[([^[\]]+)\]/g;
+  const parts: TextPart[] = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) parts.push({ kind: "text", text: text.substring(last, m.index) });
+    const inner = m[1];
+    const key = inner.trim();
+    if (SIMPLE_REF.test(key)) parts.push({ kind: braces ? "field" : "param", path: key, raw: m[0] });
+    else parts.push({ kind: "formula", source: inner, raw: m[0], ...(braces ? {} : { lookupKey: key }) });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push({ kind: "text", text: text.substring(last) });
+  return parts;
+}
+
+/**
+ * Describe how `evaluateFormula` reads a text: the `=` prefix, a whole `{…}` or `[…]`, or inline
+ * `{…}` then `[…]` references. This is a static view; at run time the `[…]` pass reads the text
+ * left after the `{…}` values were substituted (evaluateFormula uses the same helpers).
+ */
+export function splitFormulaText(text: string): TextPart[] {
+  const trimmed = String(text == null ? "" : text).trim();
+  const whole = splitWhole(trimmed);
+  if (whole) return [whole];
+  const out: TextPart[] = [];
+  const braced = splitRefs(trimmed, true);
+  for (let i = 0; i < braced.length; i++) {
+    const p = braced[i];
+    if (p.kind === "text") {
+      const inner = splitRefs(p.text, false);
+      for (let j = 0; j < inner.length; j++) out.push(inner[j]);
+    } else out.push(p);
+  }
+  return out;
+}
+
+/** Lex and parse only (never evaluates): the AST, or the lexer/parser message. */
+export function parseFormulaSyntax(source: string): { ast?: unknown; error?: string } {
+  try {
+    return { ast: new Parser(new Lexer(source).tokenize()).parse() };
+  } catch (err: any) {
+    return { error: err && err.message ? String(err.message) : String(err) };
+  }
+}
+
+/** Visit every node of a parsed formula (parents before children). */
+export function walkFormula(
+  ast: unknown,
+  visit: (node: { type: string; name?: string; path?: string }) => void,
+): void {
+  const node = ast as ASTNode | null | undefined;
+  if (!node || typeof node !== "object") return;
+  const named = node as { type: string; name?: string; path?: string };
+  visit({ type: named.type, name: named.name, path: named.path });
+  switch (node.type) {
+    case "UnaryExpression":
+      walkFormula(node.argument, visit);
+      break;
+    case "BinaryExpression":
+      walkFormula(node.left, visit);
+      walkFormula(node.right, visit);
+      break;
+    case "FunctionCall":
+      for (let i = 0; i < node.arguments.length; i++) walkFormula(node.arguments[i], visit);
+      break;
+  }
+}
+
+function evalField(path: string, data: any, renderContext: any): any {
+  const v = getNestedProperty(data, path);
+  if (v === undefined && renderContext) {
+    return getNestedProperty(renderContext, path) ?? `[${path}]`;
+  }
+  return v !== undefined ? v : `[${path}]`;
+}
+
+function evalParam(path: string, data: any, renderContext: any): any {
+  if (path.toLowerCase() === "rowindex") {
+    if (data?.__rowIndex !== undefined) return data.__rowIndex;
+    return data?.rowIndex !== undefined ? data.rowIndex : 0;
+  }
+  const params = renderContext?.parameters;
+  if (params && params[path] !== undefined) return params[path];
+  if (renderContext && renderContext[path] !== undefined) return renderContext[path];
+  return `[${path}]`;
+}
 
 /**
  * Evaluate an expression string.
@@ -938,61 +1075,58 @@ const SIMPLE_REF = /^[A-Za-z0-9_$.[\]]+$/;
  *  - "[Param]"        single parameter (falls back to "[Param]")
  *  - "text {f} [p]"   template substitution
  *  - anything else    returned as is
+ * The recognisers (`splitWhole`, `splitRefs`) are shared with `splitFormulaText`.
  */
 export function evaluateFormula(expression: string, data?: any, renderContext?: any): any {
   if (expression == null) return "";
   const trimmed = String(expression).trim();
 
   try {
-    if (trimmed.startsWith("=")) {
-      const ast = new Parser(new Lexer(trimmed.substring(1).trim()).tokenize()).parse();
-      const result = new Evaluator(data, renderContext).evaluate(ast);
-      return result instanceof Date ? toText(result) : result;
+    const whole = splitWhole(trimmed);
+    if (whole) {
+      if (whole.kind === "formula") {
+        const ast = new Parser(new Lexer(whole.source).tokenize()).parse();
+        const result = new Evaluator(data, renderContext).evaluate(ast);
+        return result instanceof Date ? toText(result) : result;
+      }
+      if (whole.kind === "field") return evalField(whole.path, data, renderContext);
+      if (whole.kind === "param") return evalParam(whole.path, data, renderContext);
     }
 
-    if (trimmed.startsWith("{") && trimmed.endsWith("}") && !trimmed.slice(1, -1).includes("{")) {
-      const path = trimmed.slice(1, -1).trim();
-      const v = getNestedProperty(data, path);
-      if (v === undefined && renderContext) {
-        return getNestedProperty(renderContext, path) ?? `[${path}]`;
-      }
-      return v !== undefined ? v : `[${path}]`;
+    // pass 1: {…} references
+    let out = "";
+    const braced = splitRefs(trimmed, true);
+    for (let i = 0; i < braced.length; i++) {
+      const p = braced[i];
+      if (p.kind === "text") out += p.text;
+      else if (p.kind === "field") out += toText(evaluateFormula(`{${p.path}}`, data, renderContext));
+      else if (p.kind === "formula") out += toText(evaluateFormula(`=${p.source}`, data, renderContext));
     }
 
-    if (trimmed.startsWith("[") && trimmed.endsWith("]") && !trimmed.slice(1, -1).includes("[")) {
-      const path = trimmed.slice(1, -1).trim();
-      if (path.toLowerCase() === "rowindex") {
-        if (data?.__rowIndex !== undefined) return data.__rowIndex;
-        return data?.rowIndex !== undefined ? data.rowIndex : 0;
+    // pass 2: [...] references, over the text pass 1 produced
+    const bracketed = splitRefs(out, false);
+    let result = "";
+    for (let i = 0; i < bracketed.length; i++) {
+      const p = bracketed[i];
+      if (p.kind === "text") {
+        result += p.text;
+        continue;
       }
+      const key = p.kind === "param" ? p.path : p.kind === "formula" ? p.lookupKey ?? p.source.trim() : "";
       const params = renderContext?.parameters;
-      if (params && params[path] !== undefined) return params[path];
-      if (renderContext && renderContext[path] !== undefined) return renderContext[path];
-      return `[${path}]`;
+      if (params && params[key] !== undefined) {
+        result += toText(params[key]);
+        continue;
+      }
+      if (renderContext && renderContext[key] !== undefined) {
+        result += toText(renderContext[key]);
+        continue;
+      }
+      const v = evaluateFormula(p.kind === "param" ? `[${p.path}]` : `=${(p as any).source}`, data, renderContext);
+      result += v !== undefined && v !== null ? toText(v) : (p as any).raw;
     }
 
-    let out = trimmed;
-    if (out.includes("{") && out.includes("}")) {
-      out = out.replace(/\{([^{}]+)\}/g, (_m, inner: string) => {
-        const sub = SIMPLE_REF.test(inner.trim()) ? `{${inner}}` : `=${inner}`;
-        const v = evaluateFormula(sub, data, renderContext);
-        return toText(v);
-      });
-    }
-
-    if (out.includes("[") && out.includes("]")) {
-      out = out.replace(/\[([^[\]]+)\]/g, (match, inner: string) => {
-        const key = inner.trim();
-        const params = renderContext?.parameters;
-        if (params && params[key] !== undefined) return toText(params[key]);
-        if (renderContext && renderContext[key] !== undefined) return toText(renderContext[key]);
-        const sub = SIMPLE_REF.test(key) ? `[${inner}]` : `=${inner}`;
-        const v = evaluateFormula(sub, data, renderContext);
-        return v !== undefined && v !== null ? toText(v) : match;
-      });
-    }
-
-    if (out !== trimmed) return out;
+    if (result !== trimmed) return result;
     return expression;
   } catch (err: any) {
     devLog(`Formula Engine Error evaluating [${expression}]:`, err.message);

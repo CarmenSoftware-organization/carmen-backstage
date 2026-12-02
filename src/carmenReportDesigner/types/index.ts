@@ -389,6 +389,37 @@ export interface Report {
    */
   pages?: ReportPage[];
   activePageId?: string; // page whose bands/pageSettings are live
+  /** Review notes the FRX converter left for the team (its warnings). Part of the template content. */
+  reviewNotes?: ReviewNote[];
+  /** Where `reviewNotes` came from, and which notes were ticked as reviewed. */
+  reviewNotesSource?: ReviewNotesSource;
+}
+
+/** What a review note is about. `name` is the element's/band's name when the note was made. */
+export interface ReviewNoteTarget {
+  kind: "element" | "band";
+  id: string;
+  name?: string;
+}
+
+/** One thing the converter wants a person to check. */
+export interface ReviewNote {
+  /** Stable within the report, for dismiss. */
+  id: string;
+  /** Absent = the whole report. */
+  target?: ReviewNoteTarget;
+  /** The converter's message, English as the converter writes it. */
+  message: string;
+  /** The FRX source text the note is about (`ConversionIssue.original`). */
+  original?: string;
+}
+
+export interface ReviewNotesSource {
+  templateName: string;
+  /** ISO 8601 UTC. */
+  attachedAt: string;
+  /** Keys (`reviewNoteKey`) of notes ticked as reviewed, so attaching again does not bring them back. */
+  reviewed?: string[];
 }
 
 /** One design page: its own paper and bands. Elements stay in `Report.elements`. */

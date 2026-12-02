@@ -25,7 +25,10 @@ import type {
   SnapGuide,
   ReportPage,
   OverlaySettings,
+  ReviewNote,
+  ReviewNotesSource,
 } from "../types";
+import { reviewNoteKey } from "../utils/reviewNotes";
 import { activePageIdOf, listPages, syncPages } from "../utils/reportPages";
 import { normalizeTextFields } from "../utils/normalizeTextFields";
 import { canonicalizeFontsIn, migrateFontFamilies } from "../engine/fontFamilies";
@@ -116,6 +119,9 @@ interface HistoryEntry {
   activePageId?: string;
   // Overlay/watermark; undefined must restore as undefined.
   overlay?: Report["overlay"];
+  // Converter notes and their reviewed keys (dismiss / attach are undoable).
+  reviewNotes?: Report["reviewNotes"];
+  reviewNotesSource?: Report["reviewNotesSource"];
 }
 
 const snapshot = (report: Report): HistoryEntry => ({
@@ -125,6 +131,8 @@ const snapshot = (report: Report): HistoryEntry => ({
   pages: report.pages && deepClone(report.pages),
   activePageId: report.activePageId,
   overlay: report.overlay && deepClone(report.overlay),
+  reviewNotes: report.reviewNotes && deepClone(report.reviewNotes),
+  reviewNotesSource: report.reviewNotesSource && deepClone(report.reviewNotesSource),
 });
 
 const applyHistory = (report: Report, entry: HistoryEntry): Report => ({
@@ -135,6 +143,8 @@ const applyHistory = (report: Report, entry: HistoryEntry): Report => ({
   pages: entry.pages && deepClone(entry.pages),
   activePageId: entry.activePageId,
   overlay: entry.overlay && deepClone(entry.overlay),
+  reviewNotes: entry.reviewNotes && deepClone(entry.reviewNotes),
+  reviewNotesSource: entry.reviewNotesSource && deepClone(entry.reviewNotesSource),
 });
 
 /**
@@ -219,6 +229,10 @@ export interface DesignerState {
   updatePageSettings: (settings: Partial<PageSettings>) => void;
   /** Merge a patch into the report's overlay/watermark settings (undoable). */
   updateOverlay: (patch: Partial<OverlaySettings>) => void;
+  /** Tick a converter note as reviewed: drop it and remember its key so a re-attach does not bring it back (undoable). */
+  dismissReviewNote: (noteId: string) => void;
+  /** Replace the report's review notes and their source (undoable). */
+  setReviewNotes: (notes: ReviewNote[], source: ReviewNotesSource) => void;
   /** Add a design page (default bands, same paper) and make it active. */
   addPage: () => void;
   /** Make another design page the one being edited. */
@@ -391,6 +405,31 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
         },
       },
     }));
+  },
+
+  dismissReviewNote: (noteId) => {
+    const note = get().report.reviewNotes?.find((n) => n.id === noteId);
+    if (!note) return;
+    get().pushHistory();
+    set((state) => {
+      const source = state.report.reviewNotesSource ?? { templateName: "", attachedAt: "" };
+      const key = reviewNoteKey(note);
+      return {
+        report: {
+          ...state.report,
+          reviewNotes: (state.report.reviewNotes ?? []).filter((n) => n.id !== noteId),
+          reviewNotesSource: {
+            ...source,
+            reviewed: source.reviewed?.includes(key) ? source.reviewed : [...(source.reviewed ?? []), key],
+          },
+        },
+      };
+    });
+  },
+
+  setReviewNotes: (notes, source) => {
+    get().pushHistory();
+    set((state) => ({ report: { ...state.report, reviewNotes: notes, reviewNotesSource: source } }));
   },
 
   // ─── Design pages ──────────────────────────────────────────────────
