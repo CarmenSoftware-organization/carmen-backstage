@@ -35,7 +35,7 @@ if (result.outputs.length !== 1) {
 const code = "#!/usr/bin/env node\n" + (await result.outputs[0].text());
 const file = join(outDir, "report-render.mjs");
 writeFileSync(file, code, { mode: 0o755 });
-cpSync(join(root, "public/report-designer/fonts/sarabun"), join(outDir, "fonts/sarabun"), { recursive: true });
+cpSync(join(root, "public/report-designer/fonts"), join(outDir, "fonts"), { recursive: true });
 const sha = createHash("sha256").update(readFileSync(file)).digest("hex");
 writeFileSync(join(outDir, "report-render.sha256"), `${sha}  report-render.mjs\n`);
 console.log(`${file} (${(code.length / 1024).toFixed(0)} KiB) sha256 ${sha}`);
