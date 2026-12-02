@@ -580,3 +580,41 @@
     font-size: var(--fs-lg);
   }
 }
+
+.rd-root .page-navigator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-md);
+  color: var(--c-text);
+
+  button {
+    min-width: 24px;
+    padding: 2px 6px;
+    background: var(--c-bg-sunken);
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--radius-md);
+    color: inherit;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) {
+    background: var(--c-bg-hover);
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .page-navigator-input {
+    width: 40px;
+    padding: 2px 4px;
+    text-align: center;
+    background: var(--c-bg-sunken);
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--radius-md);
+    color: inherit;
+  }
+  .page-navigator-total {
+    color: var(--c-text-muted);
+    white-space: nowrap;
+  }
+}

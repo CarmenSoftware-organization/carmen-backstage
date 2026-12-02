@@ -223,6 +223,8 @@ export interface DesignerState {
   dragOffset: { x: number; y: number };
   activeBandId: string | null;
   previewMode: boolean;
+  /** Pages in the current preview run (0 when not previewing); read by the page navigator. */
+  previewPageCount: number;
   editingElementId: string | null;
   previewData: Record<string, any[]>;
   selectedTableCell: { elementId: string; row: number; col: number } | null;
@@ -299,6 +301,7 @@ export interface DesignerState {
   setDragOffset: (offset: { x: number; y: number }) => void;
   setActiveBandId: (id: string | null) => void;
   setPreviewMode: (mode: boolean) => void;
+  setPreviewPageCount: (n: number) => void;
   setEditingElementId: (id: string | null) => void;
   selectTableCell: (
     cell: { elementId: string; row: number; col: number } | null,
@@ -339,6 +342,7 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
   selectedTableCell: null,
   activeBandId: null,
   previewMode: false,
+  previewPageCount: 0,
 
   // Canvas
   zoom: 1,
@@ -987,6 +991,7 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
   setDragOffset: (offset) => set({ dragOffset: offset }),
   setActiveBandId: (id) => set({ activeBandId: id }),
   /** Entering/leaving preview also ends any inline text editing. */
+  setPreviewPageCount: (n) => set((s) => (s.previewPageCount === n ? s : { previewPageCount: n })),
   setPreviewMode: (mode) => set({ previewMode: mode, editingElementId: null }),
   setEditingElementId: (id) => set({ editingElementId: id }),
   selectTableCell: (cell) => set({ selectedTableCell: cell }),

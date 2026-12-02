@@ -133,6 +133,13 @@ export function Canvas() {
     };
   }, [previewMode, report, locale]);
 
+  // The page navigator reads the page count from the store.
+  const pageCount = previewMode && renderedReport ? renderedReport.pages.length : 0;
+  useEffect(() => {
+    api.getState().setPreviewPageCount(pageCount);
+    return () => api.getState().setPreviewPageCount(0);
+  }, [api, pageCount]);
+
   // Release the last session when the canvas goes away.
   useEffect(
     () => () => {
@@ -295,7 +302,7 @@ export function Canvas() {
         )}
         <div className="canvas-viewport" style={viewportStyle}>
           {renderedReport.pages.map((page, i) => (
-            <div key={i} style={{ marginBottom: 20 }}>
+            <div key={i} data-page-index={i} style={{ marginBottom: 20 }}>
               <PreviewPage page={page} pageSettings={page.pageSettings ?? report.pageSettings} zoom={zoom} overlay={report.overlay} />
               {renderedReport.pages.length > 1 && (
                 <div className="page-number-label">
