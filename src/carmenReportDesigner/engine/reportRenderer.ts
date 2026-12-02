@@ -660,7 +660,7 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
     add(makePageFooterBand(pageNum, 0));
     // a split row's parts share one dataRow: count it once per page (a page holding only the
     // continuation still counts the row)
-    const pageData = [...new Set(bands.filter((b) => b.bandType === "data" && b.dataRow).map((b) => b.dataRow!))];
+    const pageData = Array.from(new Set(bands.filter((b) => b.bandType === "data" && b.dataRow).map((b) => b.dataRow!)));
     for (const b of bands) (b.renderContext as any).pageData = pageData;
     pages.push({ bands, pageNumber: pageNum, totalContentHeight: used });
   };
