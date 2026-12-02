@@ -1,6 +1,6 @@
 /** FastReport band tree -> flat, ordered designer bands. */
 import type { Band, BandType } from "../../types";
-import { bandBorderElements, convertObject, filterExpression, visibleExpression, type BandInfo } from "./elements";
+import { bandBorderElements, convertObject, filterExpression, keyExpression, visibleExpression, type BandInfo } from "./elements";
 import { issue, uniqueId, type ConvCtx } from "./ctx";
 import { colorAttr, num, round2 } from "./style";
 import type { XNode } from "./xmlReader";
@@ -71,9 +71,14 @@ function sortExpressions(ctx: ConvCtx, n: XNode, band: string): string[] {
     if (s.tag !== "Sort") continue;
     for (let j = 0; j < s.children.length; j++) {
       const e = s.children[j].attrs.Expression || "";
+      const desc = s.children[j].attrs.Descending === "true";
       const f = mainField(ctx, e);
-      if (f) out.push(s.children[j].attrs.Descending === "true" ? "-" + f : f);
-      else issue(ctx, "warning", "Sort expression was not converted", band, undefined, e);
+      if (f) {
+        out.push(desc ? "-" + f : f);
+        continue;
+      }
+      const key = keyExpression(ctx, e, { id: band, type: "data", name: band }, "Sort expression", "the rows keep their data order");
+      if (key) out.push(desc ? "-" + key : key);
     }
   }
   return out;
@@ -115,7 +120,14 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
           if (n.attrs.SortOrder === "Ascending") level.sort = f;
           else if (n.attrs.SortOrder === "Descending") level.sort = "-" + f;
         } else {
-          issue(ctx, "warning", "Group condition was not converted; the group header prints once for the whole report", n.attrs.Name, undefined, cond);
+          const name = n.attrs.Name || "GroupHeader";
+          const key = cond ? keyExpression(ctx, cond, { id: name, type: "groupHeader", name }, "Group condition", "the group header prints once for the whole report") : null;
+          if (key) {
+            level.expr = key;
+            extra.groupExpression = key;
+          } else if (!cond) {
+            issue(ctx, "warning", "Group condition was not converted; the group header prints once for the whole report", n.attrs.Name, undefined, cond);
+          }
         }
         if (n.attrs.RepeatOnEveryPage === "true") extra.repeatOnEveryPage = true;
         if (n.attrs.StartNewPage === "true") extra.newPageBefore = true;

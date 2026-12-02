@@ -103,6 +103,20 @@ export function visibleExpression(ctx: ConvCtx, expr: string, band: BandInfo, el
   return "=" + r.code;
 }
 
+/**
+ * A group `Condition` or a `Sort` expression that is not a plain field, as a `=formula` key the
+ * engine evaluates per row. Returns null (with a warning) when it cannot be translated.
+ */
+export function keyExpression(ctx: ConvCtx, expr: string, band: BandInfo, what: "Group condition" | "Sort expression", lost: string): string | null {
+  const r = convertCondition(expr, ctx.sourceNames, textContext(ctx, band));
+  if ("error" in r) {
+    issue(ctx, "warning", what + " was not converted (" + r.error + "); " + lost, band.name, undefined, expr);
+    return null;
+  }
+  issue(ctx, "warning", what + " was translated to =" + r.code + ". Check it", band.name, undefined, expr);
+  return "=" + r.code;
+}
+
 /** A data band `Filter` as a `filterExpression`, or null (with a warning) when it cannot be translated. */
 export function filterExpression(ctx: ConvCtx, expr: string, band: BandInfo): string | null {
   const r = convertCondition(expr, ctx.sourceNames, textContext(ctx, band));

@@ -736,646 +736,6 @@
           }
         },
         {
-          "bandId": "b_gh2",
-          "bandType": "groupHeader",
-          "height": 24,
-          "backgroundColor": "transparent",
-          "elements": [
-            {
-              "id": "gh_team",
-              "type": "text",
-              "x": 20,
-              "y": 2,
-              "width": 400,
-              "height": 20,
-              "rotation": 0,
-              "locked": false,
-              "visible": true,
-              "name": "gh_team",
-              "zOrder": 18,
-              "content": "Team: T2",
-              "font": {
-                "family": "helvetica",
-                "size": 11,
-                "bold": true,
-                "italic": true,
-                "underline": false,
-                "color": "#222222"
-              },
-              "backgroundColor": "transparent",
-              "borders": {
-                "top": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "right": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "left": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                }
-              },
-              "padding": {
-                "top": 2,
-                "right": 4,
-                "bottom": 2,
-                "left": 4
-              },
-              "horizontalAlign": "left",
-              "verticalAlign": "middle",
-              "wordWrap": true,
-              "autoSize": false
-            }
-          ],
-          "keepTogether": true,
-          "dataRow": {
-            "dept": "Engineering",
-            "team": "T2",
-            "emp": "Emp 05",
-            "salary": 35876
-          },
-          "groupKey": "T2",
-          "isGroupBoundary": true,
-          "renderContext": {
-            "pageNumber": 1,
-            "totalPages": 3,
-            "allData": [
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 01",
-                "salary": 30000
-              },
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 13",
-                "salary": 38628
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 05",
-                "salary": 35876
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 17",
-                "salary": 35504
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 09",
-                "salary": 32752
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 21",
-                "salary": 32380
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 10",
-                "salary": 36471
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 22",
-                "salary": 36099
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 02",
-                "salary": 33719
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 14",
-                "salary": 33347
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 06",
-                "salary": 30595
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 18",
-                "salary": 30223
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 07",
-                "salary": 34314
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 19",
-                "salary": 33942
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 11",
-                "salary": 31190
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 23",
-                "salary": 30818
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 03",
-                "salary": 37438
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 15",
-                "salary": 37066
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 04",
-                "salary": 32157
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 16",
-                "salary": 31785
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 08",
-                "salary": 38033
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 20",
-                "salary": 37661
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 12",
-                "salary": 34909
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 24",
-                "salary": 34537
-              }
-            ],
-            "reportName": "groups",
-            "groupData": [
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 05",
-                "salary": 35876
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 17",
-                "salary": 35504
-              }
-            ],
-            "rowIndices": [
-              2,
-              3
-            ],
-            "pageData": [
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 01",
-                "salary": 30000,
-                "__rowIndex": 0
-              },
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 13",
-                "salary": 38628,
-                "__rowIndex": 1
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 05",
-                "salary": 35876,
-                "__rowIndex": 2
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 17",
-                "salary": 35504,
-                "__rowIndex": 3
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 09",
-                "salary": 32752,
-                "__rowIndex": 4
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 21",
-                "salary": 32380,
-                "__rowIndex": 5
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 10",
-                "salary": 36471,
-                "__rowIndex": 6
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 22",
-                "salary": 36099,
-                "__rowIndex": 7
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 02",
-                "salary": 33719,
-                "__rowIndex": 8
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 14",
-                "salary": 33347,
-                "__rowIndex": 9
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 06",
-                "salary": 30595,
-                "__rowIndex": 10
-              }
-            ]
-          }
-        },
-        {
-          "bandId": "b_gh2",
-          "bandType": "groupHeader",
-          "height": 24,
-          "backgroundColor": "transparent",
-          "elements": [
-            {
-              "id": "gh_team",
-              "type": "text",
-              "x": 20,
-              "y": 2,
-              "width": 400,
-              "height": 20,
-              "rotation": 0,
-              "locked": false,
-              "visible": true,
-              "name": "gh_team",
-              "zOrder": 18,
-              "content": "Team: T3",
-              "font": {
-                "family": "helvetica",
-                "size": 11,
-                "bold": true,
-                "italic": true,
-                "underline": false,
-                "color": "#222222"
-              },
-              "backgroundColor": "transparent",
-              "borders": {
-                "top": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "right": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "left": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                }
-              },
-              "padding": {
-                "top": 2,
-                "right": 4,
-                "bottom": 2,
-                "left": 4
-              },
-              "horizontalAlign": "left",
-              "verticalAlign": "middle",
-              "wordWrap": true,
-              "autoSize": false
-            }
-          ],
-          "keepTogether": true,
-          "dataRow": {
-            "dept": "Engineering",
-            "team": "T3",
-            "emp": "Emp 09",
-            "salary": 32752
-          },
-          "groupKey": "T3",
-          "isGroupBoundary": true,
-          "renderContext": {
-            "pageNumber": 1,
-            "totalPages": 3,
-            "allData": [
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 01",
-                "salary": 30000
-              },
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 13",
-                "salary": 38628
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 05",
-                "salary": 35876
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 17",
-                "salary": 35504
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 09",
-                "salary": 32752
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 21",
-                "salary": 32380
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 10",
-                "salary": 36471
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 22",
-                "salary": 36099
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 02",
-                "salary": 33719
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 14",
-                "salary": 33347
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 06",
-                "salary": 30595
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 18",
-                "salary": 30223
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 07",
-                "salary": 34314
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 19",
-                "salary": 33942
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 11",
-                "salary": 31190
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 23",
-                "salary": 30818
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 03",
-                "salary": 37438
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 15",
-                "salary": 37066
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 04",
-                "salary": 32157
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 16",
-                "salary": 31785
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 08",
-                "salary": 38033
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 20",
-                "salary": 37661
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 12",
-                "salary": 34909
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 24",
-                "salary": 34537
-              }
-            ],
-            "reportName": "groups",
-            "groupData": [
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 09",
-                "salary": 32752
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 21",
-                "salary": 32380
-              }
-            ],
-            "rowIndices": [
-              4,
-              5
-            ],
-            "pageData": [
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 01",
-                "salary": 30000,
-                "__rowIndex": 0
-              },
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 13",
-                "salary": 38628,
-                "__rowIndex": 1
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 05",
-                "salary": 35876,
-                "__rowIndex": 2
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 17",
-                "salary": 35504,
-                "__rowIndex": 3
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 09",
-                "salary": 32752,
-                "__rowIndex": 4
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 21",
-                "salary": 32380,
-                "__rowIndex": 5
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 10",
-                "salary": 36471,
-                "__rowIndex": 6
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 22",
-                "salary": 36099,
-                "__rowIndex": 7
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 02",
-                "salary": 33719,
-                "__rowIndex": 8
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 14",
-                "salary": 33347,
-                "__rowIndex": 9
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 06",
-                "salary": 30595,
-                "__rowIndex": 10
-              }
-            ]
-          }
-        },
-        {
           "bandId": "b_data",
           "bandType": "data",
           "height": 20,
@@ -2198,6 +1558,326 @@
           }
         },
         {
+          "bandId": "b_gh2",
+          "bandType": "groupHeader",
+          "height": 24,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "gh_team",
+              "type": "text",
+              "x": 20,
+              "y": 2,
+              "width": 400,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "gh_team",
+              "zOrder": 18,
+              "content": "Team: T2",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": true,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "keepTogether": true,
+          "dataRow": {
+            "dept": "Engineering",
+            "team": "T2",
+            "emp": "Emp 05",
+            "salary": 35876
+          },
+          "groupKey": "T2",
+          "isGroupBoundary": true,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 3,
+            "allData": [
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 01",
+                "salary": 30000
+              },
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 13",
+                "salary": 38628
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 05",
+                "salary": 35876
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 17",
+                "salary": 35504
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 09",
+                "salary": 32752
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 21",
+                "salary": 32380
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 10",
+                "salary": 36471
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 22",
+                "salary": 36099
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 02",
+                "salary": 33719
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 14",
+                "salary": 33347
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 06",
+                "salary": 30595
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 18",
+                "salary": 30223
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 07",
+                "salary": 34314
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 19",
+                "salary": 33942
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 11",
+                "salary": 31190
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 23",
+                "salary": 30818
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 03",
+                "salary": 37438
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 15",
+                "salary": 37066
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 04",
+                "salary": 32157
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 08",
+                "salary": 38033
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 20",
+                "salary": 37661
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 12",
+                "salary": 34909
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 24",
+                "salary": 34537
+              }
+            ],
+            "reportName": "groups",
+            "groupData": [
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 05",
+                "salary": 35876
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 17",
+                "salary": 35504
+              }
+            ],
+            "rowIndices": [
+              2,
+              3
+            ],
+            "pageData": [
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 01",
+                "salary": 30000,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 13",
+                "salary": 38628,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 05",
+                "salary": 35876,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 17",
+                "salary": 35504,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 09",
+                "salary": 32752,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 21",
+                "salary": 32380,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 10",
+                "salary": 36471,
+                "__rowIndex": 6
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 22",
+                "salary": 36099,
+                "__rowIndex": 7
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 02",
+                "salary": 33719,
+                "__rowIndex": 8
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 14",
+                "salary": 33347,
+                "__rowIndex": 9
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 06",
+                "salary": 30595,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
           "bandId": "b_data",
           "bandType": "data",
           "height": 20,
@@ -2938,6 +2618,326 @@
               }
             ],
             "reportName": "groups",
+            "pageData": [
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 01",
+                "salary": 30000,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 13",
+                "salary": 38628,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 05",
+                "salary": 35876,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 17",
+                "salary": 35504,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 09",
+                "salary": 32752,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 21",
+                "salary": 32380,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 10",
+                "salary": 36471,
+                "__rowIndex": 6
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 22",
+                "salary": 36099,
+                "__rowIndex": 7
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 02",
+                "salary": 33719,
+                "__rowIndex": 8
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 14",
+                "salary": 33347,
+                "__rowIndex": 9
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 06",
+                "salary": 30595,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_gh2",
+          "bandType": "groupHeader",
+          "height": 24,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "gh_team",
+              "type": "text",
+              "x": 20,
+              "y": 2,
+              "width": 400,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "gh_team",
+              "zOrder": 18,
+              "content": "Team: T3",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": true,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "keepTogether": true,
+          "dataRow": {
+            "dept": "Engineering",
+            "team": "T3",
+            "emp": "Emp 09",
+            "salary": 32752
+          },
+          "groupKey": "T3",
+          "isGroupBoundary": true,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 3,
+            "allData": [
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 01",
+                "salary": 30000
+              },
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 13",
+                "salary": 38628
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 05",
+                "salary": 35876
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 17",
+                "salary": 35504
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 09",
+                "salary": 32752
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 21",
+                "salary": 32380
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 10",
+                "salary": 36471
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 22",
+                "salary": 36099
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 02",
+                "salary": 33719
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 14",
+                "salary": 33347
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 06",
+                "salary": 30595
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 18",
+                "salary": 30223
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 07",
+                "salary": 34314
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 19",
+                "salary": 33942
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 11",
+                "salary": 31190
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 23",
+                "salary": 30818
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 03",
+                "salary": 37438
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 15",
+                "salary": 37066
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 04",
+                "salary": 32157
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 08",
+                "salary": 38033
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 20",
+                "salary": 37661
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 12",
+                "salary": 34909
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 24",
+                "salary": 34537
+              }
+            ],
+            "reportName": "groups",
+            "groupData": [
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 09",
+                "salary": 32752
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 21",
+                "salary": 32380
+              }
+            ],
+            "rowIndices": [
+              4,
+              5
+            ],
             "pageData": [
               {
                 "dept": "Engineering",
@@ -4819,648 +4819,8 @@
               }
             ],
             "rowIndices": [
-              0,
-              1
-            ],
-            "pageData": [
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 01",
-                "salary": 30000,
-                "__rowIndex": 0
-              },
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 13",
-                "salary": 38628,
-                "__rowIndex": 1
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 05",
-                "salary": 35876,
-                "__rowIndex": 2
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 17",
-                "salary": 35504,
-                "__rowIndex": 3
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 09",
-                "salary": 32752,
-                "__rowIndex": 4
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 21",
-                "salary": 32380,
-                "__rowIndex": 5
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 10",
-                "salary": 36471,
-                "__rowIndex": 6
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 22",
-                "salary": 36099,
-                "__rowIndex": 7
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 02",
-                "salary": 33719,
-                "__rowIndex": 8
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 14",
-                "salary": 33347,
-                "__rowIndex": 9
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 06",
-                "salary": 30595,
-                "__rowIndex": 10
-              }
-            ]
-          }
-        },
-        {
-          "bandId": "b_gh2",
-          "bandType": "groupHeader",
-          "height": 24,
-          "backgroundColor": "transparent",
-          "elements": [
-            {
-              "id": "gh_team",
-              "type": "text",
-              "x": 20,
-              "y": 2,
-              "width": 400,
-              "height": 20,
-              "rotation": 0,
-              "locked": false,
-              "visible": true,
-              "name": "gh_team",
-              "zOrder": 18,
-              "content": "Team: T2",
-              "font": {
-                "family": "helvetica",
-                "size": 11,
-                "bold": true,
-                "italic": true,
-                "underline": false,
-                "color": "#222222"
-              },
-              "backgroundColor": "transparent",
-              "borders": {
-                "top": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "right": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "left": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                }
-              },
-              "padding": {
-                "top": 2,
-                "right": 4,
-                "bottom": 2,
-                "left": 4
-              },
-              "horizontalAlign": "left",
-              "verticalAlign": "middle",
-              "wordWrap": true,
-              "autoSize": false
-            }
-          ],
-          "keepTogether": true,
-          "dataRow": {
-            "dept": "Finance",
-            "team": "T2",
-            "emp": "Emp 02",
-            "salary": 33719
-          },
-          "groupKey": "T2",
-          "isGroupBoundary": true,
-          "renderContext": {
-            "pageNumber": 1,
-            "totalPages": 3,
-            "allData": [
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 01",
-                "salary": 30000
-              },
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 13",
-                "salary": 38628
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 05",
-                "salary": 35876
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 17",
-                "salary": 35504
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 09",
-                "salary": 32752
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 21",
-                "salary": 32380
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 10",
-                "salary": 36471
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 22",
-                "salary": 36099
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 02",
-                "salary": 33719
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 14",
-                "salary": 33347
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 06",
-                "salary": 30595
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 18",
-                "salary": 30223
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 07",
-                "salary": 34314
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 19",
-                "salary": 33942
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 11",
-                "salary": 31190
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 23",
-                "salary": 30818
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 03",
-                "salary": 37438
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 15",
-                "salary": 37066
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 04",
-                "salary": 32157
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 16",
-                "salary": 31785
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 08",
-                "salary": 38033
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 20",
-                "salary": 37661
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 12",
-                "salary": 34909
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 24",
-                "salary": 34537
-              }
-            ],
-            "reportName": "groups",
-            "groupData": [
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 02",
-                "salary": 33719
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 14",
-                "salary": 33347
-              }
-            ],
-            "rowIndices": [
-              2,
-              3
-            ],
-            "pageData": [
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 01",
-                "salary": 30000,
-                "__rowIndex": 0
-              },
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 13",
-                "salary": 38628,
-                "__rowIndex": 1
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 05",
-                "salary": 35876,
-                "__rowIndex": 2
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 17",
-                "salary": 35504,
-                "__rowIndex": 3
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 09",
-                "salary": 32752,
-                "__rowIndex": 4
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 21",
-                "salary": 32380,
-                "__rowIndex": 5
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 10",
-                "salary": 36471,
-                "__rowIndex": 6
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 22",
-                "salary": 36099,
-                "__rowIndex": 7
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 02",
-                "salary": 33719,
-                "__rowIndex": 8
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 14",
-                "salary": 33347,
-                "__rowIndex": 9
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 06",
-                "salary": 30595,
-                "__rowIndex": 10
-              }
-            ]
-          }
-        },
-        {
-          "bandId": "b_gh2",
-          "bandType": "groupHeader",
-          "height": 24,
-          "backgroundColor": "transparent",
-          "elements": [
-            {
-              "id": "gh_team",
-              "type": "text",
-              "x": 20,
-              "y": 2,
-              "width": 400,
-              "height": 20,
-              "rotation": 0,
-              "locked": false,
-              "visible": true,
-              "name": "gh_team",
-              "zOrder": 18,
-              "content": "Team: T3",
-              "font": {
-                "family": "helvetica",
-                "size": 11,
-                "bold": true,
-                "italic": true,
-                "underline": false,
-                "color": "#222222"
-              },
-              "backgroundColor": "transparent",
-              "borders": {
-                "top": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "right": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "left": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                }
-              },
-              "padding": {
-                "top": 2,
-                "right": 4,
-                "bottom": 2,
-                "left": 4
-              },
-              "horizontalAlign": "left",
-              "verticalAlign": "middle",
-              "wordWrap": true,
-              "autoSize": false
-            }
-          ],
-          "keepTogether": true,
-          "dataRow": {
-            "dept": "Finance",
-            "team": "T3",
-            "emp": "Emp 06",
-            "salary": 30595
-          },
-          "groupKey": "T3",
-          "isGroupBoundary": true,
-          "renderContext": {
-            "pageNumber": 1,
-            "totalPages": 3,
-            "allData": [
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 01",
-                "salary": 30000
-              },
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 13",
-                "salary": 38628
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 05",
-                "salary": 35876
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 17",
-                "salary": 35504
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 09",
-                "salary": 32752
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 21",
-                "salary": 32380
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 10",
-                "salary": 36471
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 22",
-                "salary": 36099
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 02",
-                "salary": 33719
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 14",
-                "salary": 33347
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 06",
-                "salary": 30595
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 18",
-                "salary": 30223
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 07",
-                "salary": 34314
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 19",
-                "salary": 33942
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 11",
-                "salary": 31190
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 23",
-                "salary": 30818
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 03",
-                "salary": 37438
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 15",
-                "salary": 37066
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 04",
-                "salary": 32157
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 16",
-                "salary": 31785
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 08",
-                "salary": 38033
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 20",
-                "salary": 37661
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 12",
-                "salary": 34909
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 24",
-                "salary": 34537
-              }
-            ],
-            "reportName": "groups",
-            "groupData": [
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 06",
-                "salary": 30595
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 18",
-                "salary": 30223
-              }
-            ],
-            "rowIndices": [
-              4,
-              5
+              6,
+              7
             ],
             "pageData": [
               {
@@ -6366,6 +5726,326 @@
           }
         },
         {
+          "bandId": "b_gh2",
+          "bandType": "groupHeader",
+          "height": 24,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "gh_team",
+              "type": "text",
+              "x": 20,
+              "y": 2,
+              "width": 400,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "gh_team",
+              "zOrder": 18,
+              "content": "Team: T2",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": true,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "keepTogether": true,
+          "dataRow": {
+            "dept": "Finance",
+            "team": "T2",
+            "emp": "Emp 02",
+            "salary": 33719
+          },
+          "groupKey": "T2",
+          "isGroupBoundary": true,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 3,
+            "allData": [
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 01",
+                "salary": 30000
+              },
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 13",
+                "salary": 38628
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 05",
+                "salary": 35876
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 17",
+                "salary": 35504
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 09",
+                "salary": 32752
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 21",
+                "salary": 32380
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 10",
+                "salary": 36471
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 22",
+                "salary": 36099
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 02",
+                "salary": 33719
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 14",
+                "salary": 33347
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 06",
+                "salary": 30595
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 18",
+                "salary": 30223
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 07",
+                "salary": 34314
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 19",
+                "salary": 33942
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 11",
+                "salary": 31190
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 23",
+                "salary": 30818
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 03",
+                "salary": 37438
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 15",
+                "salary": 37066
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 04",
+                "salary": 32157
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 08",
+                "salary": 38033
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 20",
+                "salary": 37661
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 12",
+                "salary": 34909
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 24",
+                "salary": 34537
+              }
+            ],
+            "reportName": "groups",
+            "groupData": [
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 02",
+                "salary": 33719
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 14",
+                "salary": 33347
+              }
+            ],
+            "rowIndices": [
+              8,
+              9
+            ],
+            "pageData": [
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 01",
+                "salary": 30000,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 13",
+                "salary": 38628,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 05",
+                "salary": 35876,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 17",
+                "salary": 35504,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 09",
+                "salary": 32752,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 21",
+                "salary": 32380,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 10",
+                "salary": 36471,
+                "__rowIndex": 6
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 22",
+                "salary": 36099,
+                "__rowIndex": 7
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 02",
+                "salary": 33719,
+                "__rowIndex": 8
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 14",
+                "salary": 33347,
+                "__rowIndex": 9
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 06",
+                "salary": 30595,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
           "bandId": "b_data",
           "bandType": "data",
           "height": 20,
@@ -7106,6 +6786,326 @@
               }
             ],
             "reportName": "groups",
+            "pageData": [
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 01",
+                "salary": 30000,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 13",
+                "salary": 38628,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 05",
+                "salary": 35876,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 17",
+                "salary": 35504,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 09",
+                "salary": 32752,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 21",
+                "salary": 32380,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 10",
+                "salary": 36471,
+                "__rowIndex": 6
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 22",
+                "salary": 36099,
+                "__rowIndex": 7
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 02",
+                "salary": 33719,
+                "__rowIndex": 8
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 14",
+                "salary": 33347,
+                "__rowIndex": 9
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 06",
+                "salary": 30595,
+                "__rowIndex": 10
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_gh2",
+          "bandType": "groupHeader",
+          "height": 24,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "gh_team",
+              "type": "text",
+              "x": 20,
+              "y": 2,
+              "width": 400,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "gh_team",
+              "zOrder": 18,
+              "content": "Team: T3",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": true,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "keepTogether": true,
+          "dataRow": {
+            "dept": "Finance",
+            "team": "T3",
+            "emp": "Emp 06",
+            "salary": 30595
+          },
+          "groupKey": "T3",
+          "isGroupBoundary": true,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 3,
+            "allData": [
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 01",
+                "salary": 30000
+              },
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 13",
+                "salary": 38628
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 05",
+                "salary": 35876
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 17",
+                "salary": 35504
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 09",
+                "salary": 32752
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 21",
+                "salary": 32380
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 10",
+                "salary": 36471
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 22",
+                "salary": 36099
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 02",
+                "salary": 33719
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 14",
+                "salary": 33347
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 06",
+                "salary": 30595
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 18",
+                "salary": 30223
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 07",
+                "salary": 34314
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 19",
+                "salary": 33942
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 11",
+                "salary": 31190
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 23",
+                "salary": 30818
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 03",
+                "salary": 37438
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 15",
+                "salary": 37066
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 04",
+                "salary": 32157
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 08",
+                "salary": 38033
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 20",
+                "salary": 37661
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 12",
+                "salary": 34909
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 24",
+                "salary": 34537
+              }
+            ],
+            "reportName": "groups",
+            "groupData": [
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 06",
+                "salary": 30595
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 18",
+                "salary": 30223
+              }
+            ],
+            "rowIndices": [
+              10,
+              11
+            ],
             "pageData": [
               {
                 "dept": "Engineering",
@@ -8071,6 +8071,13 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           },
@@ -8462,6 +8469,13 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           }
@@ -8839,6 +8853,13 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           }
@@ -9161,6 +9182,13 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           },
@@ -9402,8 +9430,8 @@
               }
             ],
             "rowIndices": [
-              0,
-              1
+              12,
+              13
             ],
             "pageData": [
               {
@@ -9461,604 +9489,13 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
-              }
-            ]
-          }
-        },
-        {
-          "bandId": "b_gh2",
-          "bandType": "groupHeader",
-          "height": 24,
-          "backgroundColor": "transparent",
-          "elements": [
-            {
-              "id": "gh_team",
-              "type": "text",
-              "x": 20,
-              "y": 2,
-              "width": 400,
-              "height": 20,
-              "rotation": 0,
-              "locked": false,
-              "visible": true,
-              "name": "gh_team",
-              "zOrder": 18,
-              "content": "Team: T2",
-              "font": {
-                "family": "helvetica",
-                "size": 11,
-                "bold": true,
-                "italic": true,
-                "underline": false,
-                "color": "#222222"
-              },
-              "backgroundColor": "transparent",
-              "borders": {
-                "top": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "right": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "left": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                }
-              },
-              "padding": {
-                "top": 2,
-                "right": 4,
-                "bottom": 2,
-                "left": 4
-              },
-              "horizontalAlign": "left",
-              "verticalAlign": "middle",
-              "wordWrap": true,
-              "autoSize": false
-            }
-          ],
-          "keepTogether": true,
-          "dataRow": {
-            "dept": "Operations",
-            "team": "T2",
-            "emp": "Emp 11",
-            "salary": 31190
-          },
-          "groupKey": "T2",
-          "isGroupBoundary": true,
-          "renderContext": {
-            "pageNumber": 2,
-            "totalPages": 3,
-            "allData": [
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 01",
-                "salary": 30000
-              },
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 13",
-                "salary": 38628
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 05",
-                "salary": 35876
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 17",
-                "salary": 35504
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 09",
-                "salary": 32752
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 21",
-                "salary": 32380
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 10",
-                "salary": 36471
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 22",
-                "salary": 36099
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 02",
-                "salary": 33719
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 14",
-                "salary": 33347
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 06",
-                "salary": 30595
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 18",
-                "salary": 30223
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 07",
-                "salary": 34314
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 19",
-                "salary": 33942
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 11",
-                "salary": 31190
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 23",
-                "salary": 30818
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 03",
-                "salary": 37438
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 15",
-                "salary": 37066
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 04",
-                "salary": 32157
               },
               {
                 "dept": "Sales",
                 "team": "T1",
                 "emp": "Emp 16",
-                "salary": 31785
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 08",
-                "salary": 38033
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 20",
-                "salary": 37661
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 12",
-                "salary": 34909
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 24",
-                "salary": 34537
-              }
-            ],
-            "reportName": "groups",
-            "groupData": [
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 11",
-                "salary": 31190
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 23",
-                "salary": 30818
-              }
-            ],
-            "rowIndices": [
-              2,
-              3
-            ],
-            "pageData": [
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 18",
-                "salary": 30223,
-                "__rowIndex": 11
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 07",
-                "salary": 34314,
-                "__rowIndex": 12
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 19",
-                "salary": 33942,
-                "__rowIndex": 13
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 11",
-                "salary": 31190,
-                "__rowIndex": 14
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 23",
-                "salary": 30818,
-                "__rowIndex": 15
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 03",
-                "salary": 37438,
-                "__rowIndex": 16
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 15",
-                "salary": 37066,
-                "__rowIndex": 17
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 04",
-                "salary": 32157,
-                "__rowIndex": 18
-              }
-            ]
-          }
-        },
-        {
-          "bandId": "b_gh2",
-          "bandType": "groupHeader",
-          "height": 24,
-          "backgroundColor": "transparent",
-          "elements": [
-            {
-              "id": "gh_team",
-              "type": "text",
-              "x": 20,
-              "y": 2,
-              "width": 400,
-              "height": 20,
-              "rotation": 0,
-              "locked": false,
-              "visible": true,
-              "name": "gh_team",
-              "zOrder": 18,
-              "content": "Team: T3",
-              "font": {
-                "family": "helvetica",
-                "size": 11,
-                "bold": true,
-                "italic": true,
-                "underline": false,
-                "color": "#222222"
-              },
-              "backgroundColor": "transparent",
-              "borders": {
-                "top": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "right": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "left": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                }
-              },
-              "padding": {
-                "top": 2,
-                "right": 4,
-                "bottom": 2,
-                "left": 4
-              },
-              "horizontalAlign": "left",
-              "verticalAlign": "middle",
-              "wordWrap": true,
-              "autoSize": false
-            }
-          ],
-          "keepTogether": true,
-          "dataRow": {
-            "dept": "Operations",
-            "team": "T3",
-            "emp": "Emp 03",
-            "salary": 37438
-          },
-          "groupKey": "T3",
-          "isGroupBoundary": true,
-          "renderContext": {
-            "pageNumber": 2,
-            "totalPages": 3,
-            "allData": [
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 01",
-                "salary": 30000
-              },
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 13",
-                "salary": 38628
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 05",
-                "salary": 35876
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 17",
-                "salary": 35504
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 09",
-                "salary": 32752
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 21",
-                "salary": 32380
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 10",
-                "salary": 36471
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 22",
-                "salary": 36099
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 02",
-                "salary": 33719
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 14",
-                "salary": 33347
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 06",
-                "salary": 30595
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 18",
-                "salary": 30223
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 07",
-                "salary": 34314
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 19",
-                "salary": 33942
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 11",
-                "salary": 31190
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 23",
-                "salary": 30818
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 03",
-                "salary": 37438
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 15",
-                "salary": 37066
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 04",
-                "salary": 32157
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 16",
-                "salary": 31785
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 08",
-                "salary": 38033
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 20",
-                "salary": 37661
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 12",
-                "salary": 34909
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 24",
-                "salary": 34537
-              }
-            ],
-            "reportName": "groups",
-            "groupData": [
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 03",
-                "salary": 37438
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 15",
-                "salary": 37066
-              }
-            ],
-            "rowIndices": [
-              4,
-              5
-            ],
-            "pageData": [
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 18",
-                "salary": 30223,
-                "__rowIndex": 11
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 07",
-                "salary": 34314,
-                "__rowIndex": 12
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 19",
-                "salary": 33942,
-                "__rowIndex": 13
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 11",
-                "salary": 31190,
-                "__rowIndex": 14
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 23",
-                "salary": 30818,
-                "__rowIndex": 15
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 03",
-                "salary": 37438,
-                "__rowIndex": 16
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 15",
-                "salary": 37066,
-                "__rowIndex": 17
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 04",
-                "salary": 32157,
-                "__rowIndex": 18
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           }
@@ -10449,6 +9886,13 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           }
@@ -10839,6 +10283,319 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_gh2",
+          "bandType": "groupHeader",
+          "height": 24,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "gh_team",
+              "type": "text",
+              "x": 20,
+              "y": 2,
+              "width": 400,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "gh_team",
+              "zOrder": 18,
+              "content": "Team: T2",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": true,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "keepTogether": true,
+          "dataRow": {
+            "dept": "Operations",
+            "team": "T2",
+            "emp": "Emp 11",
+            "salary": 31190
+          },
+          "groupKey": "T2",
+          "isGroupBoundary": true,
+          "renderContext": {
+            "pageNumber": 2,
+            "totalPages": 3,
+            "allData": [
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 01",
+                "salary": 30000
+              },
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 13",
+                "salary": 38628
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 05",
+                "salary": 35876
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 17",
+                "salary": 35504
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 09",
+                "salary": 32752
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 21",
+                "salary": 32380
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 10",
+                "salary": 36471
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 22",
+                "salary": 36099
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 02",
+                "salary": 33719
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 14",
+                "salary": 33347
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 06",
+                "salary": 30595
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 18",
+                "salary": 30223
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 07",
+                "salary": 34314
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 19",
+                "salary": 33942
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 11",
+                "salary": 31190
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 23",
+                "salary": 30818
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 03",
+                "salary": 37438
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 15",
+                "salary": 37066
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 04",
+                "salary": 32157
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 08",
+                "salary": 38033
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 20",
+                "salary": 37661
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 12",
+                "salary": 34909
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 24",
+                "salary": 34537
+              }
+            ],
+            "reportName": "groups",
+            "groupData": [
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 11",
+                "salary": 31190
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 23",
+                "salary": 30818
+              }
+            ],
+            "rowIndices": [
+              14,
+              15
+            ],
+            "pageData": [
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 18",
+                "salary": 30223,
+                "__rowIndex": 11
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 07",
+                "salary": 34314,
+                "__rowIndex": 12
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 19",
+                "salary": 33942,
+                "__rowIndex": 13
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 11",
+                "salary": 31190,
+                "__rowIndex": 14
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 23",
+                "salary": 30818,
+                "__rowIndex": 15
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 03",
+                "salary": 37438,
+                "__rowIndex": 16
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 15",
+                "salary": 37066,
+                "__rowIndex": 17
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 04",
+                "salary": 32157,
+                "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           }
@@ -11229,6 +10986,13 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           }
@@ -11619,6 +11383,319 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_gh2",
+          "bandType": "groupHeader",
+          "height": 24,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "gh_team",
+              "type": "text",
+              "x": 20,
+              "y": 2,
+              "width": 400,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "gh_team",
+              "zOrder": 18,
+              "content": "Team: T3",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": true,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "keepTogether": true,
+          "dataRow": {
+            "dept": "Operations",
+            "team": "T3",
+            "emp": "Emp 03",
+            "salary": 37438
+          },
+          "groupKey": "T3",
+          "isGroupBoundary": true,
+          "renderContext": {
+            "pageNumber": 2,
+            "totalPages": 3,
+            "allData": [
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 01",
+                "salary": 30000
+              },
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 13",
+                "salary": 38628
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 05",
+                "salary": 35876
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 17",
+                "salary": 35504
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 09",
+                "salary": 32752
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 21",
+                "salary": 32380
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 10",
+                "salary": 36471
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 22",
+                "salary": 36099
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 02",
+                "salary": 33719
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 14",
+                "salary": 33347
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 06",
+                "salary": 30595
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 18",
+                "salary": 30223
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 07",
+                "salary": 34314
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 19",
+                "salary": 33942
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 11",
+                "salary": 31190
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 23",
+                "salary": 30818
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 03",
+                "salary": 37438
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 15",
+                "salary": 37066
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 04",
+                "salary": 32157
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 08",
+                "salary": 38033
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 20",
+                "salary": 37661
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 12",
+                "salary": 34909
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 24",
+                "salary": 34537
+              }
+            ],
+            "reportName": "groups",
+            "groupData": [
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 03",
+                "salary": 37438
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 15",
+                "salary": 37066
+              }
+            ],
+            "rowIndices": [
+              16,
+              17
+            ],
+            "pageData": [
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 18",
+                "salary": 30223,
+                "__rowIndex": 11
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 07",
+                "salary": 34314,
+                "__rowIndex": 12
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 19",
+                "salary": 33942,
+                "__rowIndex": 13
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 11",
+                "salary": 31190,
+                "__rowIndex": 14
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 23",
+                "salary": 30818,
+                "__rowIndex": 15
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 03",
+                "salary": 37438,
+                "__rowIndex": 16
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 15",
+                "salary": 37066,
+                "__rowIndex": 17
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 04",
+                "salary": 32157,
+                "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           }
@@ -12009,6 +12086,13 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           }
@@ -12399,6 +12483,13 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           }
@@ -12776,6 +12867,13 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           }
@@ -13098,6 +13196,13 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           },
@@ -13339,8 +13444,8 @@
               }
             ],
             "rowIndices": [
-              0,
-              1
+              18,
+              19
             ],
             "pageData": [
               {
@@ -13398,604 +13503,13 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
-              }
-            ]
-          }
-        },
-        {
-          "bandId": "b_gh2",
-          "bandType": "groupHeader",
-          "height": 24,
-          "backgroundColor": "transparent",
-          "elements": [
-            {
-              "id": "gh_team",
-              "type": "text",
-              "x": 20,
-              "y": 2,
-              "width": 400,
-              "height": 20,
-              "rotation": 0,
-              "locked": false,
-              "visible": true,
-              "name": "gh_team",
-              "zOrder": 18,
-              "content": "Team: T2",
-              "font": {
-                "family": "helvetica",
-                "size": 11,
-                "bold": true,
-                "italic": true,
-                "underline": false,
-                "color": "#222222"
-              },
-              "backgroundColor": "transparent",
-              "borders": {
-                "top": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "right": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "left": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                }
-              },
-              "padding": {
-                "top": 2,
-                "right": 4,
-                "bottom": 2,
-                "left": 4
-              },
-              "horizontalAlign": "left",
-              "verticalAlign": "middle",
-              "wordWrap": true,
-              "autoSize": false
-            }
-          ],
-          "keepTogether": true,
-          "dataRow": {
-            "dept": "Sales",
-            "team": "T2",
-            "emp": "Emp 08",
-            "salary": 38033
-          },
-          "groupKey": "T2",
-          "isGroupBoundary": true,
-          "renderContext": {
-            "pageNumber": 2,
-            "totalPages": 3,
-            "allData": [
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 01",
-                "salary": 30000
-              },
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 13",
-                "salary": 38628
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 05",
-                "salary": 35876
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 17",
-                "salary": 35504
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 09",
-                "salary": 32752
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 21",
-                "salary": 32380
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 10",
-                "salary": 36471
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 22",
-                "salary": 36099
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 02",
-                "salary": 33719
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 14",
-                "salary": 33347
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 06",
-                "salary": 30595
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 18",
-                "salary": 30223
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 07",
-                "salary": 34314
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 19",
-                "salary": 33942
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 11",
-                "salary": 31190
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 23",
-                "salary": 30818
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 03",
-                "salary": 37438
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 15",
-                "salary": 37066
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 04",
-                "salary": 32157
               },
               {
                 "dept": "Sales",
                 "team": "T1",
                 "emp": "Emp 16",
-                "salary": 31785
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 08",
-                "salary": 38033
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 20",
-                "salary": 37661
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 12",
-                "salary": 34909
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 24",
-                "salary": 34537
-              }
-            ],
-            "reportName": "groups",
-            "groupData": [
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 08",
-                "salary": 38033
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 20",
-                "salary": 37661
-              }
-            ],
-            "rowIndices": [
-              2,
-              3
-            ],
-            "pageData": [
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 18",
-                "salary": 30223,
-                "__rowIndex": 11
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 07",
-                "salary": 34314,
-                "__rowIndex": 12
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 19",
-                "salary": 33942,
-                "__rowIndex": 13
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 11",
-                "salary": 31190,
-                "__rowIndex": 14
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 23",
-                "salary": 30818,
-                "__rowIndex": 15
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 03",
-                "salary": 37438,
-                "__rowIndex": 16
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 15",
-                "salary": 37066,
-                "__rowIndex": 17
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 04",
-                "salary": 32157,
-                "__rowIndex": 18
-              }
-            ]
-          }
-        },
-        {
-          "bandId": "b_gh2",
-          "bandType": "groupHeader",
-          "height": 24,
-          "backgroundColor": "transparent",
-          "elements": [
-            {
-              "id": "gh_team",
-              "type": "text",
-              "x": 20,
-              "y": 2,
-              "width": 400,
-              "height": 20,
-              "rotation": 0,
-              "locked": false,
-              "visible": true,
-              "name": "gh_team",
-              "zOrder": 18,
-              "content": "Team: T3",
-              "font": {
-                "family": "helvetica",
-                "size": 11,
-                "bold": true,
-                "italic": true,
-                "underline": false,
-                "color": "#222222"
-              },
-              "backgroundColor": "transparent",
-              "borders": {
-                "top": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "right": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "left": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                }
-              },
-              "padding": {
-                "top": 2,
-                "right": 4,
-                "bottom": 2,
-                "left": 4
-              },
-              "horizontalAlign": "left",
-              "verticalAlign": "middle",
-              "wordWrap": true,
-              "autoSize": false
-            }
-          ],
-          "keepTogether": true,
-          "dataRow": {
-            "dept": "Sales",
-            "team": "T3",
-            "emp": "Emp 12",
-            "salary": 34909
-          },
-          "groupKey": "T3",
-          "isGroupBoundary": true,
-          "renderContext": {
-            "pageNumber": 2,
-            "totalPages": 3,
-            "allData": [
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 01",
-                "salary": 30000
-              },
-              {
-                "dept": "Engineering",
-                "team": "T1",
-                "emp": "Emp 13",
-                "salary": 38628
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 05",
-                "salary": 35876
-              },
-              {
-                "dept": "Engineering",
-                "team": "T2",
-                "emp": "Emp 17",
-                "salary": 35504
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 09",
-                "salary": 32752
-              },
-              {
-                "dept": "Engineering",
-                "team": "T3",
-                "emp": "Emp 21",
-                "salary": 32380
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 10",
-                "salary": 36471
-              },
-              {
-                "dept": "Finance",
-                "team": "T1",
-                "emp": "Emp 22",
-                "salary": 36099
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 02",
-                "salary": 33719
-              },
-              {
-                "dept": "Finance",
-                "team": "T2",
-                "emp": "Emp 14",
-                "salary": 33347
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 06",
-                "salary": 30595
-              },
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 18",
-                "salary": 30223
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 07",
-                "salary": 34314
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 19",
-                "salary": 33942
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 11",
-                "salary": 31190
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 23",
-                "salary": 30818
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 03",
-                "salary": 37438
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 15",
-                "salary": 37066
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 04",
-                "salary": 32157
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 16",
-                "salary": 31785
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 08",
-                "salary": 38033
-              },
-              {
-                "dept": "Sales",
-                "team": "T2",
-                "emp": "Emp 20",
-                "salary": 37661
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 12",
-                "salary": 34909
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 24",
-                "salary": 34537
-              }
-            ],
-            "reportName": "groups",
-            "groupData": [
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 12",
-                "salary": 34909
-              },
-              {
-                "dept": "Sales",
-                "team": "T3",
-                "emp": "Emp 24",
-                "salary": 34537
-              }
-            ],
-            "rowIndices": [
-              4,
-              5
-            ],
-            "pageData": [
-              {
-                "dept": "Finance",
-                "team": "T3",
-                "emp": "Emp 18",
-                "salary": 30223,
-                "__rowIndex": 11
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 07",
-                "salary": 34314,
-                "__rowIndex": 12
-              },
-              {
-                "dept": "Operations",
-                "team": "T1",
-                "emp": "Emp 19",
-                "salary": 33942,
-                "__rowIndex": 13
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 11",
-                "salary": 31190,
-                "__rowIndex": 14
-              },
-              {
-                "dept": "Operations",
-                "team": "T2",
-                "emp": "Emp 23",
-                "salary": 30818,
-                "__rowIndex": 15
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 03",
-                "salary": 37438,
-                "__rowIndex": 16
-              },
-              {
-                "dept": "Operations",
-                "team": "T3",
-                "emp": "Emp 15",
-                "salary": 37066,
-                "__rowIndex": 17
-              },
-              {
-                "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 04",
-                "salary": 32157,
-                "__rowIndex": 18
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           }
@@ -14386,6 +13900,410 @@
                 "emp": "Emp 04",
                 "salary": 32157,
                 "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_emp",
+              "type": "text",
+              "x": 40,
+              "y": 0,
+              "width": 300,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_emp",
+              "zOrder": 19,
+              "content": "Emp 16",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_sal",
+              "type": "text",
+              "x": 340,
+              "y": 0,
+              "width": 120,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_sal",
+              "zOrder": 20,
+              "content": "31785",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_rn",
+              "type": "text",
+              "x": 480,
+              "y": 0,
+              "width": 80,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_rn",
+              "zOrder": 21,
+              "content": "19",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "right",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "dept": "Sales",
+            "team": "T1",
+            "emp": "Emp 16",
+            "salary": 31785,
+            "__rowIndex": 19
+          },
+          "dataIndex": 19,
+          "renderContext": {
+            "pageNumber": 2,
+            "totalPages": 3,
+            "allData": [
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 01",
+                "salary": 30000
+              },
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 13",
+                "salary": 38628
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 05",
+                "salary": 35876
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 17",
+                "salary": 35504
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 09",
+                "salary": 32752
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 21",
+                "salary": 32380
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 10",
+                "salary": 36471
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 22",
+                "salary": 36099
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 02",
+                "salary": 33719
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 14",
+                "salary": 33347
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 06",
+                "salary": 30595
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 18",
+                "salary": 30223
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 07",
+                "salary": 34314
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 19",
+                "salary": 33942
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 11",
+                "salary": 31190
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 23",
+                "salary": 30818
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 03",
+                "salary": 37438
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 15",
+                "salary": 37066
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 04",
+                "salary": 32157
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 08",
+                "salary": 38033
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 20",
+                "salary": 37661
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 12",
+                "salary": 34909
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 24",
+                "salary": 34537
+              }
+            ],
+            "reportName": "groups",
+            "pageData": [
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 18",
+                "salary": 30223,
+                "__rowIndex": 11
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 07",
+                "salary": 34314,
+                "__rowIndex": 12
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 19",
+                "salary": 33942,
+                "__rowIndex": 13
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 11",
+                "salary": 31190,
+                "__rowIndex": 14
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 23",
+                "salary": 30818,
+                "__rowIndex": 15
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 03",
+                "salary": 37438,
+                "__rowIndex": 16
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 15",
+                "salary": 37066,
+                "__rowIndex": 17
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 04",
+                "salary": 32157,
+                "__rowIndex": 18
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 16",
+                "salary": 31785,
+                "__rowIndex": 19
               }
             ]
           }
@@ -14461,7 +14379,7 @@
         }
       ],
       "pageNumber": 2,
-      "totalContentHeight": 518,
+      "totalContentHeight": 490,
       "pageSettings": {
         "width": 794,
         "height": 600,
@@ -14810,13 +14728,6 @@
             "pageData": [
               {
                 "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 16",
-                "salary": 31785,
-                "__rowIndex": 19
-              },
-              {
-                "dept": "Sales",
                 "team": "T2",
                 "emp": "Emp 08",
                 "salary": 38033,
@@ -14848,29 +14759,29 @@
           "repeatOnEveryPage": true
         },
         {
-          "bandId": "b_data",
-          "bandType": "data",
-          "height": 20,
+          "bandId": "b_gh2",
+          "bandType": "groupHeader",
+          "height": 24,
           "backgroundColor": "transparent",
           "elements": [
             {
-              "id": "d_emp",
+              "id": "gh_team",
               "type": "text",
-              "x": 40,
-              "y": 0,
-              "width": 300,
+              "x": 20,
+              "y": 2,
+              "width": 400,
               "height": 20,
               "rotation": 0,
               "locked": false,
               "visible": true,
-              "name": "d_emp",
-              "zOrder": 19,
-              "content": "Emp 16",
+              "name": "gh_team",
+              "zOrder": 18,
+              "content": "Team: T2",
               "font": {
                 "family": "helvetica",
                 "size": 11,
-                "bold": false,
-                "italic": false,
+                "bold": true,
+                "italic": true,
                 "underline": false,
                 "color": "#222222"
               },
@@ -14907,126 +14818,17 @@
               "verticalAlign": "middle",
               "wordWrap": true,
               "autoSize": false
-            },
-            {
-              "id": "d_sal",
-              "type": "text",
-              "x": 340,
-              "y": 0,
-              "width": 120,
-              "height": 20,
-              "rotation": 0,
-              "locked": false,
-              "visible": true,
-              "name": "d_sal",
-              "zOrder": 20,
-              "content": "31785",
-              "font": {
-                "family": "helvetica",
-                "size": 11,
-                "bold": false,
-                "italic": false,
-                "underline": false,
-                "color": "#222222"
-              },
-              "backgroundColor": "transparent",
-              "borders": {
-                "top": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "right": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "left": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                }
-              },
-              "padding": {
-                "top": 2,
-                "right": 4,
-                "bottom": 2,
-                "left": 4
-              },
-              "horizontalAlign": "right",
-              "verticalAlign": "middle",
-              "wordWrap": true,
-              "autoSize": false
-            },
-            {
-              "id": "d_rn",
-              "type": "text",
-              "x": 480,
-              "y": 0,
-              "width": 80,
-              "height": 20,
-              "rotation": 0,
-              "locked": false,
-              "visible": true,
-              "name": "d_rn",
-              "zOrder": 21,
-              "content": "19",
-              "font": {
-                "family": "helvetica",
-                "size": 11,
-                "bold": false,
-                "italic": false,
-                "underline": false,
-                "color": "#222222"
-              },
-              "backgroundColor": "transparent",
-              "borders": {
-                "top": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "right": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                },
-                "left": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
-                }
-              },
-              "padding": {
-                "top": 2,
-                "right": 4,
-                "bottom": 2,
-                "left": 4
-              },
-              "horizontalAlign": "right",
-              "verticalAlign": "middle",
-              "wordWrap": true,
-              "autoSize": false
             }
           ],
+          "keepTogether": true,
           "dataRow": {
             "dept": "Sales",
-            "team": "T1",
-            "emp": "Emp 16",
-            "salary": 31785,
-            "__rowIndex": 19
+            "team": "T2",
+            "emp": "Emp 08",
+            "salary": 38033
           },
-          "dataIndex": 19,
+          "groupKey": "T2",
+          "isGroupBoundary": true,
           "renderContext": {
             "pageNumber": 3,
             "totalPages": 3,
@@ -15177,14 +14979,25 @@
               }
             ],
             "reportName": "groups",
-            "pageData": [
+            "groupData": [
               {
                 "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 16",
-                "salary": 31785,
-                "__rowIndex": 19
+                "team": "T2",
+                "emp": "Emp 08",
+                "salary": 38033
               },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 20",
+                "salary": 37661
+              }
+            ],
+            "rowIndices": [
+              20,
+              21
+            ],
+            "pageData": [
               {
                 "dept": "Sales",
                 "team": "T2",
@@ -15549,13 +15362,6 @@
             "pageData": [
               {
                 "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 16",
-                "salary": 31785,
-                "__rowIndex": 19
-              },
-              {
-                "dept": "Sales",
                 "team": "T2",
                 "emp": "Emp 08",
                 "salary": 38033,
@@ -15918,11 +15724,275 @@
             "pageData": [
               {
                 "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 08",
+                "salary": 38033,
+                "__rowIndex": 20
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 20",
+                "salary": 37661,
+                "__rowIndex": 21
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 12",
+                "salary": 34909,
+                "__rowIndex": 22
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 24",
+                "salary": 34537,
+                "__rowIndex": 23
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_gh2",
+          "bandType": "groupHeader",
+          "height": 24,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "gh_team",
+              "type": "text",
+              "x": 20,
+              "y": 2,
+              "width": 400,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "gh_team",
+              "zOrder": 18,
+              "content": "Team: T3",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": true,
+                "italic": true,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "keepTogether": true,
+          "dataRow": {
+            "dept": "Sales",
+            "team": "T3",
+            "emp": "Emp 12",
+            "salary": 34909
+          },
+          "groupKey": "T3",
+          "isGroupBoundary": true,
+          "renderContext": {
+            "pageNumber": 3,
+            "totalPages": 3,
+            "allData": [
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 01",
+                "salary": 30000
+              },
+              {
+                "dept": "Engineering",
+                "team": "T1",
+                "emp": "Emp 13",
+                "salary": 38628
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 05",
+                "salary": 35876
+              },
+              {
+                "dept": "Engineering",
+                "team": "T2",
+                "emp": "Emp 17",
+                "salary": 35504
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 09",
+                "salary": 32752
+              },
+              {
+                "dept": "Engineering",
+                "team": "T3",
+                "emp": "Emp 21",
+                "salary": 32380
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 10",
+                "salary": 36471
+              },
+              {
+                "dept": "Finance",
+                "team": "T1",
+                "emp": "Emp 22",
+                "salary": 36099
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 02",
+                "salary": 33719
+              },
+              {
+                "dept": "Finance",
+                "team": "T2",
+                "emp": "Emp 14",
+                "salary": 33347
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 06",
+                "salary": 30595
+              },
+              {
+                "dept": "Finance",
+                "team": "T3",
+                "emp": "Emp 18",
+                "salary": 30223
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 07",
+                "salary": 34314
+              },
+              {
+                "dept": "Operations",
+                "team": "T1",
+                "emp": "Emp 19",
+                "salary": 33942
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 11",
+                "salary": 31190
+              },
+              {
+                "dept": "Operations",
+                "team": "T2",
+                "emp": "Emp 23",
+                "salary": 30818
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 03",
+                "salary": 37438
+              },
+              {
+                "dept": "Operations",
+                "team": "T3",
+                "emp": "Emp 15",
+                "salary": 37066
+              },
+              {
+                "dept": "Sales",
+                "team": "T1",
+                "emp": "Emp 04",
+                "salary": 32157
+              },
+              {
+                "dept": "Sales",
                 "team": "T1",
                 "emp": "Emp 16",
-                "salary": 31785,
-                "__rowIndex": 19
+                "salary": 31785
               },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 08",
+                "salary": 38033
+              },
+              {
+                "dept": "Sales",
+                "team": "T2",
+                "emp": "Emp 20",
+                "salary": 37661
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 12",
+                "salary": 34909
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 24",
+                "salary": 34537
+              }
+            ],
+            "reportName": "groups",
+            "groupData": [
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 12",
+                "salary": 34909
+              },
+              {
+                "dept": "Sales",
+                "team": "T3",
+                "emp": "Emp 24",
+                "salary": 34537
+              }
+            ],
+            "rowIndices": [
+              22,
+              23
+            ],
+            "pageData": [
               {
                 "dept": "Sales",
                 "team": "T2",
@@ -16287,13 +16357,6 @@
             "pageData": [
               {
                 "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 16",
-                "salary": 31785,
-                "__rowIndex": 19
-              },
-              {
-                "dept": "Sales",
                 "team": "T2",
                 "emp": "Emp 08",
                 "salary": 38033,
@@ -16656,13 +16719,6 @@
             "pageData": [
               {
                 "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 16",
-                "salary": 31785,
-                "__rowIndex": 19
-              },
-              {
-                "dept": "Sales",
                 "team": "T2",
                 "emp": "Emp 08",
                 "salary": 38033,
@@ -17012,13 +17068,6 @@
             "pageData": [
               {
                 "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 16",
-                "salary": 31785,
-                "__rowIndex": 19
-              },
-              {
-                "dept": "Sales",
                 "team": "T2",
                 "emp": "Emp 08",
                 "salary": 38033,
@@ -17263,13 +17312,6 @@
             "pageData": [
               {
                 "dept": "Sales",
-                "team": "T1",
-                "emp": "Emp 16",
-                "salary": 31785,
-                "__rowIndex": 19
-              },
-              {
-                "dept": "Sales",
                 "team": "T2",
                 "emp": "Emp 08",
                 "salary": 38033,
@@ -17376,7 +17418,7 @@
         }
       ],
       "pageNumber": 3,
-      "totalContentHeight": 244,
+      "totalContentHeight": 272,
       "pageSettings": {
         "width": 794,
         "height": 600,
