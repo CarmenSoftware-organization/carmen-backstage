@@ -45,12 +45,15 @@ export function ElementRenderer({
   element,
   isSelected,
   previewMode,
-  dataRow,
-  renderContext,
+  dataRow: bandRow,
+  renderContext: bandContext,
   onDragStart,
   onResizeStart,
   onSelect,
 }: ElementRendererProps) {
+  // a flattened subreport element previews against its own child row
+  const dataRow = element.boundContext ? element.boundRow : bandRow;
+  const renderContext = element.boundContext ?? bandContext;
   const t = useT();
   const storeApi = useDesignerStoreApi();
   const isEditing = useDesignerStore((s) => s.editingElementId === element.id) && element.type === "text";

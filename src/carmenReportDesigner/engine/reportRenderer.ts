@@ -17,6 +17,7 @@ import type {
   TableCell,
   PageSettings,
   SubreportElement,
+  SubPart,
 } from "../types";
 import { evaluateExpression } from "../utils/elementFactory";
 import { currentRenderParams } from "./params";
@@ -490,8 +491,6 @@ const splitTable: ElementSplitter = (el, room) => {
   tail.height = tailHeight;
   return { head, tail };
 };
-
-type SubPart = { height: number; elements: ReportElement[] };
 
 /** Cuts a per-row subreport after the last whole child band that fits; each half keeps its own band slices. */
 const splitSubreport: ElementSplitter = (el, room) => {
@@ -1427,7 +1426,7 @@ function layoutSubreportRows(el: SubreportElement, dataRow: Row | undefined, ren
     d.id === mainSource.id ? { ...d, data: shown } : dataOf.get(d.id) ? { ...d, data: dataOf.get(d.id) } : d,
   );
 
-  const parts: { height: number; elements: ReportElement[] }[] = [];
+  const parts: SubPart[] = [];
   inChildReport(() => {
     for (const band of expandBands(copy, shown, 1)) {
       band.renderContext.parameters = { ...currentRenderParams(), ...params };
@@ -1436,10 +1435,9 @@ function layoutSubreportRows(el: SubreportElement, dataRow: Row | undefined, ren
         height: Math.max(band.height, layout.height),
         elements: layout.elements
           .filter((e) => e.type !== "subreport")
-          .map((e) => JSON.parse(JSON.stringify(e)) as ReportElement)
-          // layout already resolved the text into `content`; the PDF would re-evaluate the expression
-          // against the PARENT row, so a child's text must not carry its expression out of here
-          .map((e) => (e.type === "text" ? ({ ...e, expression: "", dataField: "" } as ReportElement) : e)),
+          .map((e) => JSON.parse(JSON.stringify(e)) as ReportElement),
+        dataRow: band.dataRow,
+        renderContext: band.renderContext,
       });
     }
   });
@@ -1482,7 +1480,14 @@ export function flattenSubreports(elements: ReportElement[]): ReportElement[] {
     let offset = 0;
     parts.forEach((part, pi) => {
       for (const child of part.elements) {
-        out.push({ ...child, x: el.x + child.x, y: el.y + offset + child.y, id: `${el.id}_sub_${pi}_${child.id}` });
+        out.push({
+          ...child,
+          x: el.x + child.x,
+          y: el.y + offset + child.y,
+          id: `${el.id}_sub_${pi}_${child.id}`,
+          boundRow: part.dataRow,
+          boundContext: part.renderContext,
+        });
       }
       offset += part.height;
     });

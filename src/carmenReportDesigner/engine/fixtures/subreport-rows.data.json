@@ -56,7 +56,8 @@
             "height": 18,
             "elements": [
               "c_i",
-              "c_q"
+              "c_q",
+              "c_qr"
             ],
             "dataSourceId": "lines"
           },
@@ -350,6 +351,22 @@
             "zOrder": 100,
             "content": "",
             "expression": "=Concat('Total qty: ', Sum('qty', 'report'))"
+          },
+          "c_qr": {
+            "id": "c_qr",
+            "type": "qrcode",
+            "x": 300,
+            "y": 1,
+            "width": 16,
+            "height": 16,
+            "name": "c_qr",
+            "rotation": 0,
+            "locked": false,
+            "visible": true,
+            "zOrder": 3,
+            "value": "{item}",
+            "errorLevel": "L",
+            "size": 16
           }
         },
         "dataSources": [
