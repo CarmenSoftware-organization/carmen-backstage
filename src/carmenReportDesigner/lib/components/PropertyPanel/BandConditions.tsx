@@ -64,7 +64,7 @@ export function BandConditions({
     patch({ sortExpressions: out }, discrete);
   };
   const setRow = (i: number, p: Partial<SortRow>) =>
-    commitRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)), "text" in p);
+    commitRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)), !("text" in p));
   const move = (i: number, d: -1 | 1) => {
     const next = rows.slice();
     [next[i], next[i + d]] = [next[i + d], next[i]];
