@@ -72,10 +72,22 @@ export function PropertyPanel() {
     s.updateElement(id, updates);
   }, [storeApi]);
 
-  const updateBandExpr = useCallback(
-    (id: string, u: { expressions?: Record<string, string> }) =>
-      storeApi.getState().updateBand(id, u as never),
+  /** updateBand never records history; one undo step per burst of edits to the same fields. */
+  const lastBandEdit = useRef({ key: "", at: 0 });
+  const editBand = useCallback(
+    (id: string, patch: Record<string, unknown>, discrete = false) => {
+      const key = id + ":" + Object.keys(patch).sort().join(",");
+      const now = Date.now();
+      const s = storeApi.getState();
+      if (discrete || key !== lastBandEdit.current.key || now - lastBandEdit.current.at >= 1000) s.pushHistory();
+      lastBandEdit.current = { key, at: now };
+      s.updateBand(id, patch as never);
+    },
     [storeApi],
+  );
+  const updateBandExpr = useCallback(
+    (id: string, u: { expressions?: Record<string, string> }) => editBand(id, u, true),
+    [editBand],
   );
 
   const selectedElement = selectedElementIds.length === 1 ? report.elements[selectedElementIds[0]] : null;
@@ -108,10 +120,10 @@ export function PropertyPanel() {
 
   // --- band view helpers ---
   const bandName = (type: string) => (t.bands as Record<string, string>)[type] || type;
-  const patchBand = (patch: Record<string, unknown>) => {
-    if (currentBand) storeApi.getState().updateBand(currentBand.id, patch as never);
+  const patchBand = (patch: Record<string, unknown>, discrete = false) => {
+    if (currentBand) editBand(currentBand.id, patch, discrete);
   };
-  const bandFlag = (key: "newPageBefore" | "newPageAfter" | "repeatOnEveryPage", v: boolean) => patchBand({ [key]: v });
+  const bandFlag = (key: "newPageBefore" | "newPageAfter" | "repeatOnEveryPage", v: boolean) => patchBand({ [key]: v }, true);
   const onAddBand = (sel: HTMLSelectElement) => {
     if (sel.value) {
       storeApi.getState().addBand(sel.value as BandType);
@@ -271,7 +283,7 @@ export function PropertyPanel() {
                         onChange={(e) => patchBand({ backgroundColor: e.target.value })} />
                     </PropRow>
                     <PropRow label={t.props.visible} bind="visible">
-                      <PropSwitch checked={currentBand.visible} onChange={(v) => patchBand({ visible: v })} />
+                      <PropSwitch checked={currentBand.visible} onChange={(v) => patchBand({ visible: v }, true)} />
                     </PropRow>
                   </ExprProvider>
                   <PropRow label={t.props.groupExpression}>
@@ -287,7 +299,7 @@ export function PropertyPanel() {
                   {currentBand.type === "data" && (
                     <PropRow label={t.props.dataSource}>
                       <select className="prop-select" value={currentBand.dataSourceId || ""}
-                        onChange={(e) => patchBand({ dataSourceId: e.target.value || undefined })}>
+                        onChange={(e) => patchBand({ dataSourceId: e.target.value || undefined }, true)}>
                         <option value="">{t.props.unbound}</option>
                         {report.dataSources.filter((d) => d.type !== "dataset").map((ds) => (
                           <option key={ds.id} value={ds.id}>
@@ -297,7 +309,7 @@ export function PropertyPanel() {
                       </select>
                     </PropRow>
                   )}
-                  <BandConditions key={currentBand.id} band={currentBand} />
+                  <BandConditions key={currentBand.id} band={currentBand} onPatch={patchBand} />
                 </PropSection>
               )}
             </div>

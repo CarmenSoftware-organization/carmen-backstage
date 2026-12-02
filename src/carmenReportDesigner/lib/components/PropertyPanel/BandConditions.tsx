@@ -4,7 +4,7 @@
  * `=formula`, `-=formula` (a leading `-` means descending).
  */
 import { useEffect, useRef, useState } from "react";
-import { useDesignerStore, useDesignerStoreApi } from "../../store";
+import { useDesignerStore } from "../../store";
 import { useT } from "../../i18n";
 import type { Band } from "../../../types";
 import { PropRow } from "./PropRow";
@@ -26,11 +26,16 @@ const serializeSort = (rows: SortRow[]): string[] | undefined => {
 
 type ExprKey = "printIf" | "filterExpression";
 
-export function BandConditions({ band }: { band: Band }) {
+export function BandConditions({
+  band,
+  onPatch,
+}: {
+  band: Band;
+  onPatch: (patch: Partial<Band>, discrete?: boolean) => void;
+}) {
   const t = useT();
-  const storeApi = useDesignerStoreApi();
   const sources = useDesignerStore((s) => s.report.dataSources);
-  const patch = (p: Partial<Band>) => storeApi.getState().updateBand(band.id, p as never);
+  const patch = onPatch;
 
   const [editing, setEditing] = useState<ExprKey | null>(null);
   const hasRows = band.type === "data" || band.type === "detail";
@@ -52,14 +57,14 @@ export function BandConditions({ band }: { band: Band }) {
     }
   }, [band.sortExpressions]);
 
-  const commitRows = (next: SortRow[]) => {
+  const commitRows = (next: SortRow[], discrete = true) => {
     setRows(next);
     const out = serializeSort(next);
     lastWritten.current = JSON.stringify(out ?? null);
-    patch({ sortExpressions: out });
+    patch({ sortExpressions: out }, discrete);
   };
   const setRow = (i: number, p: Partial<SortRow>) =>
-    commitRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)));
+    commitRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)), "text" in p);
   const move = (i: number, d: -1 | 1) => {
     const next = rows.slice();
     [next[i], next[i + d]] = [next[i + d], next[i]];
@@ -114,12 +119,12 @@ export function BandConditions({ band }: { band: Band }) {
         </PropRow>
       )}
       <PropRow label={t.props.keepTogether}>
-        <PropSwitch checked={band.keepTogether || false} onChange={(v) => patch({ keepTogether: v })} />
+        <PropSwitch checked={band.keepTogether || false} onChange={(v) => patch({ keepTogether: v }, true)} />
       </PropRow>
       {editing && (
         <TextEditorDialog open onOpenChange={(o) => { if (!o) setEditing(null); }}
           value={band[editing] ?? ""}
-          onSave={(v) => patch({ [editing]: v || undefined })} />
+          onSave={(v) => patch({ [editing]: v || undefined }, true)} />
       )}
     </>
   );
