@@ -104,6 +104,19 @@ function nullSafe(p: Piece): string {
   return code;
 }
 
+/**
+ * A bare C# expression (VisibleExpression, a Highlight condition, a data band Filter) as formula
+ * code without the leading `=`, or the reason it has no designer equivalent.
+ */
+export function convertCondition(expr: string, sources: string[], ctx: TextContext = {}): { code: string } | { error: string } {
+  const t = translateCsharp(expr, (ref) => {
+    const p = resolveRef(ref, sources, ctx);
+    if (typeof p === "string") return { error: p };
+    return { code: nullSafe(p) };
+  });
+  return "error" in t ? t : { code: t.code };
+}
+
 /** A format always applies to a lone reference; among other pieces only to a field/total of its own type. */
 function applyFmt(p: Piece, format: FrxFormat | null, single: boolean): string {
   const code = p.code as string;

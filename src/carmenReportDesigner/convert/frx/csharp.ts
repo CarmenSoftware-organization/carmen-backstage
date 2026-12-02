@@ -4,8 +4,10 @@
  * Covered: string/number/true/false/null literals, `[...]` references (resolved by the caller),
  * parentheses, `! -` prefixes, the binary operators the formula engine shares with C#
  * (`== != < > <= >= && || ?? + - * / %`) and the ternary `a ? b : c`, which becomes `If(a, b, c)`.
- * Anything else (method calls, member access, casts, char literals) returns null: the caller keeps
- * the text unconverted rather than guessing.
+ * String members with a formula twin: `.ToLower() .ToUpper() .Trim() .ToString() .Replace(a, b)
+ * .Substring(a[, b]) .Length`, plus `ToDouble(x)` and `Format("{0:mask}", x)` / `String.Format(...)`.
+ * Anything else (other calls, casts, char literals) returns an error: the caller keeps the text
+ * unconverted rather than guessing.
  */
 
 /** Resolve the inside of a `[...]` reference to formula code, or a reason it cannot be resolved. */
@@ -13,7 +15,43 @@ export type RefResolver = (inner: string) => { code: string } | { error: string 
 
 export type CsharpResult = { code: string; hasString: boolean } | { error: string };
 
-type Tok = { t: "str" | "num" | "code" | "op" | "lp" | "rp" | "q" | "colon"; v: string };
+type Tok = { t: "str" | "num" | "code" | "op" | "lp" | "rp" | "q" | "colon" | "id" | "dot" | "comma"; v: string };
+
+/** `x.Method(args)` -> `Fn(x, args)`: formula function and how many arguments the C# method may take. */
+const METHODS: Record<string, { fn: string; min: number; max: number }> = {
+  ToLower: { fn: "Lower", min: 0, max: 0 },
+  ToUpper: { fn: "Upper", min: 0, max: 0 },
+  Trim: { fn: "Trim", min: 0, max: 0 },
+  ToString: { fn: "ToString", min: 0, max: 0 },
+  Replace: { fn: "Replace", min: 2, max: 2 },
+  Substring: { fn: "Substring", min: 1, max: 2 },
+};
+
+/** `Fn(x)` conversions to a number. */
+const TO_NUMBER = ["ToDouble", "ToDecimal", "ToSingle", "ToInt32", "ToInt64"];
+
+function has(o: object, k: string): boolean {
+  return Object.prototype.hasOwnProperty.call(o, k);
+}
+
+/** .NET composite format `{0:spec}` -> a Format() mask, or null when it is anything else. */
+function netMask(fmt: string): string | null {
+  const m = /^\{0:([^{}]+)\}$/.exec(fmt);
+  if (!m) return null;
+  const spec = m[1];
+  const std = /^([NnFf])(\d*)$/.exec(spec);
+  if (std) {
+    const digits = std[2] === "" ? 2 : parseInt(std[2], 10);
+    let mask = std[1].toUpperCase() === "N" ? "#,##0" : "0";
+    if (digits > 0) {
+      mask += ".";
+      for (let i = 0; i < digits; i++) mask += "0";
+    }
+    return mask;
+  }
+  // a custom numeric mask: placeholders, separators, sections and the literals we know print as-is
+  return /^[#0,.;()\- ]+$/.test(spec) && /[#0]/.test(spec) ? spec : null;
+}
 
 const BINARY = ["??", "&&", "||", "==", "!=", ">=", "<=", ">", "<", "+", "-", "*", "/", "%"];
 
@@ -70,7 +108,17 @@ function tokenize(src: string, resolve: RefResolver): Tok[] | { error: string } 
       while (i < src.length && /\w/.test(src.charAt(i))) id += src.charAt(i++);
       if (id === "true" || id === "false") out.push({ t: "code", v: id });
       else if (id === "null") out.push({ t: "code", v: "''" });
-      else return { error: "uses '" + id + "', which has no designer equivalent" };
+      else out.push({ t: "id", v: id });
+      continue;
+    }
+    if (ch === ".") {
+      out.push({ t: "dot", v: ch });
+      i++;
+      continue;
+    }
+    if (ch === ",") {
+      out.push({ t: "comma", v: ch });
+      i++;
       continue;
     }
     if (ch === "(") {
@@ -153,7 +201,78 @@ class Parser {
       this.p++;
       return t.v + this.unit();
     }
-    return this.primary();
+    return this.postfix(this.primary());
+  }
+
+  /** `( a, b )` after the opening parenthesis was consumed. `raw` keeps string literals unquoted. */
+  private args(): Array<{ code: string; str?: string }> {
+    const out: Array<{ code: string; str?: string }> = [];
+    let t = this.peek();
+    if (t && t.t === "rp") {
+      this.p++;
+      return out;
+    }
+    for (;;) {
+      const first = this.peek();
+      const next = this.toks[this.p + 1];
+      const lone = first && first.t === "str" && next && (next.t === "comma" || next.t === "rp");
+      const code = this.ternary();
+      out.push(lone ? { code, str: (first as Tok).v } : { code });
+      t = this.peek();
+      if (!t || (t.t !== "comma" && t.t !== "rp")) throw new Error("has an unbalanced '('");
+      this.p++;
+      if (t.t === "rp") return out;
+    }
+  }
+
+  /** `.Member` and `.Method(args)` chained on a value. */
+  private postfix(value: string): string {
+    let code = value;
+    for (;;) {
+      const dot = this.peek();
+      if (!dot || dot.t !== "dot") return code;
+      const name = this.toks[this.p + 1];
+      if (!name || name.t !== "id") throw new Error("uses '.', which has no designer equivalent");
+      const call = this.toks[this.p + 2];
+      if (name.v === "Length" && (!call || call.t !== "lp")) {
+        this.p += 2;
+        code = "Length(" + code + ")";
+        continue;
+      }
+      const m = has(METHODS, name.v) ? METHODS[name.v] : undefined;
+      if (!m || !call || call.t !== "lp") throw new Error("uses '." + name.v + "', which has no designer equivalent");
+      this.p += 3;
+      const a = this.args();
+      if (a.length < m.min || a.length > m.max) throw new Error("uses '." + name.v + "' with arguments that have no designer equivalent");
+      const parts = [code];
+      for (let i = 0; i < a.length; i++) parts.push(a[i].code);
+      code = m.fn + "(" + parts.join(", ") + ")";
+      if (m.fn !== "Length") this.hasString = true;
+    }
+  }
+
+  /** `Format("{0:N2}", x)`, `String.Format(...)`, `ToDouble(x)`, `Convert.ToDouble(x)`. */
+  private named(first: string): string {
+    let name = first;
+    if (name === "String" || name === "Convert") {
+      const dot = this.peek();
+      const member = this.toks[this.p + 1];
+      if (!dot || dot.t !== "dot" || !member || member.t !== "id") throw new Error("uses '" + name + "', which has no designer equivalent");
+      this.p += 2;
+      name = member.v;
+    }
+    const lp = this.peek();
+    if (!lp || lp.t !== "lp") throw new Error("uses '" + name + "', which has no designer equivalent");
+    this.p++;
+    const a = this.args();
+    if (name === "Format" && a.length === 2 && a[0].str !== undefined) {
+      const mask = netMask(a[0].str);
+      if (mask === null) throw new Error("uses the format '" + a[0].str + "', which has no designer equivalent");
+      this.hasString = true;
+      return "Format(" + a[1].code + ", " + quote(mask) + ")";
+    }
+    if (TO_NUMBER.indexOf(name) >= 0 && a.length === 1) return "ToNumber(" + a[0].code + ")";
+    throw new Error("uses '" + name + "', which has no designer equivalent");
   }
 
   private primary(): string {
@@ -165,6 +284,7 @@ class Parser {
       return quote(t.v);
     }
     if (t.t === "num" || t.t === "code") return t.v;
+    if (t.t === "id") return this.named(t.v);
     if (t.t === "lp") {
       const inner = this.ternary();
       const c = this.peek();
