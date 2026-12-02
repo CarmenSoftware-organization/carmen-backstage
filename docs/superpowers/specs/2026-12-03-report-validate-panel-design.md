@@ -67,13 +67,19 @@ has to be closed and reopened after every fix.
 ```ts
 interface ReviewNote {
   id: string;                 // stable within the report, for dismiss
-  target?: { kind: "element" | "band"; id: string };  // absent = whole report
+  target?: { kind: "element" | "band"; id: string; name?: string };  // absent = whole report; name = the element's/band's name when the note was made
   message: string;            // the converter's message, English as the converter writes it
   original?: string;          // the FRX source text the note is about (ConversionIssue.original)
 }
 ```
-Plus `Report.reviewNotesSource?: { templateName: string; attachedAt: string }` (ISO 8601 UTC) — where
-the notes came from, for the attach button's state.
+Plus `Report.reviewNotesSource?: { templateName: string; attachedAt: string; reviewed?: string[] }`
+(`attachedAt` ISO 8601 UTC) — where the notes came from, and the **keys of notes ticked as reviewed**
+(key = `target.kind + ":" + target.id + "|" + message`), so attaching again does not bring them back.
+*(my call — builder check Q2: a re-attach after ticking 30 of 40 must not undo that work.)*
+
+The notes are part of the template content: Duplicate copies them (a copy of a template under review
+keeps its list), undo/redo covers them, and ticking one marks the template unsaved like any edit — all
+through the existing paths that spread `...report`. No special case. *(my call — builder check Q9)*
 
 **No XML dialect change and no deploy order.** The report serializer already writes any report key it
 does not know as `<Extra name="…">json</Extra>` and `parse.ts` reads `<Extra>` back onto the report
@@ -101,15 +107,25 @@ designer-only). `ctx` carries the host's parameter names (when embedded) and BU 
 |---|---|---|
 | Syntax | error | the formula engine's `Parser` throws on a `=…` expression or on an inline `{…}`/`[…]` part that the engine would evaluate as a formula |
 | Unknown function | error | a `FunctionCall` whose name is not in the engine's function list. The list must come from `utils/formulaEngine.ts` itself (an exported constant beside the `switch`), so the two cannot drift silently |
-| Unknown field | warning | `{Name}` / `Field` node not among the fields of the data source that band reads (main source for data/group bands; the detail band's own source). **Skipped** when that source declares no fields |
+| Unknown field | warning | `{Name}` / `Field` node not among the fields of the source it reads: an element with its own `dataSourceId` (table, crosstab, chart…) → that source; a detail band → its own source; every other band → `band.dataSourceId`, else the main (`role: "main"`) source. Subreport elements are skipped (another template). **Skipped** when that source declares no fields. All 56 converted DEV templates declare fields on their main source, so this check is live for them |
 | Unknown parameter | warning | `[Param.X]` when embedded and `X` is not in the host's parameter names; `[BU.X]` not in `BU_PARAM_KEYS` |
+| Unknown name | warning | an `Identifier` that is not a function call and not one the evaluator resolves (`PageNumber`, `TotalPages`, `RowIndex` today) — the evaluator returns `undefined` for anything else, so it prints blank. That list is exported from `formulaEngine.ts` too |
+
+**One grammar.** The checker must split and parse text exactly as `evaluateFormula` does (which part of
+a `content` string is a `=` formula, a `{…}`/`[…]` reference, or plain text; `Param.`/`BU.` prefixes;
+nested brackets). Factor that split out of `evaluateFormula` and use it from both, rather than writing
+a second recogniser. **Acceptance:** run the checker over all 56 converted DEV templates — zero
+syntax / unknown-function errors except on elements the converter itself flagged "not converted".
+A check that fires on something the renderer prints correctly is a bug. *(my call — builder check Q5/Q6)*
 
 Every expression-bearing place is scanned: text `content`, table/crosstab cell content, every
 element's and band's `expressions` map, `filterExpression`, `sortExpressions`, `groupExpression`,
 conditional-formatting conditions, and any other formula field in `types/index.ts` — the builder
 enumerates them from the types, not from memory.
 
-Live: recompute when `report` changes, debounced (~300 ms) so typing stays smooth.
+Live: recompute when `report` changes, debounced (~300 ms) so typing stays smooth. One full pass, not
+incremental: the converted DEV templates average ~50 elements (2,770 / 56). Budget: the largest of them
+validates in < 50 ms; measure it in the probe. *(my call — builder check Q7)*
 
 ## Panel (decided)
 
@@ -117,8 +133,9 @@ Live: recompute when `report` changes, debounced (~300 ms) so typing stays smoot
 - Groups, in order: **Errors**, **Warnings**, **Converter notes** (review notes). Each row: what
   (element/band name, or "Report"), where (`content`, `visible`…), message; for notes, the FRX
   `original` text collapsed under the row.
-- Click a row → select that element (or the band in the band view) on the canvas; on a multi-page
-  report, switch to the page that holds it.
+- Click an element row → `switchPage` to its page when needed, then `selectElement(id)`. Band and
+  report rows are not clickable in this change: the store has no way to select a band from outside the
+  canvas, and adding one is out of scope. *(my call — builder check Q8)*
 - Note whose target no longer exists → row says the element was deleted; still dismissable.
 - "ตรวจแล้ว" on a note → removes it from `report.reviewNotes` through the store (undoable, marks the
   template dirty like any edit).
@@ -136,11 +153,20 @@ Live: recompute when `report` changes, debounced (~300 ms) so typing stays smoot
   this template's name gives once a trailing ` v2` is removed (`v2NameOf` in
   `src/utils/reportTemplateBulkConvert.ts` is the forward rule), and
   the user confirms. Duplicate allows custom names, so the pre-selection can miss — the user picks.
-- On a source: run the converter in memory, take its warning notes, keep the targets that exist in
-  the current report as they are, mark the rest as deleted-target notes, and **replace**
-  `report.reviewNotes` (and set `reviewNotesSource`). Nothing else in the report changes.
-- When the report already has notes or a `reviewNotesSource`, confirm first ("notes you ticked as
-  reviewed come back") via the host's confirm dialog — never `window.confirm`.
+- On a source: run the converter in memory (the designer imports `convert/frx` directly — it is
+  in-tree and the app bundle already carries it for Duplicate), take its warning notes, and match each
+  target to the current report **by id and name**: same id *and* the element/band there still has the
+  name recorded in the note → keep the target; otherwise the note becomes a deleted-target note. A
+  renamed, replaced or re-used id therefore never points a note at the wrong element.
+  *(my call — builder check Q1; all 2,770 elements of the 56 converted DEV templates carry a name.)*
+  Drop notes whose key is in `reviewNotesSource.reviewed`, **replace** `report.reviewNotes`, set
+  `templateName`/`attachedAt`, keep `reviewed`. Nothing else in the report changes.
+- When the report already has notes, confirm first (it replaces the open list; reviewed ones stay
+  reviewed) via the designer's confirm dialog — never `window.confirm`.
+- Wiring: `HostConfig` in `lib/host.tsx` gains `pickFrxSource?`. Report Template Edit implements it:
+  the picker lists FastReport templates by name (the same paged `getAll` query as
+  `listFastReportTemplates`), and on confirm fetches the chosen one with `reportTemplateService.getById`
+  for `content` + `dialog`. *(my call — builder check Q3)*
 - A source that fails to convert → toast with the converter's error; report unchanged.
 
 ## Left to the builder
