@@ -347,26 +347,40 @@ export function pagesToDataTable(pages: RenderedPage[]): DataTable {
   }
   const resolved: boolean[] = cols.map(() => false);
   if (page) {
+    const above: RenderedBand[] = [];
     for (let j = page.bands.indexOf(firstBand) - 1; j >= 0; j--) {
-      const b = page.bands[j];
-      if (b.bandType === "data") continue;
+      if (page.bands[j].bandType !== "data") above.push(page.bands[j]);
+    }
+    const isRepeating = (b: RenderedBand): boolean =>
+      b.bandType === "pageHeader" || (b.bandType === "groupHeader" && !!b.repeatOnEveryPage);
+    const ordered = above.filter(isRepeating).concat(above.filter((b) => !isRepeating(b)));
+    ordered.forEach((b) => {
       const bi: Item[] = [];
       b.elements.forEach((el) => {
         if (el.type === "text") elementItems(el, b.x ?? 0, false).forEach((it) => bi.push(it));
       });
       cols.forEach((c, ci) => {
         if (resolved[ci]) return;
-        const cw = Math.max(1, c.x1 - c.x0);
         for (let k = 0; k < bi.length; k++) {
           if (bi[k].text === "") continue;
-          if (overlapWidth(bi[k].x0, bi[k].x1, c.x0, c.x1) >= cw * 0.5) {
+          // Qualifies only when it belongs to exactly this one column.
+          let owns = 0;
+          let mine = false;
+          cols.forEach((o, oi) => {
+            const ow = Math.max(1, o.x1 - o.x0);
+            if (overlapWidth(bi[k].x0, bi[k].x1, o.x0, o.x1) >= ow * 0.5) {
+              owns++;
+              if (oi === ci) mine = true;
+            }
+          });
+          if (mine && owns === 1) {
             header[ci] = bi[k].text;
             resolved[ci] = true;
             break;
           }
         }
       });
-    }
+    });
   }
   // Fallback: the data element's field or name.
   const firstElems: TextElement[] = [];
