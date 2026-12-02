@@ -14,6 +14,7 @@ import type {
   RenderContext,
   TextElement,
   TableElement,
+  TableCell,
   PageSettings,
 } from "../types";
 import { evaluateExpression } from "../utils/elementFactory";
@@ -44,6 +45,8 @@ export interface RenderedBand {
   keepTogether?: boolean;
   /** Column index for multi-column layout (0-based) */
   columnIndex?: number;
+  /** Set on the second and later parts of a band that was split across pages (element = the one that continues). */
+  continuation?: { elementId: string; part: number };
 }
 
 export interface RenderedPage {
@@ -428,6 +431,116 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
   });
 }
 
+// ─── Splitting a band across pages ───────────────────────────────
+
+/**
+ * How one element type is cut at a row boundary. `room` is the height available from the
+ * element's own top edge. Returns null when nothing can be cut off to fit in `room`.
+ * `head` stays on this page, `tail` continues on the next; both carry their own `height`.
+ * Subreport joins this registry beside "table" in a later phase.
+ */
+type ElementSplitter = (
+  el: ReportElement,
+  room: number,
+  continued: boolean,
+) => { head: ReportElement; tail: ReportElement } | null;
+
+const rowHeight = (h: number | undefined): number => (typeof h === "number" && Number.isFinite(h) ? h : 0);
+
+/** True when a row span reaches over the boundary before row `k` (cutting there would tear a merged cell). */
+function spanCrosses(cells: TableCell[][], k: number): boolean {
+  for (let r = 0; r < k; r++) {
+    for (const c of cells[r] ?? []) {
+      if (c && typeof c.rowSpan === "number" && c.rowSpan > 1 && r + c.rowSpan > k) return true;
+    }
+  }
+  return false;
+}
+
+const splitTable: ElementSplitter = (el, room) => {
+  const t = el as TableElement;
+  const { rows, cells, columns } = t.tableData;
+  const headerCount = t.repeatHeader ? rows.findIndex((r) => !r.isHeader) : 0;
+  const header = headerCount < 0 ? rows.length : headerCount;
+  // keep at least one body row on this part, so every part makes progress
+  let sum = 0;
+  let cut = -1;
+  for (let k = 1; k < rows.length; k++) {
+    sum += rowHeight(rows[k - 1].height);
+    if (sum > room) break;
+    if (k > header && !spanCrosses(cells, k)) cut = k;
+  }
+  if (cut < 0) return null;
+  const headHeight = rows.slice(0, cut).reduce((a, r) => a + rowHeight(r.height), 0);
+  const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+  const tailRows = [...clone(rows.slice(0, header)), ...clone(rows.slice(cut))];
+  const tailCells = [...clone(cells.slice(0, header)), ...clone(cells.slice(cut))];
+  const tailHeight = tailRows.reduce((a, r) => a + rowHeight(r.height), 0);
+  const head = clone(el) as TableElement;
+  head.tableData = { columns: clone(columns), rows: clone(rows.slice(0, cut)), cells: clone(cells.slice(0, cut)) };
+  head.height = headHeight;
+  const tail = clone(el) as TableElement;
+  tail.tableData = { columns: clone(columns), rows: tailRows, cells: tailCells };
+  tail.height = tailHeight;
+  return { head, tail };
+};
+
+const SPLITTERS: Partial<Record<ReportElement["type"], ElementSplitter>> = { table: splitTable };
+
+/** True when the band holds an element a page break may cut (a table today). */
+export function hasSplittable(band: RenderedBand): boolean {
+  return band.elements.some((el) => el.visible !== false && SPLITTERS[el.type] !== undefined);
+}
+
+/**
+ * Cut `band` so its first part fits in `room`. The first splittable element that overruns `room`
+ * is cut at a row boundary; elements above or beside it stay in part 1, elements that start below
+ * it move to part 2, after the continued element (shifted up to follow it). Returns null when
+ * nothing fits, so the caller can try a fresh page or let the band overflow as before.
+ * Part 2 can itself be split again, so a table may span any number of pages.
+ */
+export function splitBand(band: RenderedBand, room: number): [RenderedBand, RenderedBand] | null {
+  const candidates = band.elements
+    .filter((el) => el.visible !== false && SPLITTERS[el.type] && el.y + el.height > room)
+    .sort((a, b) => a.y - b.y);
+  const target = candidates[0];
+  if (!target) return null;
+  const cut = SPLITTERS[target.type]!(target, room - target.y, band.continuation?.elementId === target.id);
+  if (!cut) return null;
+
+  const oldBottom = target.y + target.height;
+  const newBottom = cut.tail.height;
+  const first: ReportElement[] = [];
+  const second: ReportElement[] = [];
+  for (const el of band.elements) {
+    if (el === target) {
+      first.push(cut.head);
+      second.push({ ...cut.tail, y: 0 });
+    } else if (el.y >= oldBottom - 2) {
+      second.push({ ...el, y: el.y - oldBottom + newBottom });
+    } else {
+      first.push(el);
+    }
+  }
+  const bottomOf = (els: ReportElement[]) => els.reduce((m, el) => Math.max(m, el.y + el.height), 0);
+  const part = band.continuation?.elementId === target.id ? band.continuation.part + 1 : 1;
+  const p1: RenderedBand = {
+    ...band,
+    elements: first,
+    height: Math.max(20, bottomOf(first)),
+    pageBreakAfter: false,
+    keepTogether: false,
+  };
+  const p2: RenderedBand = {
+    ...band,
+    elements: second,
+    height: Math.max(20, bottomOf(second)),
+    pageBreakBefore: false,
+    continuation: { elementId: target.id, part },
+  };
+  return [p1, p2];
+}
+
 // ─── Pagination ──────────────────────────────────────────────────
 
 function paginateBands(expanded: RenderedBand[], report: Report, numbering?: PageNumbering): RenderedPage[] {
@@ -510,8 +623,7 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
   const usableHeight = contentHeight - pageHeaderHeight - pageFooterHeight;
 
   for (let i = 0; i < expanded.length; i++) {
-    const band = expanded[i];
-    const h = band.height;
+    let band = expanded[i];
     const hasNext = i + 1 < expanded.length;
 
     // track which group headers are currently open
@@ -524,9 +636,42 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
 
     if (band.pageBreakBefore && bands.length > 0) startNewPage(band);
 
+    // A band holding a table that does not fit is cut at a row boundary: part 1 fills this page,
+    // the rest is placed on the next page(s). Other bands skip this block entirely.
+    let forcePlace = false;
+    if (band.bandType !== "title" && hasSplittable(band)) {
+      let fresh = false;
+      for (;;) {
+        const room = contentHeight - used - (headerPlaced ? 0 : pageHeaderHeight) - pageFooterHeight;
+        if (band.height <= room) break;
+        const parts = splitBand(band, room);
+        if (parts) {
+          if (!headerPlaced) {
+            add(makePageHeaderBand(pageNum, 0));
+            headerPlaced = true;
+          }
+          parts[0].renderContext = { ...parts[0].renderContext, pageNumber: pageNum };
+          add(parts[0]);
+          startNewPage(band);
+          fresh = true;
+          band = parts[1];
+          continue;
+        }
+        if (!fresh && bands.length > 0) {
+          startNewPage(band);
+          fresh = true;
+          continue;
+        }
+        // not even the first row (plus header) fits an empty page: place it and let it clip
+        forcePlace = true;
+        break;
+      }
+    }
+    const h = band.height;
+
     // room left once the first page's (not yet placed) header is accounted for
     const pendingHeader = headerPlaced ? 0 : pageHeaderHeight;
-    if (h > contentHeight - used - pendingHeader - pageFooterHeight && bands.length > 0) {
+    if (!forcePlace && h > contentHeight - used - pendingHeader - pageFooterHeight && bands.length > 0) {
       startNewPage(band);
     }
 

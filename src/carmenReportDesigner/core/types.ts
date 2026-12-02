@@ -22,6 +22,8 @@ export interface RenderedBand {
   keepTogether?: boolean;
   /** Column index for multi-column layout (0-based) */
   columnIndex?: number;
+  /** Set on the second and later parts of a band that was split across pages (element = the one that continues). */
+  continuation?: { elementId: string; part: number };
 }
 
 export interface RenderedPage {
