@@ -123,4 +123,11 @@
     line-height: 16px;
     text-align: center;
   }
+
+  .check-attach {
+    display: flex;
+    justify-content: flex-end;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--c-line);
+  }
 }

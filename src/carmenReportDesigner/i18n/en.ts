@@ -109,6 +109,8 @@ export const en = {
     attachTitle: "Attach converter notes from a template",
     attachConfirm: "Attach",
     attachFailed: "Could not attach the notes",
+    attachCancel: "Cancel",
+    attachReplace: "This report already has converter notes. Attaching replaces them; notes you ticked as reviewed stay gone.",
     attachDone: (n: number) => `Attached ${n} note${n === 1 ? "" : "s"}`,
   },
   canvas: {

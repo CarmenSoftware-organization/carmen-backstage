@@ -107,6 +107,8 @@ export const th: Dict = {
     attachTitle: "แนบหมายเหตุจากตัวแปลงของเทมเพลต",
     attachConfirm: "แนบ",
     attachFailed: "แนบหมายเหตุไม่สำเร็จ",
+    attachCancel: "ยกเลิก",
+    attachReplace: "รายงานนี้มีหมายเหตุจากตัวแปลงอยู่แล้ว การแนบจะแทนที่ทั้งหมด รายการที่ติ๊กว่าตรวจแล้วจะไม่กลับมา",
     attachDone: (n: number) => `แนบหมายเหตุ ${n} รายการแล้ว`,
   },
   canvas: {

@@ -27,6 +27,10 @@ export interface HostConfig {
   loadSubreportOptions?: () => Promise<{ id: string; name: string }[]>;
   /** The child template of a subreport, parsed; null when it cannot be loaded. */
   loadSubreport?: (id: string) => Promise<Report | null>;
+  /** FastReport templates whose converter notes can be attached to this report (embedded hosts only). */
+  loadFrxSourceOptions?: () => Promise<{ id: string; name: string }[]>;
+  /** One FRX template's text (and dialog XML); null when it cannot be loaded. */
+  loadFrxSource?: (id: string) => Promise<{ name: string; content: string; dialog?: string } | null>;
   /** Dialog control names (no `Param.` prefix) offered as draggable tags in the Data panel. */
   parameterNames?: string[];
   /** Preview-only values keyed by full name (`Param.DateFrom`, `BU.HotelName`). */
