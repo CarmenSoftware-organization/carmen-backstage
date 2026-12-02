@@ -16,10 +16,13 @@ import type {
   TableElement,
   TableCell,
   PageSettings,
+  SubreportElement,
 } from "../types";
 import { evaluateExpression } from "../utils/elementFactory";
 import { currentRenderParams } from "./params";
 import { getDataSourceData } from "../utils/dataRegistry";
+import { childRowIndex, currentSubreports, inChildReport, subreportDepth } from "./subreports";
+import { getT } from "../i18n/locale";
 import { listPages, reportForPage } from "../utils/reportPages";
 
 // ─── Public types ────────────────────────────────────────────────
@@ -1024,7 +1027,7 @@ function globalDataOf(report: Report): Row[] {
 
 /** Expanded bands without pagination (inline preview). JSON sources only. */
 export function renderReport(report: Report): RenderedBand[] {
-  return expandBands(report, globalDataOf(report), 1);
+  return expandBands(report, globalDataOf(report), 1).map((b) => ({ ...b, elements: flattenSubreports(b.elements) }));
 }
 
 /** Full pipeline with pagination. Design pages render one after another. */
@@ -1048,6 +1051,7 @@ export function renderReportPaginated(report: Report): RenderedReport {
 function renderDesignPage(report: Report, numbering?: PageNumbering): RenderedReport {
   const expanded = expandBands(report, globalDataOf(report), 1);
   const pages = paginateBands(expanded, report, numbering);
+  for (const page of pages) for (const band of page.bands) band.elements = flattenSubreports(band.elements);
   computeVariables(report, pages);
   return { pages, totalPages: pages.length };
 }
@@ -1262,6 +1266,8 @@ export function layoutBandElements(
         }
       });
       if (growth > 0) el.height = item.originalHeight + growth;
+    } else if (el.type === "subreport" && isPerRowSubreport(el as SubreportElement)) {
+      layoutSubreportRows(el as SubreportElement, dataRow, renderContext);
     } else if (el.type === "subreport") {
       const sub = el as any;
       const template = getSubreportTemplate();
@@ -1321,6 +1327,117 @@ export function layoutBandElements(
     if (item.embedded) result.push(...item.embedded);
   }
   return { elements: result, height: Math.max(20, maxBottom) };
+}
+
+// ─── Per-row subreport ───────────────────────────────────────────
+
+/** Most child rows printed per subreport element instance. */
+const MAX_SUBREPORT_ROWS = 5000;
+
+/**
+ * A subreport takes the per-row path when the host supplied its child or the template maps fields.
+ * Older templates carry a `reportId` with neither (the `subreport` golden): they keep the built-in placeholder.
+ */
+function isPerRowSubreport(el: SubreportElement): boolean {
+  return !!el.reportId && (el.reportId in currentSubreports() || !!el.masterField || !!el.childField);
+}
+
+/** Fills `el.subParts` with the child report's bands for this parent row (empty when nothing prints). */
+function layoutSubreportRows(el: SubreportElement, dataRow: Row | undefined, renderContext: RenderContext): void {
+  el.subParts = [];
+  const reportId = el.reportId as string;
+  const source = currentSubreports()[reportId];
+  if (!source || subreportDepth() >= 1 || !el.masterField || !el.childField) return;
+  const parentKey = dataRow?.[el.masterField];
+  if (parentKey === null || parentKey === undefined) return;
+
+  const child = source.report;
+  const dataBand = child.bands.find((b) => b.type === "data");
+  const mainSource =
+    child.dataSources.find((d) => d.role === "main") ??
+    (dataBand?.dataSourceId ? child.dataSources.find((d) => d.id === dataBand.dataSourceId) : undefined) ??
+    child.dataSources[0];
+  if (!mainSource) return;
+
+  const childField = el.childField;
+  const index = childRowIndex(reportId, childField, () => (source.data?.[mainSource.id] ?? mainSource.data ?? []) as Row[]);
+  const matched = index.get(String(parentKey));
+  if (!matched || matched.length === 0) return;
+
+  const rows = sortAndFilterData(matched, dataBand?.sortExpressions, dataBand?.filterExpression);
+  if (rows.length === 0) return;
+  const shown = rows.slice(0, MAX_SUBREPORT_ROWS);
+  const hidden = rows.length - shown.length;
+
+  const params: Record<string, any> = {};
+  for (const [key, expr] of Object.entries(el.parameters ?? {})) {
+    try {
+      params[key] = evaluateExpression(expr as string, dataRow, renderContext);
+    } catch {
+      params[key] = expr;
+    }
+  }
+
+  // a private copy: element layout mutates what it is given, and the child is reused for every parent row
+  const copy: Report = JSON.parse(JSON.stringify({ ...child, bands: child.bands.filter((b) => b.type !== "pageHeader" && b.type !== "pageFooter") }));
+  copy.dataSources = copy.dataSources.map((d: Report["dataSources"][number]) => (d.id === mainSource.id ? { ...d, data: shown } : d));
+
+  const parts: { height: number; elements: ReportElement[] }[] = [];
+  inChildReport(() => {
+    for (const band of expandBands(copy, shown, 1)) {
+      band.renderContext.parameters = { ...currentRenderParams(), ...params };
+      const layout = layoutBandElements(band.elements, band.dataRow, band.renderContext);
+      parts.push({
+        height: Math.max(band.height, layout.height),
+        elements: layout.elements.map((e) => JSON.parse(JSON.stringify(e)) as ReportElement),
+      });
+    }
+  });
+
+  if (hidden > 0) {
+    parts.push({
+      height: 18,
+      elements: [
+        {
+          id: "more",
+          type: "text",
+          x: 0,
+          y: 0,
+          width: Math.max(el.width, 120),
+          height: 18,
+          name: "more",
+          content: getT().canvas.subreportMoreRows(hidden),
+          font: { family: "helvetica", size: 9, italic: true, underline: false },
+          backgroundColor: "transparent",
+          borders: {},
+        } as unknown as ReportElement,
+      ],
+    });
+  }
+
+  el.subParts = parts;
+  const total = parts.reduce((sum, p) => sum + p.height, 0);
+  if (total > 0) el.height = total;
+}
+
+/** Replaces each per-row subreport element by its printed parts, offset into the parent band. */
+export function flattenSubreports(elements: ReportElement[]): ReportElement[] {
+  const out: ReportElement[] = [];
+  for (const el of elements) {
+    const parts = el.type === "subreport" ? (el as SubreportElement).subParts : undefined;
+    if (!parts) {
+      out.push(el);
+      continue;
+    }
+    let offset = 0;
+    parts.forEach((part, pi) => {
+      for (const child of part.elements) {
+        out.push({ ...child, x: el.x + child.x, y: el.y + offset + child.y, id: `${el.id}_sub_${pi}_${child.id}` });
+      }
+      offset += part.height;
+    });
+  }
+  return out;
 }
 
 // ─── Subreport template ──────────────────────────────────────────

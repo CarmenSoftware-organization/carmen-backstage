@@ -233,6 +233,11 @@ export interface SubreportElement extends BaseElement {
   reportId?: string;
   reportPath?: string;
   parameters?: Record<string, string>;
+  /** Parent row field matched against `childField` of the child's rows (per-row printing needs both). */
+  masterField?: string;
+  childField?: string;
+  /** Render-only: the child's bands as printed for this row. Set by the engine, never serialized. */
+  subParts?: { height: number; elements: ReportElement[] }[];
 }
 
 export interface CrossTabElement extends BaseElement {

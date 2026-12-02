@@ -95,6 +95,7 @@ export const en = {
     rendering: "Rendering...",
     previewFailed: "Preview failed to render.",
     pageOf: (page: number, total: number) => `Page ${page} of ${total}`,
+    subreportMoreRows: (n: number) => `${n} more rows not printed`,
   },
   designer: {
     properties: "Properties",

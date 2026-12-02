@@ -1,0 +1,1103 @@
+{
+  "pages": [
+    {
+      "bands": [
+        {
+          "bandId": "b_d",
+          "bandType": "data",
+          "height": 104,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "o_t",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 90,
+              "height": 18,
+              "name": "o_t",
+              "zOrder": 100,
+              "content": "Order 1",
+              "expression": "Order {orderId}"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_0_c_rh_t",
+              "type": "text",
+              "x": 100,
+              "y": 2,
+              "width": 200,
+              "height": 18,
+              "name": "c_rh_t",
+              "zOrder": 100,
+              "content": "Lines of 1",
+              "expression": "=\"Lines of \" + [Who]"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_1_c_i",
+              "type": "text",
+              "x": 100,
+              "y": 22,
+              "width": 120,
+              "height": 18,
+              "name": "c_i",
+              "zOrder": 100,
+              "content": "apple",
+              "expression": "{item}"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_1_c_q",
+              "type": "text",
+              "x": 230,
+              "y": 22,
+              "width": 60,
+              "height": 18,
+              "name": "c_q",
+              "zOrder": 100,
+              "content": "2",
+              "expression": "{qty}"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_2_c_i",
+              "type": "text",
+              "x": 100,
+              "y": 42,
+              "width": 120,
+              "height": 18,
+              "name": "c_i",
+              "zOrder": 100,
+              "content": "pear",
+              "expression": "{item}"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_2_c_q",
+              "type": "text",
+              "x": 230,
+              "y": 42,
+              "width": 60,
+              "height": 18,
+              "name": "c_q",
+              "zOrder": 100,
+              "content": "3",
+              "expression": "{qty}"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_3_c_i",
+              "type": "text",
+              "x": 100,
+              "y": 62,
+              "width": 120,
+              "height": 18,
+              "name": "c_i",
+              "zOrder": 100,
+              "content": "fig",
+              "expression": "{item}"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_3_c_q",
+              "type": "text",
+              "x": 230,
+              "y": 62,
+              "width": 60,
+              "height": 18,
+              "name": "c_q",
+              "zOrder": 100,
+              "content": "5",
+              "expression": "{qty}"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_4_c_f",
+              "type": "text",
+              "x": 100,
+              "y": 84,
+              "width": 200,
+              "height": 18,
+              "name": "c_f",
+              "zOrder": 100,
+              "content": "Total qty: 10",
+              "expression": "=Concat('Total qty: ', Sum('qty', 'report'))"
+            }
+          ],
+          "dataRow": {
+            "orderId": 1,
+            "__rowIndex": 0
+          },
+          "dataIndex": 0,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "orderId": 1
+              },
+              {
+                "orderId": 2
+              },
+              {
+                "orderId": 3
+              }
+            ],
+            "reportName": "subreport-rows",
+            "pageData": [
+              {
+                "orderId": 1,
+                "__rowIndex": 0
+              },
+              {
+                "orderId": 2,
+                "__rowIndex": 1
+              },
+              {
+                "orderId": 3,
+                "__rowIndex": 2
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_d",
+          "bandType": "data",
+          "height": 30,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "o_t",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 90,
+              "height": 18,
+              "name": "o_t",
+              "zOrder": 100,
+              "content": "Order 2",
+              "expression": "Order {orderId}"
+            }
+          ],
+          "dataRow": {
+            "orderId": 2,
+            "__rowIndex": 1
+          },
+          "dataIndex": 1,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "orderId": 1
+              },
+              {
+                "orderId": 2
+              },
+              {
+                "orderId": 3
+              }
+            ],
+            "reportName": "subreport-rows",
+            "pageData": [
+              {
+                "orderId": 1,
+                "__rowIndex": 0
+              },
+              {
+                "orderId": 2,
+                "__rowIndex": 1
+              },
+              {
+                "orderId": 3,
+                "__rowIndex": 2
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_d",
+          "bandType": "data",
+          "height": 84,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "o_t",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 90,
+              "height": 18,
+              "name": "o_t",
+              "zOrder": 100,
+              "content": "Order 3",
+              "expression": "Order {orderId}"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_0_c_rh_t",
+              "type": "text",
+              "x": 100,
+              "y": 2,
+              "width": 200,
+              "height": 18,
+              "name": "c_rh_t",
+              "zOrder": 100,
+              "content": "Lines of 3",
+              "expression": "=\"Lines of \" + [Who]"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_1_c_i",
+              "type": "text",
+              "x": 100,
+              "y": 22,
+              "width": 120,
+              "height": 18,
+              "name": "c_i",
+              "zOrder": 100,
+              "content": "kiwi",
+              "expression": "{item}"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_1_c_q",
+              "type": "text",
+              "x": 230,
+              "y": 22,
+              "width": 60,
+              "height": 18,
+              "name": "c_q",
+              "zOrder": 100,
+              "content": "7",
+              "expression": "{qty}"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_2_c_i",
+              "type": "text",
+              "x": 100,
+              "y": 42,
+              "width": 120,
+              "height": 18,
+              "name": "c_i",
+              "zOrder": 100,
+              "content": "plum",
+              "expression": "{item}"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_2_c_q",
+              "type": "text",
+              "x": 230,
+              "y": 42,
+              "width": 60,
+              "height": 18,
+              "name": "c_q",
+              "zOrder": 100,
+              "content": "1",
+              "expression": "{qty}"
+            },
+            {
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "font": {
+                "family": "helvetica",
+                "size": 10,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false,
+              "id": "sr_sub_3_c_f",
+              "type": "text",
+              "x": 100,
+              "y": 64,
+              "width": 200,
+              "height": 18,
+              "name": "c_f",
+              "zOrder": 100,
+              "content": "Total qty: 8",
+              "expression": "=Concat('Total qty: ', Sum('qty', 'report'))"
+            }
+          ],
+          "dataRow": {
+            "orderId": 3,
+            "__rowIndex": 2
+          },
+          "dataIndex": 2,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "orderId": 1
+              },
+              {
+                "orderId": 2
+              },
+              {
+                "orderId": 3
+              }
+            ],
+            "reportName": "subreport-rows",
+            "pageData": [
+              {
+                "orderId": 1,
+                "__rowIndex": 0
+              },
+              {
+                "orderId": 2,
+                "__rowIndex": 1
+              },
+              {
+                "orderId": 3,
+                "__rowIndex": 2
+              }
+            ]
+          }
+        }
+      ],
+      "pageNumber": 1,
+      "totalContentHeight": 218,
+      "pageSettings": {
+        "width": 794,
+        "height": 1123,
+        "orientation": "portrait",
+        "marginTop": 40,
+        "marginBottom": 40,
+        "marginLeft": 40,
+        "marginRight": 40,
+        "columns": 1,
+        "columnGap": 0
+      }
+    }
+  ],
+  "totalPages": 1
+}

@@ -93,6 +93,7 @@ export const th: Dict = {
     rendering: "กำลังแสดงผล...",
     previewFailed: "แสดงตัวอย่างไม่สำเร็จ",
     pageOf: (page: number, total: number) => `หน้า ${page} จาก ${total}`,
+    subreportMoreRows: (n: number) => `ไม่ได้พิมพ์อีก ${n} แถว`,
   },
   designer: {
     properties: "คุณสมบัติ",

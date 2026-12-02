@@ -1,0 +1,412 @@
+{
+  "orders": [
+    {
+      "orderId": 1
+    },
+    {
+      "orderId": 2
+    },
+    {
+      "orderId": 3
+    }
+  ],
+  "__subreports": {
+    "child-1": {
+      "report": {
+        "id": "fx_child",
+        "name": "child",
+        "version": "1.0.0",
+        "pageSettings": {
+          "width": 794,
+          "height": 1123,
+          "orientation": "portrait",
+          "marginTop": 40,
+          "marginBottom": 40,
+          "marginLeft": 40,
+          "marginRight": 40,
+          "columns": 1,
+          "columnGap": 0
+        },
+        "bands": [
+          {
+            "backgroundColor": "transparent",
+            "visible": true,
+            "id": "c_ph",
+            "type": "pageHeader",
+            "height": 20,
+            "elements": [
+              "c_ph_t"
+            ]
+          },
+          {
+            "backgroundColor": "transparent",
+            "visible": true,
+            "id": "c_rh",
+            "type": "reportHeader",
+            "height": 22,
+            "elements": [
+              "c_rh_t"
+            ]
+          },
+          {
+            "backgroundColor": "transparent",
+            "visible": true,
+            "id": "c_d",
+            "type": "data",
+            "height": 18,
+            "elements": [
+              "c_i",
+              "c_q"
+            ],
+            "dataSourceId": "lines"
+          },
+          {
+            "backgroundColor": "transparent",
+            "visible": true,
+            "id": "c_rf",
+            "type": "reportFooter",
+            "height": 22,
+            "elements": [
+              "c_f"
+            ]
+          }
+        ],
+        "elements": {
+          "c_ph_t": {
+            "rotation": 0,
+            "locked": false,
+            "visible": true,
+            "font": {
+              "family": "helvetica",
+              "size": 10,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "color": "#222222"
+            },
+            "backgroundColor": "transparent",
+            "borders": {
+              "top": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "right": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "bottom": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "left": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              }
+            },
+            "padding": {
+              "top": 2,
+              "right": 4,
+              "bottom": 2,
+              "left": 4
+            },
+            "horizontalAlign": "left",
+            "verticalAlign": "middle",
+            "wordWrap": true,
+            "autoSize": false,
+            "id": "c_ph_t",
+            "type": "text",
+            "x": 0,
+            "y": 0,
+            "width": 200,
+            "height": 18,
+            "name": "c_ph_t",
+            "zOrder": 100,
+            "content": "MUST NOT PRINT"
+          },
+          "c_rh_t": {
+            "rotation": 0,
+            "locked": false,
+            "visible": true,
+            "font": {
+              "family": "helvetica",
+              "size": 10,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "color": "#222222"
+            },
+            "backgroundColor": "transparent",
+            "borders": {
+              "top": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "right": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "bottom": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "left": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              }
+            },
+            "padding": {
+              "top": 2,
+              "right": 4,
+              "bottom": 2,
+              "left": 4
+            },
+            "horizontalAlign": "left",
+            "verticalAlign": "middle",
+            "wordWrap": true,
+            "autoSize": false,
+            "id": "c_rh_t",
+            "type": "text",
+            "x": 0,
+            "y": 2,
+            "width": 200,
+            "height": 18,
+            "name": "c_rh_t",
+            "zOrder": 100,
+            "content": "",
+            "expression": "=\"Lines of \" + [Who]"
+          },
+          "c_i": {
+            "rotation": 0,
+            "locked": false,
+            "visible": true,
+            "font": {
+              "family": "helvetica",
+              "size": 10,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "color": "#222222"
+            },
+            "backgroundColor": "transparent",
+            "borders": {
+              "top": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "right": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "bottom": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "left": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              }
+            },
+            "padding": {
+              "top": 2,
+              "right": 4,
+              "bottom": 2,
+              "left": 4
+            },
+            "horizontalAlign": "left",
+            "verticalAlign": "middle",
+            "wordWrap": true,
+            "autoSize": false,
+            "id": "c_i",
+            "type": "text",
+            "x": 0,
+            "y": 0,
+            "width": 120,
+            "height": 18,
+            "name": "c_i",
+            "zOrder": 100,
+            "content": "",
+            "expression": "{item}"
+          },
+          "c_q": {
+            "rotation": 0,
+            "locked": false,
+            "visible": true,
+            "font": {
+              "family": "helvetica",
+              "size": 10,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "color": "#222222"
+            },
+            "backgroundColor": "transparent",
+            "borders": {
+              "top": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "right": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "bottom": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "left": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              }
+            },
+            "padding": {
+              "top": 2,
+              "right": 4,
+              "bottom": 2,
+              "left": 4
+            },
+            "horizontalAlign": "left",
+            "verticalAlign": "middle",
+            "wordWrap": true,
+            "autoSize": false,
+            "id": "c_q",
+            "type": "text",
+            "x": 130,
+            "y": 0,
+            "width": 60,
+            "height": 18,
+            "name": "c_q",
+            "zOrder": 100,
+            "content": "",
+            "expression": "{qty}"
+          },
+          "c_f": {
+            "rotation": 0,
+            "locked": false,
+            "visible": true,
+            "font": {
+              "family": "helvetica",
+              "size": 10,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "color": "#222222"
+            },
+            "backgroundColor": "transparent",
+            "borders": {
+              "top": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "right": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "bottom": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              },
+              "left": {
+                "style": "none",
+                "width": 1,
+                "color": "#000000"
+              }
+            },
+            "padding": {
+              "top": 2,
+              "right": 4,
+              "bottom": 2,
+              "left": 4
+            },
+            "horizontalAlign": "left",
+            "verticalAlign": "middle",
+            "wordWrap": true,
+            "autoSize": false,
+            "id": "c_f",
+            "type": "text",
+            "x": 0,
+            "y": 2,
+            "width": 200,
+            "height": 18,
+            "name": "c_f",
+            "zOrder": 100,
+            "content": "",
+            "expression": "=Concat('Total qty: ', Sum('qty', 'report'))"
+          }
+        },
+        "dataSources": [
+          {
+            "id": "lines",
+            "name": "lines",
+            "type": "json",
+            "role": "main",
+            "fields": [
+              {
+                "name": "orderId",
+                "type": "string"
+              },
+              {
+                "name": "item",
+                "type": "string"
+              },
+              {
+                "name": "qty",
+                "type": "number"
+              }
+            ]
+          }
+        ],
+        "parameters": [],
+        "styles": [],
+        "variables": {}
+      },
+      "data": {
+        "lines": [
+          {
+            "orderId": "1",
+            "item": "apple",
+            "qty": 2
+          },
+          {
+            "orderId": "1",
+            "item": "pear",
+            "qty": 3
+          },
+          {
+            "orderId": "1",
+            "item": "fig",
+            "qty": 5
+          },
+          {
+            "orderId": "3",
+            "item": "kiwi",
+            "qty": 7
+          },
+          {
+            "orderId": "3",
+            "item": "plum",
+            "qty": 1
+          }
+        ]
+      }
+    }
+  }
+}
