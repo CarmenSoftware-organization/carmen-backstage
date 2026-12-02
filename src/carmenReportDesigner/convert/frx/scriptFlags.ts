@@ -47,7 +47,7 @@ function sanitize(src: string): { text: string; strings: string[] } {
 }
 
 function restore(text: string, strings: string[]): string {
-  return text.replace(/\u0001(\d+)\u0002/g, (_m, n) => strings[Number(n)]);
+  return text.replace(new RegExp(OPEN + "(\\d+)" + CLOSE, "g"), (_m, n) => strings[Number(n)]);
 }
 
 type Block = "method" | "other" | "type";
