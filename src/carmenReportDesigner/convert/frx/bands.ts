@@ -58,6 +58,11 @@ function makeBand(ctx: ConvCtx, n: XNode, type: BandType, contentWidth: number, 
     ...extra,
   };
   if (visible) band.expressions = { visible };
+  if (a.CanShrink === "true") band.canShrink = true;
+  if (a.PrintOnBottom === "true") {
+    if (type === "reportFooter") band.printOnBottom = true;
+    else issue(ctx, "info", "PrintOnBottom is only converted on the report summary", info.name, undefined, 'PrintOnBottom="true"');
+  }
   if (type === "data" && a.Filter) {
     const filter = filterExpression(ctx, a.Filter, info);
     if (filter) band.filterExpression = filter;
@@ -165,6 +170,8 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
         if (n.attrs.StartNewPage === "true") extra.newPageBefore = true;
         // the header must not be left alone at the foot of a page
         if (n.attrs.KeepWithData === "true") extra.keepTogether = true;
+        // the whole group moves to a new page when it would split but fits one
+        if (n.attrs.KeepTogether === "true") extra.keepGroupTogether = true;
         const header = makeBand(ctx, n, "groupHeader", contentWidth, extra);
         lists.body.push(header);
         childBands(n, header, extra);
