@@ -1127,11 +1127,19 @@ function evaluateFormulaRaw(expression: string, data?: any, renderContext?: any,
       if (whole.kind === "formula") {
         const ast = new Parser(new Lexer(whole.source).tokenize()).parse();
         const evaluator = new Evaluator(data, renderContext);
+        let node: ASTNode = ast;
         if (options && options.hideZeros && ast.type === "FunctionCall" && ast.name.toLowerCase() === "format" && ast.arguments.length >= 2) {
-          // Format(0, '#,##0.00') prints blank; a non-zero that merely formats to "0.00" still prints
-          if (isNumericZero(evaluator.evaluate(ast.arguments[0]))) return "";
+          // Format(0, '#,##0.00') prints blank; a non-zero that merely formats to "0.00" still prints.
+          // The first argument is evaluated once and handed on as a literal (Sum(...) scans are not repeated).
+          const first = ast.arguments[0];
+          const isNow = first.type === "FunctionCall" && first.name.toLowerCase() === "now";
+          if (!isNow) {
+            const v = evaluator.evaluate(first);
+            if (isNumericZero(v)) return "";
+            node = { type: "FunctionCall", name: ast.name, arguments: [{ type: "Literal", value: v } as ASTNode].concat(ast.arguments.slice(1)) };
+          }
         }
-        const result = evaluator.evaluate(ast);
+        const result = evaluator.evaluate(node);
         return result instanceof Date ? toText(result) : result;
       }
       if (whole.kind === "field") {
