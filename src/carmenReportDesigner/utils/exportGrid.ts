@@ -353,34 +353,38 @@ export function pagesToDataTable(pages: RenderedPage[]): DataTable {
     }
     const isRepeating = (b: RenderedBand): boolean =>
       b.bandType === "pageHeader" || (b.bandType === "groupHeader" && !!b.repeatOnEveryPage);
-    const ordered = above.filter(isRepeating).concat(above.filter((b) => !isRepeating(b)));
-    ordered.forEach((b) => {
+    const textsOf = (b: RenderedBand): Item[] => {
       const bi: Item[] = [];
       b.elements.forEach((el) => {
         if (el.type === "text") elementItems(el, b.x ?? 0, false).forEach((it) => bi.push(it));
       });
+      return bi.filter((it) => it.text !== "");
+    };
+    const covers = (it: Item, c: Item): boolean =>
+      overlapWidth(it.x0, it.x1, c.x0, c.x1) >= Math.max(1, c.x1 - c.x0) * 0.5;
+    const coverCount = (it: Item): number => cols.filter((c) => covers(it, c)).length;
+    const tier1 = above.filter(isRepeating);
+    const tier1HasText = tier1.some((b) => textsOf(b).some((it) => coverCount(it) > 0));
+    const bands = tier1HasText ? tier1 : above.filter((b) => !isRepeating(b));
+    const bandTexts = bands.map(textsOf);
+    // Pass 1: nearest single-column text. Pass 2 (tier 1 only): multi-column text.
+    for (let pass = 0; pass < (tier1HasText ? 2 : 1); pass++) {
       cols.forEach((c, ci) => {
         if (resolved[ci]) return;
-        for (let k = 0; k < bi.length; k++) {
-          if (bi[k].text === "") continue;
-          // Qualifies only when it belongs to exactly this one column.
-          let owns = 0;
-          let mine = false;
-          cols.forEach((o, oi) => {
-            const ow = Math.max(1, o.x1 - o.x0);
-            if (overlapWidth(bi[k].x0, bi[k].x1, o.x0, o.x1) >= ow * 0.5) {
-              owns++;
-              if (oi === ci) mine = true;
+        for (let bi = 0; bi < bands.length && !resolved[ci]; bi++) {
+          const list = bandTexts[bi];
+          for (let k = 0; k < list.length; k++) {
+            const n = coverCount(list[k]);
+            if (!covers(list[k], c)) continue;
+            if (pass === 0 ? n === 1 : n > 1) {
+              header[ci] = list[k].text;
+              resolved[ci] = true;
+              break;
             }
-          });
-          if (mine && owns === 1) {
-            header[ci] = bi[k].text;
-            resolved[ci] = true;
-            break;
           }
         }
       });
-    });
+    }
   }
   // Fallback: the data element's field or name.
   const firstElems: TextElement[] = [];
