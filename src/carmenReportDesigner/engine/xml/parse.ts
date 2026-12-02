@@ -3,7 +3,7 @@
  * micro-report). ES5 target: index loops only, no for...of over strings/collections.
  */
 import type { Band, Report, ReportElement, ReportPage } from "../../types";
-import { defaultElement, isElementType, normalizeReport, OPTIONAL_STRING_KEYS } from "./defaults";
+import { defaultElement, isElementType, normalizeReport, OPTIONAL_STRING_KEYS, OPTIONAL_TYPED_KEYS } from "./defaults";
 import type { ElementType } from "../../types";
 
 export class ReportXmlError extends Error {
@@ -323,6 +323,7 @@ function readElement(src: string, node: XNode): ReportElement {
       if (t !== "string" && t !== "number" && t !== "boolean") fail(src, node.offset, `Attribute ${k} is not allowed on <${node.name}>`);
       kind = t === "string" ? "s" : t === "number" ? "n" : "b";
     } else if (OPTIONAL_STRING_KEYS.indexOf(k) >= 0) kind = "s";
+    else if (Object.prototype.hasOwnProperty.call(OPTIONAL_TYPED_KEYS, k)) kind = OPTIONAL_TYPED_KEYS[k];
     else return fail(src, node.offset, `Unknown attribute ${k} on <${node.name}>`);
     el[k] = readValue(src, node, k, kind);
   }

@@ -210,7 +210,12 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo): string {
   }
   if (a.TextRenderType === "HtmlTags") issue(ctx, "warning", "TextRenderType HtmlTags is not converted; tags such as <b> print as text", band.name, a.Name);
   if (a.HideZeros === "true") issue(ctx, "warning", "HideZeros is not converted; a zero value prints", band.name, a.Name);
-  if (a.AutoShrink !== undefined && a.AutoShrink !== "None") issue(ctx, "info", "AutoShrink is not converted; long text is clipped instead of shrunk", band.name, a.Name);
+  if (a.AutoShrink === "FontSize") {
+    el.autoShrink = true;
+    el.autoShrinkMinSize = num(a.AutoShrinkMinSize, 6);
+  } else if (a.AutoShrink !== undefined && a.AutoShrink !== "None") {
+    issue(ctx, "info", "AutoShrink " + a.AutoShrink + " is not converted; long text is clipped instead of shrunk", band.name, a.Name);
+  }
 
   const text = a.Text || "";
   const r = convertText(text, formatOf(ctx, a, band), ctx.sourceNames, textContext(ctx, band));

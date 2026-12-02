@@ -87,6 +87,19 @@ export function TextProperties({ element, onUpdate }: TextPropertiesProps) {
         <PropRow label={t.props.wordWrap}>
           <PropSwitch checked={element.wordWrap} onChange={(v) => set({ wordWrap: v })} />
         </PropRow>
+        <PropRow label={t.props.autoShrink}>
+          {/* off is stored as absent, so the XML gains no attribute */}
+          <PropSwitch checked={element.autoShrink === true} onChange={(v) => set({ autoShrink: v ? true : undefined })} />
+        </PropRow>
+        {element.autoShrink === true && (
+          <PropRow label={t.props.autoShrinkMinSize}>
+            <input type="number" className="prop-input-sm" min={1} step={0.5} value={element.autoShrinkMinSize ?? 6}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                set({ autoShrinkMinSize: n > 0 ? n : undefined });
+              }} />
+          </PropRow>
+        )}
       </PropSection>
 
       <PropSection title={t.props.border}>

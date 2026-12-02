@@ -6,7 +6,7 @@
  * lists it (live bands, then pages[].bands); later references are <Ref id="..."/>.
  */
 import type { Band, Report, ReportElement, ReportPage } from "../../types";
-import { ALWAYS_WRITTEN, defaultElement, isElementType, OPTIONAL_STRING_KEYS } from "./defaults";
+import { ALWAYS_WRITTEN, defaultElement, isElementType, OPTIONAL_STRING_KEYS, OPTIONAL_TYPED_KEYS } from "./defaults";
 import {
   BAND_ATTRS, DATASOURCE_ATTRS, EDGES, EDGE_ATTRS, ELEMENT_JSON_CHILDREN, FIELD_ATTRS, FONT_ATTRS, OVERLAY_ATTRS,
   PADDING_ATTRS, PAGE_ATTRS, PARAM_ATTRS, REPORT_ATTRS, ROOT_TAG, STYLE_ATTRS,
@@ -194,6 +194,11 @@ function elementNode(el: ReportElement): X {
       x.attrs.push([k, String(v)]);
     } else if (OPTIONAL_STRING_KEYS.indexOf(k) >= 0 && typeof v === "string") {
       x.attrs.push([k, v]);
+    } else if (
+      Object.prototype.hasOwnProperty.call(OPTIONAL_TYPED_KEYS, k) &&
+      typeof v === (OPTIONAL_TYPED_KEYS[k] === "b" ? "boolean" : "number")
+    ) {
+      x.attrs.push([k, String(v)]);
     } else {
       x.kids.push(extra(k, v));
     }

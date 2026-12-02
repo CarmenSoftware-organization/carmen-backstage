@@ -16,7 +16,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 เทียบ Carmen Report Designer (`src/carmenReportDesigner`, ~21k บรรทัด ts/tsx รวมเทสต์) กับ FastReport Online Designer demo และ FastReport .NET รวม **100 แถวใน 8 หมวด** — Carmen ✅ 29 · 🟡 40 · ❌ 31 (นับจากคอลัมน์ Carmen ของ 2.1–2.8 ไม่รวมบั๊ก B1–B14; รอบ 2026-12-02 เป็น ✅ 26 · 🟡 42 · ❌ 32 — ฟังก์ชัน Date, Date format และ Group header/footer ขยับเป็น ✅)
 
 **สิ่งที่ยังขาดมากที่สุด (เรียงตามผลกระทบ)**
-1. ตัวแปลง FRX: AutoShrink (9 template ข้อความยาวถูกตัด), Total แบบ `x != "" ? 1 : 0` กลายเป็น `Count` ที่นับข้อความว่างด้วย (5 template ตัวเลขอาจผิดเงียบ), ChildBand (3), HtmlTags (3) — ส่วน Table/Barcode/Matrix/Subreport **ไม่มี template ใช้เลย**
+1. ตัวแปลง FRX: ChildBand (3), HtmlTags (3) — AutoShrink (9) และ Total→`Count` (5) แก้แล้ว (#20) — ส่วน Table/Barcode/Matrix/Subreport **ไม่มี template ใช้เลย**
 2. Expression editor (รายการฟังก์ชัน + ตรวจ syntax) + Validate report — ฟังก์ชันเพิ่มจาก #533 และ #539 จนเกือบ 40 ตัว แต่ไม่มีที่ให้ค้นพบ
 3. UI ตั้ง filter/sort/visible/keep-together/print-if ของ band และ parameter editor — engine และตัวแปลงเขียนค่าเหล่านี้ได้แล้ว แต่ template ที่แปลงมามีค่าที่ไม่มีใครเห็นหรือแก้ได้
 4. ตัวแปลง C# ยังไม่รับ date method (`Convert.ToDateTime`, `.AddDays`, `.Year`, `DateTime.Now`) — engine มีฟังก์ชันปลายทางครบแล้ว (#539)
@@ -230,10 +230,10 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | 17 | Crosstab หลายมิติ + subtotal (FRX) | **เปิด** |
 | 18 | ช่องว่างใน PDF ที่ยังเหลือหลัง B1–B14 | **เปิด (ใหม่)** — table cell `verticalAlign`/borders/wordWrap (`R/engine/pdf/table.ts:77-101`), conditional format `borders` (`R/engine/reportRenderer.ts:998-1005`), subreport ซ้อนชั้นที่ 2 |
 | 19 | ตัวแปลง C#: date method (FRX) | **เปิด (ใหม่)** — `Convert.ToDateTime` → `ToDate`, `.AddDays/.AddMonths/.AddYears` → `AddDays/…`, `.Year/.Month/.Day` → `Year()/…`, `DateTime.Now/Today` → `Now()/Today()` ใน `R/convert/frx/csharp.ts`; ปลายทางมีครบตั้งแต่ #539 |
-| 20 | ตัวแปลง FRX: AutoShrink + Total ที่กลายเป็น Count (FRX: 9 / 5) | **เปิด (ใหม่)** — AutoShrink ยังเป็นแค่ info (`R/convert/frx/elements.ts:213`) ข้อความยาวถูกตัด; Total แบบ `[x] != "" ? 1 : 0` แปลงเป็น `Count` ซึ่งนับแถวที่เป็นข้อความว่างด้วย ตัวเลขอาจผิดเงียบ |
+| 20 | ตัวแปลง FRX: AutoShrink + Total ที่กลายเป็น Count (FRX: 9 / 5) | **เสร็จ** — Total แบบ `[x] != "" ? 1 : 0` แปลงเป็น `Sum('=If(({x} ?? "") != "", 1, 0)')` (#544); AutoShrink=FontSize → text `autoShrink` + `autoShrinkMinSize` ย่อตอนวาดทั้ง PDF (`R/engine/pdf/text.ts` `fitFontSize`) และ preview — ข้อความตัดบรรทัดที่มีคำยาวเกินกล่องยังถูกหักกลางคำแทนการย่อ; template ที่แปลงไปแล้วต้องแปลงใหม่ |
 | 21 | ตัวแปลง FRX: TextRenderType HtmlTags (FRX: 3) | **เปิด (ใหม่)** — แท็ก `<b>` ฯลฯ พิมพ์เป็นตัวอักษร (`R/convert/frx/elements.ts:211`) |
 
-ลำดับที่แนะนำตอนนี้: (1) ตัวแปลง FRX: Total→Count ที่ทำตัวเลขผิด + AutoShrink (#20) → (2) Child band (#6, 3 template) + HtmlTags (#21) → (3) expression editor + Validate → (4) UI ของ band + parameter editor → (5) ตัวแปลง C# date method (งานเล็ก ปลายทางมีครบแล้ว) → (5) Viewer page navigation, ThaiBahtText, Excel ตาม layout/CSV, cut/select-all/nudge, FRX data-band StartNewPage
+ลำดับที่แนะนำตอนนี้: (1) Child band (#6, 3 template) + HtmlTags (#21) → (2) expression editor + Validate → (3) UI ของ band + parameter editor → (4) ตัวแปลง C# date method (งานเล็ก ปลายทางมีครบแล้ว) → (5) Viewer page navigation, ThaiBahtText, Excel ตาม layout/CSV, cut/select-all/nudge, FRX data-band StartNewPage
 
 ### P2 — เมื่อมีเวลา
 ตัวแปลง FRX Table/Barcode/Matrix/Subreport (0 จาก 56 template — เดิม P0 #3), Shapes เพิ่ม (ellipse, polygon), หัวลูกศรของ Line, SVG/WebP-alpha ใน Picture, barcode symbology อื่น + PDF417/DataMatrix, Rich text/HTML, Column header/footer, Can break ของ band ทั่วไป, Reset page number, Mirror margins/duplex, Calculated column UI, Hierarchy band, System variables ที่เหลือ, Text functions ที่เหลือ (PadLeft, IndexOf, Contains, …), Math/Program-flow functions ที่เหลือ, Format dialog, Named styles, Line spacing/trimming, PDF bookmarks/hyperlink/password, Word/HTML/PNG หลายหน้า, Print options, Group/ungroup, same-size, Format painter, Wizards, Open XML จาก UI, Search/outline/thumbnails/drill-down ใน Viewer, Gauge/Map/Sparkline/SVG/Signature (ดูคอลัมน์ FRX ก่อน)

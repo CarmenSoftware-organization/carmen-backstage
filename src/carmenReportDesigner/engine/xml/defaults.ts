@@ -15,6 +15,13 @@ export const ALWAYS_WRITTEN = ["id", "type", "x", "y", "width", "height", "name"
 /** Optional string keys that have no default but are written as attributes. */
 export const OPTIONAL_STRING_KEYS = ["dataField", "expression", "reportId", "reportPath", "masterField", "childField"];
 
+/**
+ * Optional boolean ("b") / number ("n") element attributes that are not in the defaults: absent means
+ * off, so adding one leaves the frozen defaults and every golden untouched. A parser older than a key
+ * rejects it as an unknown attribute — ship report-render before the editor that writes it.
+ */
+export const OPTIONAL_TYPED_KEYS: Record<string, "b" | "n"> = { autoShrink: "b", autoShrinkMinSize: "n" };
+
 /** Struct-valued element keys written as child elements. */
 export const STRUCT_KEYS = ["font", "borders", "padding"];
 
