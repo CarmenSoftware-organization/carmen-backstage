@@ -47,6 +47,12 @@ export interface RenderedBand {
   repeatOnEveryPage?: boolean;
   /** If true, this band should stay on the same page as the next band */
   keepTogether?: boolean;
+  /** Template flag: collapse the band to its lowest printed element (applied in layout). */
+  canShrink?: boolean;
+  /** Template flag (report summary): print at the page foot. */
+  printOnBottom?: boolean;
+  /** Template flag (group header): keep the whole group on one page when it fits. */
+  keepGroupTogether?: boolean;
   /** Column index for multi-column layout (0-based) */
   columnIndex?: number;
   /** Offset inside the content area (px). Set only when the page has more than one column. */
@@ -347,6 +353,9 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
     pageBreakBefore: band.newPageBefore,
     pageBreakAfter: band.newPageAfter,
     keepTogether: band.keepTogether,
+    canShrink: band.canShrink,
+    printOnBottom: band.printOnBottom,
+    keepGroupTogether: band.keepGroupTogether,
   });
 
   /** Title / report header: once, only when visible, printable and non-empty. */
@@ -476,8 +485,23 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
 
   return bound.map((rb) => {
     const layout = layoutBandElements(rb.elements, rb.dataRow, rb.renderContext);
-    return { ...rb, elements: layout.elements, height: Math.max(rb.height, layout.height) };
+    return { ...rb, elements: layout.elements, height: bandHeight(rb, layout) };
   });
+}
+
+/**
+ * Laid-out height of a band: its designed height or the grown height, whichever is larger. A
+ * `canShrink` band then collapses to the lowest bottom edge of its printed elements (elements
+ * shrunk to height 0 are ignored), 0 when none remain; never above the grown height.
+ */
+function bandHeight(rb: RenderedBand, layout: { elements: ReportElement[]; height: number }): number {
+  const grown = Math.max(rb.height, layout.height);
+  if (!rb.canShrink) return grown;
+  let bottom = 0;
+  for (const el of layout.elements) {
+    if (el.height > 0) bottom = Math.max(bottom, el.y + el.height);
+  }
+  return Math.min(grown, bottom);
 }
 
 // ─── Splitting a band across pages ───────────────────────────────
@@ -626,6 +650,24 @@ export function splitBand(band: RenderedBand, room: number): [RenderedBand, Rend
 /** Band types that flow in columns; every other type is full width. */
 const COLUMN_BAND_TYPES = new Set(["data", "detail", "groupHeader", "groupFooter"]);
 
+/**
+ * Group level of a group header / footer band id: the position of its expression among the distinct
+ * group-header expressions (outermost = 0). Same rule as expandBands; a band without an expression of
+ * its own belongs to the outermost level.
+ */
+function groupLevelOf(report: Report): (bandId: string) => number {
+  const levels: string[] = [];
+  for (const b of report.bands) {
+    if (b.type === "groupHeader" && b.groupExpression && levels.indexOf(b.groupExpression) < 0) levels.push(b.groupExpression);
+  }
+  const byId = new Map(report.bands.map((b) => [b.id, b]));
+  return (bandId) => {
+    const expr = byId.get(bandId)?.groupExpression;
+    const at = expr ? levels.indexOf(expr) : -1;
+    return at < 0 ? 0 : at;
+  };
+}
+
 function paginateBands(expanded: RenderedBand[], report: Report, numbering?: PageNumbering): RenderedPage[] {
   const { height, marginTop, marginBottom } = report.pageSettings;
   const contentHeight = height - marginTop - marginBottom;
@@ -672,6 +714,10 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
   let used = 0;
   let pageNum = 1;
   let openGroupHeaders: RenderedBand[] = [];
+  /** Page-header / repeated-group-header copies startNewPage adds: furniture, not body content. */
+  const leadCopies = new Set<RenderedBand>();
+  /** True once a print-on-bottom band pinned the current page (its page footer is then pinned too). */
+  let pinnedPage = false;
 
   // Multi-column state (only used when the page has more than one column; see layoutColumns).
   const columns = Math.floor(report.pageSettings.columns ?? 1);
@@ -731,7 +777,13 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
   /** Footer + page-wide data on the current page, then push it onto `pages`. */
   const closePage = () => {
     flushColumns();
-    add(makePageFooterBand(pageNum, 0));
+    const footer = makePageFooterBand(pageNum, 0);
+    // a pinned page is placed by x/y: its footer follows the pinned band
+    if (footer && pinnedPage) {
+      footer.x = 0;
+      footer.y = used;
+    }
+    add(footer);
     // a split row's parts share one dataRow: count it once per page (a page holding only the
     // continuation still counts the row)
     const pageData = Array.from(new Set(bands.filter((b) => b.bandType === "data" && b.dataRow).map((b) => b.dataRow!)));
@@ -744,14 +796,96 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
     pageNum++;
     bands = [];
     used = 0;
+    pinnedPage = false;
 
-    add(makePageHeaderBand(pageNum, 0));
+    const ph = makePageHeaderBand(pageNum, 0);
+    if (ph) leadCopies.add(ph);
+    add(ph);
 
     for (const gh of openGroupHeaders) {
       if (gh.repeatOnEveryPage && gh.bandId !== initiator?.bandId) {
-        add({ ...gh, renderContext: { ...gh.renderContext, pageNumber: pageNum } });
+        const copy = { ...gh, renderContext: { ...gh.renderContext, pageNumber: pageNum } };
+        leadCopies.add(copy);
+        add(copy);
       }
     }
+  };
+
+  /** True when the current page already holds body content (not just its header / repeated headers). */
+  const pageHasBody = () => bands.some((b) => b.bandType !== "pageHeader" && !leadCopies.has(b));
+
+  /**
+   * Height of the group that starts at expanded[i] (a group header): its bands up to and including
+   * its group footer(s), or up to the next header at the same or an outer level, or the end of the
+   * body. Header bands that follow one another at the same level belong to the same group.
+   */
+  const groupExtent = (i: number): number => {
+    const levelOf = groupLevelOf(report);
+    const lvl = levelOf(expanded[i].bandId);
+    let sum = expanded[i].height;
+    let seenBody = false;
+    let inFooters = false;
+    for (let j = i + 1; j < expanded.length; j++) {
+      const b = expanded[j];
+      const t = b.bandType;
+      if (t === "groupHeader") {
+        const l = levelOf(b.bandId);
+        if (inFooters || l < lvl || (l === lvl && seenBody)) break;
+        if (l > lvl) seenBody = true;
+      } else if (t === "groupFooter") {
+        const l = levelOf(b.bandId);
+        if (l < lvl || (inFooters && l !== lvl)) break;
+        if (l === lvl) inFooters = true;
+        else seenBody = true;
+      } else if (t === "data" || t === "detail") {
+        if (inFooters) break;
+        seenBody = true;
+      } else {
+        break; // report footer, page furniture ...: end of the body
+      }
+      sum += b.height;
+    }
+    return sum;
+  };
+
+  /**
+   * keepGroupTogether: true when the group starting at expanded[i] would split here but fits an
+   * empty page, so the page should break before its header.
+   */
+  const groupWantsNewPage = (i: number, room: number): boolean => {
+    const band = expanded[i];
+    if (band.bandType !== "groupHeader" || !band.keepGroupTogether || !pageHasBody()) return false;
+    const sum = groupExtent(i);
+    if (sum <= room) return false;
+    let repeated = 0;
+    for (const gh of openGroupHeaders) {
+      if (gh.repeatOnEveryPage && gh.bandId !== band.bandId) repeated += gh.height;
+    }
+    return sum <= usableHeight - repeated;
+  };
+
+  /**
+   * printOnBottom: `b` was just added (flow position `used - b.height`). Pin it so its bottom
+   * touches the top of the page footer. Every band of the page gets explicit x/y: the preview and
+   * the PDF both place a band by x/y when it has them, and stack the others, so a page mixing the
+   * two would disagree.
+   */
+  const pinToFoot = (b: RenderedBand) => {
+    if (!(b.height > 0)) return;
+    const flowY = typeof b.y === "number" ? b.y : used - b.height;
+    let y = 0;
+    for (const x of bands) {
+      if (x === b) continue;
+      if (x.x === undefined || x.y === undefined) {
+        x.x = 0;
+        x.y = y;
+      }
+      y = Math.max(y, (x.y as number) + x.height);
+    }
+    b.x = 0;
+    b.y = Math.max(flowY, contentHeight - pageFooterHeight - b.height);
+    used = b.y + b.height;
+    pinnedPage = true;
   };
 
   let headerPlaced = false;
@@ -797,6 +931,8 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
           headerPlaced = true;
         }
       };
+
+      if (isRow && groupWantsNewPage(i, roomNow())) advance(band);
 
       let forcePlace = false;
       if (band.bandType !== "title" && band.height > usableHeight && hasSplittable(band)) {
@@ -855,6 +991,7 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
 
       band.renderContext = { ...band.renderContext, pageNumber: pageNum };
       add(band);
+      if (band.bandType === "reportFooter" && band.printOnBottom) pinToFoot(band);
 
       if (band.pageBreakAfter && hasNext) startNewPage(band);
     }
@@ -874,6 +1011,11 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
     }
 
     if (band.pageBreakBefore && bands.length > 0) startNewPage(band);
+
+    // keepGroupTogether: a group that would split here but fits a page starts on a new page
+    if (groupWantsNewPage(i, contentHeight - used - (headerPlaced ? 0 : pageHeaderHeight) - pageFooterHeight)) {
+      startNewPage(band);
+    }
 
     // A band holding a table is cut at a row boundary only when it cannot fit even on an empty
     // page: part 1 fills this page, the rest goes on the next page(s). A band that fits an empty
@@ -932,6 +1074,7 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
 
     band.renderContext = { ...band.renderContext, pageNumber: pageNum };
     add(band);
+    if (band.bandType === "reportFooter" && band.printOnBottom) pinToFoot(band);
 
     // keepTogether: the following band must fit on this page too, else move this one
     if (band.keepTogether && hasNext) {
@@ -1322,6 +1465,7 @@ export function layoutBandElements(
         const h = measureTextHeight(text, t.width, t.font?.size || 11, t.font?.family, t.font?.bold, t.wordWrap);
         if (h > item.originalHeight) el.height = h;
       }
+      if (t.canShrink && text.trim() === "") el.height = 0;
     } else if (el.type === "table") {
       const { tableData } = el as TableElement;
       let growth = 0;
@@ -1380,7 +1524,7 @@ export function layoutBandElements(
           copy.id = `${el.id}_sub_${copy.id}`;
           embedded.push(copy);
         }
-        offsetY += Math.max(band.height, layout.height);
+        offsetY += bandHeight(band, layout);
       }
 
       if (offsetY > 0) el.height = offsetY;
@@ -1481,7 +1625,7 @@ function layoutSubreportRows(el: SubreportElement, dataRow: Row | undefined, ren
       band.renderContext.parameters = { ...currentRenderParams(), ...params };
       const layout = layoutBandElements(band.elements, band.dataRow, band.renderContext);
       parts.push({
-        height: Math.max(band.height, layout.height),
+        height: bandHeight(band, layout),
         elements: layout.elements
           .filter((e) => e.type !== "subreport")
           .map((e) => JSON.parse(JSON.stringify(e)) as ReportElement),

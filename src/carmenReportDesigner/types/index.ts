@@ -176,6 +176,8 @@ export interface TextElement extends BaseElement {
   verticalAlign: VerticalAlign;
   wordWrap: boolean;
   autoSize: boolean;
+  /** Height becomes 0 when the printed text is empty (after trim). Off when absent. */
+  canShrink?: boolean;
   /** Shrink the font (down to autoShrinkMinSize) when the text does not fit the box. */
   autoShrink?: boolean;
   /** Smallest font size autoShrink may use, same unit as font.size. Default 6. */
@@ -295,6 +297,12 @@ export interface Band {
   sortExpressions?: string[];
   filterExpression?: string;
   keepTogether?: boolean;
+  /** Band height collapses to its lowest printed element (0 when none). Off when absent. */
+  canShrink?: boolean;
+  /** Report summary band only: sits at the foot of the page it prints on. Off when absent. */
+  printOnBottom?: boolean;
+  /** Group header only: the whole group moves to a new page when it would split but fits one. Off when absent. */
+  keepGroupTogether?: boolean;
   /** detail band only: master row field matched against the child row field. */
   masterField?: string;
   childField?: string;
