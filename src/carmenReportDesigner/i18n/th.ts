@@ -251,6 +251,8 @@ export const th: Dict = {
     top: "บน",
     bottom: "ล่าง",
     wordWrap: "ตัดบรรทัดอัตโนมัติ",
+    autoShrink: "ย่อตัวอักษรให้พอดี",
+    autoShrinkMinSize: "ขนาดตัวอักษรต่ำสุด",
     border: "เส้นขอบ",
     borderTop: "เส้นขอบบน",
     borderBottom: "เส้นขอบล่าง",

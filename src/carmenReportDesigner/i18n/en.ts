@@ -253,6 +253,8 @@ export const en = {
     top: "Top",
     bottom: "Bottom",
     wordWrap: "Word Wrap",
+    autoShrink: "Shrink to Fit",
+    autoShrinkMinSize: "Min Font Size",
     border: "Border",
     borderTop: "Top Border",
     borderBottom: "Bottom Border",
