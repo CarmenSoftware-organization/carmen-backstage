@@ -36,6 +36,10 @@ export interface CarmenReportDesignerProps {
   mainSourceName?: string;
   /** Other list templates the user can add as dataset sources (embedded hosts only). */
   datasetOptions?: { id: string; name: string }[];
+  /** Designer-format templates a subreport element can point at (embedded hosts only; exclude the template being edited). */
+  loadSubreportOptions?: () => Promise<{ id: string; name: string }[]>;
+  /** The child template of a subreport, parsed; null when it cannot be loaded. */
+  loadSubreport?: (id: string) => Promise<Report | null>;
   /** Dialog control names (no prefix) offered in the Data panel as `[Param.<name>]` tags. */
   parameterNames?: string[];
   /** Preview-only parameter values by full key (`Param.DateFrom`, `BU.HotelName`). */
@@ -43,7 +47,7 @@ export interface CarmenReportDesignerProps {
 }
 
 export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
-  const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false, mainSourceName, datasetOptions, parameterNames, previewParameters } = props;
+  const { onSave, onCancel, onChange, dataSources, locale: localeProp, assetBaseUrl, className, standalone = false, mainSourceName, datasetOptions, loadSubreportOptions, loadSubreport, parameterNames, previewParameters } = props;
   useState(() => { configureAssets(assetBaseUrl); ensureFontFaces(assetBaseUrl); });
   const [store] = useState(() => createDesignerStore(props.report));
   const [ownLocale, setOwnLocale] = useState<Locale>("th");
@@ -107,6 +111,8 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
       onCancel,
       mainSourceName,
       datasetOptions,
+      loadSubreportOptions,
+      loadSubreport,
       parameterNames,
       previewParameters,
       resolveHostData: async (key) => {
@@ -115,7 +121,7 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
         return (typeof sample === "function" ? await sample() : sample) ?? [];
       },
     }),
-    [onSave, onCancel, dataSources, mainSourceName, datasetOptions, parameterNames, previewParameters],
+    [onSave, onCancel, dataSources, mainSourceName, datasetOptions, loadSubreportOptions, loadSubreport, parameterNames, previewParameters],
   );
 
   const locale = localeProp ?? ownLocale;
