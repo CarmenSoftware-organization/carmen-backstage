@@ -49,10 +49,15 @@ export function TextEditorDialog({ open, onOpenChange, value, onSave }: TextEdit
 
   // Each opening starts from the current value.
   useEffect(() => {
-    if (open) {
-      setDraft(value);
-      setFilter("");
-    }
+    if (!open) return;
+    setDraft(value);
+    setFilter("");
+    // Caret at the end, where most additions go (autoFocus alone leaves it at 0).
+    const id = requestAnimationFrame(() => {
+      const area = areaRef.current;
+      if (area) area.setSelectionRange(value.length, value.length);
+    });
+    return () => cancelAnimationFrame(id);
   }, [open, value]);
 
   const groups = useMemo<InsertGroup[]>(() => {
@@ -147,7 +152,7 @@ export function TextEditorDialog({ open, onOpenChange, value, onSave }: TextEdit
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
-            <div className="max-h-[240px] min-h-0 flex-1 overflow-auto rounded-md border md:max-h-[320px]">
+            <div className="h-[240px] overflow-auto rounded-md border md:h-[320px]">
               {groups.length === 0 && (
                 <div className="px-3 py-6 text-center text-xs text-muted-foreground">{t.props.noInsertables}</div>
               )}
