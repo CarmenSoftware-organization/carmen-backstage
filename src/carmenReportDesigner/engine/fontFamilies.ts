@@ -92,11 +92,16 @@ function rewrite(node: unknown): unknown {
   return out;
 }
 
+/** Deep copy of `node` with every `font.family` replaced by its canonical name. Input is not mutated. */
+export function canonicalizeFontsIn<T>(node: T): T {
+  return rewrite(node) as T;
+}
+
 /** Copy of `report` with every `font.family` replaced by its canonical name. Input is not mutated. */
 export function migrateFontFamilies(report: Report): Report {
   return {
     ...report,
-    elements: rewrite(report.elements) as Report["elements"],
-    styles: rewrite(report.styles) as Report["styles"],
+    elements: canonicalizeFontsIn(report.elements),
+    styles: canonicalizeFontsIn(report.styles),
   };
 }
