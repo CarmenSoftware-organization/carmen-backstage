@@ -485,6 +485,9 @@ const splitTable: ElementSplitter = (el, room) => {
   return { head, tail };
 };
 
+/** Elements starting within this many px above an element's old bottom count as beside it, not below (same tolerance as growth push-down). */
+const BELOW_TOLERANCE = 2;
+
 const SPLITTERS: Partial<Record<ReportElement["type"], ElementSplitter>> = { table: splitTable };
 
 /** True when the band holds an element a page break may cut (a table today). */
@@ -516,7 +519,7 @@ export function splitBand(band: RenderedBand, room: number): [RenderedBand, Rend
     if (el === target) {
       first.push(cut.head);
       second.push({ ...cut.tail, y: 0 });
-    } else if (el.y >= oldBottom - 2) {
+    } else if (el.y >= oldBottom - BELOW_TOLERANCE) {
       second.push({ ...el, y: el.y - oldBottom + newBottom });
     } else {
       first.push(el);
@@ -636,10 +639,11 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
 
     if (band.pageBreakBefore && bands.length > 0) startNewPage(band);
 
-    // A band holding a table that does not fit is cut at a row boundary: part 1 fills this page,
-    // the rest is placed on the next page(s). Other bands skip this block entirely.
+    // A band holding a table is cut at a row boundary only when it cannot fit even on an empty
+    // page: part 1 fills this page, the rest goes on the next page(s). A band that fits an empty
+    // page moves whole as before, so this block is skipped for it and for every non-table band.
     let forcePlace = false;
-    if (band.bandType !== "title" && hasSplittable(band)) {
+    if (band.bandType !== "title" && band.height > usableHeight && hasSplittable(band)) {
       let fresh = false;
       for (;;) {
         const room = contentHeight - used - (headerPlaced ? 0 : pageHeaderHeight) - pageFooterHeight;

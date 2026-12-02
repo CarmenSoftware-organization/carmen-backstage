@@ -5077,7 +5077,7 @@
           "dataIndex": 0,
           "renderContext": {
             "pageNumber": 1,
-            "totalPages": 4,
+            "totalPages": 5,
             "allData": [
               {
                 "id": 1
@@ -10185,7 +10185,7 @@
           "dataIndex": 0,
           "renderContext": {
             "pageNumber": 2,
-            "totalPages": 4,
+            "totalPages": 5,
             "allData": [
               {
                 "id": 1
@@ -15168,7 +15168,7 @@
           "dataIndex": 0,
           "renderContext": {
             "pageNumber": 3,
-            "totalPages": 4,
+            "totalPages": 5,
             "allData": [
               {
                 "id": 1
@@ -17924,7 +17924,7 @@
           "dataIndex": 0,
           "renderContext": {
             "pageNumber": 4,
-            "totalPages": 4,
+            "totalPages": 5,
             "allData": [
               {
                 "id": 1
@@ -17957,7 +17957,611 @@
         "columns": 1,
         "columnGap": 0
       }
+    },
+    {
+      "bands": [
+        {
+          "bandId": "b_rf",
+          "bandType": "reportFooter",
+          "height": 550,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "tbl3",
+              "type": "table",
+              "x": 0,
+              "y": 0,
+              "width": 380,
+              "height": 550,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "tbl3",
+              "zOrder": 112,
+              "repeatHeader": false,
+              "tableData": {
+                "columns": [
+                  {
+                    "id": "tbl2_c0",
+                    "width": 80
+                  },
+                  {
+                    "id": "tbl2_c1",
+                    "width": 300
+                  }
+                ],
+                "rows": [
+                  {
+                    "id": "tbl3_r0",
+                    "height": 110,
+                    "isHeader": true
+                  },
+                  {
+                    "id": "tbl3_r1",
+                    "height": 110,
+                    "isHeader": false
+                  },
+                  {
+                    "id": "tbl3_r2",
+                    "height": 110,
+                    "isHeader": false
+                  },
+                  {
+                    "id": "tbl3_r3",
+                    "height": 110,
+                    "isHeader": false
+                  },
+                  {
+                    "id": "tbl3_r4",
+                    "height": 110,
+                    "isHeader": false
+                  }
+                ],
+                "cells": [
+                  [
+                    {
+                      "id": "tbl3_0_0",
+                      "rowSpan": 1,
+                      "colSpan": 1,
+                      "content": "C-0",
+                      "font": {
+                        "family": "helvetica",
+                        "size": 11,
+                        "bold": true,
+                        "italic": false,
+                        "underline": false,
+                        "color": "#222222"
+                      },
+                      "backgroundColor": "#e5e7eb",
+                      "borders": {
+                        "top": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "right": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "bottom": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "left": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        }
+                      },
+                      "padding": {
+                        "top": 2,
+                        "right": 4,
+                        "bottom": 2,
+                        "left": 4
+                      },
+                      "horizontalAlign": "left",
+                      "verticalAlign": "middle",
+                      "diagonalLine": false,
+                      "wordWrap": true,
+                      "autoGrow": false,
+                      "mask": "",
+                      "format": ""
+                    },
+                    {
+                      "id": "tbl3_0_1",
+                      "rowSpan": 1,
+                      "colSpan": 1,
+                      "content": "Small table row 0 (moves whole)",
+                      "font": {
+                        "family": "helvetica",
+                        "size": 11,
+                        "bold": true,
+                        "italic": false,
+                        "underline": false,
+                        "color": "#222222"
+                      },
+                      "backgroundColor": "#e5e7eb",
+                      "borders": {
+                        "top": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "right": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "bottom": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "left": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        }
+                      },
+                      "padding": {
+                        "top": 2,
+                        "right": 4,
+                        "bottom": 2,
+                        "left": 4
+                      },
+                      "horizontalAlign": "left",
+                      "verticalAlign": "middle",
+                      "diagonalLine": false,
+                      "wordWrap": true,
+                      "autoGrow": false,
+                      "mask": "",
+                      "format": ""
+                    }
+                  ],
+                  [
+                    {
+                      "id": "tbl3_1_0",
+                      "rowSpan": 1,
+                      "colSpan": 1,
+                      "content": "C-1",
+                      "font": {
+                        "family": "helvetica",
+                        "size": 11,
+                        "bold": false,
+                        "italic": false,
+                        "underline": false,
+                        "color": "#222222"
+                      },
+                      "backgroundColor": "transparent",
+                      "borders": {
+                        "top": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "right": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "bottom": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "left": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        }
+                      },
+                      "padding": {
+                        "top": 2,
+                        "right": 4,
+                        "bottom": 2,
+                        "left": 4
+                      },
+                      "horizontalAlign": "left",
+                      "verticalAlign": "middle",
+                      "diagonalLine": false,
+                      "wordWrap": true,
+                      "autoGrow": false,
+                      "mask": "",
+                      "format": ""
+                    },
+                    {
+                      "id": "tbl3_1_1",
+                      "rowSpan": 1,
+                      "colSpan": 1,
+                      "content": "Small table row 1 (moves whole)",
+                      "font": {
+                        "family": "helvetica",
+                        "size": 11,
+                        "bold": false,
+                        "italic": false,
+                        "underline": false,
+                        "color": "#222222"
+                      },
+                      "backgroundColor": "transparent",
+                      "borders": {
+                        "top": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "right": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "bottom": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "left": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        }
+                      },
+                      "padding": {
+                        "top": 2,
+                        "right": 4,
+                        "bottom": 2,
+                        "left": 4
+                      },
+                      "horizontalAlign": "left",
+                      "verticalAlign": "middle",
+                      "diagonalLine": false,
+                      "wordWrap": true,
+                      "autoGrow": false,
+                      "mask": "",
+                      "format": ""
+                    }
+                  ],
+                  [
+                    {
+                      "id": "tbl3_2_0",
+                      "rowSpan": 1,
+                      "colSpan": 1,
+                      "content": "C-2",
+                      "font": {
+                        "family": "helvetica",
+                        "size": 11,
+                        "bold": false,
+                        "italic": false,
+                        "underline": false,
+                        "color": "#222222"
+                      },
+                      "backgroundColor": "transparent",
+                      "borders": {
+                        "top": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "right": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "bottom": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "left": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        }
+                      },
+                      "padding": {
+                        "top": 2,
+                        "right": 4,
+                        "bottom": 2,
+                        "left": 4
+                      },
+                      "horizontalAlign": "left",
+                      "verticalAlign": "middle",
+                      "diagonalLine": false,
+                      "wordWrap": true,
+                      "autoGrow": false,
+                      "mask": "",
+                      "format": ""
+                    },
+                    {
+                      "id": "tbl3_2_1",
+                      "rowSpan": 1,
+                      "colSpan": 1,
+                      "content": "Small table row 2 (moves whole)",
+                      "font": {
+                        "family": "helvetica",
+                        "size": 11,
+                        "bold": false,
+                        "italic": false,
+                        "underline": false,
+                        "color": "#222222"
+                      },
+                      "backgroundColor": "transparent",
+                      "borders": {
+                        "top": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "right": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "bottom": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "left": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        }
+                      },
+                      "padding": {
+                        "top": 2,
+                        "right": 4,
+                        "bottom": 2,
+                        "left": 4
+                      },
+                      "horizontalAlign": "left",
+                      "verticalAlign": "middle",
+                      "diagonalLine": false,
+                      "wordWrap": true,
+                      "autoGrow": false,
+                      "mask": "",
+                      "format": ""
+                    }
+                  ],
+                  [
+                    {
+                      "id": "tbl3_3_0",
+                      "rowSpan": 1,
+                      "colSpan": 1,
+                      "content": "C-3",
+                      "font": {
+                        "family": "helvetica",
+                        "size": 11,
+                        "bold": false,
+                        "italic": false,
+                        "underline": false,
+                        "color": "#222222"
+                      },
+                      "backgroundColor": "transparent",
+                      "borders": {
+                        "top": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "right": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "bottom": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "left": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        }
+                      },
+                      "padding": {
+                        "top": 2,
+                        "right": 4,
+                        "bottom": 2,
+                        "left": 4
+                      },
+                      "horizontalAlign": "left",
+                      "verticalAlign": "middle",
+                      "diagonalLine": false,
+                      "wordWrap": true,
+                      "autoGrow": false,
+                      "mask": "",
+                      "format": ""
+                    },
+                    {
+                      "id": "tbl3_3_1",
+                      "rowSpan": 1,
+                      "colSpan": 1,
+                      "content": "Small table row 3 (moves whole)",
+                      "font": {
+                        "family": "helvetica",
+                        "size": 11,
+                        "bold": false,
+                        "italic": false,
+                        "underline": false,
+                        "color": "#222222"
+                      },
+                      "backgroundColor": "transparent",
+                      "borders": {
+                        "top": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "right": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "bottom": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "left": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        }
+                      },
+                      "padding": {
+                        "top": 2,
+                        "right": 4,
+                        "bottom": 2,
+                        "left": 4
+                      },
+                      "horizontalAlign": "left",
+                      "verticalAlign": "middle",
+                      "diagonalLine": false,
+                      "wordWrap": true,
+                      "autoGrow": false,
+                      "mask": "",
+                      "format": ""
+                    }
+                  ],
+                  [
+                    {
+                      "id": "tbl3_4_0",
+                      "rowSpan": 1,
+                      "colSpan": 1,
+                      "content": "C-4",
+                      "font": {
+                        "family": "helvetica",
+                        "size": 11,
+                        "bold": false,
+                        "italic": false,
+                        "underline": false,
+                        "color": "#222222"
+                      },
+                      "backgroundColor": "transparent",
+                      "borders": {
+                        "top": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "right": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "bottom": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "left": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        }
+                      },
+                      "padding": {
+                        "top": 2,
+                        "right": 4,
+                        "bottom": 2,
+                        "left": 4
+                      },
+                      "horizontalAlign": "left",
+                      "verticalAlign": "middle",
+                      "diagonalLine": false,
+                      "wordWrap": true,
+                      "autoGrow": false,
+                      "mask": "",
+                      "format": ""
+                    },
+                    {
+                      "id": "tbl3_4_1",
+                      "rowSpan": 1,
+                      "colSpan": 1,
+                      "content": "Small table row 4 (moves whole)",
+                      "font": {
+                        "family": "helvetica",
+                        "size": 11,
+                        "bold": false,
+                        "italic": false,
+                        "underline": false,
+                        "color": "#222222"
+                      },
+                      "backgroundColor": "transparent",
+                      "borders": {
+                        "top": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "right": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "bottom": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        },
+                        "left": {
+                          "style": "solid",
+                          "width": 1,
+                          "color": "#999999"
+                        }
+                      },
+                      "padding": {
+                        "top": 2,
+                        "right": 4,
+                        "bottom": 2,
+                        "left": 4
+                      },
+                      "horizontalAlign": "left",
+                      "verticalAlign": "middle",
+                      "diagonalLine": false,
+                      "wordWrap": true,
+                      "autoGrow": false,
+                      "mask": "",
+                      "format": ""
+                    }
+                  ]
+                ]
+              }
+            }
+          ],
+          "renderContext": {
+            "pageNumber": 5,
+            "totalPages": 5,
+            "allData": [
+              {
+                "id": 1
+              }
+            ],
+            "reportName": "table-split",
+            "pageData": []
+          },
+          "dataRow": {
+            "id": 1
+          }
+        }
+      ],
+      "pageNumber": 5,
+      "totalContentHeight": 550,
+      "pageSettings": {
+        "width": 794,
+        "height": 1123,
+        "orientation": "portrait",
+        "marginTop": 40,
+        "marginBottom": 40,
+        "marginLeft": 40,
+        "marginRight": 40,
+        "columns": 1,
+        "columnGap": 0
+      }
     }
   ],
-  "totalPages": 4
+  "totalPages": 5
 }
