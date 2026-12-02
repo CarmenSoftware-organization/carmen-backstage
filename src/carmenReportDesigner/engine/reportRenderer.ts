@@ -127,8 +127,9 @@ export async function resolveBandDataAsync(band: Band, report: Report): Promise<
 
 /**
  * Filter rows with `filterExpression` (errors keep the row), then sort by each
- * sort expression ("field" ascending, "-field" descending). Expressions are
- * applied last-to-first with a stable sort so the first one dominates.
+ * sort expression ("field" ascending, "-field" descending; "=formula" / "-=formula"
+ * sorts by a value computed per row). Expressions are applied last-to-first with a
+ * stable sort so the first one dominates.
  */
 export function sortAndFilterData(
   data: Row[],
@@ -152,9 +153,12 @@ export function sortAndFilterData(
     for (const expr of [...sortExpressions].reverse()) {
       const desc = expr.startsWith("-");
       const field = desc ? expr.slice(1) : expr;
+      const keyOf = rowKey(field);
+      const keys = new Map<Row, unknown>();
+      for (const row of rows) keys.set(row, keyOf(row));
       rows.sort((a, b) => {
-        const va = a[field];
-        const vb = b[field];
+        const va = keys.get(a) as any;
+        const vb = keys.get(b) as any;
         if (va == null && vb == null) return 0;
         if (va == null) return 1; // nulls always last
         if (vb == null) return -1;
@@ -172,7 +176,26 @@ export function sortAndFilterData(
 const stripBraces = (s: string) => s.replace(/^\{|\}$/g, "");
 
 /**
- * Split rows into runs of equal group-field value (after sorting by it).
+ * Reader of a sort / group key: "{field}" or "field" reads the row's field, "=formula" is
+ * evaluated for the row (an evaluation error reads as undefined).
+ */
+function rowKey(expression: string): (row: Row) => unknown {
+  if (expression.charAt(0) === "=") {
+    return (row) => {
+      try {
+        return evaluateExpression(expression, row);
+      } catch {
+        return undefined;
+      }
+    };
+  }
+  const field = stripBraces(expression);
+  return (row) => row[field];
+}
+
+/**
+ * Split rows into runs of equal group value (after sorting by it). The expression is a
+ * field ("{dept}") or a formula ("=If({by} == 'vendor', {vendor}, {location})").
  * Without an expression everything lands in one "__all__" group.
  */
 export function computeGroups(data: Row[], groupExpression?: string): DataGroup[] {
@@ -180,10 +203,12 @@ export function computeGroups(data: Row[], groupExpression?: string): DataGroup[
     return [{ key: "__all__", startIndex: 0, endIndex: data.length - 1, rows: data }];
   }
 
-  const field = stripBraces(groupExpression);
+  const keyOf = rowKey(groupExpression);
+  const keys = new Map<Row, any>();
+  for (const row of data) keys.set(row, keyOf(row));
   const sorted = [...data].sort((a, b) => {
-    const va = a[field];
-    const vb = b[field];
+    const va = keys.get(a);
+    const vb = keys.get(b);
     return va < vb ? -1 : va > vb ? 1 : 0;
   });
 
@@ -191,7 +216,7 @@ export function computeGroups(data: Row[], groupExpression?: string): DataGroup[
   let key: string | null = null;
   let start = 0;
   sorted.forEach((row, i) => {
-    const v = String(row[field] ?? "");
+    const v = String(keys.get(row) ?? "");
     if (key === null) {
       key = v;
       start = i;
@@ -336,10 +361,17 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
   pushSingle(headerBand, "reportHeader");
 
   if (dataRows.length > 0) {
-    const primaryExpr = groupHeaders[0]?.groupExpression;
-    const groups: DataGroup[] = primaryExpr
-      ? computeGroups(dataRows, primaryExpr)
-      : [{ key: "__all__", startIndex: 0, endIndex: dataRows.length - 1, rows: dataRows }];
+    // Group levels, outermost first: each distinct expression among the group headers. A header
+    // or footer without an expression of its own (a column header, a plain total) belongs to
+    // the outermost level, so it prints once per outermost group.
+    const levels: string[] = [];
+    for (const gh of groupHeaders) {
+      if (gh.groupExpression && levels.indexOf(gh.groupExpression) < 0) levels.push(gh.groupExpression);
+    }
+    const levelOf = (band: Band): number => {
+      const at = band.groupExpression ? levels.indexOf(band.groupExpression) : -1;
+      return at < 0 ? 0 : at;
+    };
 
     const headerFor = (gh: Band, ghEls: ReportElement[], g: DataGroup): RenderedBand => ({
       ...base(gh, "groupHeader", ghEls),
@@ -350,56 +382,61 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
       repeatOnEveryPage: gh.repeatOnEveryPage,
     });
 
-    for (const group of groups) {
+    const emitRows = (group: DataGroup) => {
+      if (!dataBand || !dataBand.visible) return;
+      group.rows.forEach((row, i) => {
+        if (!shouldPrintBand(dataBand, row)) return;
+        const index = group.startIndex + i;
+        out.push({
+          ...base(dataBand, "data", elementsOf(report, dataBand)),
+          height: Math.max(dataBand.height, naturalHeight(dataBand)),
+          dataRow: { ...row, __rowIndex: index },
+          dataIndex: index,
+          renderContext: makeContext(1),
+        });
+        for (const db of detailBands) {
+          if (!db.visible) continue;
+          const mv = row?.[db.masterField!];
+          if (mv === null || mv === undefined) continue;
+          const kids = detailIndex.get(db.id)?.get(String(mv));
+          if (!kids) continue;
+          const dbEls = elementsOf(report, db);
+          for (let ci = 0; ci < kids.length; ci++) {
+            const child = kids[ci];
+            if (!shouldPrintBand(db, child)) continue;
+            out.push({
+              ...base(db, "detail", dbEls),
+              height: Math.max(db.height, naturalHeight(db)),
+              dataRow: { ...child, __rowIndex: ci },
+              renderContext: makeContext(1),
+            });
+          }
+        }
+      });
+    };
+
+    /** One group of `level`: its headers, then the next level (or the rows), then its footers. */
+    const emitGroup = (group: DataGroup, level: number) => {
       for (const gh of groupHeaders) {
+        if (levelOf(gh) !== level) continue;
         if (!gh.visible || !shouldPrintBand(gh, group.rows[0])) continue;
         const ghEls = elementsOf(report, gh);
         if (ghEls.length === 0) continue;
-
-        if (gh.groupExpression && gh.groupExpression !== primaryExpr) {
-          // nested header with its own expression: one header per sub-group
-          for (const sub of computeGroups(group.rows, gh.groupExpression)) {
-            out.push(headerFor(gh, ghEls, sub));
-          }
-        } else {
-          out.push(headerFor(gh, ghEls, group));
-        }
+        out.push(headerFor(gh, ghEls, group));
       }
 
-      if (dataBand && dataBand.visible) {
-        group.rows.forEach((row, i) => {
-          if (!shouldPrintBand(dataBand, row)) return;
-          const index = group.startIndex + i;
-          out.push({
-            ...base(dataBand, "data", elementsOf(report, dataBand)),
-            height: Math.max(dataBand.height, naturalHeight(dataBand)),
-            dataRow: { ...row, __rowIndex: index },
-            dataIndex: index,
-            renderContext: makeContext(1),
-          });
-          for (const db of detailBands) {
-            if (!db.visible) continue;
-            const mv = row?.[db.masterField!];
-            if (mv === null || mv === undefined) continue;
-            const kids = detailIndex.get(db.id)?.get(String(mv));
-            if (!kids) continue;
-            const dbEls = elementsOf(report, db);
-            for (let ci = 0; ci < kids.length; ci++) {
-              const child = kids[ci];
-              if (!shouldPrintBand(db, child)) continue;
-              out.push({
-                ...base(db, "detail", dbEls),
-                height: Math.max(db.height, naturalHeight(db)),
-                dataRow: { ...child, __rowIndex: ci },
-                renderContext: makeContext(1),
-              });
-            }
-          }
-        });
+      if (level + 1 < levels.length) {
+        for (const sub of computeGroups(group.rows, levels[level + 1])) {
+          // sub-group positions are relative to this group's rows
+          emitGroup({ ...sub, startIndex: group.startIndex + sub.startIndex, endIndex: group.startIndex + sub.endIndex }, level + 1);
+        }
+      } else {
+        emitRows(group);
       }
 
       const lastRow = group.rows[group.rows.length - 1];
       for (const gf of groupFooters) {
+        if (levelOf(gf) !== level) continue;
         if (!gf.visible || !shouldPrintBand(gf, lastRow)) continue;
         const gfEls = elementsOf(report, gf);
         if (gfEls.length === 0) continue;
@@ -411,7 +448,12 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
           renderContext: makeContext(1, { groupData: group.rows, rowIndices: [group.startIndex, group.endIndex] }),
         });
       }
-    }
+    };
+
+    const top: DataGroup[] = levels.length > 0
+      ? computeGroups(dataRows, levels[0])
+      : [{ key: "__all__", startIndex: 0, endIndex: dataRows.length - 1, rows: dataRows }];
+    for (const group of top) emitGroup(group, 0);
   }
 
   pushSingle(
