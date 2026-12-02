@@ -6,6 +6,7 @@
  */
 import type { CSSProperties } from "react";
 import { canonicalFamily } from "../engine/fontFamilies";
+import { cssFontFamily } from "../lib/fontFaces";
 import type {
   ReportElement,
   ElementType,
@@ -355,7 +356,7 @@ export function applyFormat(value: string, format: string): string {
 /** FontConfig -> CSS properties (size in px). */
 export function fontToCSS(font: FontConfig): CSSProperties {
   return {
-    fontFamily: `"${canonicalFamily(font.family)}", "Sarabun", sans-serif`,
+    fontFamily: `"${cssFontFamily(canonicalFamily(font.family))}", "${cssFontFamily("Sarabun")}", sans-serif`,
     fontSize: `${font.size}px`,
     fontWeight: font.bold ? "bold" : "normal",
     fontStyle: font.italic ? "italic" : "normal",
