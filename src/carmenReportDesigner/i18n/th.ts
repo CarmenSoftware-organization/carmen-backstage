@@ -226,6 +226,8 @@ export const th: Dict = {
       pagenumber: { desc: "เลขหน้าปัจจุบัน", example: "=Concat('Page ', PageNumber)" },
       totalpages: { desc: "จำนวนหน้าทั้งหมด", example: "=Concat(PageNumber, ' / ', TotalPages)" },
       rowindex: { desc: "ลำดับของแถวปัจจุบันในแหล่งข้อมูล", example: "=RowIndex" },
+      rownumber: { desc: "เลขแถวเริ่มที่ 1 และเริ่มนับใหม่ในแต่ละกลุ่ม", example: "=RowNumber" },
+      absrownumber: { desc: "เลขแถวตลอดทั้งรายงาน เริ่มที่ 1 และไม่เริ่มนับใหม่", example: "=AbsRowNumber" },
     },
   },
   props: {

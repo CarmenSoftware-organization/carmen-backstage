@@ -131,7 +131,8 @@ function hostHas(names: Names, name: string): boolean {
 
 /** A `[name]` reference: only `Param.` (when embedded) and `BU.` prefixes are judged. */
 function checkParamName(name: string, names: Names, sink: Sink): void {
-  if (name.toLowerCase() === "rowindex") return;
+  const lower = name.toLowerCase();
+  if (lower === "rowindex" || lower === "rownumber" || lower === "absrownumber") return;
   if (name.indexOf(BU_PREFIX) === 0) {
     if (!BU_KEYS[name]) emit(sink, "unknownParam", name);
   } else if (name.indexOf(PARAM_PREFIX) === 0) {

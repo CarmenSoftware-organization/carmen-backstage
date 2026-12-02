@@ -17,7 +17,8 @@ import { devLog } from "./devLog";
  *    HH H hh h (hour) mm ss tt (AM/PM). A leading [th] or [en] picks the language of month and
  *    weekday names and of tt. Quote literal text: 'Due: 'dd/MM/yyyy ('' is one quote). Unmasked
  *    dates and Now() print yyyy-MM-dd HH:mm:ss.
- *  - system identifiers PageNumber, TotalPages, RowIndex
+ *  - system identifiers PageNumber, TotalPages, RowIndex, RowNumber (1-based, restarts per innermost
+ *    group), AbsRowNumber (1-based, never restarts)
  */
 
 // ─── Tokens ──────────────────────────────────────────────────────
@@ -324,6 +325,8 @@ export class Evaluator {
       }
 
       case "Parameter": {
+        const rn = rowNumberOf(node.name, this.data);
+        if (rn !== undefined) return rn;
         if (node.name.toLowerCase() === "rowindex") {
           if (this.data?.__rowIndex !== undefined) return this.data.__rowIndex;
           return this.data?.rowIndex !== undefined ? this.data.rowIndex : 0;
@@ -339,6 +342,8 @@ export class Evaluator {
         const n = node.name.toLowerCase();
         if (n === "pagenumber") return this.ctx?.pageNumber ?? 1;
         if (n === "totalpages") return this.ctx?.totalPages ?? 1;
+        const rn = rowNumberOf(n, this.data);
+        if (rn !== undefined) return rn;
         if (n === "rowindex") {
           if (this.data?.__rowIndex !== undefined) return this.data.__rowIndex;
           if (this.ctx?.rowIndices !== undefined) return this.ctx.rowIndices[0];
@@ -946,7 +951,20 @@ function applySectionedMask(value: any, mask: string): string {
 export const FORMULA_FUNCTIONS: readonly string[] = Evaluator.FUNCTION_NAMES;
 
 /** Bare identifiers the evaluator knows (`=PageNumber`, `[RowIndex]` is a parameter form). */
-export const FORMULA_IDENTIFIERS: readonly string[] = ["pagenumber", "totalpages", "rowindex"];
+export const FORMULA_IDENTIFIERS: readonly string[] = ["pagenumber", "totalpages", "rowindex", "rownumber", "absrownumber"];
+
+/**
+ * `RowNumber` / `AbsRowNumber` (any case) for the data row, else undefined for any other name.
+ * The renderer stores both on the row as non-enumerable `__rowNumber` / `__absRowNumber`; a row
+ * without them (detail rows, a hand-made context) falls back to `__rowIndex + 1`, else 1.
+ */
+function rowNumberOf(name: string, data: any): number | undefined {
+  const n = name.toLowerCase();
+  if (n !== "rownumber" && n !== "absrownumber") return undefined;
+  const v = data?.[n === "rownumber" ? "__rowNumber" : "__absRowNumber"];
+  if (v !== undefined) return v;
+  return data?.__rowIndex !== undefined ? data.__rowIndex + 1 : 1;
+}
 
 const SIMPLE_REF = /^[A-Za-z0-9_$.[\]]+$/;
 
@@ -1058,6 +1076,8 @@ function evalField(path: string, data: any, renderContext: any): any {
 }
 
 function evalParam(path: string, data: any, renderContext: any): any {
+  const rn = rowNumberOf(path, data);
+  if (rn !== undefined) return rn;
   if (path.toLowerCase() === "rowindex") {
     if (data?.__rowIndex !== undefined) return data.__rowIndex;
     return data?.rowIndex !== undefined ? data.rowIndex : 0;

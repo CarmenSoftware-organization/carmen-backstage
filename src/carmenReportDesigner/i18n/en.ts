@@ -69,6 +69,8 @@ const fn: FnDict = {
     pagenumber: { desc: "The current page number.", example: "=Concat('Page ', PageNumber)" },
     totalpages: { desc: "The total number of pages.", example: "=Concat(PageNumber, ' / ', TotalPages)" },
     rowindex: { desc: "Position of the current row in the data source.", example: "=RowIndex" },
+    rownumber: { desc: "Row number, starting at 1 and restarting in each group.", example: "=RowNumber" },
+    absrownumber: { desc: "Row number across the whole report, starting at 1 and never restarting.", example: "=AbsRowNumber" },
   },
 };
 
