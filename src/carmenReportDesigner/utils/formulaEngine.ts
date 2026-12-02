@@ -382,6 +382,14 @@ export class Evaluator {
     const dr = dl ? toDate(r) : null;
     const bothDates = dl !== null && dr !== null;
 
+    // Date objects are not numbers: arithmetic on them is bad input -> blank (AddDays etc. exist)
+    if (
+      (l instanceof Date || r instanceof Date) &&
+      (op === "+" || op === "-" || op === "*" || op === "/" || op === "%")
+    ) {
+      return "";
+    }
+
     switch (op) {
       case "+":
         if (typeof l === "string" || typeof r === "string") return toText(l) + toText(r);
@@ -459,24 +467,24 @@ export class Evaluator {
       case "concat":
         return a.map((v) => toText(v)).join("");
       case "upper":
-        return String(a[0] ?? "").toUpperCase();
+        return toText(a[0]).toUpperCase();
       case "lower":
-        return String(a[0] ?? "").toLowerCase();
+        return toText(a[0]).toLowerCase();
       case "trim":
-        return String(a[0] ?? "").trim();
+        return toText(a[0]).trim();
       case "replace": {
-        const find = String(a[1] ?? "");
-        const text = String(a[0] ?? "");
-        return find === "" ? text : text.split(find).join(String(a[2] ?? ""));
+        const find = toText(a[1]);
+        const text = toText(a[0]);
+        return find === "" ? text : text.split(find).join(toText(a[2]));
       }
       case "substring": {
-        const text = String(a[0] ?? "");
+        const text = toText(a[0]);
         const start = Math.max(0, Math.floor(Number(a[1]) || 0));
         if (a[2] === undefined || a[2] === null) return text.substring(start);
         return text.substring(start, start + Math.max(0, Math.floor(Number(a[2]) || 0)));
       }
       case "length":
-        return String(a[0] ?? "").length;
+        return toText(a[0]).length;
       case "tostring":
         return toText(a[0]);
       case "tonumber": {
@@ -976,8 +984,8 @@ export function evaluateFormula(expression: string, data?: any, renderContext?: 
       out = out.replace(/\[([^[\]]+)\]/g, (match, inner: string) => {
         const key = inner.trim();
         const params = renderContext?.parameters;
-        if (params && params[key] !== undefined) return String(params[key]);
-        if (renderContext && renderContext[key] !== undefined) return String(renderContext[key]);
+        if (params && params[key] !== undefined) return toText(params[key]);
+        if (renderContext && renderContext[key] !== undefined) return toText(renderContext[key]);
         const sub = SIMPLE_REF.test(key) ? `[${inner}]` : `=${inner}`;
         const v = evaluateFormula(sub, data, renderContext);
         return v !== undefined && v !== null ? toText(v) : match;
