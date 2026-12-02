@@ -47,7 +47,7 @@ interface Piece {
 const REF = /^([A-Za-z_]\w*)\.(\w+)$/;
 const NAME = /^[A-Za-z_]\w*$/;
 /** The bracket shapes `resolveRef` handles itself; anything else is a C# expression. */
-const PLAIN = /^(?:[A-Za-z_]\w*(?:\.\w+)?|Page#|TotalPages#)$/;
+const PLAIN = /^(?:[A-Za-z_]\w*(?:\.\w+)?|Page#|TotalPages#|Row#|AbsRow#)$/;
 
 export function quote(s: string): string {
   return "'" + s.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
@@ -63,6 +63,8 @@ function resolveRef(inner: string, sources: string[], ctx: TextContext): Piece |
   const ref = inner.trim();
   if (ref === "Page#") return { code: "PageNumber" };
   if (ref === "TotalPages#") return { code: "TotalPages" };
+  if (ref === "Row#") return { code: "RowNumber" };
+  if (ref === "AbsRow#") return { code: "AbsRowNumber" };
   if (ref === "Date") {
     if (ctx.onDateMask) ctx.onDateMask();
     return { code: "Format(Today(), 'dd/MM/bbbb')" };

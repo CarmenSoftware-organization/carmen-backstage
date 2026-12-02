@@ -1,10 +1,11 @@
 /**
  * @file TextEditorDialog.tsx
  * @description Popup editor for a text element's / table cell's `content`: a large text area plus
- * a filterable list of the names the Data tab offers (parameters, business unit, each source's
- * fields). Clicking a name inserts the same token the Data tab drags, at the caret. Uses the host
+ * a filterable collapsible tree of the names the Data tab offers (data sources and fields,
+ * parameters, business unit, system variables, functions). Clicking a name inserts the same token the Data tab drags, at the caret. Uses the host
  * app's Dialog (portalled outside `.rd-root`), so it is styled with the app's Tailwind tokens.
  */
+import { ChevronRight } from "lucide-react";
 import {
   useEffect,
   useMemo,
@@ -40,18 +41,28 @@ export interface TextEditorDialogProps {
   onSave: (next: string) => void;
 }
 
-interface InsertItem {
+interface InsertLeaf {
   label: string;
   token: string;
-  /** Set on function rows: drives the caret placement, filter and help panel. */
+  caret?: number;
+  /** Set on catalog rows: drives the filter and the help panel. */
   entry?: CatalogEntry;
 }
 
-interface InsertGroup {
+interface TreeNode {
   key: string;
   title: string;
-  items: InsertItem[];
+  children?: TreeNode[];
+  leaf?: InsertLeaf;
 }
+
+/** Leaves of a catalog category as tree nodes. */
+const catalogLeaves = (keys: (c: CatalogEntry) => boolean): TreeNode[] =>
+  FORMULA_CATALOG.filter(keys).map((e) => ({
+    key: `fn:${e.key}`,
+    title: e.signature,
+    leaf: { label: e.signature, token: e.insert, caret: e.caret, entry: e },
+  }));
 
 export function TextEditorDialog({
   open,
@@ -65,6 +76,8 @@ export function TextEditorDialog({
   const [draft, setDraft] = useState(value);
   const [filter, setFilter] = useState("");
   const [active, setActive] = useState<CatalogEntry | null>(null);
+  // User-chosen expand state per node key; unset keys fall back to the default (Data + main source).
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [debounced, setDebounced] = useState(value);
   const areaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -74,6 +87,7 @@ export function TextEditorDialog({
     setDraft(value);
     setFilter("");
     setActive(null);
+    setExpanded({});
     setDebounced(value);
     // Caret at the end, where most additions go (autoFocus alone leaves it at 0).
     const id = requestAnimationFrame(() => {
@@ -83,73 +97,170 @@ export function TextEditorDialog({
     return () => cancelAnimationFrame(id);
   }, [open, value]);
 
-  const groups = useMemo<InsertGroup[]>(() => {
-    const out: InsertGroup[] = [];
-    if (host.embedded) {
-      out.push({
-        key: "params",
-        title: t.props.parameters,
-        items: (host.parameterNames ?? []).map((n) => ({
-          label: n,
-          token: `[${PARAM_PREFIX}${n}]`,
-        })),
-      });
-      out.push({
-        key: "bu",
-        title: t.props.businessUnit,
-        items: BU_PARAM_KEYS.map((k) => ({
-          label: k.replace(/^BU\./, ""),
-          token: `[${k}]`,
-        })),
-      });
-    }
+  const mainId = sources.find((d) => d.role === "main")?.id;
+  const defaultOpen = (key: string) =>
+    key === "data" || (mainId !== undefined && key === `src:${mainId}`);
+
+  const tree = useMemo<TreeNode[]>(() => {
+    const fieldLeaves = (fields: { name: string }[]): TreeNode[] =>
+      fields.map((f) => ({
+        key: `f:${f.name}`,
+        title: f.name,
+        leaf: { label: f.name, token: `{${f.name}}` },
+      }));
+    const out: TreeNode[] = [];
     const main = sources.find((d) => d.role === "main");
+    const dataChildren: TreeNode[] = [];
     if (main) {
-      out.push({
+      dataChildren.push({
         key: `src:${main.id}`,
         title: t.props.mainData(host.mainSourceName?.trim() || main.name),
-        items: main.fields.map((f) => ({
-          label: f.name,
-          token: `{${f.name}}`,
-        })),
+        children: fieldLeaves(main.fields),
       });
     }
     sources
       .filter((d) => d.role !== "main")
       .forEach((d) => {
-        out.push({
+        dataChildren.push({
           key: `src:${d.id}`,
           title: d.name,
-          items: d.fields.map((f) => ({ label: f.name, token: `{${f.name}}` })),
+          children: fieldLeaves(d.fields),
         });
       });
-    CATALOG_CATEGORIES.forEach((c) => {
+    out.push({ key: "data", title: t.props.treeData, children: dataChildren });
+    if (host.embedded) {
       out.push({
-        key: `fn:${c}`,
-        title: `${t.fn.groupTitle} · ${t.fn.categories[c]}`,
-        items: FORMULA_CATALOG.filter((e) => e.category === c).map((e) => ({
-          label: e.signature,
-          token: e.insert,
-          entry: e,
+        key: "params",
+        title: t.props.parameters,
+        children: (host.parameterNames ?? []).map((n) => ({
+          key: `p:${n}`,
+          title: n,
+          leaf: { label: n, token: `[${PARAM_PREFIX}${n}]` },
         })),
       });
+      out.push({
+        key: "bu",
+        title: t.props.businessUnit,
+        children: BU_PARAM_KEYS.map((k) => ({
+          key: `bu:${k}`,
+          title: k,
+          leaf: { label: k.replace(/^BU\./, ""), token: `[${k}]` },
+        })),
+      });
+    }
+    // Snippets replace the whole intent of a formula, so they go in as-is.
+    const snippet = (key: string, label: string, token: string): TreeNode => ({
+      key,
+      title: label,
+      leaf: { label, token },
     });
-    const q = filter.trim().toLowerCase();
-    const matches = (i: InsertItem) =>
-      i.entry
-        ? i.entry.name.toLowerCase().includes(q) || i.entry.key.includes(q)
-        : i.label.toLowerCase().includes(q);
-    return out
-      .map((g) => (q ? { ...g, items: g.items.filter(matches) } : g))
-      .filter((g) => g.items.length > 0);
-  }, [
-    host.embedded,
-    host.parameterNames,
-    host.mainSourceName,
-    sources,
-    filter,
-    t,
-  ]);
+    const sysOrder = [
+      "pagenumber",
+      "totalpages",
+      "rownumber",
+      "absrownumber",
+      "rowindex",
+    ];
+    out.push({
+      key: "system",
+      title: t.props.treeSystem,
+      children: [
+        ...catalogLeaves((e) => e.category === "system").sort(
+          (x, y) =>
+            sysOrder.indexOf(x.leaf?.entry?.key ?? "") -
+            sysOrder.indexOf(y.leaf?.entry?.key ?? ""),
+        ),
+        snippet(
+          "snip:date",
+          t.props.snippetDate,
+          "=Format(Today(), 'dd/MM/bbbb')",
+        ),
+        snippet(
+          "snip:pageof",
+          t.props.snippetPageOf,
+          t.props.snippetPageOfText,
+        ),
+      ],
+    });
+    out.push({
+      key: "fn",
+      title: t.fn.groupTitle,
+      children: CATALOG_CATEGORIES.filter((c) => c !== "system").map((c) => ({
+        key: `fn:${c}`,
+        title: t.fn.categories[c],
+        children: catalogLeaves((e) => e.category === c),
+      })),
+    });
+    return out;
+  }, [host.embedded, host.parameterNames, host.mainSourceName, sources, t]);
+
+  // While filtering, keep only matching leaves and their ancestors (rendered open); the stored
+  // expand state is untouched, so clearing the filter restores it.
+  const q = filter.trim().toLowerCase();
+  const visible = useMemo<TreeNode[]>(() => {
+    if (!q) return tree;
+    const matches = (l: InsertLeaf) =>
+      l.entry
+        ? l.entry.name.toLowerCase().includes(q) || l.entry.key.includes(q)
+        : l.label.toLowerCase().includes(q);
+    const prune = (n: TreeNode): TreeNode | null => {
+      if (n.leaf) return matches(n.leaf) ? n : null;
+      const kids = (n.children ?? [])
+        .map(prune)
+        .filter((k): k is TreeNode => k !== null);
+      return kids.length > 0 ? { ...n, children: kids } : null;
+    };
+    return tree.map(prune).filter((n): n is TreeNode => n !== null);
+  }, [tree, q]);
+
+  const renderNode = (n: TreeNode, depth: number) => {
+    const pad = { paddingLeft: `${8 + depth * 14}px` };
+    if (n.leaf) {
+      const leaf = n.leaf;
+      return (
+        <li key={n.key}>
+          <button
+            type="button"
+            className="w-full truncate py-1 pr-2 text-left font-mono text-xs hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+            style={{ paddingLeft: `${8 + depth * 14 + 16}px` }}
+            title={leaf.token}
+            // keep the textarea's selection: insert replaces it
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => insert(leaf.token, leaf.caret)}
+            onMouseEnter={
+              leaf.entry ? () => setActive(leaf.entry ?? null) : undefined
+            }
+            onFocus={
+              leaf.entry ? () => setActive(leaf.entry ?? null) : undefined
+            }
+          >
+            {leaf.label}
+          </button>
+        </li>
+      );
+    }
+    const open = q ? true : (expanded[n.key] ?? defaultOpen(n.key));
+    return (
+      <li key={n.key}>
+        <button
+          type="button"
+          aria-expanded={open}
+          className="flex w-full items-center gap-1 py-1 pr-2 text-left text-xs font-medium hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+          style={pad}
+          onClick={() => setExpanded((p) => ({ ...p, [n.key]: !open }))}
+        >
+          <ChevronRight
+            aria-hidden="true"
+            className={`h-3 w-3 shrink-0 transition-transform ${open ? "rotate-90" : ""}`}
+          />
+          <span className="truncate">{n.title}</span>
+        </button>
+        {open && (
+          <ul>{(n.children ?? []).map((c) => renderNode(c, depth + 1))}</ul>
+        )}
+      </li>
+    );
+  };
 
   // Debounce the live check so typing does not re-parse on every keystroke.
   useEffect(() => {
@@ -253,50 +364,12 @@ export function TextEditorDialog({
               onChange={(e) => setFilter(e.target.value)}
             />
             <div className="h-[160px] overflow-auto rounded-md border md:h-[320px]">
-              {groups.length === 0 && (
+              {visible.length === 0 && (
                 <div className="px-3 py-6 text-center text-xs text-muted-foreground">
                   {t.props.noInsertables}
                 </div>
               )}
-              {groups.map((g) => (
-                <div key={g.key} className="border-b last:border-b-0">
-                  <div className="sticky top-0 bg-muted px-2 py-1 text-xs font-medium">
-                    {g.title}
-                  </div>
-                  <ul>
-                    {g.items.map((item) => (
-                      <li
-                        key={item.entry ? `fn:${item.entry.key}` : item.token}
-                      >
-                        <button
-                          type="button"
-                          className="w-full truncate px-3 py-1 text-left font-mono text-xs hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
-                          title={item.token}
-                          // keep the textarea's selection: insert replaces it
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() =>
-                            item.entry
-                              ? insert(item.entry.insert, item.entry.caret)
-                              : insert(item.token)
-                          }
-                          onMouseEnter={
-                            item.entry
-                              ? () => setActive(item.entry ?? null)
-                              : undefined
-                          }
-                          onFocus={
-                            item.entry
-                              ? () => setActive(item.entry ?? null)
-                              : undefined
-                          }
-                        >
-                          {item.label}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              <ul>{visible.map((n) => renderNode(n, 0))}</ul>
             </div>
             {active && (
               <div className="h-[6.5rem] shrink-0 space-y-0.5 overflow-auto rounded-md border bg-muted/40 px-2 py-1.5 text-xs">

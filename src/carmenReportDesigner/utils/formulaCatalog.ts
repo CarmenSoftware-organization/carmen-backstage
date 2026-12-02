@@ -16,7 +16,7 @@ export const CATALOG_KEYS = [
   "abs", "round", "ceil", "floor",
   "runningtotal", "runningsum", "runningcount",
   "sum", "avg", "min", "max", "count",
-  "pagenumber", "totalpages", "rowindex",
+  "pagenumber", "totalpages", "rowindex", "rownumber", "absrownumber",
 ] as const;
 
 export type CatalogKey = (typeof CATALOG_KEYS)[number];
@@ -98,6 +98,8 @@ export const FORMULA_CATALOG: readonly CatalogEntry[] = [
   entry("pagenumber", "PageNumber", "system", "PageNumber", "PageNumber"),
   entry("totalpages", "TotalPages", "system", "TotalPages", "TotalPages"),
   entry("rowindex", "RowIndex", "system", "RowIndex", "RowIndex"),
+  entry("rownumber", "RowNumber", "system", "RowNumber", "RowNumber"),
+  entry("absrownumber", "AbsRowNumber", "system", "AbsRowNumber", "AbsRowNumber"),
 ];
 
 /** Names the engine knows that the catalog lacks (`missing`), and catalog keys the engine does not know (`extra`). Empty = in sync. */

@@ -396,10 +396,15 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
       group.rows.forEach((row, i) => {
         if (!shouldPrintBand(dataBand, row)) return;
         const index = group.startIndex + i;
+        const dataRow: Row = { ...row, __rowIndex: index };
+        // RowNumber (restarts per innermost group) / AbsRowNumber: non-enumerable so the row's
+        // serialized shape (goldens, pageData) is unchanged
+        Object.defineProperty(dataRow, "__rowNumber", { value: i + 1, enumerable: false });
+        Object.defineProperty(dataRow, "__absRowNumber", { value: index + 1, enumerable: false });
         out.push({
           ...base(dataBand, "data", elementsOf(report, dataBand)),
           height: Math.max(dataBand.height, naturalHeight(dataBand)),
-          dataRow: { ...row, __rowIndex: index },
+          dataRow,
           dataIndex: index,
           renderContext: makeContext(1),
         });
