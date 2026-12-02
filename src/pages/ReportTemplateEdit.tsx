@@ -45,6 +45,7 @@ import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
 import { countLines, type XmlValidation } from '../utils/xml';
 import { bindPreviewSources, dialogParamNames, previewParams, templateFormat, type TemplateFormat } from '../utils/designerReport';
 import { parseReportContent, ReportXmlError } from '../carmenReportDesigner/engine/xml';
+import type { Report as DesignerReport } from '../carmenReportDesigner/types';
 import { TEMPLATE_FORMAT_LABEL_KEYS } from './reportTemplates/templateFormat';
 import { lintExportXml } from '../utils/exportXml';
 import { ReadOnlyField } from '../components/ReadOnlyField';
@@ -436,6 +437,45 @@ const ReportTemplateEdit: React.FC = () => {
     }
     return out.slice(0, CAP);
   };
+  // Designer templates other than this one, for subreports. Same paging and cap as loadDatasetOptions; the list endpoint does
+  // not return `content`, so the format filter runs on the server (template_format), as ReportTemplateManagement does.
+  const loadSubreportOptions = useCallback(async (): Promise<{ id: string; name: string }[]> => {
+    const PER_PAGE = 100;
+    const CAP = 500;
+    const out: { id: string; name: string }[] = [];
+    try {
+      for (let page = 1; out.length < CAP; page++) {
+        const res: any = await reportTemplateService.getAll({
+          page,
+          perpage: PER_PAGE,
+          sort: 'name:asc',
+          advance: JSON.stringify({ where: { template_format: 'carmen_report_designer', deleted_at: null } }),
+        });
+        const inner = res?.data?.data ?? res?.data ?? res;
+        const items: ReportTemplate[] = Array.isArray(inner) ? inner : (inner?.data ?? []);
+        for (const it of items) {
+          if (it.id !== id && templateAvailableForBu(it, probeBuCode)) out.push({ id: it.id, name: it.name });
+        }
+        const total = (inner?.paginate ?? res?.paginate)?.total ?? items.length;
+        if (items.length < PER_PAGE || page * PER_PAGE >= total) break;
+      }
+    } catch (err) {
+      toast.error(t('pages.reportTemplates.designer.subreportOptionsFailed', { error: getErrorDetail(err, t) }));
+      return [];
+    }
+    return out.slice(0, CAP);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, probeBuCode]);
+  // The picked child template, parsed; any failure (missing, not designer, bad XML) = null = that subreport prints empty.
+  const loadSubreport = useCallback(async (rid: string): Promise<DesignerReport | null> => {
+    try {
+      const res = await reportTemplateService.getById(rid);
+      const tpl = res?.data || res;
+      return parseReportContent(tpl?.content || '');
+    } catch {
+      return null;
+    }
+  }, []);
   const openDesigner = async () => {
     // ตรวจเนื้อหาก่อนเปิด: XML เสียต้องไม่ทำให้ designer ล้ม — แจ้ง toast แล้วพาไปแท็บ Content
     if (formData.content.trim()) {
@@ -1665,6 +1705,8 @@ const ReportTemplateEdit: React.FC = () => {
             dataSources={designerPreviewSources}
             mainSourceName={formData.template_type === 'list' ? formData.source_name.trim() : undefined}
             datasetOptions={formData.template_type === 'list' ? datasetOptions : undefined}
+            loadSubreportOptions={loadSubreportOptions}
+            loadSubreport={loadSubreport}
             parameterNames={parameterNames}
             previewParameters={previewParameters}
             onClose={() => setDesignerOpen(false)}

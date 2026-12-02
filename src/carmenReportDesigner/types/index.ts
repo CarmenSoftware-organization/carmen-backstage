@@ -156,6 +156,9 @@ export interface BaseElement {
    */
   expressions?: Record<string, string>;
   zOrder: number; // higher draws on top
+  /** Render-only: the child row and context a flattened per-row subreport element was laid out with. Never serialized. */
+  boundRow?: Record<string, any>;
+  boundContext?: RenderContext;
 }
 
 export interface TextElement extends BaseElement {
@@ -228,11 +231,24 @@ export interface TableElement extends BaseElement {
   repeatHeader: boolean;
 }
 
+/** One printed band of a per-row subreport, with the row and context its elements were laid out with. */
+export interface SubPart {
+  height: number;
+  elements: ReportElement[];
+  dataRow?: Record<string, any>;
+  renderContext?: RenderContext;
+}
+
 export interface SubreportElement extends BaseElement {
   type: "subreport";
   reportId?: string;
   reportPath?: string;
   parameters?: Record<string, string>;
+  /** Parent row field matched against `childField` of the child's rows (per-row printing needs both). */
+  masterField?: string;
+  childField?: string;
+  /** Render-only: the child's bands as printed for this row. Set by the engine, never serialized. */
+  subParts?: SubPart[];
 }
 
 export interface CrossTabElement extends BaseElement {

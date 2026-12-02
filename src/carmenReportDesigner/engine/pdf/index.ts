@@ -84,7 +84,7 @@ export function imageSources(report: Report, rendered: RenderedReport): string[]
     for (const rb of page.bands) {
       for (const el of orderedElements(rb)) {
         if (el.type !== "image") continue;
-        const src = resolveImageSrc(el, rb);
+        const src = resolveImageSrc(el, bandFor(el, rb));
         if (src !== null) out.add(src);
       }
     }
@@ -113,7 +113,13 @@ function evalTruthy(source: string, rb: RenderedBand, fallback: string): string 
   return String(v || fallback);
 }
 
-function drawElement(p: Painter, el: ReportElement, bandX: number, bandY: number, rb: RenderedBand): void {
+/** A flattened subreport element is painted against its own child row, not the parent band's. */
+function bandFor(el: ReportElement, rb: RenderedBand): RenderedBand {
+  return el.boundContext ? { ...rb, dataRow: el.boundRow, renderContext: el.boundContext } : rb;
+}
+
+function drawElement(p: Painter, el: ReportElement, bandX: number, bandY: number, parentBand: RenderedBand): void {
+  const rb = bandFor(el, parentBand);
   const b: BoxPx = { x: bandX + num0(el.x), y: bandY + num0(el.y), w: num0(el.width), h: num0(el.height) };
   const rotation = num0(el.rotation);
   if (rotation === 0) {

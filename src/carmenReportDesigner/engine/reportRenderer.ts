@@ -16,10 +16,14 @@ import type {
   TableElement,
   TableCell,
   PageSettings,
+  SubreportElement,
+  SubPart,
 } from "../types";
 import { evaluateExpression } from "../utils/elementFactory";
 import { currentRenderParams } from "./params";
 import { getDataSourceData } from "../utils/dataRegistry";
+import { childRowIndex, currentSubreports, inChildReport, subreportDepth } from "./subreports";
+import { getT } from "../i18n/locale";
 import { listPages, reportForPage } from "../utils/reportPages";
 
 // ─── Public types ────────────────────────────────────────────────
@@ -488,14 +492,42 @@ const splitTable: ElementSplitter = (el, room) => {
   return { head, tail };
 };
 
+/** Cuts a per-row subreport after the last whole child band that fits; each half keeps its own band slices. */
+const splitSubreport: ElementSplitter = (el, room) => {
+  const parts = (el as SubreportElement).subParts;
+  if (!parts || parts.length < 2) return null;
+  let sum = 0;
+  let cut = -1;
+  for (let k = 1; k < parts.length; k++) {
+    sum += parts[k - 1].height;
+    if (sum > room) break;
+    cut = k;
+  }
+  if (cut < 0) return null;
+  const total = (ps: SubPart[]) => ps.reduce((a, p) => a + p.height, 0);
+  // parts are shared by reference: they carry the child's row and context (its whole row set), which must
+  // not be deep-copied per split, and nothing downstream mutates them (flatten copies each element shallowly)
+  const headParts = parts.slice(0, cut);
+  const tailParts = parts.slice(cut);
+  const head: SubreportElement = { ...(el as SubreportElement), subParts: headParts, height: total(headParts) };
+  const tail: SubreportElement = { ...(el as SubreportElement), subParts: tailParts, height: total(tailParts) };
+  return { head, tail };
+};
+
 /** Elements starting within this many px above an element's old bottom count as beside it, not below (same tolerance as growth push-down). */
 const BELOW_TOLERANCE = 2;
 
-const SPLITTERS: Partial<Record<ReportElement["type"], ElementSplitter>> = { table: splitTable };
+const SPLITTERS: Partial<Record<ReportElement["type"], ElementSplitter>> = { table: splitTable, subreport: splitSubreport };
 
-/** True when the band holds an element a page break may cut (a table today). */
+/** True when the band holds an element a page break may cut (a table or per-row subreport). */
 export function hasSplittable(band: RenderedBand): boolean {
-  return band.elements.some((el) => el.visible !== false && SPLITTERS[el.type] !== undefined);
+  return band.elements.some((el) => isSplittable(el));
+}
+
+/** A table, or a per-row subreport that printed parts (the legacy placeholder has none and never splits). */
+function isSplittable(el: ReportElement): boolean {
+  if (el.visible === false || SPLITTERS[el.type] === undefined) return false;
+  return el.type !== "subreport" || ((el as SubreportElement).subParts?.length ?? 0) > 0;
 }
 
 /**
@@ -507,7 +539,7 @@ export function hasSplittable(band: RenderedBand): boolean {
  */
 export function splitBand(band: RenderedBand, room: number): [RenderedBand, RenderedBand] | null {
   const candidates = band.elements
-    .filter((el) => el.visible !== false && SPLITTERS[el.type] && el.y + el.height > room)
+    .filter((el) => isSplittable(el) && el.y + el.height > room)
     .sort((a, b) => a.y - b.y);
   const target = candidates[0];
   if (!target) return null;
@@ -942,7 +974,17 @@ export function applyConditionalFormatting(
 ): ReportElement {
   const formats = element.conditionalFormats;
   if (!formats || formats.length === 0) return element;
-  const out = JSON.parse(JSON.stringify(element)) as ReportElement;
+  // Render-only fields (a subreport's parts each carry the whole child row set) are kept out of
+  // the deep clone and re-attached by reference, so formatting cost doesn't scale with child rows.
+  const { subParts, boundRow, boundContext, ...light } = element as ReportElement & {
+    subParts?: unknown;
+    boundRow?: unknown;
+    boundContext?: unknown;
+  };
+  const out = JSON.parse(JSON.stringify(light)) as ReportElement;
+  if (subParts !== undefined) (out as any).subParts = subParts;
+  if (boundRow !== undefined) (out as any).boundRow = boundRow;
+  if (boundContext !== undefined) (out as any).boundContext = boundContext;
 
   for (const cf of formats) {
     if (!cf.condition) continue;
@@ -1024,7 +1066,7 @@ function globalDataOf(report: Report): Row[] {
 
 /** Expanded bands without pagination (inline preview). JSON sources only. */
 export function renderReport(report: Report): RenderedBand[] {
-  return expandBands(report, globalDataOf(report), 1);
+  return expandBands(report, globalDataOf(report), 1).map((b) => ({ ...b, elements: flattenSubreports(b.elements) }));
 }
 
 /** Full pipeline with pagination. Design pages render one after another. */
@@ -1048,6 +1090,7 @@ export function renderReportPaginated(report: Report): RenderedReport {
 function renderDesignPage(report: Report, numbering?: PageNumbering): RenderedReport {
   const expanded = expandBands(report, globalDataOf(report), 1);
   const pages = paginateBands(expanded, report, numbering);
+  for (const page of pages) for (const band of page.bands) band.elements = flattenSubreports(band.elements);
   computeVariables(report, pages);
   return { pages, totalPages: pages.length };
 }
@@ -1262,6 +1305,10 @@ export function layoutBandElements(
         }
       });
       if (growth > 0) el.height = item.originalHeight + growth;
+    } else if (el.type === "subreport" && subreportDepth() >= 1) {
+      // depth 1: a subreport inside a child prints empty (dropped when the child's parts are built)
+    } else if (el.type === "subreport" && isPerRowSubreport(el as SubreportElement)) {
+      layoutSubreportRows(el as SubreportElement, dataRow, renderContext);
     } else if (el.type === "subreport") {
       const sub = el as any;
       const template = getSubreportTemplate();
@@ -1321,6 +1368,138 @@ export function layoutBandElements(
     if (item.embedded) result.push(...item.embedded);
   }
   return { elements: result, height: Math.max(20, maxBottom) };
+}
+
+// ─── Per-row subreport ───────────────────────────────────────────
+
+/** Most child rows printed per subreport element instance. */
+const MAX_SUBREPORT_ROWS = 5000;
+
+/**
+ * A subreport takes the per-row path when the host supplied its child or the template maps fields.
+ * Older templates carry a `reportId` with neither (the `subreport` golden): they keep the built-in placeholder.
+ */
+function isPerRowSubreport(el: SubreportElement): boolean {
+  return !!el.reportId && (el.reportId in currentSubreports() || !!el.masterField || !!el.childField);
+}
+
+/** Fills `el.subParts` with the child report's bands for this parent row (empty when nothing prints). */
+function layoutSubreportRows(el: SubreportElement, dataRow: Row | undefined, renderContext: RenderContext): void {
+  el.subParts = [];
+  const reportId = el.reportId as string;
+  const source = currentSubreports()[reportId];
+  if (!source || subreportDepth() >= 1 || !el.masterField || !el.childField) return;
+  const parentKey = dataRow?.[el.masterField];
+  if (parentKey === null || parentKey === undefined) return;
+
+  const child = source.report;
+  const dataBand = child.bands.find((b) => b.type === "data");
+  const mainSource =
+    child.dataSources.find((d) => d.role === "main") ??
+    (dataBand?.dataSourceId ? child.dataSources.find((d) => d.id === dataBand.dataSourceId) : undefined) ??
+    child.dataSources[0];
+  if (!mainSource) return;
+
+  const childField = el.childField;
+  const index = childRowIndex(reportId, childField, () => (source.data?.[mainSource.id] ?? mainSource.data ?? []) as Row[]);
+  const matched = index.get(String(parentKey));
+  if (!matched || matched.length === 0) return;
+
+  const rows = sortAndFilterData(matched, dataBand?.sortExpressions, dataBand?.filterExpression);
+  if (rows.length === 0) return;
+  const shown = rows.slice(0, MAX_SUBREPORT_ROWS);
+  const hidden = rows.length - shown.length;
+
+  const params: Record<string, any> = {};
+  for (const [key, expr] of Object.entries(el.parameters ?? {})) {
+    try {
+      params[key] = evaluateExpression(expr as string, dataRow, renderContext);
+    } catch {
+      params[key] = expr;
+    }
+  }
+
+  // a private copy: element layout mutates what it is given, and the child is reused for every parent row
+  // (cloned without source data: the cost per parent row must not grow with the child's total rows)
+  const dataOf = new Map(child.dataSources.map((d) => [d.id, d.data]));
+  const copy: Report = JSON.parse(
+    JSON.stringify({
+      ...child,
+      bands: child.bands.filter((b) => b.type !== "pageHeader" && b.type !== "pageFooter"),
+      dataSources: child.dataSources.map(({ data: _data, ...d }) => d),
+    }),
+  );
+  copy.dataSources = copy.dataSources.map((d) =>
+    d.id === mainSource.id ? { ...d, data: shown } : dataOf.get(d.id) ? { ...d, data: dataOf.get(d.id) } : d,
+  );
+
+  const parts: SubPart[] = [];
+  inChildReport(() => {
+    for (const band of expandBands(copy, shown, 1)) {
+      band.renderContext.parameters = { ...currentRenderParams(), ...params };
+      const layout = layoutBandElements(band.elements, band.dataRow, band.renderContext);
+      parts.push({
+        height: Math.max(band.height, layout.height),
+        elements: layout.elements
+          .filter((e) => e.type !== "subreport")
+          .map((e) => JSON.parse(JSON.stringify(e)) as ReportElement),
+        dataRow: band.dataRow,
+        renderContext: band.renderContext,
+      });
+    }
+  });
+
+  if (hidden > 0) {
+    parts.push({
+      height: 18,
+      elements: [
+        {
+          id: "more",
+          type: "text",
+          x: 0,
+          y: 0,
+          width: Math.max(el.width, 120),
+          height: 18,
+          name: "more",
+          content: getT().canvas.subreportMoreRows(hidden),
+          font: { family: "helvetica", size: 9, italic: true, underline: false },
+          backgroundColor: "transparent",
+          borders: {},
+        } as unknown as ReportElement,
+      ],
+    });
+  }
+
+  el.subParts = parts;
+  const total = parts.reduce((sum, p) => sum + p.height, 0);
+  if (total > 0) el.height = total;
+}
+
+/** Replaces each per-row subreport element by its printed parts, offset into the parent band. */
+export function flattenSubreports(elements: ReportElement[]): ReportElement[] {
+  const out: ReportElement[] = [];
+  for (const el of elements) {
+    const parts = el.type === "subreport" ? (el as SubreportElement).subParts : undefined;
+    if (!parts) {
+      out.push(el);
+      continue;
+    }
+    let offset = 0;
+    parts.forEach((part, pi) => {
+      for (const child of part.elements) {
+        out.push({
+          ...child,
+          x: el.x + child.x,
+          y: el.y + offset + child.y,
+          id: `${el.id}_sub_${pi}_${child.id}`,
+          boundRow: part.dataRow,
+          boundContext: part.renderContext,
+        });
+      }
+      offset += part.height;
+    });
+  }
+  return out;
 }
 
 // ─── Subreport template ──────────────────────────────────────────

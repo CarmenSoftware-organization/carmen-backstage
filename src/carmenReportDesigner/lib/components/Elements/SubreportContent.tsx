@@ -15,6 +15,30 @@ export function SubreportContent({ element, dataRow, previewMode }: SubreportCon
         .join(", ")
     : "";
 
+  if (!previewMode && element.reportId && (!element.masterField || !element.childField)) {
+    return (
+      <div
+        role="alert"
+        style={{
+          width: "100%",
+          height: "100%",
+          border: "2px dashed #dc2626",
+          borderRadius: 4,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          textAlign: "center",
+          background: "rgba(220, 38, 38, 0.05)",
+          color: "#dc2626",
+          fontSize: 11,
+          padding: 4,
+        }}
+      >
+        {t.props.subreportNeedFields}
+      </div>
+    );
+  }
+
   if (!previewMode || !element.reportPath) {
     return (
       <div

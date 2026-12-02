@@ -7,15 +7,26 @@ import type { Report } from "../types";
 import type { RenderedReport } from "../core/types";
 import { renderReportPaginated } from "./reportRenderer";
 import { withRenderParams, type ReportParams } from "./params";
+import { takeSubreports, withSubreports, type Subreports } from "./subreports";
 
 export type RowsBySource = Record<string, unknown[]>;
 
-export function paginateReport(report: Report, data: RowsBySource = {}, params?: ReportParams): RenderedReport {
+export function paginateReport(
+  report: Report,
+  data: RowsBySource = {},
+  params?: ReportParams,
+  subreports?: Subreports,
+): RenderedReport {
+  const taken = subreports ? null : takeSubreports(data);
+  const rows = taken ? taken.rows : data;
+  const subs = subreports ?? taken!.subreports;
   const input: Report = {
     ...report,
     dataSources: report.dataSources.map((ds) =>
-      ds.id in data ? { ...ds, data: data[ds.id] as Record<string, unknown>[] } : ds,
+      ds.id in rows ? { ...ds, data: rows[ds.id] as Record<string, unknown>[] } : ds,
     ),
   };
-  return withRenderParams(params ?? {}, () => renderReportPaginated(input) as unknown as RenderedReport);
+  return withRenderParams(params ?? {}, () =>
+    withSubreports(subs, () => renderReportPaginated(input) as unknown as RenderedReport),
+  );
 }

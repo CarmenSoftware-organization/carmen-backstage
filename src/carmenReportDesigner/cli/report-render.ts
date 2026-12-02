@@ -16,7 +16,8 @@ import { fileURLToPath } from "node:url";
 import type { Report } from "../types";
 import { setCurrentLocale, type Locale } from "../i18n/locale";
 import { parseReportContent, ReportXmlError } from "../engine/xml";
-import { paginateReport, type RowsBySource } from "../engine/paginate";
+import { paginateReport } from "../engine/paginate";
+import { subreportIds, takeSubreports } from "../engine/subreports";
 import { withRenderClock } from "../engine/clock";
 import { imageSources, renderPdf, type FontSet } from "../engine/pdf";
 import { FONT_FAMILIES, fontFileName, usedFamilies, type FontFamilyDef, type FontStyleKey } from "../engine/fontFamilies";
@@ -39,7 +40,7 @@ interface Args {
 }
 
 const USAGE =
-  "usage: report-render <report.xml|report.json> <data.json> -o <out.pdf> [--params FILE] [--fonts DIR] [--now RFC3339] [--tz IANA] [--locale en|th] [--allow-image-host HOST]... [--max-remote-images N] [--fetch-budget-secs N] [--max-image-bytes N] [--max-total-image-bytes N]\n  --fonts DIR: a fonts root with one directory per family (sarabun/, noto-sans-thai/, ...), or a directory holding Sarabun-*.ttf directly (other families are then read from DIR/..)";
+  "usage: report-render <report.xml|report.json> <data.json> -o <out.pdf> [--params FILE] [--fonts DIR] [--now RFC3339] [--tz IANA] [--locale en|th] [--allow-image-host HOST]... [--max-remote-images N] [--fetch-budget-secs N] [--max-image-bytes N] [--max-total-image-bytes N]\n  data.json may hold \"__subreports\": { \"<reportId>\": { \"report\": \"<XML or JSON string>\", \"data\": { \"<sourceId>\": [rows] } } } for subreport child templates\n  --fonts DIR: a fonts root with one directory per family (sarabun/, noto-sans-thai/, ...), or a directory holding Sarabun-*.ttf directly (other families are then read from DIR/..)";
 
 function parseArgs(argv: string[]): Args {
   const positional: string[] = [];
@@ -232,8 +233,17 @@ async function run(argv: string[]): Promise<void> {
   if (!report || typeof report !== "object" || !Array.isArray((report as Report).dataSources)) {
     throw new Error(`report file ${args.report} is not a valid report: missing dataSources`);
   }
-  const data = readJson(args.data, "data");
-  if (!data || typeof data !== "object" || Array.isArray(data) || Object.values(data).some((v) => !Array.isArray(v))) {
+  const rawData = readJson(args.data, "data");
+  if (!rawData || typeof rawData !== "object" || Array.isArray(rawData)) {
+    throw new Error(`data file ${args.data} must be { "<dataSourceId>": [rows...] }`);
+  }
+  const { rows: data, subreports } = takeSubreports(rawData as Record<string, unknown>, (m) =>
+    process.stderr.write(`warning: ${m}\n`),
+  );
+  for (const id of subreportIds(report)) {
+    if (!(id in subreports)) process.stderr.write(`warning: subreport "${id}" not provided; it prints empty\n`);
+  }
+  if (Object.values(data).some((v) => !Array.isArray(v))) {
     throw new Error(`data file ${args.data} must be { "<dataSourceId>": [rows...] }`);
   }
   let params: Record<string, string> = {};
@@ -256,11 +266,11 @@ async function run(argv: string[]): Promise<void> {
     throw new Error(`unknown --tz ${JSON.stringify(timeZone)} (expected an IANA name, e.g. Asia/Bangkok)`);
   }
 
-  const { fonts, families } = loadFonts(fontsLayout(args.fonts), usedFamilies(report));
+  const { fonts, families } = loadFonts(fontsLayout(args.fonts), Array.from(new Set([...usedFamilies(report), ...Object.values(subreports).flatMap((s) => usedFamilies(s.report))])));
   setCurrentLocale(args.locale ?? "en");
 
   const clock = { now: args.now ?? new Date().toISOString(), timeZone };
-  const rendered = withRenderClock(clock, () => paginateReport(report, data as RowsBySource, params));
+  const rendered = withRenderClock(clock, () => paginateReport(report, data, params, subreports));
 
   const policy: FetchPolicy = {
     allowedHosts: args.allowImageHost.map((h) => h.trim().replace(/\.$/, "").toLowerCase()),

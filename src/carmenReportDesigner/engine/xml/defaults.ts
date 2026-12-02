@@ -13,7 +13,7 @@ export const ELEMENT_TYPES: ElementType[] = [
 export const ALWAYS_WRITTEN = ["id", "type", "x", "y", "width", "height", "name", "zOrder", "content", "chartData", "tableData"];
 
 /** Optional string keys that have no default but are written as attributes. */
-export const OPTIONAL_STRING_KEYS = ["dataField", "expression", "reportId", "reportPath"];
+export const OPTIONAL_STRING_KEYS = ["dataField", "expression", "reportId", "reportPath", "masterField", "childField"];
 
 /** Struct-valued element keys written as child elements. */
 export const STRUCT_KEYS = ["font", "borders", "padding"];

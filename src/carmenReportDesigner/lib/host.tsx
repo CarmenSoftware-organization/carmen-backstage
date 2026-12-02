@@ -23,6 +23,10 @@ export interface HostConfig {
   mainSourceName?: string;
   /** List templates other than this one, offered as dataset sources in the Data panel. */
   datasetOptions?: { id: string; name: string }[];
+  /** Designer-format templates a subreport can point at (the host leaves out the template being edited). */
+  loadSubreportOptions?: () => Promise<{ id: string; name: string }[]>;
+  /** The child template of a subreport, parsed; null when it cannot be loaded. */
+  loadSubreport?: (id: string) => Promise<Report | null>;
   /** Dialog control names (no `Param.` prefix) offered as draggable tags in the Data panel. */
   parameterNames?: string[];
   /** Preview-only values keyed by full name (`Param.DateFrom`, `BU.HotelName`). */

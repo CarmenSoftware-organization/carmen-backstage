@@ -3647,6 +3647,7 @@ export const en = {
         sourcesLoaded: 'Sources: {{names}} (from {{origin}})',
         sourcesNone: 'No data sources: {{note}}. Paste sample JSON in the Carmen Report Designer instead.',
         datasetOptionsFailed: 'Could not load the list of templates for dataset sources: {{error}}. The Carmen Report Designer opened without it.',
+        subreportOptionsFailed: 'Could not load the list of templates for subreports: {{error}}. The Carmen Report Designer opened without it.',
         sourcesFailed: 'Could not load data sources: {{error}}. The Carmen Report Designer opened without them.',
         contentError: 'Line {{line}}, column {{column}}: {{message}}',
         openFailed: 'Cannot open the Carmen Report Designer: {{error}}',

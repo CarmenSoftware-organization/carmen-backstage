@@ -17,6 +17,7 @@ import { QRCodeProperties } from "./QRCodeProperties";
 import { ChartProperties } from "./ChartProperties";
 import { TableProperties } from "./TableProperties";
 import { CrossTabProperties } from "./CrossTabProperties";
+import { SubreportProperties } from "./SubreportProperties";
 
 export interface ElementPropertiesProps {
   element: ReportElement;
@@ -34,6 +35,7 @@ const typeEditors: Record<string, ComponentType<any>> = {
   chart: ChartProperties,
   table: TableProperties,
   crosstab: CrossTabProperties,
+  subreport: SubreportProperties,
 };
 
 const formatItemStyle = { background: "var(--c-bg-sunken)", border: "1px solid var(--c-line)", borderRadius: 4, padding: 6, marginBottom: 4 };

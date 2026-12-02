@@ -80,9 +80,11 @@ export function Canvas() {
   const liveRef = useRef<RenderedReport | null>(null);
   const tRef = useRef(t);
   tRef.current = t;
-  const { resolveHostData, previewParameters } = useHost();
+  const { resolveHostData, previewParameters, loadSubreport } = useHost();
   const hostRef = useRef(resolveHostData);
   hostRef.current = resolveHostData;
+  const subreportRef = useRef(loadSubreport);
+  subreportRef.current = loadSubreport;
   // Read through a ref so a new parameters object alone does not re-run the preview effect.
   const paramsRef = useRef(previewParameters);
   paramsRef.current = previewParameters;
@@ -105,7 +107,7 @@ export function Canvas() {
       (ds) => ds.type === "api" || ds.type === "database" || ds.type === "host",
     );
     setRenderStage(needsAsync ? "resolving" : "rendering");
-    paginate(report, { hostData: (k) => hostRef.current(k), locale, parameters: paramsRef.current })
+    paginate(report, { hostData: (k) => hostRef.current(k), locale, parameters: paramsRef.current, loadSubreport: subreportRef.current && ((id) => subreportRef.current!(id)) })
       .then((result) => {
         if (cancelled) {
           releaseSession(result);
