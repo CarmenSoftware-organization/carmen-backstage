@@ -169,6 +169,15 @@ validates in < 50 ms; measure it in the probe. *(my call — builder check Q7)*
   for `content` + `dialog`. *(my call — builder check Q3)*
 - A source that fails to convert → toast with the converter's error; report unchanged.
 
+## Deviation as built (2026-12-03)
+
+- The single `pickFrxSource` host capability became **two loaders**, `loadFrxSourceOptions()` and
+  `loadFrxSource(id)`, mirroring `loadSubreportOptions`/`loadSubreport`. The designer draws the picker
+  itself; the host only lists and fetches. Behaviour is unchanged. The `pickFrxSource` text above is
+  kept as the original decision.
+- The Attach button is its own row in the Check panel, not inside the Converter-notes group header
+  (that group is hidden when there are no notes, and Attach is exactly for reports that have none).
+
 ## Left to the builder
 - Exact debounce, row layout, icons; whether "Reviewed" also offers "Reviewed all".
 - How to reuse the engine's Lexer/Parser for syntax-only checks (export what is needed; do not
