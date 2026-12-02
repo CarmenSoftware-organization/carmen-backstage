@@ -504,16 +504,13 @@ const splitSubreport: ElementSplitter = (el, room) => {
     cut = k;
   }
   if (cut < 0) return null;
-  const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
   const total = (ps: SubPart[]) => ps.reduce((a, p) => a + p.height, 0);
-  const headParts = clone(parts.slice(0, cut));
-  const tailParts = clone(parts.slice(cut));
-  const head = clone(el) as SubreportElement;
-  head.subParts = headParts;
-  head.height = total(headParts);
-  const tail = clone(el) as SubreportElement;
-  tail.subParts = tailParts;
-  tail.height = total(tailParts);
+  // parts are shared by reference: they carry the child's row and context (its whole row set), which must
+  // not be deep-copied per split, and nothing downstream mutates them (flatten copies each element shallowly)
+  const headParts = parts.slice(0, cut);
+  const tailParts = parts.slice(cut);
+  const head: SubreportElement = { ...(el as SubreportElement), subParts: headParts, height: total(headParts) };
+  const tail: SubreportElement = { ...(el as SubreportElement), subParts: tailParts, height: total(tailParts) };
   return { head, tail };
 };
 
