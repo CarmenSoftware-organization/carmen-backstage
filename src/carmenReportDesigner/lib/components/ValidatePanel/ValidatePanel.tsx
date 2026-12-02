@@ -14,6 +14,7 @@ import { ConfirmDialog } from "../../../../components/ui/confirm-dialog";
 import { Button } from "../../../../components/ui/button";
 import { Input } from "../../../../components/ui/input";
 import { attachReviewNotes } from "../../../utils/attachReviewNotes";
+import { FrxConvertError } from "../../../convert/frx/xmlReader";
 import { listPages } from "../../../utils/reportPages";
 import type { Problem } from "../../../utils/validateReport";
 import type { Report, ReviewNote } from "../../../types";
@@ -50,7 +51,7 @@ export function ValidatePanel({ problems }: { problems: Problem[] }) {
   const { loadFrxSourceOptions, loadFrxSource } = host;
   const canAttach = !!loadFrxSourceOptions && !!loadFrxSource;
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [options, setOptions] = useState<FrxOption[] | "loading" | "failed">("loading");
+  const [options, setOptions] = useState<FrxOption[] | "loading">("loading");
   const [filter, setFilter] = useState("");
   const [picked, setPicked] = useState("");
   const [busy, setBusy] = useState(false);
@@ -72,7 +73,8 @@ export function ValidatePanel({ problems }: { problems: Problem[] }) {
         setOptions(o);
         setPicked(guessFrxOption(api.getState().report.name, o));
       },
-      () => live && setOptions("failed"),
+      // The host reports its own load failure (toast); an empty list is all the picker needs.
+      () => live && setOptions([]),
     );
     return () => {
       live = false;
@@ -94,7 +96,12 @@ export function ValidatePanel({ problems }: { problems: Problem[] }) {
       toast.success(t.check.attachDone(res.notes.length));
       setPickerOpen(false);
     } catch (err) {
-      toast.error(t.check.attachFailed + ": " + (err instanceof Error ? err.message : String(err)));
+      if (err instanceof FrxConvertError) {
+        toast.error(t.check.attachFailed + ": " + err.message);
+      } else {
+        if (process.env.NODE_ENV === "development") console.error("[ValidatePanel] attach failed", err);
+        toast.error(t.check.attachFailed);
+      }
     } finally {
       setBusy(false);
       setConfirmOpen(false);
@@ -229,7 +236,6 @@ export function ValidatePanel({ problems }: { problems: Problem[] }) {
           <Input value={filter} onChange={(e) => setFilter(e.target.value)} autoFocus />
           <ul role="listbox" className="max-h-60 overflow-y-auto rounded-md border text-sm">
             {options === "loading" ? <li className="px-3 py-2 text-muted-foreground">...</li> : null}
-            {options === "failed" ? <li className="px-3 py-2 text-destructive">{t.check.attachFailed}</li> : null}
             {shown.map((o) => (
               <li key={o.id} role="option" aria-selected={o.id === picked}>
                 <button

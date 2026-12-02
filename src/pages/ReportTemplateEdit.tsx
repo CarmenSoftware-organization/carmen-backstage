@@ -497,7 +497,7 @@ const ReportTemplateEdit: React.FC = () => {
         if (items.length < PER_PAGE || page * PER_PAGE >= total) break;
       }
     } catch (err) {
-      toast.error(t('pages.reportTemplates.designer.subreportOptionsFailed', { error: getErrorDetail(err, t) }));
+      toast.error(t('pages.reportTemplates.designer.frxSourceOptionsFailed', { error: getErrorDetail(err, t) }));
       return [];
     }
     return out.slice(0, CAP);
