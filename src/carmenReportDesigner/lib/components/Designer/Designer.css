@@ -78,12 +78,18 @@
   }
 
   /*
-   * Tabs never clip. Needed width with labels at 12px: 4 x (10+10 padding + 15 icon + 6 gap) = 164,
-   * labels ~154 (EN: Properties 62 + Data 25 + Layers 37 + Check 30; TH ~159), 3 x 2 gaps = 6,
-   * strip padding 12, badge ~22 => ~358-363px. Below 400px (margin for font metrics) the labels
-   * drop: 4 x (10+15+10) = 140 + 6 + 12 + 22 = 180px, which fits the 220px minimum.
+   * Tabs never clip. 12px `--fs-md`; `.dock-tab` padding 10+10, icon 15, gap 6; strip padding 6+6, gap 2.
+   * Labels (longest EN "Properties" ~62, Data 25, Layers 37, Check 30; TH ~55/28/34/42); badge ~22.
+   *  - All labels: 4 x 41 + ~154 (TH ~159) + 6 + 12 + 22 = ~358-363px. Shown from 400px up.
+   *  - Active label only: 3 x 35 + 41 + 62 + 6 + 12 + 22 = ~248px. Used from 260px to 399px,
+   *    so the default 300px dock keeps the active tab's text.
+   *  - Icon-only: 4 x 35 + 6 + 12 + 22 = 180px. Below 260px, which still fits the 220px minimum.
    */
   @container dock (max-width: 399px) {
+    .dock-tab:not(.active) .dock-tab-label { display: none; }
+    .dock-tab:not(.active) { padding-inline: 10px; }
+  }
+  @container dock (max-width: 259px) {
     .dock-tab-label { display: none; }
     .dock-tab { gap: 4px; padding-inline: 10px; }
   }
