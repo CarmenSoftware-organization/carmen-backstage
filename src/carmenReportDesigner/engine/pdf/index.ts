@@ -28,7 +28,7 @@ export { activeOverlaySrc, overlayOpacity };
 import { drawImage, drawImageSrc, resolveImageSrc } from "./image";
 import { type BoxPx, type Paint, BLACK, dashFor, drawBorders, drawLine, drawRect, parseColor, pushRotation, withAlpha } from "./shapes";
 import { drawTable, numOr, pad } from "./table";
-import { type HAlign, drawText } from "./text";
+import { type HAlign, drawText, fitFontSize } from "./text";
 
 export interface FontSet {
   regular: Uint8Array;
@@ -157,16 +157,24 @@ function drawElementBody(p: Painter, el: ReportElement, b: BoxPx, rb: RenderedBa
       drawRect(p.pdf, b, parseColor(el.backgroundColor), null);
       const text = evalText(el.expression || el.content || el.dataField || "", rb);
       const f = el.font;
-      const size = f ? numOr(f.size, 12) : 12;
+      let size = f ? numOr(f.size, 12) : 12;
       const color: Paint = (f ? parseColor(f.color) : null) ?? parseColor("#333333") ?? BLACK;
       const font = p.fonts.resolve(f?.family || "", f?.bold === true, f?.italic === true);
       const align: HAlign = el.horizontalAlign === "center" ? "center" : el.horizontalAlign === "right" ? "right" : "left";
+      const tp = pad(el.padding);
+      // autoShrink honours wordWrap; ordinary text keeps wrapping at the box width as before
+      const wrap = el.autoShrink ? el.wordWrap !== false : undefined;
+      if (el.autoShrink) {
+        const min = numOr(el.autoShrinkMinSize, 6);
+        size = fitFontSize((s, z) => p.fonts.width(font, s, z), text, b.w - tp[0] - tp[2], b.h - tp[1] - tp[3], size, min, wrap !== false);
+      }
       drawText(p.pdf, p.fonts, { font, size, color, underline: f?.underline === true }, text, {
         rect: b,
-        pad: pad(el.padding),
+        pad: tp,
         h: align,
         baseline: b.y + b.h / 2 + size / 3,
         v: el.verticalAlign === "top" || el.verticalAlign === "bottom" ? el.verticalAlign : "middle",
+        wrap,
       });
       drawBorders(p.pdf, b, el.borders);
       break;

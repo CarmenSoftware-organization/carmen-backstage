@@ -133,6 +133,33 @@ export interface TextBox {
   baseline: number;
   /** Vertical placement of the whole line block; when set it decides the first baseline. */
   v?: "top" | "middle" | "bottom";
+  /** false: break only at newlines (no wrapping at the box width). Default true. */
+  wrap?: boolean;
+}
+
+/**
+ * The font size for shrink-to-fit (autoShrink): `size` when the text fits (or is blank), else the
+ * largest of `size - 0.5`, `size - 1`, … that fits, never below `min(minSize, size)`. Fits means every
+ * line is no wider than `innerW` and, when wrapping, the lines are no taller than `innerH`.
+ */
+export function fitFontSize(
+  measure: (s: string, size: number) => number,
+  text: string,
+  innerW: number,
+  innerH: number,
+  size: number,
+  minSize: number,
+  wrap: boolean,
+): number {
+  if (text.trim() === "" || !(size > 0)) return size;
+  const lo = Math.min(minSize > 0 ? minSize : size, size);
+  const fits = (z: number): boolean => {
+    const lines = wrapLines((s) => measure(s, z), text, innerW, wrap && innerW > 0);
+    for (let i = 0; i < lines.length; i++) if (measure(lines[i].trimEnd(), z) > innerW) return false;
+    return !wrap || lines.length * z * LINE_HEIGHT <= innerH;
+  };
+  for (let z = size; z > lo; z -= 0.5) if (fits(z)) return z;
+  return lo;
 }
 
 /** Colour of the next text (jsPDF text uses the text colour, opacity through a graphics state). */
@@ -180,7 +207,7 @@ export function drawText(pdf: jsPDF, fonts: FontBook, style: TextStyle, text: st
   const r = tb.rect;
   const maxW = r.w - tb.pad[0] - tb.pad[2];
   const measure = (s: string) => fonts.width(style.font, s, style.size);
-  const lines = wrapLines(measure, text, maxW, maxW > 0);
+  const lines = wrapLines(measure, text, maxW, tb.wrap !== false && maxW > 0);
   const lh = style.size * LINE_HEIGHT;
   fonts.use(style.font, style.size);
   const n = lines.length;
