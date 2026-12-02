@@ -123,11 +123,20 @@ function useShrinkToFit(
   const size = element.font?.size || 12;
   const min = element.autoShrinkMinSize ?? 6;
   const wrap = element.wordWrap !== false;
+  // the exact value React's style prop writes (fontToCSS), so a reset leaves no trace
+  const cssSize = `${element.font?.size}px`;
+  const touched = useRef(false);
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
-    node.style.fontSize = `${size}px`;
-    if (!active) return;
+    if (!active) {
+      // never touch an element that does not shrink; undo our own write once when shrink is turned off
+      if (touched.current) node.style.fontSize = cssSize;
+      touched.current = false;
+      return;
+    }
+    touched.current = true;
+    node.style.fontSize = cssSize;
     const lo = Math.min(min > 0 ? min : size, size);
     const overflows = () =>
       node.scrollWidth > node.clientWidth || (wrap && node.scrollHeight > node.clientHeight);
@@ -136,7 +145,7 @@ function useShrinkToFit(
       z = Math.max(lo, z - 0.5);
       node.style.fontSize = `${z}px`;
     }
-  }, [ref, active, text, size, min, wrap, element.width, element.height]);
+  }, [ref, active, text, size, cssSize, min, wrap, element.width, element.height]);
 }
 
 export function TextContent({ element, previewMode, isEditing, dataRow, renderContext }: TextContentProps) {
