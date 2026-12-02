@@ -8,6 +8,15 @@
     },
     {
       "name": "Clamp"
+    },
+    {
+      "name": "Dowel"
+    },
+    {
+      "name": "Eyelet"
+    },
+    {
+      "name": "Flange"
     }
   ]
 }

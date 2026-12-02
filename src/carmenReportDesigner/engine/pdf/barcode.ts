@@ -367,14 +367,13 @@ export function drawBarcode(p: Painter, format: string, value: string, showText:
 }
 
 /**
- * `qrcode` case: `QRCode.toDataURL(value, { margin: 1, width: 300 })`, error level M (the element's
- * level is ignored by the TS). The module matrix comes from `QRCode.create` (no canvas).
+ * `qrcode` case: `QRCode.toDataURL(value, { margin: 1, width: 300 })`, error level from the element (default M). The module matrix comes from `QRCode.create` (no canvas).
  */
-export function drawQr(p: Painter, value: string, b: BoxPx): void {
+export function drawQr(p: Painter, value: string, b: BoxPx, level: "L" | "M" | "Q" | "H" = "M"): void {
   let size: number;
   let dark: (row: number, col: number) => boolean;
   try {
-    const m = QRCode.create(value, { errorCorrectionLevel: "M" }).modules;
+    const m = QRCode.create(value, { errorCorrectionLevel: level === "L" || level === "Q" || level === "H" ? level : "M" }).modules;
     size = m.size;
     dark = (row, col) => row < size && col < size && m.get(row, col) === 1;
   } catch {

@@ -66,7 +66,7 @@
           ],
           "renderContext": {
             "pageNumber": 1,
-            "totalPages": 1,
+            "totalPages": 2,
             "allData": [],
             "reportName": "pdf-settings"
           }
@@ -74,7 +74,7 @@
         {
           "bandId": "b_data",
           "bandType": "data",
-          "height": 70,
+          "height": 300,
           "backgroundColor": "transparent",
           "elements": [
             {
@@ -351,6 +351,289 @@
               "verticalAlign": "middle",
               "wordWrap": true,
               "autoSize": false
+            },
+            {
+              "id": "rr",
+              "type": "rectangle",
+              "x": 0,
+              "y": 70,
+              "width": 160,
+              "height": 50,
+              "name": "rr",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "#dbeafe",
+              "borderColor": "#1d4ed8",
+              "borderWidth": 2,
+              "borderRadius": 12,
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              }
+            },
+            {
+              "id": "rdash",
+              "type": "rectangle",
+              "x": 170,
+              "y": 70,
+              "width": 160,
+              "height": 50,
+              "name": "rdash",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "transparent",
+              "borderColor": "#000000",
+              "borderWidth": 0,
+              "borderRadius": 0,
+              "borders": {
+                "top": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "right": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "bottom": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "left": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                }
+              }
+            },
+            {
+              "id": "ln_dash",
+              "type": "line",
+              "x": 340,
+              "y": 80,
+              "width": 170,
+              "height": 10,
+              "name": "ln_dash",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "direction": "horizontal",
+              "color": "#000000",
+              "lineWidth": 2,
+              "style": "dashed"
+            },
+            {
+              "id": "ln_dot",
+              "type": "line",
+              "x": 340,
+              "y": 100,
+              "width": 170,
+              "height": 10,
+              "name": "ln_dot",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "direction": "horizontal",
+              "color": "#000000",
+              "lineWidth": 2,
+              "style": "dotted"
+            },
+            {
+              "id": "qr_L",
+              "type": "qrcode",
+              "x": 340,
+              "y": 125,
+              "width": 70,
+              "height": 70,
+              "name": "qr_L",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "value": "https://example.com/qr-level-test",
+              "errorLevel": "L",
+              "size": 70
+            },
+            {
+              "id": "qr_H",
+              "type": "qrcode",
+              "x": 420,
+              "y": 125,
+              "width": 70,
+              "height": 70,
+              "name": "qr_H",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "value": "https://example.com/qr-level-test",
+              "errorLevel": "H",
+              "size": 70
+            },
+            {
+              "id": "im_contain",
+              "type": "image",
+              "x": 0,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_contain",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "contain"
+            },
+            {
+              "id": "im_cover",
+              "type": "image",
+              "x": 110,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_cover",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "cover"
+            },
+            {
+              "id": "im_fill",
+              "type": "image",
+              "x": 220,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_fill",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "fill"
+            },
+            {
+              "id": "rot_rect",
+              "type": "rectangle",
+              "x": 540,
+              "y": 140,
+              "width": 120,
+              "height": 60,
+              "name": "rot_rect",
+              "rotation": 90,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "#bbf7d0",
+              "borderColor": "#166534",
+              "borderWidth": 2,
+              "borderRadius": 0,
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              }
+            },
+            {
+              "id": "rot_text",
+              "type": "text",
+              "x": 20,
+              "y": 215,
+              "width": 200,
+              "height": 40,
+              "name": "rot_text",
+              "rotation": 30,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "content": "Rotated 30 Anchor",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#fde68a",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "top",
+              "wordWrap": true,
+              "autoSize": false
             }
           ],
           "dataRow": {
@@ -360,7 +643,7 @@
           "dataIndex": 0,
           "renderContext": {
             "pageNumber": 1,
-            "totalPages": 1,
+            "totalPages": 2,
             "allData": [
               {
                 "name": "Anchor"
@@ -370,6 +653,15 @@
               },
               {
                 "name": "Clamp"
+              },
+              {
+                "name": "Dowel"
+              },
+              {
+                "name": "Eyelet"
+              },
+              {
+                "name": "Flange"
               }
             ],
             "reportName": "pdf-settings",
@@ -392,7 +684,7 @@
         {
           "bandId": "b_data",
           "bandType": "data",
-          "height": 70,
+          "height": 300,
           "backgroundColor": "transparent",
           "elements": [
             {
@@ -669,6 +961,289 @@
               "verticalAlign": "middle",
               "wordWrap": true,
               "autoSize": false
+            },
+            {
+              "id": "rr",
+              "type": "rectangle",
+              "x": 0,
+              "y": 70,
+              "width": 160,
+              "height": 50,
+              "name": "rr",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "#dbeafe",
+              "borderColor": "#1d4ed8",
+              "borderWidth": 2,
+              "borderRadius": 12,
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              }
+            },
+            {
+              "id": "rdash",
+              "type": "rectangle",
+              "x": 170,
+              "y": 70,
+              "width": 160,
+              "height": 50,
+              "name": "rdash",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "transparent",
+              "borderColor": "#000000",
+              "borderWidth": 0,
+              "borderRadius": 0,
+              "borders": {
+                "top": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "right": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "bottom": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "left": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                }
+              }
+            },
+            {
+              "id": "ln_dash",
+              "type": "line",
+              "x": 340,
+              "y": 80,
+              "width": 170,
+              "height": 10,
+              "name": "ln_dash",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "direction": "horizontal",
+              "color": "#000000",
+              "lineWidth": 2,
+              "style": "dashed"
+            },
+            {
+              "id": "ln_dot",
+              "type": "line",
+              "x": 340,
+              "y": 100,
+              "width": 170,
+              "height": 10,
+              "name": "ln_dot",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "direction": "horizontal",
+              "color": "#000000",
+              "lineWidth": 2,
+              "style": "dotted"
+            },
+            {
+              "id": "qr_L",
+              "type": "qrcode",
+              "x": 340,
+              "y": 125,
+              "width": 70,
+              "height": 70,
+              "name": "qr_L",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "value": "https://example.com/qr-level-test",
+              "errorLevel": "L",
+              "size": 70
+            },
+            {
+              "id": "qr_H",
+              "type": "qrcode",
+              "x": 420,
+              "y": 125,
+              "width": 70,
+              "height": 70,
+              "name": "qr_H",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "value": "https://example.com/qr-level-test",
+              "errorLevel": "H",
+              "size": 70
+            },
+            {
+              "id": "im_contain",
+              "type": "image",
+              "x": 0,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_contain",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "contain"
+            },
+            {
+              "id": "im_cover",
+              "type": "image",
+              "x": 110,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_cover",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "cover"
+            },
+            {
+              "id": "im_fill",
+              "type": "image",
+              "x": 220,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_fill",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "fill"
+            },
+            {
+              "id": "rot_rect",
+              "type": "rectangle",
+              "x": 540,
+              "y": 140,
+              "width": 120,
+              "height": 60,
+              "name": "rot_rect",
+              "rotation": 90,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "#bbf7d0",
+              "borderColor": "#166534",
+              "borderWidth": 2,
+              "borderRadius": 0,
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              }
+            },
+            {
+              "id": "rot_text",
+              "type": "text",
+              "x": 20,
+              "y": 215,
+              "width": 200,
+              "height": 40,
+              "name": "rot_text",
+              "rotation": 30,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "content": "Rotated 30 Bolt",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#fde68a",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "top",
+              "wordWrap": true,
+              "autoSize": false
             }
           ],
           "dataRow": {
@@ -678,7 +1253,7 @@
           "dataIndex": 1,
           "renderContext": {
             "pageNumber": 1,
-            "totalPages": 1,
+            "totalPages": 2,
             "allData": [
               {
                 "name": "Anchor"
@@ -688,6 +1263,15 @@
               },
               {
                 "name": "Clamp"
+              },
+              {
+                "name": "Dowel"
+              },
+              {
+                "name": "Eyelet"
+              },
+              {
+                "name": "Flange"
               }
             ],
             "reportName": "pdf-settings",
@@ -710,7 +1294,7 @@
         {
           "bandId": "b_data",
           "bandType": "data",
-          "height": 70,
+          "height": 300,
           "backgroundColor": "transparent",
           "elements": [
             {
@@ -987,6 +1571,289 @@
               "verticalAlign": "middle",
               "wordWrap": true,
               "autoSize": false
+            },
+            {
+              "id": "rr",
+              "type": "rectangle",
+              "x": 0,
+              "y": 70,
+              "width": 160,
+              "height": 50,
+              "name": "rr",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "#dbeafe",
+              "borderColor": "#1d4ed8",
+              "borderWidth": 2,
+              "borderRadius": 12,
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              }
+            },
+            {
+              "id": "rdash",
+              "type": "rectangle",
+              "x": 170,
+              "y": 70,
+              "width": 160,
+              "height": 50,
+              "name": "rdash",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "transparent",
+              "borderColor": "#000000",
+              "borderWidth": 0,
+              "borderRadius": 0,
+              "borders": {
+                "top": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "right": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "bottom": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "left": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                }
+              }
+            },
+            {
+              "id": "ln_dash",
+              "type": "line",
+              "x": 340,
+              "y": 80,
+              "width": 170,
+              "height": 10,
+              "name": "ln_dash",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "direction": "horizontal",
+              "color": "#000000",
+              "lineWidth": 2,
+              "style": "dashed"
+            },
+            {
+              "id": "ln_dot",
+              "type": "line",
+              "x": 340,
+              "y": 100,
+              "width": 170,
+              "height": 10,
+              "name": "ln_dot",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "direction": "horizontal",
+              "color": "#000000",
+              "lineWidth": 2,
+              "style": "dotted"
+            },
+            {
+              "id": "qr_L",
+              "type": "qrcode",
+              "x": 340,
+              "y": 125,
+              "width": 70,
+              "height": 70,
+              "name": "qr_L",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "value": "https://example.com/qr-level-test",
+              "errorLevel": "L",
+              "size": 70
+            },
+            {
+              "id": "qr_H",
+              "type": "qrcode",
+              "x": 420,
+              "y": 125,
+              "width": 70,
+              "height": 70,
+              "name": "qr_H",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "value": "https://example.com/qr-level-test",
+              "errorLevel": "H",
+              "size": 70
+            },
+            {
+              "id": "im_contain",
+              "type": "image",
+              "x": 0,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_contain",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "contain"
+            },
+            {
+              "id": "im_cover",
+              "type": "image",
+              "x": 110,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_cover",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "cover"
+            },
+            {
+              "id": "im_fill",
+              "type": "image",
+              "x": 220,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_fill",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "fill"
+            },
+            {
+              "id": "rot_rect",
+              "type": "rectangle",
+              "x": 540,
+              "y": 140,
+              "width": 120,
+              "height": 60,
+              "name": "rot_rect",
+              "rotation": 90,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "#bbf7d0",
+              "borderColor": "#166534",
+              "borderWidth": 2,
+              "borderRadius": 0,
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              }
+            },
+            {
+              "id": "rot_text",
+              "type": "text",
+              "x": 20,
+              "y": 215,
+              "width": 200,
+              "height": 40,
+              "name": "rot_text",
+              "rotation": 30,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "content": "Rotated 30 Clamp",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#fde68a",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "top",
+              "wordWrap": true,
+              "autoSize": false
             }
           ],
           "dataRow": {
@@ -996,7 +1863,7 @@
           "dataIndex": 2,
           "renderContext": {
             "pageNumber": 1,
-            "totalPages": 1,
+            "totalPages": 2,
             "allData": [
               {
                 "name": "Anchor"
@@ -1006,6 +1873,15 @@
               },
               {
                 "name": "Clamp"
+              },
+              {
+                "name": "Dowel"
+              },
+              {
+                "name": "Eyelet"
+              },
+              {
+                "name": "Flange"
               }
             ],
             "reportName": "pdf-settings",
@@ -1027,7 +1903,1923 @@
         }
       ],
       "pageNumber": 1,
-      "totalContentHeight": 238,
+      "totalContentHeight": 928,
+      "pageSettings": {
+        "width": 794,
+        "height": 1123,
+        "orientation": "portrait",
+        "marginTop": 40,
+        "marginBottom": 40,
+        "marginLeft": 40,
+        "marginRight": 40,
+        "columns": 1,
+        "columnGap": 0
+      }
+    },
+    {
+      "bands": [
+        {
+          "bandId": "b_pageHeader",
+          "bandType": "pageHeader",
+          "height": 28,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "ph_title",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 714,
+              "height": 24,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "ph_title",
+              "zOrder": 1,
+              "content": "PDF settings: vertical align, underline, borders",
+              "font": {
+                "family": "helvetica",
+                "size": 13,
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "renderContext": {
+            "pageNumber": 2,
+            "totalPages": 2,
+            "allData": [],
+            "reportName": "pdf-settings"
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 300,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_top",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 160,
+              "height": 60,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_top",
+              "zOrder": 1,
+              "content": "Top Dowel",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#eef2ff",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "top",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_mid",
+              "type": "text",
+              "x": 170,
+              "y": 0,
+              "width": 160,
+              "height": 60,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_mid",
+              "zOrder": 1,
+              "content": "Middle Dowel",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#ecfdf5",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_bot",
+              "type": "text",
+              "x": 340,
+              "y": 0,
+              "width": 160,
+              "height": 60,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_bot",
+              "zOrder": 1,
+              "content": "Bottom Dowel",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#fef3c7",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "bottom",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_ul",
+              "type": "text",
+              "x": 510,
+              "y": 0,
+              "width": 200,
+              "height": 28,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_ul",
+              "zOrder": 1,
+              "content": "ทดสอบขีดเส้นใต้",
+              "font": {
+                "family": "helvetica",
+                "size": 14,
+                "bold": false,
+                "italic": false,
+                "underline": true,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_bd",
+              "type": "text",
+              "x": 510,
+              "y": 32,
+              "width": 200,
+              "height": 28,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_bd",
+              "zOrder": 1,
+              "content": "4 borders",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#dc2626"
+                },
+                "right": {
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#2563eb"
+                },
+                "bottom": {
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#16a34a"
+                },
+                "left": {
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#9333ea"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "rr",
+              "type": "rectangle",
+              "x": 0,
+              "y": 70,
+              "width": 160,
+              "height": 50,
+              "name": "rr",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "#dbeafe",
+              "borderColor": "#1d4ed8",
+              "borderWidth": 2,
+              "borderRadius": 12,
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              }
+            },
+            {
+              "id": "rdash",
+              "type": "rectangle",
+              "x": 170,
+              "y": 70,
+              "width": 160,
+              "height": 50,
+              "name": "rdash",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "transparent",
+              "borderColor": "#000000",
+              "borderWidth": 0,
+              "borderRadius": 0,
+              "borders": {
+                "top": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "right": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "bottom": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "left": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                }
+              }
+            },
+            {
+              "id": "ln_dash",
+              "type": "line",
+              "x": 340,
+              "y": 80,
+              "width": 170,
+              "height": 10,
+              "name": "ln_dash",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "direction": "horizontal",
+              "color": "#000000",
+              "lineWidth": 2,
+              "style": "dashed"
+            },
+            {
+              "id": "ln_dot",
+              "type": "line",
+              "x": 340,
+              "y": 100,
+              "width": 170,
+              "height": 10,
+              "name": "ln_dot",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "direction": "horizontal",
+              "color": "#000000",
+              "lineWidth": 2,
+              "style": "dotted"
+            },
+            {
+              "id": "qr_L",
+              "type": "qrcode",
+              "x": 340,
+              "y": 125,
+              "width": 70,
+              "height": 70,
+              "name": "qr_L",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "value": "https://example.com/qr-level-test",
+              "errorLevel": "L",
+              "size": 70
+            },
+            {
+              "id": "qr_H",
+              "type": "qrcode",
+              "x": 420,
+              "y": 125,
+              "width": 70,
+              "height": 70,
+              "name": "qr_H",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "value": "https://example.com/qr-level-test",
+              "errorLevel": "H",
+              "size": 70
+            },
+            {
+              "id": "im_contain",
+              "type": "image",
+              "x": 0,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_contain",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "contain"
+            },
+            {
+              "id": "im_cover",
+              "type": "image",
+              "x": 110,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_cover",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "cover"
+            },
+            {
+              "id": "im_fill",
+              "type": "image",
+              "x": 220,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_fill",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "fill"
+            },
+            {
+              "id": "rot_rect",
+              "type": "rectangle",
+              "x": 540,
+              "y": 140,
+              "width": 120,
+              "height": 60,
+              "name": "rot_rect",
+              "rotation": 90,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "#bbf7d0",
+              "borderColor": "#166534",
+              "borderWidth": 2,
+              "borderRadius": 0,
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              }
+            },
+            {
+              "id": "rot_text",
+              "type": "text",
+              "x": 20,
+              "y": 215,
+              "width": 200,
+              "height": 40,
+              "name": "rot_text",
+              "rotation": 30,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "content": "Rotated 30 Dowel",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#fde68a",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "top",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "name": "Dowel",
+            "__rowIndex": 3
+          },
+          "dataIndex": 3,
+          "renderContext": {
+            "pageNumber": 2,
+            "totalPages": 2,
+            "allData": [
+              {
+                "name": "Anchor"
+              },
+              {
+                "name": "Bolt"
+              },
+              {
+                "name": "Clamp"
+              },
+              {
+                "name": "Dowel"
+              },
+              {
+                "name": "Eyelet"
+              },
+              {
+                "name": "Flange"
+              }
+            ],
+            "reportName": "pdf-settings",
+            "pageData": [
+              {
+                "name": "Dowel",
+                "__rowIndex": 3
+              },
+              {
+                "name": "Eyelet",
+                "__rowIndex": 4
+              },
+              {
+                "name": "Flange",
+                "__rowIndex": 5
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 300,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_top",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 160,
+              "height": 60,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_top",
+              "zOrder": 1,
+              "content": "Top Eyelet",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#eef2ff",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "top",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_mid",
+              "type": "text",
+              "x": 170,
+              "y": 0,
+              "width": 160,
+              "height": 60,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_mid",
+              "zOrder": 1,
+              "content": "Middle Eyelet",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#ecfdf5",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_bot",
+              "type": "text",
+              "x": 340,
+              "y": 0,
+              "width": 160,
+              "height": 60,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_bot",
+              "zOrder": 1,
+              "content": "Bottom Eyelet",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#fef3c7",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "bottom",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_ul",
+              "type": "text",
+              "x": 510,
+              "y": 0,
+              "width": 200,
+              "height": 28,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_ul",
+              "zOrder": 1,
+              "content": "ทดสอบขีดเส้นใต้",
+              "font": {
+                "family": "helvetica",
+                "size": 14,
+                "bold": false,
+                "italic": false,
+                "underline": true,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_bd",
+              "type": "text",
+              "x": 510,
+              "y": 32,
+              "width": 200,
+              "height": 28,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_bd",
+              "zOrder": 1,
+              "content": "4 borders",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#dc2626"
+                },
+                "right": {
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#2563eb"
+                },
+                "bottom": {
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#16a34a"
+                },
+                "left": {
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#9333ea"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "rr",
+              "type": "rectangle",
+              "x": 0,
+              "y": 70,
+              "width": 160,
+              "height": 50,
+              "name": "rr",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "#dbeafe",
+              "borderColor": "#1d4ed8",
+              "borderWidth": 2,
+              "borderRadius": 12,
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              }
+            },
+            {
+              "id": "rdash",
+              "type": "rectangle",
+              "x": 170,
+              "y": 70,
+              "width": 160,
+              "height": 50,
+              "name": "rdash",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "transparent",
+              "borderColor": "#000000",
+              "borderWidth": 0,
+              "borderRadius": 0,
+              "borders": {
+                "top": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "right": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "bottom": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "left": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                }
+              }
+            },
+            {
+              "id": "ln_dash",
+              "type": "line",
+              "x": 340,
+              "y": 80,
+              "width": 170,
+              "height": 10,
+              "name": "ln_dash",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "direction": "horizontal",
+              "color": "#000000",
+              "lineWidth": 2,
+              "style": "dashed"
+            },
+            {
+              "id": "ln_dot",
+              "type": "line",
+              "x": 340,
+              "y": 100,
+              "width": 170,
+              "height": 10,
+              "name": "ln_dot",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "direction": "horizontal",
+              "color": "#000000",
+              "lineWidth": 2,
+              "style": "dotted"
+            },
+            {
+              "id": "qr_L",
+              "type": "qrcode",
+              "x": 340,
+              "y": 125,
+              "width": 70,
+              "height": 70,
+              "name": "qr_L",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "value": "https://example.com/qr-level-test",
+              "errorLevel": "L",
+              "size": 70
+            },
+            {
+              "id": "qr_H",
+              "type": "qrcode",
+              "x": 420,
+              "y": 125,
+              "width": 70,
+              "height": 70,
+              "name": "qr_H",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "value": "https://example.com/qr-level-test",
+              "errorLevel": "H",
+              "size": 70
+            },
+            {
+              "id": "im_contain",
+              "type": "image",
+              "x": 0,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_contain",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "contain"
+            },
+            {
+              "id": "im_cover",
+              "type": "image",
+              "x": 110,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_cover",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "cover"
+            },
+            {
+              "id": "im_fill",
+              "type": "image",
+              "x": 220,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_fill",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "fill"
+            },
+            {
+              "id": "rot_rect",
+              "type": "rectangle",
+              "x": 540,
+              "y": 140,
+              "width": 120,
+              "height": 60,
+              "name": "rot_rect",
+              "rotation": 90,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "#bbf7d0",
+              "borderColor": "#166534",
+              "borderWidth": 2,
+              "borderRadius": 0,
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              }
+            },
+            {
+              "id": "rot_text",
+              "type": "text",
+              "x": 20,
+              "y": 215,
+              "width": 200,
+              "height": 40,
+              "name": "rot_text",
+              "rotation": 30,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "content": "Rotated 30 Eyelet",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#fde68a",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "top",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "name": "Eyelet",
+            "__rowIndex": 4
+          },
+          "dataIndex": 4,
+          "renderContext": {
+            "pageNumber": 2,
+            "totalPages": 2,
+            "allData": [
+              {
+                "name": "Anchor"
+              },
+              {
+                "name": "Bolt"
+              },
+              {
+                "name": "Clamp"
+              },
+              {
+                "name": "Dowel"
+              },
+              {
+                "name": "Eyelet"
+              },
+              {
+                "name": "Flange"
+              }
+            ],
+            "reportName": "pdf-settings",
+            "pageData": [
+              {
+                "name": "Dowel",
+                "__rowIndex": 3
+              },
+              {
+                "name": "Eyelet",
+                "__rowIndex": 4
+              },
+              {
+                "name": "Flange",
+                "__rowIndex": 5
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 300,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_top",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 160,
+              "height": 60,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_top",
+              "zOrder": 1,
+              "content": "Top Flange",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#eef2ff",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "top",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_mid",
+              "type": "text",
+              "x": 170,
+              "y": 0,
+              "width": 160,
+              "height": 60,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_mid",
+              "zOrder": 1,
+              "content": "Middle Flange",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#ecfdf5",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_bot",
+              "type": "text",
+              "x": 340,
+              "y": 0,
+              "width": 160,
+              "height": 60,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_bot",
+              "zOrder": 1,
+              "content": "Bottom Flange",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#fef3c7",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "bottom",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_ul",
+              "type": "text",
+              "x": 510,
+              "y": 0,
+              "width": 200,
+              "height": 28,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_ul",
+              "zOrder": 1,
+              "content": "ทดสอบขีดเส้นใต้",
+              "font": {
+                "family": "helvetica",
+                "size": 14,
+                "bold": false,
+                "italic": false,
+                "underline": true,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_bd",
+              "type": "text",
+              "x": 510,
+              "y": 32,
+              "width": 200,
+              "height": 28,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_bd",
+              "zOrder": 1,
+              "content": "4 borders",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#dc2626"
+                },
+                "right": {
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#2563eb"
+                },
+                "bottom": {
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#16a34a"
+                },
+                "left": {
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#9333ea"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "rr",
+              "type": "rectangle",
+              "x": 0,
+              "y": 70,
+              "width": 160,
+              "height": 50,
+              "name": "rr",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "#dbeafe",
+              "borderColor": "#1d4ed8",
+              "borderWidth": 2,
+              "borderRadius": 12,
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              }
+            },
+            {
+              "id": "rdash",
+              "type": "rectangle",
+              "x": 170,
+              "y": 70,
+              "width": 160,
+              "height": 50,
+              "name": "rdash",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "transparent",
+              "borderColor": "#000000",
+              "borderWidth": 0,
+              "borderRadius": 0,
+              "borders": {
+                "top": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "right": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "bottom": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                },
+                "left": {
+                  "style": "dashed",
+                  "width": 2,
+                  "color": "#cc0000"
+                }
+              }
+            },
+            {
+              "id": "ln_dash",
+              "type": "line",
+              "x": 340,
+              "y": 80,
+              "width": 170,
+              "height": 10,
+              "name": "ln_dash",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "direction": "horizontal",
+              "color": "#000000",
+              "lineWidth": 2,
+              "style": "dashed"
+            },
+            {
+              "id": "ln_dot",
+              "type": "line",
+              "x": 340,
+              "y": 100,
+              "width": 170,
+              "height": 10,
+              "name": "ln_dot",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "direction": "horizontal",
+              "color": "#000000",
+              "lineWidth": 2,
+              "style": "dotted"
+            },
+            {
+              "id": "qr_L",
+              "type": "qrcode",
+              "x": 340,
+              "y": 125,
+              "width": 70,
+              "height": 70,
+              "name": "qr_L",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "value": "https://example.com/qr-level-test",
+              "errorLevel": "L",
+              "size": 70
+            },
+            {
+              "id": "qr_H",
+              "type": "qrcode",
+              "x": 420,
+              "y": 125,
+              "width": 70,
+              "height": 70,
+              "name": "qr_H",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "value": "https://example.com/qr-level-test",
+              "errorLevel": "H",
+              "size": 70
+            },
+            {
+              "id": "im_contain",
+              "type": "image",
+              "x": 0,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_contain",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "contain"
+            },
+            {
+              "id": "im_cover",
+              "type": "image",
+              "x": 110,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_cover",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "cover"
+            },
+            {
+              "id": "im_fill",
+              "type": "image",
+              "x": 220,
+              "y": 130,
+              "width": 100,
+              "height": 60,
+              "name": "im_fill",
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAS0lEQVR4nO3PsREAEBAAQUWIvzAVK0IlErp4hg0uvy0jYv1UOT0AnAmONtKavaYFDAwMDAwMDAwMDAwMDAwMDAwMDAx8J/iHgF9vA+iOK4hvQ+s5AAAAAElFTkSuQmCC",
+              "objectFit": "fill"
+            },
+            {
+              "id": "rot_rect",
+              "type": "rectangle",
+              "x": 540,
+              "y": 140,
+              "width": 120,
+              "height": 60,
+              "name": "rot_rect",
+              "rotation": 90,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "fillColor": "#bbf7d0",
+              "borderColor": "#166534",
+              "borderWidth": 2,
+              "borderRadius": 0,
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              }
+            },
+            {
+              "id": "rot_text",
+              "type": "text",
+              "x": 20,
+              "y": 215,
+              "width": 200,
+              "height": 40,
+              "name": "rot_text",
+              "rotation": 30,
+              "locked": false,
+              "visible": true,
+              "zOrder": 2,
+              "content": "Rotated 30 Flange",
+              "font": {
+                "family": "helvetica",
+                "size": 12,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "#fde68a",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "top",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "name": "Flange",
+            "__rowIndex": 5
+          },
+          "dataIndex": 5,
+          "renderContext": {
+            "pageNumber": 2,
+            "totalPages": 2,
+            "allData": [
+              {
+                "name": "Anchor"
+              },
+              {
+                "name": "Bolt"
+              },
+              {
+                "name": "Clamp"
+              },
+              {
+                "name": "Dowel"
+              },
+              {
+                "name": "Eyelet"
+              },
+              {
+                "name": "Flange"
+              }
+            ],
+            "reportName": "pdf-settings",
+            "pageData": [
+              {
+                "name": "Dowel",
+                "__rowIndex": 3
+              },
+              {
+                "name": "Eyelet",
+                "__rowIndex": 4
+              },
+              {
+                "name": "Flange",
+                "__rowIndex": 5
+              }
+            ]
+          }
+        }
+      ],
+      "pageNumber": 2,
+      "totalContentHeight": 928,
       "pageSettings": {
         "width": 794,
         "height": 1123,
@@ -1041,5 +3833,5 @@
       }
     }
   ],
-  "totalPages": 1
+  "totalPages": 2
 }

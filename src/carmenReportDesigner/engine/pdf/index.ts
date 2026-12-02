@@ -24,7 +24,7 @@ import type { Painter, PdfLocale } from "./context";
 import { drawCrosstab } from "./crosstab";
 import { FontBook } from "./fonts";
 import { drawImage, resolveImageSrc } from "./image";
-import { type BoxPx, type Paint, BLACK, drawBorders, drawLine, drawRect, parseColor } from "./shapes";
+import { type BoxPx, type Paint, BLACK, dashFor, drawBorders, drawLine, drawRect, parseColor, pushRotation } from "./shapes";
 import { drawTable, numOr, pad } from "./table";
 import { type HAlign, drawText } from "./text";
 
@@ -104,21 +104,37 @@ function evalTruthy(source: string, rb: RenderedBand, fallback: string): string 
 }
 
 function drawElement(p: Painter, el: ReportElement, bandX: number, bandY: number, rb: RenderedBand): void {
-  // `pdfGenerator.ts` never reads `rotation`
   const b: BoxPx = { x: bandX + num0(el.x), y: bandY + num0(el.y), w: num0(el.width), h: num0(el.height) };
+  const rotation = num0(el.rotation);
+  if (rotation === 0) {
+    drawElementBody(p, el, b, rb);
+    return;
+  }
+  const pop = pushRotation(p.pdf, p.pageHeightPt, b.x + b.w / 2, b.y + b.h / 2, rotation);
+  try {
+    drawElementBody(p, el, b, rb);
+  } finally {
+    pop();
+  }
+}
+
+function drawElementBody(p: Painter, el: ReportElement, b: BoxPx, rb: RenderedBand): void {
   switch (el.type) {
     case "rectangle": {
       const bw = num0(el.borderWidth);
       const stroke = parseColor(el.borderColor);
-      drawRect(p.pdf, b, parseColor(el.fillColor), stroke && bw > 0 ? [stroke, bw] : null);
+      drawRect(p.pdf, b, parseColor(el.fillColor), stroke && bw > 0 ? [stroke, bw] : null, num0(el.borderRadius));
+      drawBorders(p.pdf, b, el.borders);
       break;
     }
     case "line": {
       const color = parseColor(el.color || undefined) ?? BLACK;
       const width = numOr(el.lineWidth, 1);
-      if (el.direction === "horizontal") drawLine(p.pdf, [b.x, b.y + b.h / 2], [b.x + b.w, b.y + b.h / 2], color, width);
-      else if (el.direction === "vertical") drawLine(p.pdf, [b.x + b.w / 2, b.y], [b.x + b.w / 2, b.y + b.h], color, width);
-      else drawLine(p.pdf, [b.x, b.y], [b.x + b.w, b.y + b.h], color, width);
+      const dash = dashFor(el.style, width);
+      const round = el.style === "dotted";
+      if (el.direction === "horizontal") drawLine(p.pdf, [b.x, b.y + b.h / 2], [b.x + b.w, b.y + b.h / 2], color, width, dash, round);
+      else if (el.direction === "vertical") drawLine(p.pdf, [b.x + b.w / 2, b.y], [b.x + b.w / 2, b.y + b.h], color, width, dash, round);
+      else drawLine(p.pdf, [b.x, b.y], [b.x + b.w, b.y + b.h], color, width, dash, round);
       break;
     }
     case "text": {
@@ -152,7 +168,7 @@ function drawElement(p: Painter, el: ReportElement, bandX: number, bandY: number
     }
     case "qrcode": {
       const value = evalTruthy(el.value || el.dataField || "", rb, "https://example.com");
-      drawQr(p, value, b);
+      drawQr(p, value, b, el.errorLevel);
       break;
     }
     case "chart":

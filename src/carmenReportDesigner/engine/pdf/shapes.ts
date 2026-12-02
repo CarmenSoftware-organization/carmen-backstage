@@ -5,7 +5,7 @@
  * `px_scaling` hotfix, so 1 px = 0.75 pt exactly like the Rust page transform.
  */
 import { GState, type jsPDF, type Matrix } from "jspdf";
-import type { Borders } from "../../types";
+import type { BorderStyle, Borders } from "../../types";
 
 export interface Paint {
   r: number;
@@ -123,7 +123,7 @@ function applyColors(pdf: jsPDF, fill: Paint | null, stroke: Stroke | null): voi
  * the edge. A negative width / height flips the box over its origin (canvas `fillRect`);
  * non-finite boxes draw nothing.
  */
-export function drawRect(pdf: jsPDF, b: BoxPx, fill: Paint | null, stroke: Stroke | null): void {
+export function drawRect(pdf: jsPDF, b: BoxPx, fill: Paint | null, stroke: Stroke | null, radius = 0): void {
   if (!fill && !stroke) return;
   if (![b.x, b.y, b.w, b.h].every(Number.isFinite)) return;
   const x = b.w < 0 ? b.x + b.w : b.x;
@@ -132,28 +132,49 @@ export function drawRect(pdf: jsPDF, b: BoxPx, fill: Paint | null, stroke: Strok
   const h = Math.abs(b.h);
   withAlpha(pdf, fill?.a ?? 1, stroke?.[0].a ?? 1, () => {
     applyColors(pdf, fill, stroke);
-    pdf.rect(x, y, w, h, fill && stroke ? "FD" : fill ? "F" : "S");
+    const style = fill && stroke ? "FD" : fill ? "F" : "S";
+    const r = Math.min(Number.isFinite(radius) ? radius : 0, w / 2, h / 2);
+    if (r > 0) pdf.roundedRect(x, y, w, h, r, r, style);
+    else pdf.rect(x, y, w, h, style);
   });
 }
 
-/** Solid stroked straight line (jsPDF `line`). */
+/** Dash pattern (design px) for a border / line style; `null` = solid (also none / undefined). */
+export function dashFor(style: BorderStyle | undefined, width: number): number[] | null {
+  if (!(width > 0)) return null;
+  if (style === "dashed") return [3 * width, 2 * width];
+  if (style === "dotted") return [width, width];
+  return null;
+}
+
+/** Stroked straight line (jsPDF `line`), solid unless `dash` is given (dotted gets a round cap). */
 export function drawLine(
   pdf: jsPDF,
   from: readonly [number, number],
   to: readonly [number, number],
   paint: Paint,
   width: number,
+  dash: number[] | null = null,
+  round = false,
 ): void {
   if (![...from, ...to].every(Number.isFinite)) return;
   withAlpha(pdf, 1, paint.a, () => {
     applyColors(pdf, null, [paint, width]);
+    if (dash) {
+      pdf.setLineDashPattern(dash, 0);
+      if (round) pdf.setLineCap("round");
+    }
     pdf.line(from[0], from[1], to[0], to[1], "S");
+    if (dash) {
+      pdf.setLineDashPattern([], 0);
+      if (round) pdf.setLineCap("butt");
+    }
   });
 }
 
 /**
  * Draw each present edge of `borders` inside the box with its own width and colour. Style
- * "none" (or a non-positive width / unparseable colour) draws nothing. Solid only for now.
+ * "none" (or a non-positive width / unparseable colour) draws nothing; dashed / dotted use `dashFor`.
  */
 export function drawBorders(pdf: jsPDF, b: BoxPx, borders: Borders | undefined): void {
   if (!borders) return;
@@ -162,7 +183,7 @@ export function drawBorders(pdf: jsPDF, b: BoxPx, borders: Borders | undefined):
     const w = Number(e.width);
     const c = parseColor(e.color);
     if (!c || !(w > 0)) return;
-    drawLine(pdf, from(w), to(w), c, w);
+    drawLine(pdf, from(w), to(w), c, w, dashFor(e.style, w), e.style === "dotted");
   };
   edge(borders.top, (w) => [b.x, b.y + w / 2], (w) => [b.x + b.w, b.y + w / 2]);
   edge(borders.right, (w) => [b.x + b.w - w / 2, b.y], (w) => [b.x + b.w - w / 2, b.y + b.h]);
@@ -243,6 +264,27 @@ export function pushBoxTransform(pdf: jsPDF, pageHeightPt: number, b: BoxPx, can
   tracePath(pdf, clip);
   pdf.clip();
   pdf.discardPath();
+  return () => {
+    pdf.restoreGraphicsState();
+  };
+}
+
+/**
+ * Rotate everything drawn until the returned function is called by `deg` degrees about the
+ * design-px point (cx, cy), in the same visual direction as the canvas CSS `rotate(deg)`
+ * (clockwise on screen). PDF space is y-up, so that is a negative mathematical angle; the cm is
+ * conjugated by the page flip like `pushBoxTransform`.
+ */
+export function pushRotation(pdf: jsPDF, pageHeightPt: number, cx: number, cy: number, deg: number): () => void {
+  const t = (-deg * Math.PI) / 180;
+  const cos = Math.cos(t);
+  const sin = Math.sin(t);
+  const px = 0.75 * cx;
+  const py = pageHeightPt - 0.75 * cy;
+  pdf.saveGraphicsState();
+  pdf.setCurrentTransformationMatrix(
+    new (pdf.Matrix as unknown as MatrixCtor)(cos, sin, -sin, cos, px - cos * px + sin * py, py - sin * px - cos * py),
+  );
   return () => {
     pdf.restoreGraphicsState();
   };
