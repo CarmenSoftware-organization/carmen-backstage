@@ -34,6 +34,8 @@ export function PreviewBand({ renderedBand, contentWidth, columnWidth }: Preview
       className="band-container"
       style={{
         height: renderedBand.height,
+        // a band shrunk to 0 must not keep the designer's 20px minimum
+        ...(renderedBand.height <= 0 ? { minHeight: 0, border: "none", overflow: "hidden" } : null),
         backgroundColor: renderedBand.backgroundColor,
         width,
         ...(positioned ? { position: "absolute", left: renderedBand.x, top: renderedBand.y } : null),

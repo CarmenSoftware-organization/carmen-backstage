@@ -491,16 +491,15 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
 
 /**
  * Laid-out height of a band: its designed height or the grown height, whichever is larger. A
- * `canShrink` band then collapses to the lowest bottom edge of its printed elements (elements
- * shrunk to height 0 are ignored), 0 when none remain; never above the grown height.
+ * `canShrink` band then collapses to the lowest bottom edge of its printed elements (texts
+ * shrunk to nothing are not in the layout), 0 when none remain; never above the grown height.
  */
 function bandHeight(rb: RenderedBand, layout: { elements: ReportElement[]; height: number }): number {
   const grown = Math.max(rb.height, layout.height);
   if (!rb.canShrink) return grown;
   let bottom = 0;
-  for (const el of layout.elements) {
-    if (el.height > 0) bottom = Math.max(bottom, el.y + el.height);
-  }
+  // shrunk texts are already absent from layout.elements; a 0-height line still counts
+  for (const el of layout.elements) bottom = Math.max(bottom, el.y + el.height);
   return Math.min(grown, bottom);
 }
 
@@ -819,8 +818,8 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
    * its group footer(s), or up to the next header at the same or an outer level, or the end of the
    * body. Header bands that follow one another at the same level belong to the same group.
    */
+  const levelOf = groupLevelOf(report);
   const groupExtent = (i: number): number => {
-    const levelOf = groupLevelOf(report);
     const lvl = levelOf(expanded[i].bandId);
     let sum = expanded[i].height;
     let seenBody = false;
@@ -1450,6 +1449,8 @@ export function layoutBandElements(
   const cloned = elements.map((el) => JSON.parse(JSON.stringify(el)) as ReportElement);
   cloned.forEach((el) => applyPropertyExpressions(el, dataRow, renderContext));
 
+  /** Texts shrunk to nothing: dropped from the output like hidden ones, so no border/background paints. */
+  const shrunk = new Set<ReportElement>();
   type Item = { el: ReportElement; originalY: number; originalHeight: number; embedded?: ReportElement[] };
   const items: Item[] = cloned.map((el) => ({ el, originalY: el.y, originalHeight: el.height }));
   items.sort((a, b) => a.originalY - b.originalY);
@@ -1465,7 +1466,10 @@ export function layoutBandElements(
         const h = measureTextHeight(text, t.width, t.font?.size || 11, t.font?.family, t.font?.bold, t.wordWrap);
         if (h > item.originalHeight) el.height = h;
       }
-      if (t.canShrink && text.trim() === "") el.height = 0;
+      if (t.canShrink && text.trim() === "") {
+        el.height = 0;
+        shrunk.add(el);
+      }
     } else if (el.type === "table") {
       const { tableData } = el as TableElement;
       let growth = 0;
@@ -1549,7 +1553,7 @@ export function layoutBandElements(
 
   const result: ReportElement[] = [];
   for (const item of items) {
-    if (item.el.visible === false) continue;
+    if (item.el.visible === false || shrunk.has(item.el)) continue;
     result.push(applyConditionalFormatting(item.el, dataRow, renderContext));
     if (item.embedded) result.push(...item.embedded);
   }
