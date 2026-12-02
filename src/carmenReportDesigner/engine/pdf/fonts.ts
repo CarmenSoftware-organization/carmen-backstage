@@ -10,7 +10,9 @@ import type { jsPDF } from "jspdf";
 import type { FontSet } from "./index";
 import { GlyphBoxes } from "./thai";
 
-export const FALLBACK_FAMILY = "Sarabun";
+import { FALLBACK_FAMILY } from "../fontFamilies";
+
+export { FALLBACK_FAMILY };
 
 type StyleName = "normal" | "bold" | "italic" | "bolditalic";
 
