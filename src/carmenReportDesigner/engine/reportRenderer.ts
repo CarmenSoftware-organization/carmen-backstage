@@ -491,14 +491,47 @@ const splitTable: ElementSplitter = (el, room) => {
   return { head, tail };
 };
 
+type SubPart = { height: number; elements: ReportElement[] };
+
+/** Cuts a per-row subreport after the last whole child band that fits; each half keeps its own band slices. */
+const splitSubreport: ElementSplitter = (el, room) => {
+  const parts = (el as SubreportElement).subParts;
+  if (!parts || parts.length < 2) return null;
+  let sum = 0;
+  let cut = -1;
+  for (let k = 1; k < parts.length; k++) {
+    sum += parts[k - 1].height;
+    if (sum > room) break;
+    cut = k;
+  }
+  if (cut < 0) return null;
+  const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+  const total = (ps: SubPart[]) => ps.reduce((a, p) => a + p.height, 0);
+  const headParts = clone(parts.slice(0, cut));
+  const tailParts = clone(parts.slice(cut));
+  const head = clone(el) as SubreportElement;
+  head.subParts = headParts;
+  head.height = total(headParts);
+  const tail = clone(el) as SubreportElement;
+  tail.subParts = tailParts;
+  tail.height = total(tailParts);
+  return { head, tail };
+};
+
 /** Elements starting within this many px above an element's old bottom count as beside it, not below (same tolerance as growth push-down). */
 const BELOW_TOLERANCE = 2;
 
-const SPLITTERS: Partial<Record<ReportElement["type"], ElementSplitter>> = { table: splitTable };
+const SPLITTERS: Partial<Record<ReportElement["type"], ElementSplitter>> = { table: splitTable, subreport: splitSubreport };
 
-/** True when the band holds an element a page break may cut (a table today). */
+/** True when the band holds an element a page break may cut (a table or per-row subreport). */
 export function hasSplittable(band: RenderedBand): boolean {
-  return band.elements.some((el) => el.visible !== false && SPLITTERS[el.type] !== undefined);
+  return band.elements.some((el) => isSplittable(el));
+}
+
+/** A table, or a per-row subreport that printed parts (the legacy placeholder has none and never splits). */
+function isSplittable(el: ReportElement): boolean {
+  if (el.visible === false || SPLITTERS[el.type] === undefined) return false;
+  return el.type !== "subreport" || ((el as SubreportElement).subParts?.length ?? 0) > 0;
 }
 
 /**
@@ -510,7 +543,7 @@ export function hasSplittable(band: RenderedBand): boolean {
  */
 export function splitBand(band: RenderedBand, room: number): [RenderedBand, RenderedBand] | null {
   const candidates = band.elements
-    .filter((el) => el.visible !== false && SPLITTERS[el.type] && el.y + el.height > room)
+    .filter((el) => isSplittable(el) && el.y + el.height > room)
     .sort((a, b) => a.y - b.y);
   const target = candidates[0];
   if (!target) return null;
