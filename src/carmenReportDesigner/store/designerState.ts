@@ -35,6 +35,8 @@ import { canonicalizeFontsIn, migrateFontFamilies } from "../engine/fontFamilies
 
 /** Last overlay edit, for coalescing continuous edits (src typing, opacity drag) into one history entry. */
 let lastOverlayEdit = { key: "", at: 0 };
+/** Last arrow-key nudge: a burst on the same selection is one undo step. */
+let lastNudge = { key: "", at: 0 };
 
 // ─── Defaults ─────────────────────────────────────────────────────────────
 // A4 portrait at 96 DPI (794x1123 px, i.e. 21.01 x 29.71 cm) with 40 px (1.06 cm) margins.
@@ -243,6 +245,14 @@ export interface DesignerState {
   addElement: (element: ReportElement, bandId: string) => void;
   updateElement: (id: string, updates: Partial<ReportElement>) => void;
   deleteElement: (id: string) => void;
+  /** Delete every selected element as ONE undo step. */
+  deleteSelected: () => void;
+  /** Copy the selection, then delete it as ONE undo step. */
+  cutSelected: () => void;
+  /** Arrow-key nudge; bursts (<1 s, same selection) share one undo step. */
+  nudgeSelected: (dx: number, dy: number) => void;
+  /** Select every element in the active design page's bands. */
+  selectAllOnPage: () => void;
   selectElement: (id: string | string[], multi?: boolean) => void;
   clearSelection: () => void;
   setActiveTool: (tool: ElementType | "select" | "pan") => void;
@@ -561,6 +571,50 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
         selectedElementIds: state.selectedElementIds.filter((sid) => sid !== id),
       };
     });
+  },
+
+  deleteSelected: () => {
+    const ids = get().selectedElementIds.filter((id) => get().report.elements[id]);
+    if (ids.length === 0) return;
+    get().pushHistory();
+    set((state) => {
+      const gone = new Set(ids);
+      const elements = { ...state.report.elements };
+      for (const id of ids) delete elements[id];
+      const bands = state.report.bands.map((b) => {
+        if (!b.elements.some((eid) => gone.has(eid))) return b;
+        const updated = { ...b, elements: b.elements.filter((eid) => !gone.has(eid)) };
+        return { ...updated, height: calcMinBandHeight(updated, elements) };
+      });
+      return {
+        report: { ...state.report, elements, bands },
+        selectedElementIds: state.selectedElementIds.filter((sid) => !gone.has(sid)),
+      };
+    });
+  },
+
+  cutSelected: () => {
+    get().copySelected();
+    get().deleteSelected();
+  },
+
+  nudgeSelected: (dx, dy) => {
+    const state = get();
+    const ids = state.selectedElementIds.filter((id) => {
+      const el = state.report.elements[id];
+      return el && !el.locked;
+    });
+    if (ids.length === 0) return;
+    const key = [...ids].sort().join(",");
+    const now = Date.now();
+    if (!(key === lastNudge.key && now - lastNudge.at < 1000)) get().pushHistory();
+    lastNudge = { key, at: now };
+    get().moveElements(ids, dx, dy);
+  },
+
+  selectAllOnPage: () => {
+    const ids = get().report.bands.flatMap((b) => b.elements);
+    if (ids.length > 0) set({ selectedElementIds: ids });
   },
 
   /** Select element(s). With `multi`, a single id is toggled in/out of the selection. */
