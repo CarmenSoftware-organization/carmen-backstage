@@ -6,6 +6,7 @@
  * 1 = error on stderr). Bundled into one file by `bun run build:report-render`.
  *
  *   report-render <report.xml|report.json> <data.json> -o <out.pdf> [--params p.json] [--fonts DIR]
+ *     (--fonts DIR: a fonts root holding <family>/ dirs such as sarabun/, or a dir with Sarabun-*.ttf only)
  *     [--now RFC3339] [--tz IANA] [--locale en|th] [--allow-image-host HOST]...
  *     [--max-remote-images N] [--fetch-budget-secs N] [--max-image-bytes N] [--max-total-image-bytes N]
  */
@@ -18,6 +19,7 @@ import { parseReportContent, ReportXmlError } from "../engine/xml";
 import { paginateReport, type RowsBySource } from "../engine/paginate";
 import { withRenderClock } from "../engine/clock";
 import { imageSources, renderPdf, type FontSet } from "../engine/pdf";
+import { FONT_FAMILIES, fontFileName, usedFamilies, type FontFamilyDef, type FontStyleKey } from "../engine/fontFamilies";
 import { decodeDataUri, fetchHttp, redact, type FetchPolicy } from "./imagePolicy";
 
 interface Args {
@@ -37,7 +39,7 @@ interface Args {
 }
 
 const USAGE =
-  "usage: report-render <report.xml|report.json> <data.json> -o <out.pdf> [--params FILE] [--fonts DIR] [--now RFC3339] [--tz IANA] [--locale en|th] [--allow-image-host HOST]... [--max-remote-images N] [--fetch-budget-secs N] [--max-image-bytes N] [--max-total-image-bytes N]";
+  "usage: report-render <report.xml|report.json> <data.json> -o <out.pdf> [--params FILE] [--fonts DIR] [--now RFC3339] [--tz IANA] [--locale en|th] [--allow-image-host HOST]... [--max-remote-images N] [--fetch-budget-secs N] [--max-image-bytes N] [--max-total-image-bytes N]\n  --fonts DIR: a fonts root with one directory per family (sarabun/, noto-sans-thai/, ...), or a directory holding Sarabun-*.ttf directly (other families are then read from DIR/..)";
 
 function parseArgs(argv: string[]): Args {
   const positional: string[] = [];
@@ -145,40 +147,75 @@ function readReport(path: string): Report {
   }
 }
 
-const FONT_FILES = {
-  regular: "Sarabun-Regular.ttf",
-  bold: "Sarabun-Bold.ttf",
-  italic: "Sarabun-Italic.ttf",
-  boldItalic: "Sarabun-BoldItalic.ttf",
-} as const;
+const SARABUN = FONT_FAMILIES[0];
+const SARABUN_REGULAR = fontFileName(SARABUN, "regular");
 
-/** `--fonts`, else `fonts/sarabun` next to this script, else `public/report-designer/fonts/sarabun` under the cwd. */
-function fontsDir(explicit?: string): string {
-  if (explicit) return explicit;
-  const here = dirname(fileURLToPath(import.meta.url));
-  const candidates = [join(here, "fonts/sarabun"), resolve("public/report-designer/fonts/sarabun")];
-  const found = candidates.find((d) => existsSync(join(d, FONT_FILES.regular)));
-  if (!found) {
-    throw new Error(`Sarabun fonts not found (looked in: ${candidates.join(", ")}); pass --fonts <dir> with Sarabun-{Regular,Bold,Italic,BoldItalic}.ttf`);
-  }
-  return found;
+/** Where each family lives: `root/<dir>/` per family; `sarabunDir` is where Sarabun's files are. */
+interface FontLayout {
+  root: string;
+  sarabunDir: string;
 }
 
-function loadFonts(dir: string): FontSet {
-  const read = (file: string) => {
-    const path = join(dir, file);
+/**
+ * Fonts root = a directory holding `sarabun/Sarabun-Regular.ttf`. The older layout (`DIR` holds
+ * Sarabun's files directly, as micro-report's env does) keeps Sarabun in DIR and looks for the
+ * other families under `DIR/..`.
+ */
+function layoutOf(dir: string): FontLayout | null {
+  if (existsSync(join(dir, SARABUN.dir, SARABUN_REGULAR))) return { root: dir, sarabunDir: join(dir, SARABUN.dir) };
+  if (existsSync(join(dir, SARABUN_REGULAR))) return { root: resolve(dir, ".."), sarabunDir: dir };
+  return null;
+}
+
+/** `--fonts`, else `fonts/` next to this script, else `public/report-designer/fonts` under the cwd. */
+function fontsLayout(explicit?: string): FontLayout {
+  if (explicit) {
+    const found = layoutOf(explicit);
+    if (!found) {
+      throw new Error(`Sarabun fonts not found in ${explicit}; pass --fonts <fonts root with sarabun/${SARABUN_REGULAR}> (or a directory holding ${SARABUN_REGULAR})`);
+    }
+    return found;
+  }
+  const here = dirname(fileURLToPath(import.meta.url));
+  const candidates = [join(here, "fonts"), resolve("public/report-designer/fonts")];
+  for (const d of candidates) {
+    const found = layoutOf(d);
+    if (found) return found;
+  }
+  throw new Error(`Sarabun fonts not found (looked in: ${candidates.join(", ")}); pass --fonts <fonts root with sarabun/${SARABUN_REGULAR}>`);
+}
+
+function readFamily(def: FontFamilyDef, dir: string): FontSet | null {
+  const read = (style: FontStyleKey) => {
     try {
-      return Uint8Array.from(readFileSync(path));
+      return Uint8Array.from(readFileSync(join(dir, fontFileName(def, style))));
     } catch {
-      throw new Error(`missing font file ${path}`);
+      return undefined;
     }
   };
-  return {
-    regular: read(FONT_FILES.regular),
-    bold: read(FONT_FILES.bold),
-    italic: read(FONT_FILES.italic),
-    boldItalic: read(FONT_FILES.boldItalic),
-  };
+  const regular = read("regular");
+  if (!regular) return null;
+  const set: FontSet = { regular };
+  for (const style of def.styles) {
+    if (style === "regular") continue;
+    const bytes = read(style);
+    if (bytes) set[style] = bytes;
+  }
+  return set;
+}
+
+function loadFonts(layout: FontLayout, families: string[]): { fonts: FontSet; families: Record<string, FontSet> } {
+  const sarabun = readFamily(SARABUN, layout.sarabunDir);
+  if (!sarabun) throw new Error(`missing font file ${join(layout.sarabunDir, SARABUN_REGULAR)}`);
+  const out: Record<string, FontSet> = { [SARABUN.name]: sarabun };
+  for (const def of FONT_FAMILIES) {
+    if (def.name === SARABUN.name || !families.includes(def.name)) continue;
+    const dir = join(layout.root, def.dir);
+    const set = readFamily(def, dir);
+    if (set) out[def.name] = set;
+    else process.stderr.write(`warning: font family "${def.name}" not found in ${dir}; printing it with Sarabun\n`);
+  }
+  return { fonts: sarabun, families: out };
 }
 
 function systemTimeZone(): string {
@@ -219,7 +256,7 @@ async function run(argv: string[]): Promise<void> {
     throw new Error(`unknown --tz ${JSON.stringify(timeZone)} (expected an IANA name, e.g. Asia/Bangkok)`);
   }
 
-  const fonts = loadFonts(fontsDir(args.fonts));
+  const { fonts, families } = loadFonts(fontsLayout(args.fonts), usedFamilies(report));
   setCurrentLocale(args.locale ?? "en");
 
   const clock = { now: args.now ?? new Date().toISOString(), timeZone };
@@ -258,7 +295,7 @@ async function run(argv: string[]): Promise<void> {
   }
 
   // PDF drawing evaluates [Date] / NOW() too: same clock as the pagination
-  const pdf = withRenderClock(clock, () => renderPdf(report, rendered, { fonts, images }));
+  const pdf = withRenderClock(clock, () => renderPdf(report, rendered, { fonts, families, images }));
   try {
     writeFileSync(args.output, pdf);
   } catch (e) {

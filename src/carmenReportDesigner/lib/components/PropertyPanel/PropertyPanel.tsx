@@ -18,6 +18,8 @@ import { activePageNameOf } from "../../../utils/reportPages";
 import { PropSection } from "./PropSection";
 import { PropRow } from "./PropRow";
 import { PropSwitch } from "./PropSwitch";
+import { overlayOpacity } from "../../../engine/overlay";
+import type { OverlaySettings } from "../../../types";
 import { ExprProvider } from "./ExprProvider";
 import { ElementProperties } from "./ElementProperties";
 import { ForceOpenContext } from "./exprContext";
@@ -73,6 +75,8 @@ export function PropertyPanel() {
   const selectedElement = selectedElementIds.length === 1 ? report.elements[selectedElementIds[0]] : null;
   const selectedBand = report.bands.find((b) => b.elements.some((eid) => selectedElementIds.includes(eid)));
   const ps = report.pageSettings;
+  const overlay: OverlaySettings = { enabled: false, src: "", opacity: 0.3, printOnly: false, ...report.overlay };
+  const updateOverlay = (patch: Partial<OverlaySettings>) => storeApi.getState().updateOverlay(patch);
   const page = (settings: Parameters<ReturnType<typeof storeApi.getState>["updatePageSettings"]>[0]) =>
     storeApi.getState().updatePageSettings(settings);
 
@@ -329,6 +333,25 @@ export function PropertyPanel() {
                     </button>
                   ))}
                 </div>
+              </PropSection>
+              <PropSection title={t.props.overlay}>
+                <PropRow label={t.props.overlayEnabled}>
+                  <PropSwitch checked={overlay.enabled} onChange={(v) => updateOverlay({ enabled: v })} />
+                </PropRow>
+                <PropRow label={t.props.overlayImage}>
+                  <input type="text" className="prop-input" value={overlay.src} disabled={!overlay.enabled}
+                    placeholder={t.props.imageUrlPlaceholder}
+                    onChange={(e) => updateOverlay({ src: e.target.value })} />
+                </PropRow>
+                <PropRow label={t.props.overlayOpacity}>
+                  <input type="range" min={0} max={1} step={0.05} value={overlayOpacity(overlay)}
+                    disabled={!overlay.enabled} aria-label={t.props.overlayOpacity}
+                    onChange={(e) => updateOverlay({ opacity: Number(e.target.value) })} />
+                  <span className="prop-unit">{Math.round(overlayOpacity(overlay) * 100)}%</span>
+                </PropRow>
+                <PropRow label={t.props.overlayPrintOnly}>
+                  <PropSwitch checked={overlay.printOnly} onChange={(v) => updateOverlay({ printOnly: v })} />
+                </PropRow>
               </PropSection>
             </div>
           )}

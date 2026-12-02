@@ -8,12 +8,9 @@ import { Segmented } from "./Segmented";
 import { StyleButtons } from "./StyleButtons";
 import { BorderEdit } from "./BorderEdit";
 import { TextEditorDialog } from "./TextEditorDialog";
+import { FONT_FAMILIES, canonicalFamily } from "../../../engine/fontFamilies";
 
-const FONT_FAMILIES = [
-  "Microsoft YaHei", "SimSun", "SimHei", "KaiTi", "FangSong",
-  "Arial", "Times New Roman", "Courier New", "Verdana",
-  "Georgia", "Tahoma", "Impact",
-];
+const FONT_NAMES = FONT_FAMILIES.map((f) => f.name);
 
 type BorderSide = "top" | "bottom" | "left" | "right";
 
@@ -55,8 +52,8 @@ export function TextProperties({ element, onUpdate }: TextPropertiesProps) {
 
       <PropSection title={t.props.font}>
         <PropRow label={t.props.font} bind="font.family">
-          <select className="prop-select" value={element.font.family} onChange={(e) => setFont({ family: e.target.value })}>
-            {FONT_FAMILIES.map((f) => <option key={f} value={f}>{f}</option>)}
+          <select className="prop-select" value={canonicalFamily(element.font.family)} onChange={(e) => setFont({ family: e.target.value })}>
+            {FONT_NAMES.map((f) => <option key={f} value={f}>{f}</option>)}
           </select>
         </PropRow>
         <PropRow label={t.props.size} bind="font.size">

@@ -332,6 +332,11 @@ function prepare(bytes: Uint8Array): PreparedImage | null {
 export function drawImage(p: Painter, img: ImageElement, b: BoxPx, rb: RenderedBand): void {
   const src = resolveImageSrc(img, rb);
   if (src === null) return;
+  drawImageSrc(p, src, b, img.objectFit);
+}
+
+/** Draw the already-resolved `src` (a key of `assets.images`) into `b` with the given fit; no-op when missing/undecodable. */
+export function drawImageSrc(p: Painter, src: string, b: BoxPx, fit: "fill" | "contain" | "cover" | undefined): void {
   const bytes = p.assets.images.get(src);
   if (!bytes) return;
   let prepared = p.images.get(src);
@@ -345,7 +350,6 @@ export function drawImage(p: Painter, img: ImageElement, b: BoxPx, rb: RenderedB
   }
   if (!prepared || !(b.w > 0) || !(b.h > 0)) return;
   try {
-    const fit = img.objectFit;
     let box = b;
     let pop: (() => void) | null = null;
     if (fit === "contain" || fit === "cover") {

@@ -11,15 +11,12 @@ import { Segmented } from "./Segmented";
 import { StyleButtons } from "./StyleButtons";
 import { BorderEdit } from "./BorderEdit";
 import { TextEditorDialog } from "./TextEditorDialog";
+import { FONT_FAMILIES, canonicalFamily } from "../../../engine/fontFamilies";
 
-const FONT_FAMILIES = [
-  "Microsoft YaHei", "SimSun", "SimHei", "KaiTi", "FangSong",
-  "Arial", "Times New Roman", "Courier New", "Verdana",
-  "Georgia", "Tahoma", "Impact",
-];
+const FONT_NAMES = FONT_FAMILIES.map((f) => f.name);
 
 const BASE_CELL_FONT: FontConfig = {
-  family: "Microsoft YaHei", size: 12, bold: false, italic: false, underline: false, color: "#333333",
+  family: "Sarabun", size: 12, bold: false, italic: false, underline: false, color: "#333333",
 };
 
 type Side = "top" | "right" | "bottom" | "left";
@@ -83,9 +80,9 @@ export function CellProperties({ element, rowIndex, colIndex, onUpdate }: CellPr
 
       <PropSection title={t.props.cellFont}>
         <PropRow label={t.props.font}>
-          <select className="prop-select" value={cell.font?.family || "Microsoft YaHei"}
+          <select className="prop-select" value={canonicalFamily(cell.font?.family)}
             onChange={(e) => patchFont({ family: e.target.value })}>
-            {FONT_FAMILIES.map((f) => <option key={f} value={f}>{f}</option>)}
+            {FONT_NAMES.map((f) => <option key={f} value={f}>{f}</option>)}
           </select>
         </PropRow>
         <PropRow label={t.props.size} bind="font.size">

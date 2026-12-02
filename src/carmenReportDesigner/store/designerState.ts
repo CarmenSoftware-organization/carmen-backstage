@@ -24,9 +24,14 @@ import type {
   DataSource,
   SnapGuide,
   ReportPage,
+  OverlaySettings,
 } from "../types";
 import { activePageIdOf, listPages, syncPages } from "../utils/reportPages";
 import { normalizeTextFields } from "../utils/normalizeTextFields";
+import { canonicalizeFontsIn, migrateFontFamilies } from "../engine/fontFamilies";
+
+/** Last overlay edit, for coalescing continuous edits (src typing, opacity drag) into one history entry. */
+let lastOverlayEdit = { key: "", at: 0 };
 
 // ─── Defaults ─────────────────────────────────────────────────────────────
 // A4 portrait at 96 DPI (794x1123 px, i.e. 21.01 x 29.71 cm) with 40 px (1.06 cm) margins.
@@ -109,6 +114,8 @@ interface HistoryEntry {
   pageSettings: PageSettings;
   pages?: ReportPage[];
   activePageId?: string;
+  // Overlay/watermark; undefined must restore as undefined.
+  overlay?: Report["overlay"];
 }
 
 const snapshot = (report: Report): HistoryEntry => ({
@@ -117,6 +124,7 @@ const snapshot = (report: Report): HistoryEntry => ({
   pageSettings: deepClone(report.pageSettings),
   pages: report.pages && deepClone(report.pages),
   activePageId: report.activePageId,
+  overlay: report.overlay && deepClone(report.overlay),
 });
 
 const applyHistory = (report: Report, entry: HistoryEntry): Report => ({
@@ -126,6 +134,7 @@ const applyHistory = (report: Report, entry: HistoryEntry): Report => ({
   pageSettings: deepClone(entry.pageSettings),
   pages: entry.pages && deepClone(entry.pages),
   activePageId: entry.activePageId,
+  overlay: entry.overlay && deepClone(entry.overlay),
 });
 
 /**
@@ -208,6 +217,8 @@ export interface DesignerState {
 
   setReport: (report: Report) => void;
   updatePageSettings: (settings: Partial<PageSettings>) => void;
+  /** Merge a patch into the report's overlay/watermark settings (undoable). */
+  updateOverlay: (patch: Partial<OverlaySettings>) => void;
   /** Add a design page (default bands, same paper) and make it active. */
   addPage: () => void;
   /** Make another design page the one being edited. */
@@ -360,6 +371,28 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
     });
   },
 
+  updateOverlay: (patch) => {
+    // Typing a URL or dragging the slider fires per tick: coalesce those into one undo step.
+    const key = Object.keys(patch).sort().join(",");
+    const now = Date.now();
+    const continuous = key === "src" || key === "opacity";
+    if (!(continuous && key === lastOverlayEdit.key && now - lastOverlayEdit.at < 1000)) get().pushHistory();
+    lastOverlayEdit = { key, at: now };
+    set((state) => ({
+      report: {
+        ...state.report,
+        overlay: {
+          enabled: false,
+          src: "",
+          opacity: 0.3,
+          printOnly: false,
+          ...state.report.overlay,
+          ...patch,
+        },
+      },
+    }));
+  },
+
   // ─── Design pages ──────────────────────────────────────────────────
 
   addPage: () => {
@@ -443,8 +476,9 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
   // ─── Elements ──────────────────────────────────────────────────────
 
   /** Add an element to a band (undoable); grows the band and selects the element. */
-  addElement: (element, bandId) => {
+  addElement: (rawElement, bandId) => {
     get().pushHistory();
+    const element = canonicalizeFontsIn(rawElement);
     set((state) => {
       const elements = { ...state.report.elements, [element.id]: element };
       const bands = state.report.bands.map((b) => {
@@ -870,7 +904,7 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
   /** Load a report and reset selection, editing, parameters and history. */
   loadReport: (report) =>
     set({
-      report: normalizeTextFields(report),
+      report: migrateFontFamilies(normalizeTextFields(report)),
       selectedElementIds: [],
       history: [],
       historyIndex: -1,

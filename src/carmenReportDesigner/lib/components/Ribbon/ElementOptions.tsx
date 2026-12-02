@@ -10,12 +10,12 @@ import type {
   ChartElement, TableElement, LineElement, RectangleElement, ImageElement,
 } from "../../../types";
 import { useT } from "../../i18n";
+import { FONT_FAMILIES, canonicalFamily } from "../../../engine/fontFamilies";
 import { OptLabel, OptPick, OptToggle, OptAlignGlyph } from "./optionParts";
 
 const newId = () => crypto.randomUUID?.() ?? Date.now().toString();
 
-const FONT_FAMILIES = ["Microsoft YaHei", "SimSun", "SimHei", "KaiTi", "Arial", "Times New Roman", "Courier New"];
-const fontChoices = FONT_FAMILIES.map((f): [string, string] => [f, f]);
+const fontChoices = FONT_FAMILIES.map((f): [string, string] => [f.name, f.name]);
 
 export function ElementOptions({ element }: { element: ReportElement }) {
   const api = useDesignerStoreApi();
@@ -68,7 +68,7 @@ export function ElementOptions({ element }: { element: ReportElement }) {
     return (
       <>
         <OptLabel>{t.options.font}</OptLabel>
-        <OptPick value={text.font.family} choices={fontChoices} onChange={(v) => setFont({ family: v })} />
+        <OptPick value={canonicalFamily(text.font.family)} choices={fontChoices} onChange={(v) => setFont({ family: v })} />
         <OptLabel>{t.options.size}</OptLabel>
         <input
           className="opt-input narrow"

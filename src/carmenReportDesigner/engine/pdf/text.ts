@@ -153,14 +153,20 @@ function showRaw(pdf: jsPDF, text: string, x: number, baseline: number, color: P
 }
 
 /**
- * One line at (x, baseline) in the font/size currently selected. Thai tone marks that follow an
- * upper vowel are lifted as separate runs (see thai.ts); everything else is a single run.
+ * One line at (x, baseline), drawn run by run (a run is a stretch in one font face; glyphs the picked
+ * family lacks come from Sarabun). Thai tone marks that follow an upper vowel are lifted as separate
+ * runs (see thai.ts); everything else is a single draw per run.
  */
 function showText(pdf: jsPDF, fonts: FontBook, font: ResolvedFont, size: number, text: string, x: number, baseline: number, color: Paint): void {
-  const { rest, marks } = stackMarks(text, fonts.glyphBoxes(font));
-  showRaw(pdf, rest, x, baseline, color);
-  for (const m of marks) {
-    showRaw(pdf, m.char, x + fonts.width(font, text.slice(0, m.index), size), baseline - m.raiseEm * size, color);
+  let cx = x;
+  for (const run of fonts.runs(font, text)) {
+    fonts.use(run.font, size);
+    const { rest, marks } = stackMarks(run.text, fonts.glyphBoxes(run.font));
+    showRaw(pdf, rest, cx, baseline, color);
+    for (const m of marks) {
+      showRaw(pdf, m.char, cx + fonts.width(run.font, run.text.slice(0, m.index), size), baseline - m.raiseEm * size, color);
+    }
+    cx += fonts.width(run.font, run.text, size);
   }
 }
 

@@ -10,8 +10,8 @@
  * one), a fixed document id, nothing random; every iteration that reaches the output runs over
  * ordered data.
  *
- * Fonts: `PdfAssets.fonts` is Sarabun; every family in the report falls back to it. A missing style
- * falls back along bolditalic -> bold -> italic -> regular, bold -> regular, italic -> regular.
+ * Fonts: `PdfAssets.fonts` is Sarabun; `PdfAssets.families` adds catalogue families, and any family without bytes falls back to
+ * Sarabun. A missing style falls back along bolditalic -> bold -> italic -> regular, bold -> regular, italic -> regular.
  */
 import { jsPDF } from "jspdf";
 import type { PageSettings, Report, ReportElement } from "../../types";
@@ -23,8 +23,10 @@ import { drawChart } from "./chart";
 import type { Painter, PdfLocale } from "./context";
 import { drawCrosstab } from "./crosstab";
 import { FontBook } from "./fonts";
-import { drawImage, resolveImageSrc } from "./image";
-import { type BoxPx, type Paint, BLACK, dashFor, drawBorders, drawLine, drawRect, parseColor, pushRotation } from "./shapes";
+import { activeOverlaySrc, overlayOpacity } from "../overlay";
+export { activeOverlaySrc, overlayOpacity };
+import { drawImage, drawImageSrc, resolveImageSrc } from "./image";
+import { type BoxPx, type Paint, BLACK, dashFor, drawBorders, drawLine, drawRect, parseColor, pushRotation, withAlpha } from "./shapes";
 import { drawTable, numOr, pad } from "./table";
 import { type HAlign, drawText } from "./text";
 
@@ -38,6 +40,11 @@ export interface FontSet {
 export interface PdfAssets {
   /** Sarabun; every family in the report falls back to it (as in Rust FALLBACK_FAMILY). */
   fonts: FontSet;
+  /**
+   * Further catalogue families by canonical name ("Noto Sans Thai", "Liberation Serif" ...). Optional,
+   * additive: a family not listed here (or without regular bytes) is drawn in Sarabun.
+   */
+  families?: Record<string, FontSet>;
   /** Image bytes by the exact src string returned from imageSources(); missing = skip the image. */
   images: Map<string, Uint8Array>;
   /**
@@ -68,8 +75,11 @@ function paperPx(p: PageSettings | undefined): [number, number] {
  * Every image src the PDF will draw, in draw order (visible, printing image elements on the
  * rendered pages, resolved like the painter does), first occurrence only.
  */
-export function imageSources(_report: Report, rendered: RenderedReport): string[] {
+export function imageSources(report: Report, rendered: RenderedReport): string[] {
   const out = new Set<string>();
+  // the overlay prints on every page, so it goes first
+  const overlay = activeOverlaySrc(report);
+  if (overlay !== null) out.add(overlay);
   for (const page of rendered.pages) {
     for (const rb of page.bands) {
       for (const el of orderedElements(rb)) {
@@ -187,8 +197,23 @@ function paintPage(p: Painter, pdf: jsPDF, paper: PageSettings, page: RenderedPa
   const marginLeft = num0(paper.marginLeft);
   const [w] = paperPx(paper);
   const contentW = w - marginLeft - num0(paper.marginRight);
-  let bandY = num0(paper.marginTop);
-  if (!page) return;
+  const bandY = num0(paper.marginTop);
+  if (page) paintBands(p, pdf, paper, page, marginLeft, contentW, bandY);
+  paintOverlay(p, paper, marginLeft, contentW);
+}
+
+/** The overlay/watermark: centred, `contain`, inside the margins, faint, above all bands. */
+function paintOverlay(p: Painter, paper: PageSettings, marginLeft: number, contentW: number): void {
+  const src = activeOverlaySrc(p.report);
+  if (src === null) return;
+  const [, h] = paperPx(paper);
+  const top = num0(paper.marginTop);
+  const box: BoxPx = { x: marginLeft, y: top, w: contentW, h: h - top - num0(paper.marginBottom) };
+  withAlpha(p.pdf, overlayOpacity(p.report.overlay), 1, () => drawImageSrc(p, src, box, "contain"));
+}
+
+function paintBands(p: Painter, pdf: jsPDF, paper: PageSettings, page: RenderedPage, marginLeft: number, contentW: number, startY: number): void {
+  let bandY = startY;
   const columns = Math.floor(num0(paper.columns)) || 1;
   const columnW = columns > 1 ? (contentW - num0(paper.columnGap) * (columns - 1)) / columns : contentW;
   for (const rb of page.bands) {
@@ -224,7 +249,7 @@ export function renderPdf(report: Report, rendered: RenderedReport, assets: PdfA
   if (report.name) pdf.setProperties({ title: report.name });
 
   // fail early and clearly when even the fallback family is unusable
-  const fonts = new FontBook(pdf, assets.fonts);
+  const fonts = new FontBook(pdf, assets.fonts, assets.families);
   const painter: Painter = {
     pdf,
     fonts,

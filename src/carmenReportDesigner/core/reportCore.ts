@@ -13,6 +13,7 @@ import { paginateReport, type RowsBySource } from "../engine/paginate";
 import { withRenderClock } from "../engine/clock";
 import { type ReportParams } from "../engine/params";
 import { imageSources, renderPdf as renderEnginePdf, type FontSet } from "../engine/pdf";
+import { FALLBACK_FAMILY, FONT_FAMILIES, fontFileName, usedFamilies, type FontFamilyDef } from "../engine/fontFamilies";
 import { fetchImagesWithinBudget } from "../engine/images";
 import type { RenderedReport } from "./types";
 
@@ -20,7 +21,7 @@ import type { RenderedReport } from "./types";
 let assetBase: string | null = null;
 
 /**
- * Sets where the fonts (`fonts/sarabun/`) are served from. A missing trailing "/" is added. One
+ * Sets where the fonts (`fonts/<family>/`) are served from. A missing trailing "/" is added. One
  * base per page: the first caller wins and a later different base is ignored.
  */
 export function configureAssets(baseUrl: string): void {
@@ -34,31 +35,51 @@ export function configureAssets(baseUrl: string): void {
   }
 }
 
-const FONT_FILES = {
-  regular: "Sarabun-Regular.ttf",
-  bold: "Sarabun-Bold.ttf",
-  italic: "Sarabun-Italic.ttf",
-  boldItalic: "Sarabun-BoldItalic.ttf",
-} as const;
+const familyCache = new Map<string, Promise<FontSet>>();
 
-let fontCache: Promise<FontSet> | null = null;
-
-function loadFonts(): Promise<FontSet> {
-  if (!fontCache) {
-    const base = `${assetBase ?? import.meta.env.BASE_URL}fonts/sarabun/`;
-    fontCache = Promise.all(
-      Object.entries(FONT_FILES).map(async ([style, file]) => {
+/** Fetches the styles the catalogue lists for one family; a failed load is retryable. */
+function loadFamily(def: FontFamilyDef): Promise<FontSet> {
+  let p = familyCache.get(def.name);
+  if (!p) {
+    const base = `${assetBase ?? import.meta.env.BASE_URL}fonts/${def.dir}/`;
+    p = Promise.all(
+      def.styles.map(async (style) => {
+        const file = fontFileName(def, style);
         const res = await fetch(base + file);
         if (!res.ok) throw new Error(`cannot load font ${file}: HTTP ${res.status}`);
         return [style, new Uint8Array(await res.arrayBuffer())] as const;
       }),
     ).then((entries) => Object.fromEntries(entries) as unknown as FontSet);
-    // a failed load must be retryable
-    fontCache.catch(() => {
-      fontCache = null;
+    familyCache.set(def.name, p);
+    p.catch(() => {
+      if (familyCache.get(def.name) === p) familyCache.delete(def.name);
     });
   }
-  return fontCache;
+  return p;
+}
+
+/**
+ * Loads Sarabun (a failure rejects) plus each other requested family. A family that fails to load
+ * is left out of `families` and prints as Sarabun.
+ */
+async function loadFonts(families: string[]): Promise<{ fonts: FontSet; families: Record<string, FontSet> }> {
+  const wanted = FONT_FAMILIES.filter((f) => f.name === FALLBACK_FAMILY || families.includes(f.name));
+  const results = await Promise.all(
+    wanted.map(async (def) => {
+      try {
+        return [def.name, await loadFamily(def)] as const;
+      } catch (e) {
+        if (def.name === FALLBACK_FAMILY) throw e;
+        if (process.env.NODE_ENV === "development") {
+          console.error(`report-designer: font family "${def.name}" failed to load; printing it with ${FALLBACK_FAMILY}`, e);
+        }
+        return null;
+      }
+    }),
+  );
+  const out: Record<string, FontSet> = {};
+  for (const r of results) if (r) out[r[0]] = r[1];
+  return { fonts: out[FALLBACK_FAMILY], families: out };
 }
 
 /**
@@ -179,9 +200,9 @@ export async function renderPdf(report: Report, rendered?: RenderedReport, opts:
   const target = rendered ?? (latest && results.get(latest)?.report === report ? latest : null);
   const pages = target ?? (await paginateNow(report, opts));
   const locale = (target && results.get(target)?.locale) ?? opts.locale ?? getLocale();
-  const [fonts, images] = await Promise.all([loadFonts(), fetchImagesWithinBudget(imageSources(report, pages), browserFetch)]);
+  const [{ fonts, families }, images] = await Promise.all([loadFonts(usedFamilies(report)), fetchImagesWithinBudget(imageSources(report, pages), browserFetch)]);
   // [Date] / NOW() drawn by the PDF stage read the same clock source as the pagination
-  return underLocale(locale, () => withRenderClock({ now: devNow() }, () => renderEnginePdf(report, pages, { fonts, images })));
+  return underLocale(locale, () => withRenderClock({ now: devNow() }, () => renderEnginePdf(report, pages, { fonts, families, images })));
 }
 
 /** Browser image fetch: same-origin or CORS-enabled URLs and data: URIs; anything else is skipped. */

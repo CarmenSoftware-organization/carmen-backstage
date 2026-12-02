@@ -20,6 +20,7 @@ import { paginate, markLive, releaseSession } from "../../../core/reportCore";
 import type { RenderedReport } from "../../../core/types";
 import { BandRenderer } from "./BandRenderer";
 import { Rulers } from "./Rulers";
+import { OverlayImage } from "./OverlayImage";
 import { MarginOverlays } from "./MarginOverlays";
 import { PreviewPage } from "./PreviewPage";
 import { ContextMenu } from "../ContextMenu/ContextMenu";
@@ -293,7 +294,7 @@ export function Canvas() {
         <div className="canvas-viewport" style={viewportStyle}>
           {renderedReport.pages.map((page, i) => (
             <div key={i} style={{ marginBottom: 20 }}>
-              <PreviewPage page={page} pageSettings={page.pageSettings ?? report.pageSettings} zoom={zoom} />
+              <PreviewPage page={page} pageSettings={page.pageSettings ?? report.pageSettings} zoom={zoom} overlay={report.overlay} />
               {renderedReport.pages.length > 1 && (
                 <div className="page-number-label">
                   {t.canvas.pageOf(page.pageNumber, renderedReport.totalPages)}
@@ -423,6 +424,7 @@ export function Canvas() {
               />
             ))}
           </div>
+          <OverlayImage overlay={report.overlay} pageSettings={pageSettings} />
         </div>
       </div>
 

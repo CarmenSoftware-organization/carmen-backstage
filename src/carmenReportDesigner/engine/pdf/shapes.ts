@@ -99,7 +99,7 @@ export interface BoxPx {
 export type Stroke = readonly [Paint, number];
 
 /** Run `fn` with the given fill / stroke opacity applied (no graphics state change when opaque). */
-function withAlpha(pdf: jsPDF, fillA: number, strokeA: number, fn: () => void): void {
+export function withAlpha(pdf: jsPDF, fillA: number, strokeA: number, fn: () => void): void {
   if (fillA >= 1 && strokeA >= 1) {
     fn();
     return;
