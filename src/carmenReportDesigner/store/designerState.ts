@@ -114,6 +114,8 @@ interface HistoryEntry {
   pageSettings: PageSettings;
   pages?: ReportPage[];
   activePageId?: string;
+  // Overlay/watermark; undefined must restore as undefined.
+  overlay?: Report["overlay"];
 }
 
 const snapshot = (report: Report): HistoryEntry => ({
@@ -122,6 +124,7 @@ const snapshot = (report: Report): HistoryEntry => ({
   pageSettings: deepClone(report.pageSettings),
   pages: report.pages && deepClone(report.pages),
   activePageId: report.activePageId,
+  overlay: report.overlay && deepClone(report.overlay),
 });
 
 const applyHistory = (report: Report, entry: HistoryEntry): Report => ({
@@ -131,6 +134,7 @@ const applyHistory = (report: Report, entry: HistoryEntry): Report => ({
   pageSettings: deepClone(entry.pageSettings),
   pages: entry.pages && deepClone(entry.pages),
   activePageId: entry.activePageId,
+  overlay: entry.overlay && deepClone(entry.overlay),
 });
 
 /**
