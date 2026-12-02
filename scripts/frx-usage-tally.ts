@@ -11,6 +11,11 @@
  *
  * --tally parses every .frx and writes <outDir>/tally.json. Every count is the number of
  * templates that contain the feature at least once, not the number of occurrences.
+ *
+ *   bun scripts/frx-usage-tally.ts --fill <outDir> docs/report-designer/fastreport-gap-matrix.md
+ *
+ * --fill replaces each `–<!--n:|a:|d:Key,...-->` cell in the gap matrix with the counts from
+ * tally.json, keeping the marker so it can be re-run when the sample grows.
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -157,10 +162,25 @@ function tally(outDir: string): void {
   console.log(`templates ${t.sample.total}: parsed ${t.sample.parsed}, unparseable ${t.sample.unparseable} → ${join(outDir, "tally.json")}`);
 }
 
-const [mode, outDir] = process.argv.slice(2);
-if (!outDir || (mode !== "--fetch" && mode !== "--tally")) {
-  console.error("usage: bun scripts/frx-usage-tally.ts --fetch|--tally <outDir>");
+function fill(outDir: string, docPath: string): void {
+  const t = JSON.parse(readFileSync(join(outDir, "tally.json"), "utf8")) as Tally;
+  const maps: Record<string, Record<string, number>> = { n: { ...t.objects, ...t.bands }, a: t.attributes, d: t.dataSources };
+  let doc = readFileSync(docPath, "utf8");
+  doc = doc.replace(/[^|]*?(<!--([nad]):([^>]+?)-->)/g, (_m, marker: string, kind: string, keys: string) => {
+    const vals = keys.split(",").map((k) => [k.trim(), maps[kind][k.trim()] ?? 0] as const);
+    const shown = vals.length === 1 ? String(vals[0][1]) : vals.map(([k, v]) => `${k.replace(/Object$|Band$/, "")} ${v}`).join(" · ");
+    return ` ${shown}${marker}`;
+  });
+  doc = doc.replace(/[^|]*?(<!--sample-->)/, (_m, marker: string) => ` ${t.sample.parsed}/${t.sample.total}${marker}`);
+  writeFileSync(docPath, doc);
+  console.log(`filled from ${t.sample.parsed}/${t.sample.total} templates → ${docPath}`);
+}
+
+const [mode, outDir, docPath] = process.argv.slice(2);
+if (!outDir || !["--fetch", "--tally", "--fill"].includes(mode) || (mode === "--fill" && !docPath)) {
+  console.error("usage: bun scripts/frx-usage-tally.ts --fetch|--tally <outDir> | --fill <outDir> <doc.md>");
   process.exit(2);
 }
 if (mode === "--fetch") await fetchAll(outDir);
-else tally(outDir);
+else if (mode === "--tally") tally(outDir);
+else fill(outDir, docPath);
