@@ -12,18 +12,18 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 
 ## 1. สรุป
 
-เทียบ Carmen Report Designer (`src/carmenReportDesigner`, ~19k บรรทัด) กับ FastReport Online Designer demo และ FastReport .NET รวม **93 แถวใน 8 หมวด**
+เทียบ Carmen Report Designer (`src/carmenReportDesigner`, ~19k บรรทัด) กับ FastReport Online Designer demo และ FastReport .NET รวม **98 แถวใน 8 หมวด** — Carmen ✅ 19 · 🟡 42 · ❌ 37 (ไม่รวมบั๊ก B1–B14)
 
 | | P0 | P1 | P2 | Won't do |
 |---|---|---|---|---|
-| จำนวนงาน | B1–B14 + 4 งาน | 15 | ~30 | 5 กลุ่ม |
+| จำนวนงาน | B1–B14 + 4 งาน | 15 | 25 | 5 กลุ่ม |
 
 **10 อันดับแรกที่ควรทำ**
 1. แก้ B1–B14 ให้ PDF ทำตามค่าที่ตั้งใน designer (ฟอนต์, conditional format, multi-column, subreport, …)
 2. ฟังก์ชัน Text + Date ใน expression (Substring, Trim, Replace, Year, Month, AddDays, DateDiff)
 3. Date format ปีพุทธศักราช + ชื่อเดือน/วันภาษาไทย
 4. Group ซ้อนหลายชั้นพร้อม footer ของแต่ละชั้น และเงื่อนไข group เป็น expression ได้
-5. ตัวแปลง FRX แปลง TableObject, BarcodeObject, CheckBoxObject, SubreportObject, MatrixObject
+5. ตัวแปลง FRX แปลง TableObject, BarcodeObject, MatrixObject เป็น element ที่ Carmen มีอยู่แล้ว
 6. ThaiBahtText + ฟังก์ชันแปลงชนิด (ToInt, ToDecimal)
 7. หลาย data band ต่อหน้า + Child band
 8. Expression editor ที่มีรายการฟังก์ชันและตรวจ syntax + Validate report
@@ -63,12 +63,12 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 
 | Feature | FastReport | Carmen | FRX | Priority | Note |
 |---|---|---|---|---|---|
-| Text (font, สี, กรอบ, padding, wrap, can-grow) | demo | ✅ `R/types/index.ts:161-176` | –<!--n:TextObject--> | — | ดู B4–B8 |
+| Text (font, สี, กรอบ, padding, wrap, can-grow) | demo | 🟡 `R/types/index.ts:161-176` | –<!--n:TextObject--> | — | ดู B4–B8 |
 | Picture / Image | demo | 🟡 `R/engine/pdf/image.ts` | –<!--n:PictureObject--> | P0 | B11; SVG/WebP-alpha ถูกข้าม |
 | Line | demo | 🟡 `R/engine/pdf/index.ts:116-123` | –<!--n:LineObject--> | P0 | B10; ไม่มีหัวลูกศร |
 | Rectangle / Round rectangle | demo | 🟡 `R/engine/pdf/shapes.ts:125-136` | –<!--n:ShapeObject--> | P0 | B9 |
 | Shapes อื่น (ellipse, triangle, diamond, polygon) | demo | ❌ `R/types/index.ts:8-18` | –<!--n:PolygonObject,PolyLineObject--> | P2 | ตัวแปลงลดเป็นสี่เหลี่ยม `R/convert/frx/elements.ts:219` |
-| Table (merge, header row, ต่อ cell style) | demo | ✅ `R/engine/pdf/table.ts:50-82` | –<!--n:TableObject--> | P1 | ตัวแปลง FRX ยังไม่แปลง TableObject; table ไม่วนตามแถวข้อมูล |
+| Table (merge, header row, ต่อ cell style) | demo | 🟡 `R/engine/pdf/table.ts:50-82` | –<!--n:TableObject--> | P1 | B13; table ไม่วนตามแถวข้อมูล; ตัวแปลง FRX ยังไม่แปลง TableObject (P0 ใน 3) |
 | Matrix / Crosstab | demo (+ Advanced Matrix) | 🟡 `R/engine/reportRenderer.ts:649-690` | –<!--n:MatrixObject,AdvMatrixObject--> | P1 | มิติเดียวต่อแกน, ไม่มี nested header/subtotal |
 | Subreport | demo | 🟡 `R/engine/reportRenderer.ts:941-975` | –<!--n:SubreportObject--> | P0 | B14 |
 | Barcode (1D) | demo (~34 แบบ) | 🟡 `R/engine/pdf/barcode.ts:294-303` | –<!--n:BarcodeObject--> | P2 | มีแค่ CODE128, EAN13, CODE39 |
@@ -110,7 +110,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 |---|---|---|---|---|---|
 | Data source (json/api/database/host/dataset) | demo (XML/CSV/JSON); .NET + SQL drivers | ✅ `R/utils/dataRegistry.ts:61-86` | –<!--d:TableDataSource--> | — | Carmen ดึงผ่าน backend ไม่ต่อ DB ตรง (ถูกต้องสำหรับ SaaS) |
 | Relations / master-detail | demo (New Relation) | 🟡 `R/engine/reportRenderer.ts:268-283` | –<!--d:Relation--> | P1 | key field เดียว ชั้นเดียว ไม่มี Relation object |
-| Calculated column | demo | 🟡 `R/engine/reportRenderer.ts:599-615` | –<!--d:CalculatedColumn--> | P2 | ไม่มี UI ให้แก้ variables |
+| Calculated column | demo | 🟡 `R/engine/reportRenderer.ts:599-615` | –<!--a:Calculated--> | P2 | ไม่มี UI ให้แก้ variables |
 | Parameters (ชนิด, default, options, required) | demo | 🟡 `R/engine/params.ts:9-46` | –<!--d:Parameter--> | P1 | engine รับแค่ string map; ไม่มี parameter editor |
 | Totals (Sum/Min/Max/Avg/Count + condition) | demo | ✅ `R/utils/formulaEngine.ts:471-535` | –<!--d:Total--> | — | เป็นฟังก์ชัน inline ไม่ใช่ Total object; ไม่มี conditional total |
 | Running total / count | demo | ✅ `R/utils/formulaEngine.ts:452-469` | — | — | |
@@ -192,7 +192,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 |---|---|---|---|---|---|
 | แปลง FRX → Carmen | — | ✅ `R/convert/frx/convertFrx.ts` | –<!--sample--> | — | ทางเดียว, หน้าแรกเท่านั้น |
 | Objects ที่แปลงได้ | — | 🟡 Text, Picture, Line, Shape (`R/convert/frx/elements.ts:300-304`) | ดู 2.1 | P0 | object อื่นทุกตัว "not converted" |
-| C# expression | — | 🟡 `R/convert/frx/csharp.ts` | <!--issues:csharp--> | P1 | method call, Convert.*, string.Format, .ToString() ไม่แปลง |
+| C# expression | — | 🟡 `R/convert/frx/csharp.ts` | ดู `issues` ใน tally.json | P1 | method call, Convert.*, string.Format, .ToString() ไม่แปลง |
 | Format (Currency/Percent/Custom) | — | 🟡 แปลงแค่ Number, Date | ดู 2.4 | P1 | |
 | Band VisibleExpression / Filter / StartNewPage | — | 🟡 warning | ดู 2.2 | P1 | engine มีความสามารถแล้ว ขาดแค่ตัวแปลง |
 | Import Crystal / SSRS / DevExpress | .NET | ❌ | n/a | Won't do | |
@@ -210,7 +210,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | 2 | ฟังก์ชัน Text + Date | เพิ่มใน `R/utils/formulaEngine.ts` พร้อมเอกสารฟังก์ชัน |
 | 3 | ปีพุทธศักราช / ชื่อเดือนไทย ใน date format | token ใหม่ใน formatter + locale |
 | 4 | Group หลายชั้น (FRX) | footer ต่อชั้น, เงื่อนไข group เป็น expression |
-| 5 | ตัวแปลง FRX: Table, Barcode, CheckBox, Subreport, Matrix (FRX) | map ไปยัง element ที่ Carmen มีอยู่แล้ว |
+| 5 | ตัวแปลง FRX: Table, Barcode, Matrix (FRX) | map ไปยัง element ที่ Carmen มีอยู่แล้ว; CheckBox ต้องรอ element (#12), Subreport ต้องรอแก้ B14 |
 
 ### P1 — ถัดไป
 | # | งาน | ขอบเขตโดยย่อ |
@@ -221,7 +221,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | 9 | Parameter editor + UI ตั้ง filter/sort/visible/keep-together/print-if ของ band | engine รองรับแล้ว ขาด UI |
 | 10 | Excel ตาม layout + CSV | export ใน Viewer และ CLI |
 | 11 | Chart ผูก data source + series editor (FRX) | |
-| 12 | CheckBox element (FRX) | engine + PDF + UI |
+| 12 | CheckBox element (FRX) | engine + PDF + UI + ตัวแปลง FRX |
 | 13 | Number format: percent, currency, ค่าติดลบในวงเล็บ; Currency/Percent/Custom ในตัวแปลง (FRX) | |
 | 14 | Print on bottom, Can shrink (FRX) | |
 | 15 | Master-detail หลาย key / หลายชั้น (FRX) | |
@@ -247,7 +247,7 @@ Shapes เพิ่ม (ellipse, polygon), barcode symbology อื่น + PDF4
 ## 5. ภาคผนวก — วิธีทำและข้อจำกัด
 
 **แหล่งข้อมูล**
-- Carmen: อ่านโค้ด `src/carmenReportDesigner` ณ commit `20ec8a4f` (main 2026-12-02); ทุก ✅/🟡 มี path อ้างอิง; สุ่มตรวจซ้ำ 4 ข้อ (B1, B2, B14, barcode) ตรงกับโค้ด
+- Carmen: อ่านโค้ด `src/carmenReportDesigner` ณ commit `20ec8a4f` (main 2026-12-02); ทุก ✅/🟡 มี path อ้างอิง; reviewer ตรวจซ้ำครบทั้ง B1–B14 และ path อ้างอิงตรงกับโค้ด
 - FastReport demo: https://demo.fast-report.com/net-core/designer อ่าน DOM ของ designer (อยู่ใน iframe same-origin) วันที่ 2026-12-02 — แท็บ Preview แสดงผลว่าง จึงยืนยันฟีเจอร์ viewer จาก demo ไม่ได้
 - FastReport docs: https://fastreports.github.io/FastReport.Documentation/ (หน้า COMPARISON, Bands, ReportObjects, Script, Totals, Exporting) — เว็บ fastreport.com ขึ้นหน้า parked domain ใช้ไม่ได้ ฟีเจอร์เฉพาะ .NET จึงอ้างจากตาราง COMPARISON เท่านั้น; รายชื่อฟังก์ชันย่อยแต่ละหมวดยืนยันจากเอกสารไม่ได้
 

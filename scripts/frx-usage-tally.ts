@@ -18,7 +18,7 @@
  * tally.json, keeping the marker so it can be re-run when the sample grows.
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { convertFrxCore } from "../src/carmenReportDesigner/convert/frx";
 import { readXml, FrxConvertError, type XNode } from "../src/carmenReportDesigner/convert/frx/xmlReader";
 import { templateFormat } from "../src/utils/designerReport";
@@ -34,7 +34,7 @@ const ATTRS = [
   "Filter", "Sort", "Condition", "SortOrder", "AutoShrink", "WordWrap", "Angle", "RightToLeft",
   "TextRenderType", "Format", "Format.Format", "Highlight", "EvenStyle", "Style", "ParagraphFormat.LineSpacing",
   "Border.Lines", "Border.Shadow", "Fill.Color", "Exportable", "Dock", "Anchor", "GrowToBottom",
-  "ShiftMode", "Watermark.Enabled", "UnlimitedHeight", "ExtraDesignWidth", "MirrorMargins",
+  "ShiftMode", "Watermark.Enabled", "Calculated", "IdColumn", "UnlimitedHeight", "ExtraDesignWidth", "MirrorMargins",
 ];
 
 interface Tally {
@@ -72,6 +72,8 @@ async function fetchAll(outDir: string): Promise<void> {
   const token = process.env.CARMEN_TOKEN;
   if (!base || !env.REACT_APP_API_APP_ID) throw new Error("REACT_APP_API_BASE_URL / REACT_APP_API_APP_ID missing in .env.dev");
   if (!token) throw new Error("set CARMEN_TOKEN to a DEV access token");
+  const rel = relative(process.cwd(), resolve(outDir));
+  if (!rel.startsWith("..")) throw new Error(`${outDir} is inside the repo; templates carry customer SQL — use a directory outside it`);
   const headers: Record<string, string> = { Authorization: `Bearer ${token}`, "x-app-id": env.REACT_APP_API_APP_ID };
   if (env.REACT_APP_API_APP_SECRET) headers["x-app-secret"] = env.REACT_APP_API_APP_SECRET;
   const get = async (path: string): Promise<unknown> => {
@@ -133,15 +135,18 @@ function tally(outDir: string): void {
     try {
       root = readXml(xml);
     } catch (e) {
-      if (e instanceof FrxConvertError) { t.sample.unparseable += 1; continue; }
-      throw e;
+      // FrxConvertError for malformed XML; anything else is still a template we could not read.
+      t.sample.unparseable += 1;
+      if (!(e instanceof FrxConvertError)) console.warn(`${f}: ${e instanceof Error ? e.message : String(e)}`);
+      continue;
     }
     const objects = new Set<string>(), bands = new Set<string>(), attrs = new Set<string>(), sources = new Set<string>();
     walk(root, (n, inBand) => {
-      if (BAND_RE.test(n.tag)) bands.add(n.tag);
+      if (BAND_RE.test(n.tag) || /Page$/.test(n.tag)) bands.add(n.tag);
       else if (inBand && /Object$/.test(n.tag)) objects.add(n.tag);
       else if (/DataSource$|Connection$|^Parameter$|^Total$|^Relation$/.test(n.tag)) sources.add(n.tag);
       if (n.tag === "Highlight" || n.tag === "Condition") attrs.add("Highlight (conditional style)");
+      if (n.tag === "Sort") attrs.add("Sort");
       if (n.tag === "ScriptText") attrs.add("ScriptText (C# script)");
       if (n.tag === "Style") attrs.add("Styles collection");
       for (const a of ATTRS) if (n.attrs[a] !== undefined) attrs.add(a === "Format" ? `Format=${n.attrs[a]}` : a);
