@@ -121,7 +121,7 @@ export function CarmenReportDesigner(props: CarmenReportDesignerProps) {
         return (typeof sample === "function" ? await sample() : sample) ?? [];
       },
     }),
-    [onSave, onCancel, dataSources, mainSourceName, datasetOptions, loadSubreportOptions, loadSubreport, parameterNames, previewParameters],
+    [standalone, onSave, onCancel, dataSources, mainSourceName, datasetOptions, loadSubreportOptions, loadSubreport, parameterNames, previewParameters],
   );
 
   const locale = localeProp ?? ownLocale;

@@ -7,6 +7,7 @@ const CHART_PADDING = { top: 30, right: 20, bottom: 30, left: 40 };
 
 export function ChartContent({ element }: { element: ChartElement }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { chartData, width, height } = element;
 
   // Effects run after the DOM commit, so a canvas resize (which clears it) is redrawn.
   useEffect(() => {
@@ -14,7 +15,6 @@ export function ChartContent({ element }: { element: ChartElement }) {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
 
-    const { chartData } = element;
     const w = canvas.width;
     const h = canvas.height;
     const padding = CHART_PADDING;
@@ -71,7 +71,7 @@ export function ChartContent({ element }: { element: ChartElement }) {
         x += ctx.measureText(s.name).width + 24;
       });
     }
-  }, [element.chartData, element.width, element.height]);
+  }, [chartData, width, height]);
 
   return (
     <div className="chart-element-content" style={{ background: element.backgroundColor }}>
