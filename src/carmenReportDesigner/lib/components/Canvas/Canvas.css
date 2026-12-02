@@ -79,6 +79,14 @@
     border: 1px dashed var(--c-margin-line);
   }
 
+  .overlay-image {
+    position: absolute;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    z-index: 2;
+  }
+
   .canvas-grid {
     position: absolute;
     z-index: 0;
