@@ -79,17 +79,20 @@
 
   /*
    * Tabs never clip. 12px `--fs-md`; `.dock-tab` padding 10+10, icon 15, gap 6; strip padding 6+6, gap 2.
-   * Labels (longest EN "Properties" ~62, Data 25, Layers 37, Check 30; TH ~55/28/34/42); badge ~22.
-   *  - All labels: 4 x 41 + ~154 (TH ~159) + 6 + 12 + 22 = ~358-363px. Shown from 400px up.
-   *  - Active label only: 3 x 35 + 41 + 62 + 6 + 12 + 22 = ~248px. Used from 260px to 399px,
-   *    so the default 300px dock keeps the active tab's text.
-   *  - Icon-only: 4 x 35 + 6 + 12 + 22 = 180px. Below 260px, which still fits the 220px minimum.
+   * Labels (longest EN "Properties" ~62, Data 25, Layers 37, Check 30; TH ~55/28/34/42).
+   * Badge (`.dock-badge`): min-width 16 + 10 padding = 26 for 1-2 digits, ~31 for 3 digits,
+   * plus the 6px icon/label-to-badge gap, so ~32-37 on the Check tab.
+   *  - All labels: 4 x 41 + ~154 (TH ~159) + 3 x 2 gaps + 12 + 37 = ~373px. Shown from 400px up.
+   *  - Active label only, worst case (Properties active, 3-digit badge on Check):
+   *    3 x 35 + (41 + 62) + 6 + 12 + 37 = ~263px. Used from 280px to 399px, so the default
+   *    300px dock keeps the active tab's text with ~17px to spare for Thai metrics.
+   *  - Icon-only: 4 x 35 + 6 + 12 + 4 (gap) + 31 = ~193px. Below 280px; fits the 220px minimum.
    */
   @container dock (max-width: 399px) {
     .dock-tab:not(.active) .dock-tab-label { display: none; }
     .dock-tab:not(.active) { padding-inline: 10px; }
   }
-  @container dock (max-width: 259px) {
+  @container dock (max-width: 279px) {
     .dock-tab-label { display: none; }
     .dock-tab { gap: 4px; padding-inline: 10px; }
   }
