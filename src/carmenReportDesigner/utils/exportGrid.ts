@@ -351,8 +351,6 @@ export function pagesToDataTable(pages: RenderedPage[]): DataTable {
     for (let j = page.bands.indexOf(firstBand) - 1; j >= 0; j--) {
       if (page.bands[j].bandType !== "data") above.push(page.bands[j]);
     }
-    const isRepeating = (b: RenderedBand): boolean =>
-      b.bandType === "pageHeader" || (b.bandType === "groupHeader" && !!b.repeatOnEveryPage);
     const textsOf = (b: RenderedBand): Item[] => {
       const bi: Item[] = [];
       b.elements.forEach((el) => {
@@ -363,24 +361,27 @@ export function pagesToDataTable(pages: RenderedPage[]): DataTable {
     const covers = (it: Item, c: Item): boolean =>
       overlapWidth(it.x0, it.x1, c.x0, c.x1) >= Math.max(1, c.x1 - c.x0) * 0.5;
     const coverCount = (it: Item): number => cols.filter((c) => covers(it, c)).length;
-    const tier1 = above.filter(isRepeating);
-    const tier1HasText = tier1.some((b) => textsOf(b).some((it) => coverCount(it) > 0));
-    const bands = tier1HasText ? tier1 : above.filter((b) => !isRepeating(b));
-    const bandTexts = bands.map(textsOf);
-    // Pass 1: nearest single-column text. Pass 2 (tier 1 only): multi-column text.
-    for (let pass = 0; pass < (tier1HasText ? 2 : 1); pass++) {
+    // above[] is nearest-first, so a strict > keeps the nearest band on ties.
+    let bestTexts: Item[] = [];
+    let bestScore = 0;
+    above.forEach((b) => {
+      const list = textsOf(b);
+      const score = list.filter((it) => coverCount(it) > 0).length;
+      if (score > bestScore) {
+        bestScore = score;
+        bestTexts = list;
+      }
+    });
+    for (let pass = 0; pass < 2 && bestScore > 0; pass++) {
       cols.forEach((c, ci) => {
         if (resolved[ci]) return;
-        for (let bi = 0; bi < bands.length && !resolved[ci]; bi++) {
-          const list = bandTexts[bi];
-          for (let k = 0; k < list.length; k++) {
-            const n = coverCount(list[k]);
-            if (!covers(list[k], c)) continue;
-            if (pass === 0 ? n === 1 : n > 1) {
-              header[ci] = list[k].text;
-              resolved[ci] = true;
-              break;
-            }
+        for (let k = 0; k < bestTexts.length; k++) {
+          if (!covers(bestTexts[k], c)) continue;
+          const n = coverCount(bestTexts[k]);
+          if (pass === 0 ? n === 1 : n > 1) {
+            header[ci] = bestTexts[k].text;
+            resolved[ci] = true;
+            break;
           }
         }
       });
