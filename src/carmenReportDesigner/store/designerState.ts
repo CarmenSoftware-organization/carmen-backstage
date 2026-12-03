@@ -229,7 +229,7 @@ export interface DesignerState {
   previewMode: boolean;
   /** Pages in the current preview run (0 when not previewing); read by the page navigator. */
   previewPageCount: number;
-  editingElementId: string | null;
+  textEditorElementId: string | null;
   previewData: Record<string, any[]>;
   selectedTableCell: { elementId: string; row: number; col: number } | null;
 
@@ -306,7 +306,7 @@ export interface DesignerState {
   setActiveBandId: (id: string | null) => void;
   setPreviewMode: (mode: boolean) => void;
   setPreviewPageCount: (n: number) => void;
-  setEditingElementId: (id: string | null) => void;
+  openTextEditor: (id: string | null) => void;
   selectTableCell: (
     cell: { elementId: string; row: number; col: number } | null,
   ) => void;
@@ -342,7 +342,7 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
   // Selection & editing
   selectedElementIds: [],
   activeTool: "select",
-  editingElementId: null,
+  textEditorElementId: null,
   selectedTableCell: null,
   activeBandId: null,
   previewMode: false,
@@ -490,7 +490,7 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
           pageSettings: target.pageSettings,
         },
         selectedElementIds: [],
-        editingElementId: null,
+        textEditorElementId: null,
         selectedTableCell: null,
       };
     }),
@@ -546,7 +546,7 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
       return {
         report: { ...state.report, elements, bands },
         selectedElementIds: [element.id],
-        editingElementId: null,
+        textEditorElementId: null,
       };
     });
   },
@@ -643,7 +643,7 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
 
   clearSelection: () => set({ selectedElementIds: [], selectedTableCell: null }),
 
-  setActiveTool: (tool) => set({ activeTool: tool, editingElementId: null }),
+  setActiveTool: (tool) => set({ activeTool: tool, textEditorElementId: null }),
 
   /** Zoom is clamped to 0.1x - 3x. */
   setZoom: (zoom) => set({ zoom: Math.max(0.1, Math.min(3, zoom)) }),
@@ -997,8 +997,8 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
   setActiveBandId: (id) => set({ activeBandId: id }),
   /** Entering/leaving preview also ends any inline text editing. */
   setPreviewPageCount: (n) => set((s) => (s.previewPageCount === n ? s : { previewPageCount: n })),
-  setPreviewMode: (mode) => set({ previewMode: mode, editingElementId: null }),
-  setEditingElementId: (id) => set({ editingElementId: id }),
+  setPreviewMode: (mode) => set({ previewMode: mode, textEditorElementId: null }),
+  openTextEditor: (id) => set({ textEditorElementId: id }),
   selectTableCell: (cell) => set({ selectedTableCell: cell }),
   setPreviewData: (data) => set({ previewData: data }),
 
@@ -1011,7 +1011,7 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
       selectedElementIds: [],
       history: [],
       historyIndex: -1,
-      editingElementId: null,
+      textEditorElementId: null,
       selectedTableCell: null,
       parameterAnswers: {},
     }),

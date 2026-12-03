@@ -10,7 +10,7 @@
  */
 import type { MouseEvent } from "react";
 import type { ReportElement, RenderContext } from "../../../types";
-import { useDesignerStore, useDesignerStoreApi } from "../../store";
+import { useDesignerStoreApi } from "../../store";
 import { useT } from "../../i18n";
 import { Icon } from "../icons";
 import { getBinding } from "../Elements/elementHelpers";
@@ -56,24 +56,21 @@ export function ElementRenderer({
   const renderContext = element.boundContext ?? bandContext;
   const t = useT();
   const storeApi = useDesignerStoreApi();
-  const isEditing = useDesignerStore((s) => s.editingElementId === element.id) && element.type === "text";
   const binding = getBinding(element);
-  const showHandles = isSelected && !previewMode && !element.locked && !isEditing;
+  const showHandles = isSelected && !previewMode && !element.locked;
 
   // Hidden elements vanish from the output but stay (dimmed) while designing.
   if (!element.visible && previewMode) return null;
 
   const onMouseDown = (e: MouseEvent) => {
-    if (!element.locked && !isEditing) onDragStart?.(e);
+    if (!element.locked) onDragStart?.(e);
     onSelect?.(e);
   };
 
   const onDoubleClick = (e: MouseEvent) => {
     e.stopPropagation();
     if (element.type === "text" && !element.locked) {
-      const s = storeApi.getState();
-      s.pushHistory();
-      s.setEditingElementId(element.id);
+      storeApi.getState().openTextEditor(element.id);
     }
   };
 
@@ -89,7 +86,6 @@ export function ElementRenderer({
         <TextContent
           element={element}
           previewMode={previewMode}
-          isEditing={isEditing}
           dataRow={dataRow}
           renderContext={renderContext}
         />

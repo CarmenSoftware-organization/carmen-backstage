@@ -26,8 +26,13 @@
     border-radius: 4px;
     transition: background 0.1s;
 
-    &:hover {
+    &:hover:not(:disabled) {
       background: var(--c-line);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
     }
 
     &.danger {

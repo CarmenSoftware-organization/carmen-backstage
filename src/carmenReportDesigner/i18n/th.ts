@@ -60,6 +60,7 @@ export const th: Dict = {
     select: "เลือก",
   },
   contextMenu: {
+    editText: "แก้ไขข้อความ…",
     copy: "คัดลอก",
     paste: "วาง",
     duplicate: "ทำซ้ำ",
