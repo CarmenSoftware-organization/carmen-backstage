@@ -9,6 +9,7 @@ import { convertBands } from "./bands";
 import { parseScriptFlags } from "./scriptFlags";
 import { convertCondition } from "./text";
 import { issue, type ConvCtx, type ConversionIssue, type TotalDef } from "./ctx";
+import { bakeQrAndRevision } from "./qrRevision";
 import { bakePrintHeader } from "./printHeader";
 import { mmToPx, num } from "./style";
 import { FrxConvertError, readXml, type XNode } from "./xmlReader";
@@ -218,8 +219,8 @@ export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreRes
 
   const mainFields = ctx.mainSource ? ctx.fields[ctx.mainSource] || [] : [];
   bakePrintHeader(ctx, report, { dialogXml: opts.dialogXml, declaresCalculationMethod: mainFields.indexOf("CalculationMethod") >= 0 });
+  bakeQrAndRevision(ctx, report);
 
-  issue(ctx, "info", "Revision, QR and file name are not printed by Carmen Report Designer");
   resolveTargets(ctx);
   const notes = notesFromIssues(ctx.issues);
   if (notes.length > 0) report.reviewNotes = notes;

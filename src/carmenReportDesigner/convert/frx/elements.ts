@@ -563,3 +563,12 @@ export function addPlainText(ctx: ConvCtx, p: PlainText): string {
   el.content = p.text;
   return store(ctx, el);
 }
+
+/** A QR code the converter adds itself; `value` may be a `[Param]` token resolved at print time. */
+export function addQrCode(ctx: ConvCtx, p: { name: string; x: number; y: number; size: number; value: string }): string {
+  const el = make(ctx, "qrcode", { Name: p.name, Left: String(p.x), Top: String(p.y), Width: String(p.size), Height: String(p.size) }, "qr");
+  el.value = p.value;
+  el.errorLevel = "L";
+  el.size = p.size;
+  return store(ctx, el);
+}
