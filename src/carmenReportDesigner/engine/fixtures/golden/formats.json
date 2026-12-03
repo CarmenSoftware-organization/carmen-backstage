@@ -498,7 +498,7 @@
               "visible": true,
               "name": "d_pct2",
               "zOrder": 81,
-              "content": "0",
+              "content": "26%",
               "font": {
                 "family": "helvetica",
                 "size": 11,
@@ -1262,7 +1262,7 @@
               "visible": true,
               "name": "d_pct2",
               "zOrder": 81,
-              "content": "2",
+              "content": "150%",
               "font": {
                 "family": "helvetica",
                 "size": 11,
@@ -2026,7 +2026,7 @@
               "visible": true,
               "name": "d_pct2",
               "zOrder": 81,
-              "content": "0",
+              "content": "0%",
               "font": {
                 "family": "helvetica",
                 "size": 11,
@@ -2246,7 +2246,7 @@
               "visible": true,
               "name": "d_dollar",
               "zOrder": 85,
-              "content": "$-42.01",
+              "content": "-$42.01",
               "font": {
                 "family": "helvetica",
                 "size": 11,
@@ -2790,7 +2790,7 @@
               "visible": true,
               "name": "d_pct2",
               "zOrder": 81,
-              "content": "0",
+              "content": "0%",
               "font": {
                 "family": "helvetica",
                 "size": 11,

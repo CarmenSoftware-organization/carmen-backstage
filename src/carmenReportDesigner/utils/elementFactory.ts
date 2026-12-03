@@ -29,7 +29,7 @@ import type {
   TableColumn,
   ChartData,
 } from "../types";
-import { evaluateFormula, type FormulaOptions } from "./formulaEngine";
+import { evaluateFormula, formatNumberMask, type FormulaOptions } from "./formulaEngine";
 import { getT } from "../i18n/locale";
 
 /* ─── Style presets ─── */
@@ -307,34 +307,17 @@ export function applyMask(value: string, mask: string): string {
 }
 
 /**
- * Apply a format string. Numeric values support "#,##0.00", "#,##0", "0.00",
- * "0.00%", "0%" and generic comma/decimal/percent patterns; values that parse
+ * Apply a format string. Numeric values take the Format() number masks (formatNumberMask:
+ * "#,##0.00", "0.0%", "฿#,##0.00", sections "pos;neg;zero"); values that parse
  * as dates support yyyy MM dd HH mm ss tokens. Anything else is returned as is.
  */
 export function applyFormat(value: string, format: string): string {
   if (!format || !value) return value;
 
   const num = Number(value);
-  if (!isNaN(num) && value.trim() !== "" && !value.startsWith("[")) {
-    if (format === "#,##0.00")
-      return num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    if (format === "#,##0") return num.toLocaleString("en-US", { maximumFractionDigits: 0 });
-    if (format === "0.00") return num.toFixed(2);
-    if (format === "0.00%") return (num * 100).toFixed(2) + "%";
-    if (format === "0%") return Math.round(num * 100) + "%";
-    if (format.includes(",") || format.includes(".")) {
-      const m = format.match(/\.(0+)/);
-      const decimals = m ? m[1].length : 0;
-      return num.toLocaleString("en-US", {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals,
-        useGrouping: format.includes(","),
-      });
-    }
-    if (format.endsWith("%")) {
-      const m = format.match(/\.(0+)/);
-      return (num * 100).toFixed(m ? m[1].length : 0) + "%";
-    }
+  if (!isNaN(num) && value.trim() !== "" && !value.startsWith("[") && /[#0]/.test(format)) {
+    // same number masks as the Format() formula: '#,##0.00', '0.0%', '฿#,##0', '#,##0;(#,##0)', ...
+    return formatNumberMask(num, format);
   }
 
   const date = new Date(value);

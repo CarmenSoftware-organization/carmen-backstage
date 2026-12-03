@@ -29,7 +29,7 @@ const fn: FnDict = {
   items: {
     if: { desc: "Returns one value when the condition is true, another when it is false.", example: "=If({Qty} > 10, 'Bulk', 'Single')" },
     iif: { desc: "Returns one value when the condition is true, another when it is false.", example: "=IIf({Qty} > 10, 'Bulk', 'Single')" },
-    format: { desc: "Formats a number or date with a mask.", example: "=Format({Amount}, '#,##0.00')" },
+    format: { desc: "Formats a number or date with a mask. Number masks: '#,##0.00', percent '0.0%' (multiplies by 100), currency '฿#,##0.00' or '#,##0.00 บาท', negative in brackets '#,##0;(#,##0)'.", example: "=Format({Amount}, '฿#,##0.00')" },
     now: { desc: "The current date and time; an optional mask formats it as text.", example: "=Now('dd/MM/yyyy HH:mm')" },
     concat: { desc: "Joins all the values into one text.", example: "=Concat({FirstName}, ' ', {LastName})" },
     upper: { desc: "Converts text to upper case.", example: "=Upper({Code})" },
