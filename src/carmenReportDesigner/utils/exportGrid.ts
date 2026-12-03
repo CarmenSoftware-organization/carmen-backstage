@@ -56,13 +56,24 @@ const RE_PLAIN = /^-?\d+(\.\d+)?$/;
 export function parseNumericText(text: string): { value: number; numFmt: string } | null {
   let s = text.trim();
   if (!s) return null;
+  // Currency text a Format() mask printed: ฿1,234.50, -฿5.00, $5, 1,234.50 บาท
+  let currency = "";
+  let suffix = "";
+  let m = /^(-?)([฿$])\s?(.*)$/.exec(s);
+  if (m) {
+    currency = m[2];
+    s = m[1] + m[3];
+  } else if ((m = /^(.*\d)\s?(บาท)$/.exec(s))) {
+    suffix = m[2];
+    s = m[1];
+  }
   let percent = false;
   let paren = false;
   // Accept "(15)%" and "(15%)".
   for (let i = 0; i < 2; i++) {
     if (!percent && s.charAt(s.length - 1) === "%") {
       percent = true;
-      s = s.substring(0, s.length - 1);
+      s = s.substring(0, s.length - 1).trim();
     }
     if (!paren && s.charAt(0) === "(" && s.charAt(s.length - 1) === ")") {
       paren = true;
@@ -83,6 +94,8 @@ export function parseNumericText(text: string): { value: number; numFmt: string 
   let fmt = grouped ? "#,##0" : "0";
   if (decimals > 0) fmt += "." + "0".repeat(decimals);
   if (percent) fmt += "%";
+  if (currency) fmt = '"' + currency + '"' + fmt;
+  if (suffix) fmt = fmt + ' "' + suffix + '"';
   if (paren) fmt = fmt + ";(" + fmt + ")";
   return { value, numFmt: fmt };
 }
