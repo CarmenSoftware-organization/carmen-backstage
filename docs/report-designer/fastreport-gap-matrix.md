@@ -13,10 +13,10 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 
 ## 1. สรุป
 
-เทียบ Carmen Report Designer (`src/carmenReportDesigner`, ~21k บรรทัด ts/tsx รวมเทสต์) กับ FastReport Online Designer demo และ FastReport .NET รวม **100 แถวใน 8 หมวด** — Carmen ✅ 36 · 🟡 40 · ❌ 24 (นับจากคอลัมน์ Carmen ของ 2.1–2.8 ไม่รวมบั๊ก B1–B14; รอบ 2026-12-02 เป็น ✅ 26 · 🟡 42 · ❌ 32 — ฟังก์ชัน Date, Date format และ Group header/footer ขยับเป็น ✅; รอบ Validate report (#547) ขยับ ❌ → ✅ เป็น ✅ 30 · 🟡 41 · ❌ 29; รอบนี้ Expression editor ขยับ ❌ → ✅ จึงเป็น ✅ 31 · 🟡 41 · ❌ 28; รอบ UI เงื่อนไขของ band (2026-12-03) Print-if และ Filter/sort ต่อ band ขยับ 🟡 → ✅ เป็น ✅ 33 · 🟡 39 · ❌ 28; รอบ Can shrink / Print on bottom / Keep group together (2026-12-03) Can shrink และ Print on bottom ขยับ ❌ → 🟡 เป็น ✅ 33 · 🟡 41 · ❌ 26)
+เทียบ Carmen Report Designer (`src/carmenReportDesigner`, ~21k บรรทัด ts/tsx รวมเทสต์) กับ FastReport Online Designer demo และ FastReport .NET รวม **100 แถวใน 8 หมวด** — Carmen ✅ 38 · 🟡 39 · ❌ 23 (นับจากคอลัมน์ Carmen ของ 2.1–2.8 ไม่รวมบั๊ก B1–B14; รอบ 2026-12-02 เป็น ✅ 26 · 🟡 42 · ❌ 32 — ฟังก์ชัน Date, Date format และ Group header/footer ขยับเป็น ✅; รอบ Validate report (#547) ขยับ ❌ → ✅ เป็น ✅ 30 · 🟡 41 · ❌ 29; รอบนี้ Expression editor ขยับ ❌ → ✅ จึงเป็น ✅ 31 · 🟡 41 · ❌ 28; รอบ UI เงื่อนไขของ band (2026-12-03) Print-if และ Filter/sort ต่อ band ขยับ 🟡 → ✅ เป็น ✅ 33 · 🟡 39 · ❌ 28; รอบ Can shrink / Print on bottom / Keep group together (2026-12-03) Can shrink และ Print on bottom ขยับ ❌ → 🟡 เป็น ✅ 33 · 🟡 41 · ❌ 26; รอบ Excel ตาม layout / เฉพาะข้อมูล / CSV (2026-12-03) Excel 🟡 → ✅ และ CSV ❌ → ✅ เป็น ✅ 38 · 🟡 39 · ❌ 23)
 
 **สิ่งที่ยังขาดมากที่สุด (เรียงตามผลกระทบ)**
-1. หลาย data band, Excel ตาม layout + CSV
+1. หลาย data band (Excel ตาม layout + CSV เสร็จฝั่ง backstage แล้ว 2026-12-03)
 2. (ย้ายไป P2 เพราะ 0 จาก 56 template ใช้) ตัวแปลง C# date method และ FRX data-band StartNewPage
 
 **ปิดไปแล้วตั้งแต่รอบ 2026-12-02 (รวม Validate report, UI เงื่อนไขของ band และ Can shrink / Print on bottom / Keep group together ของ 2026-12-03):** Can shrink (text + band), Print on bottom (report summary), Keep group together — engine + ตัวแปลง FRX + designer (ยังไม่ได้ลองพิมพ์จริงผ่าน micro-report) · UI เงื่อนไขของ band — Print if / Filter rows / Sort list / Keep together ในพาเนลของ band ปัจจุบัน (`R/lib/components/PropertyPanel/BandConditions.tsx`) และแก้ band ในพาเนลแล้ว undo ได้ · Validate report — แท็บ ตรวจสอบ / Check (ตรวจ syntax, ฟังก์ชัน/field/param/ชื่อที่หาไม่เจอ + บันทึกจากตัวแปลง FRX พร้อมปุ่ม ตรวจแล้ว และ Attach notes จาก FRX ต้นฉบับ) · ฟังก์ชัน Date + ปีพุทธศักราช/ชื่อเดือน-วันไทย (#539) · Group ซ้อนหลายชั้นพร้อม footer ต่อชั้น (#536)
@@ -144,8 +144,8 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 |---|---|---|---|---|---|
 | PDF | .NET (OS = plugin) | ✅ `R/engine/pdf/index.ts:238` (`renderPdf`), `:221` (`paintBands`) | n/a | — | รวม B1–B13 แล้ว (columns, overlay, rotation ฯลฯ) |
 | PDF bookmarks / hyperlink / password / PDF/A | .NET | ❌ | n/a | P2 | |
-| Excel (XLSX) ตรงตาม layout | .NET | 🟡 `R/lib/components/Ribbon/useFileActions.ts:159-232` | n/a | P1 | ชีตต่อหน้าที่ render เป็น dump ข้อความ (หนึ่งข้อความต่อแถว ไม่มีตำแหน่ง/format) **และมีชีตข้อมูลดิบต่อ data source** (`:202-209`) — ส่วนข้อมูลดิบใช้ได้จริงแล้ว |
-| CSV | .NET | ❌ | n/a | P1 | ไม่มีใน `lib/` หรือ `cli/`; ชีต data source ใน Excel ให้ข้อมูลดิบอยู่แล้ว งานนี้จึงเล็กกว่าที่ดูในตอนแรก |
+| Excel (XLSX) ตรงตาม layout | .NET | ✅ `R/utils/exportGrid.ts` (`pagesToLayoutGrid`, `pagesToDataTable`), `R/lib/export/writeWorkbook.ts` | n/a | — | Designer/Viewer มี 2 แบบ: ตาม layout (คอลัมน์จากขอบ element, merge, style, ตัวเลขเป็นตัวเลข) และเฉพาะข้อมูล (หัวคอลัมน์จาก band ที่ตรงคอลัมน์ที่สุด) + ชีตข้อมูลดิบต่อ data source; **server/CLI ยังส่งออกได้แค่ PDF** |
+| CSV | .NET | ✅ `R/utils/exportGrid.ts` (`dataTableToCsv`) | n/a | — | แถวข้อมูลของ data band, UTF-8 BOM, CRLF, กันสูตร (`=`,`+`,`-`,`@`); Designer/Viewer เท่านั้น **server/CLI ยังไม่มี** |
 | Word (DOCX/RTF) | .NET | ❌ | n/a | P2 | |
 | HTML, image (PNG หลายหน้า), XML, ODS/ODT, PPTX, text… | OS/.NET | 🟡 PNG หน้าแรกเท่านั้น `useFileActions.ts:235-256` | n/a | P2 | |
 | Print (ถาด, duplex, จำนวนชุด) | .NET | 🟡 print ผ่าน PDF iframe | n/a | P2 | |
@@ -216,7 +216,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | 6 | หลาย data band ต่อหน้า + Child band (FRX) | **เปิด (หลาย data band)** — engine ใช้ data band แรกตัวเดียว (`:273`). Child band **เสร็จฝั่งตัวแปลง** — ChildBand ใต้ GroupHeader → group header ที่ `groupExpression` เดียวกัน วางต่อจาก parent, ไม่มี `PrintIfParentInvisible` = AND เงื่อนไข visible ของ parent (`R/convert/frx/bands.ts` `childBands`); ใต้ band อื่น 0 template ใช้ ยังเตือน |
 | 7 | ThaiBahtText + Conversion functions | **ทำบางส่วน** — มี `ToNumber`/`ToString` แล้ว; เหลือ ThaiBahtText (+ ToInt/ToDecimal เป็น alias ถ้าต้องการ) |
 | 8 | Viewer page navigation + ส่ง parameter ให้ Viewer | **เสร็จ** — `PageNavigator` ใน Viewer และ preview ของ designer; Viewer prop `parameters` |
-| 9 | Excel ตาม layout + CSV | **ทำบางส่วน** — Excel มีชีตข้อมูลดิบต่อ data source แล้ว; เหลือ Excel ตามตำแหน่ง/format และ CSV (ใน Viewer และ CLI) |
+| 9 | Excel ตาม layout + CSV | **เสร็จ (ฝั่ง backstage)** — Excel ตาม layout, Excel เฉพาะข้อมูล, CSV ใน Designer/Viewer; เหลือส่งออกจาก server (micro-report/CLI) ให้ลูกค้า |
 | 10 | Cut / select all / nudge ด้วยลูกศร | **เสร็จ** — Ctrl/⌘+X, Ctrl/⌘+A, ลูกศร/Shift+ลูกศร, Delete หลายตัว undo ครั้งเดียว |
 | 11 | ตัวแปลง FRX: data-band StartNewPage (+ KeepTogether, CanBreak) | **ย้ายเป็น P2** (2026-12-03) — 0 จาก 56 template ใช้ data-band StartNewPage; VisibleExpression/Filter แปลงแล้ว (#533), GroupHeader KeepTogether แปลงแล้ว |
 | 12 | Chart ผูก data source + series editor (FRX) | **เปิด** (chartData ยัง static) |
@@ -230,7 +230,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | 20 | ตัวแปลง FRX: AutoShrink + Total ที่กลายเป็น Count (FRX: 9 / 5) | **เสร็จ** — Total แบบ `[x] != "" ? 1 : 0` แปลงเป็น `Sum('=If(({x} ?? "") != "", 1, 0)')` (#544); AutoShrink=FontSize → text `autoShrink` + `autoShrinkMinSize` ย่อตอนวาดทั้ง PDF (`R/engine/pdf/text.ts` `fitFontSize`) และ preview — ข้อความตัดบรรทัดที่มีคำยาวเกินกล่องยังถูกหักกลางคำแทนการย่อ; template ที่แปลงไปแล้วต้องแปลงใหม่ |
 | 21 | ตัวแปลง FRX: TextRenderType HtmlTags (FRX: 3) | **เสร็จ** — `<br>` → ขึ้นบรรทัดใหม่, `<b>/<i>/<u>` ถอดออก (info: ตัวหนาบางส่วนหาย — designer ไม่มี rich text ในช่องเดียว), `.Replace("&", "&amp;")` ที่ template ใส่ไว้ escape ก็ถอดด้วย, แท็กอื่นเตือน (`R/convert/frx/htmlTags.ts`) |
 
-ลำดับที่แนะนำตอนนี้: Excel ตาม layout/CSV → หลาย data band (ThaiBahtText ไม่ต้องทำสำหรับ FRX: PO ทั้ง 2 ตัวอ่าน field `BahtText` จาก backend; ทุก template มี data band ตัวเดียว) (ตัวแปลง C# date method และ FRX data-band StartNewPage ย้ายไป P2 เพราะ 0 จาก 56 template ใช้)
+ลำดับที่แนะนำตอนนี้: หลาย data band → Excel/CSV จาก server (ถ้าลูกค้าต้องการ) (ThaiBahtText ไม่ต้องทำสำหรับ FRX: PO ทั้ง 2 ตัวอ่าน field `BahtText` จาก backend; ทุก template มี data band ตัวเดียว) (ตัวแปลง C# date method และ FRX data-band StartNewPage ย้ายไป P2 เพราะ 0 จาก 56 template ใช้)
 
 ### P2 — เมื่อมีเวลา
 ตัวแปลง FRX Table/Barcode/Matrix/Subreport (0 จาก 56 template — เดิม P0 #3), ตัวแปลง C# date method (เดิม P1 #19), FRX data-band StartNewPage (เดิม P1 #11), PrintOnBottom บน band อื่น/CanShrink บน element อื่น/ShiftMode, Shapes เพิ่ม (ellipse, polygon), หัวลูกศรของ Line, SVG/WebP-alpha ใน Picture, barcode symbology อื่น + PDF417/DataMatrix, Rich text/HTML, Column header/footer, Can break ของ band ทั่วไป, Reset page number, Mirror margins/duplex, Calculated column UI, Hierarchy band, System variables ที่เหลือ, Text functions ที่เหลือ (PadLeft, IndexOf, Contains, …), Math/Program-flow functions ที่เหลือ, Format dialog, Named styles, Line spacing/trimming, PDF bookmarks/hyperlink/password, Word/HTML/PNG หลายหน้า, Print options, Group/ungroup, same-size, Format painter, Wizards, Open XML จาก UI, Search/outline/thumbnails/drill-down ใน Viewer, Gauge/Map/Sparkline/SVG/Signature (ดูคอลัมน์ FRX ก่อน)

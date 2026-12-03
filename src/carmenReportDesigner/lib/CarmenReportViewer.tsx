@@ -54,7 +54,9 @@ function ViewerToolbar() {
       <span className="viewer-spacer" />
       <button type="button" onClick={actions.handleExportPDF}>PDF</button>
       <button type="button" onClick={actions.handlePrint}>{t.menu.print}</button>
-      <button type="button" onClick={actions.handleExportExcel}>Excel</button>
+      <button type="button" onClick={actions.handleExportExcelLayout}>{t.menu.excelButton}</button>
+      <button type="button" onClick={actions.handleExportExcelData}>{t.menu.excelDataButton}</button>
+      <button type="button" onClick={actions.handleExportCsv}>CSV</button>
     </div>
   );
 }
