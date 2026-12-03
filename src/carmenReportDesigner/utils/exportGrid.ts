@@ -435,6 +435,8 @@ export function pagesToDataTable(pages: RenderedPage[]): DataTable {
     }
   }
   const resolved: boolean[] = cols.map(() => false);
+  // The band the header came from: a group header holding the column headings must not come back as a group row.
+  let headerBandId: string | null = null;
   if (page) {
     const above: RenderedBand[] = [];
     for (let j = page.bands.indexOf(firstBand) - 1; j >= 0; j--) {
@@ -477,6 +479,7 @@ export function pagesToDataTable(pages: RenderedPage[]): DataTable {
       if (score > bestScore) {
         bestScore = score;
         bestPicks = picks;
+        headerBandId = b.bandId;
       }
     });
     bestPicks.forEach((pk, ci) => {
@@ -535,10 +538,18 @@ export function pagesToDataTable(pages: RenderedPage[]): DataTable {
       });
       rows.push(row);
     } else if (t === "groupHeader") {
-      if (texts.length === 0) return;
+      // Column headings in a group header are already the table header; keep only the group's own text.
+      const own =
+        w.band.bandId === headerBandId
+          ? texts.filter((it) => {
+              const ci = bestCol(it);
+              return ci < 0 || it.text !== header[ci];
+            })
+          : texts;
+      if (own.length === 0) return;
       const row = blank();
       row.kind = "group";
-      row.values[0] = texts
+      row.values[0] = own
         .slice()
         .sort((a, b) => a.x0 - b.x0)
         .map((it) => it.text)
@@ -582,7 +593,8 @@ function plainNumber(n: number): string {
 
 // Same OWASP guard as src/utils/csvExport.ts: a real negative number stays as is.
 function neutraliseFormula(v: string): string {
-  if (/^-\d+(\.\d+)?$/.test(v)) return v;
+  // A bare "-" (a common empty placeholder) cannot start a formula either.
+  if (v === "-" || /^-\d+(\.\d+)?$/.test(v)) return v;
   return /^[=+@\t\r-]/.test(v) ? "'" + v : v;
 }
 

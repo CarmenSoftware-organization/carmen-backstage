@@ -3650,6 +3650,7 @@ export const en = {
         subreportOptionsFailed: 'Could not load the list of templates for subreports: {{error}}. The Carmen Report Designer opened without it.',
         frxSourceOptionsFailed: 'Could not load the list of FastReport templates to attach notes from: {{error}}.',
         sourcesFailed: 'Could not load data sources: {{error}}. The Carmen Report Designer opened without them.',
+        sourcesUnavailableForBu: 'This template is not available to BU {{bu}}: its Business Unit Scope or Calculation Method leaves that BU out. Pick a BU the template covers under "Sample data from", then open the Carmen Report Designer again.',
         contentError: 'Line {{line}}, column {{column}}: {{message}}',
         openFailed: 'Cannot open the Carmen Report Designer: {{error}}',
         saveBlocked: 'Not saved. The Content is not valid: {{error}}',
