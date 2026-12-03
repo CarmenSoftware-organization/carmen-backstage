@@ -3,7 +3,7 @@
 // จึงเดาจากเนื้อหา: JSON ของ designer แบบเดิม (`bands` เป็น array) หรือ <CarmenReport> = designer
 // `template_format` says what `content` holds; until the backend returns it, sniff the content.
 import { isCarmenReportXml, parseReportContent } from '../carmenReportDesigner/engine/xml';
-import { BU_PARAM_KEYS, PARAM_PREFIX, type ReportParams } from '../carmenReportDesigner/engine/params';
+import { BU_PARAM_KEYS, PARAM_PREFIX, REPORT_QR_LINK, REPORT_REVISION, type ReportParams } from '../carmenReportDesigner/engine/params';
 
 export type TemplateFormat = 'fastreport' | 'carmen_report_designer';
 
@@ -95,6 +95,9 @@ export function previewParams(
   // Without a probe BU every BU.* value is empty (never the literal `[BU.X]`).
   const out: Record<string, string> = Object.fromEntries(BU_PARAM_KEYS.map((k) => [k, '']));
   Object.assign(out, bu ?? {});
+  // Preview-only samples so the QR and the revision stamp show; real prints get the real values.
+  out[REPORT_QR_LINK] = 'https://example.com/qr/sample';
+  out[REPORT_REVISION] = `Rev. 1.0 (${today})`;
   for (const name of names) {
     out[PARAM_PREFIX + name] = /(Date|DateFrom|DateTo)$/.test(name) ? today : `\u2039${name}\u203a`;
   }

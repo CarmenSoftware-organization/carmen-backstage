@@ -30,7 +30,7 @@ const FILTER_LINE_HEIGHT = 14;
 const FILTER_BLOCK_GAP = 4;
 const FILTER_SIZE = 8;
 /** Default padding of a text element, left + right. */
-const PAD = 4;
+export const PAD = 4;
 
 const CALC_METHOD_LINE =
   "=Concat('Calculation Method: ', If({CalculationMethod} == 'fifo', 'FIFO', If({CalculationMethod} == 'average', 'Average', " +
@@ -43,7 +43,7 @@ const BU_LINES: Array<{ name: string; text: string; size: number; bold: boolean 
 ];
 
 /** Rough text width in px: no font metrics here (DOM-free), so a per-character average. */
-function estimateWidth(text: string, sizePt: number, bold: boolean): number {
+export function estimateWidth(text: string, sizePt: number, bold: boolean): number {
   const px = (sizePt * 96) / 72;
   let w = 0;
   for (let i = 0; i < text.length; i++) {
@@ -60,7 +60,7 @@ function estimateWidth(text: string, sizePt: number, bold: boolean): number {
  * Where an element's text begins / ends horizontally (estimated); an expression can't be measured,
  * so its box stands in. Converted formulas live in `content` ("=…"), legacy ones in `expression`.
  */
-function textSpan(el: Obj): { start: number; end: number } {
+export function textSpan(el: Obj): { start: number; end: number } {
   const x = el.x as number;
   const w = el.width as number;
   const formula = el.expression || (typeof el.content === "string" && el.content.trim().charAt(0) === "=");

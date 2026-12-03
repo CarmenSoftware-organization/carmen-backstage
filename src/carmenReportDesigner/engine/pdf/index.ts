@@ -191,8 +191,10 @@ function drawElementBody(p: Painter, el: ReportElement, b: BoxPx, rb: RenderedBa
       break;
     }
     case "qrcode": {
-      const value = evalTruthy(el.value || el.dataField || "", rb, "https://example.com");
-      drawQr(p, value, b, el.errorLevel);
+      const source = el.value || el.dataField || "";
+      // A source that evaluates to empty (e.g. an absent [Report.QrLink]) prints nothing; the sample link is only for a blank element.
+      const value = source ? evalText(source, rb) : "https://example.com";
+      if (value) drawQr(p, value, b, el.errorLevel);
       break;
     }
     case "chart":

@@ -1,4 +1,5 @@
 import { devLog } from "./devLog";
+import { REPORT_PARAM_KEYS } from "../engine/params";
 /**
  * Sandboxed formula engine: lexer -> recursive descent parser -> AST evaluator.
  *
@@ -334,6 +335,7 @@ export class Evaluator {
         const params = this.ctx?.parameters;
         if (params && params[node.name] !== undefined) return params[node.name];
         if (this.ctx?.[node.name] !== undefined) return this.ctx[node.name];
+        if (REPORT_PARAM_KEYS.indexOf(node.name) >= 0) return "";
         return undefined;
       }
 
@@ -1178,6 +1180,7 @@ function evalParam(path: string, data: any, renderContext: any): any {
   const params = renderContext?.parameters;
   if (params && params[path] !== undefined) return params[path];
   if (renderContext && renderContext[path] !== undefined) return renderContext[path];
+  if (REPORT_PARAM_KEYS.indexOf(path) >= 0) return "";
   return `[${path}]`;
 }
 
