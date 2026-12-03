@@ -24,7 +24,6 @@ import { OverlayImage } from "./OverlayImage";
 import { MarginOverlays } from "./MarginOverlays";
 import { PreviewPage } from "./PreviewPage";
 import { ContextMenu } from "../ContextMenu/ContextMenu";
-import { CanvasTextEditor } from "./CanvasTextEditor";
 import type { ContextMenuState } from "../ContextMenu/types";
 import "../Canvas/Canvas.css";
 
@@ -439,7 +438,6 @@ export function Canvas() {
       </div>
 
       {contextMenu && <ContextMenu menu={contextMenu} onClose={closeContextMenu} />}
-      <CanvasTextEditor />
     </div>
   );
 }

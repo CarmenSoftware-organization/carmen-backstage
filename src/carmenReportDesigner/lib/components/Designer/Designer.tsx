@@ -11,6 +11,7 @@ import { StatusBar } from "../StatusBar/StatusBar";
 import { Icon, type IconName } from "../icons";
 import { PageTabs } from "./PageTabs";
 import { Canvas } from "../Canvas/Canvas";
+import { CanvasTextEditor } from "../Canvas/CanvasTextEditor";
 import { PropertyPanel } from "../PropertyPanel/PropertyPanel";
 import { DataSourcePanel } from "../PropertyPanel/DataSourcePanel";
 import { LayerPanel } from "../LayerPanel/LayerPanel";
@@ -208,6 +209,9 @@ export function Designer() {
         </main>
       </div>
       <StatusBar />
+      {/* Outside the canvas: React events bubble through portals, so a right-click in the dialog
+          would reach the canvas onContextMenu and open the designer menu behind it. */}
+      <CanvasTextEditor />
     </div>
   );
 }
