@@ -25,7 +25,7 @@ import { Button } from "../../../../components/ui/button";
 import { useDesignerStore } from "../../store";
 import { useHost } from "../../host";
 import { useT } from "../../i18n";
-import { BU_PARAM_KEYS, PARAM_PREFIX } from "../../../engine/params";
+import { BU_PARAM_KEYS, PARAM_PREFIX, REPORT_QR_LINK, REPORT_REVISION } from "../../../engine/params";
 import {
   CATALOG_CATEGORIES,
   FORMULA_CATALOG,
@@ -44,6 +44,8 @@ export interface TextEditorDialogProps {
 interface InsertLeaf {
   label: string;
   token: string;
+  /** Tooltip hint shown after the token. */
+  help?: string;
   caret?: number;
   /** Set on catalog rows: drives the filter and the help panel. */
   entry?: CatalogEntry;
@@ -147,6 +149,18 @@ export function TextEditorDialog({
           leaf: { label: k.replace(/^BU\./, ""), token: `[${k}]` },
         })),
       });
+      out.push({
+        key: "report",
+        title: t.props.reportGroup,
+        children: [
+          { key: `rp:${REPORT_QR_LINK}`, title: REPORT_QR_LINK, help: t.props.reportQrLinkHelp },
+          { key: `rp:${REPORT_REVISION}`, title: REPORT_REVISION, help: t.props.reportRevisionHelp },
+        ].map(({ key, title, help }) => ({
+          key,
+          title,
+          leaf: { label: title.replace(/^Report\./, ""), token: `[${title}]`, help },
+        })),
+      });
     }
     // Snippets replace the whole intent of a formula, so they go in as-is.
     const snippet = (key: string, label: string, token: string): TreeNode => ({
@@ -223,7 +237,7 @@ export function TextEditorDialog({
             type="button"
             className="w-full truncate py-1 pr-2 text-left font-mono text-xs hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
             style={{ paddingLeft: `${8 + depth * 14 + 16}px` }}
-            title={leaf.token}
+            title={leaf.help ? `${leaf.token} — ${leaf.help}` : leaf.token}
             // keep the textarea's selection: insert replaces it
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => insert(leaf.token, leaf.caret)}

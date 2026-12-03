@@ -20,7 +20,7 @@
  * (unused by the renderer), and elements no band lists.
  */
 import type { Band, DataSource, Report, ReportElement } from "../types";
-import { BU_PARAM_KEYS, PARAM_PREFIX } from "../engine/params";
+import { BU_PARAM_KEYS, PARAM_PREFIX, REPORT_PARAM_KEYS } from "../engine/params";
 import { listPages } from "./reportPages";
 import {
   FORMULA_FUNCTIONS,
@@ -46,6 +46,7 @@ export interface ValidateContext {
 }
 
 const BU_PREFIX = "BU.";
+const REPORT_PREFIX = "Report.";
 
 /** Keys the evaluator reads straight off the render context (`evalParam`, `Evaluator` Field/Parameter). */
 const RENDER_CONTEXT_KEYS = ["pageNumber", "totalPages", "allData", "groupData", "rowIndices", "reportName", "parameters", "sources"];
@@ -60,6 +61,7 @@ const FUNCTIONS = toSet(FORMULA_FUNCTIONS, true);
 const IDENTIFIERS = toSet(FORMULA_IDENTIFIERS, true);
 const CONTEXT_KEYS = toSet(RENDER_CONTEXT_KEYS, false);
 const BU_KEYS = toSet(BU_PARAM_KEYS, false);
+const REPORT_KEYS = toSet(REPORT_PARAM_KEYS, false);
 
 function hasFields(src: DataSource | undefined): boolean {
   return !!src && !!src.fields && src.fields.length > 0;
@@ -129,12 +131,14 @@ function hostHas(names: Names, name: string): boolean {
   return name.indexOf(PARAM_PREFIX) === 0 && !!h[name.substring(PARAM_PREFIX.length)];
 }
 
-/** A `[name]` reference: only `Param.` (when embedded) and `BU.` prefixes are judged. */
+/** A `[name]` reference: only `Param.` (when embedded), `BU.` and `Report.` prefixes are judged. */
 function checkParamName(name: string, names: Names, sink: Sink): void {
   const lower = name.toLowerCase();
   if (lower === "rowindex" || lower === "rownumber" || lower === "absrownumber") return;
   if (name.indexOf(BU_PREFIX) === 0) {
     if (!BU_KEYS[name]) emit(sink, "unknownParam", name);
+  } else if (name.indexOf(REPORT_PREFIX) === 0) {
+    if (!REPORT_KEYS[name]) emit(sink, "unknownParam", name);
   } else if (name.indexOf(PARAM_PREFIX) === 0) {
     if (names.host && !hostHas(names, name)) emit(sink, "unknownParam", name);
   }
@@ -163,7 +167,7 @@ function checkFormulaSource(source: string, scope: Scope, names: Names, sink: Si
 
 /** Known name a `[…]` reference with spaces/Thai may be looked up as at run time. */
 function lookupKnown(key: string, names: Names): boolean {
-  return !!BU_KEYS[key] || !!CONTEXT_KEYS[key] || hostHas(names, key);
+  return !!BU_KEYS[key] || !!REPORT_KEYS[key] || !!CONTEXT_KEYS[key] || hostHas(names, key);
 }
 
 /** Check one expression text the way `evaluateFormula` reads it. */
