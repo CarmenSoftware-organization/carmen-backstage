@@ -482,6 +482,10 @@
     border-color: var(--c-accent, var(--c-line));
   }
 
+  .band-sort-list {
+    padding: 0 8px 0 26px;
+  }
+
   .band-sort-row {
     display: flex;
     align-items: center;

@@ -87,8 +87,15 @@ export function BandConditions({
       {exprRow("printIf", t.props.printIf, t.props.printIfPlaceholder)}
       {hasRows && exprRow("filterExpression", t.props.filter, t.props.filterPlaceholder)}
       {hasRows && (
-        <PropRow label={t.props.sort}>
-          <div style={{ width: "100%" }}>
+        <>
+          <PropRow label={t.props.sort}>
+            <button type="button" className="band-sort-btn" style={{ width: "auto", padding: "0 6px" }}
+              onClick={() => setRows([...rows, { text: "", desc: false }])}>
+              + {t.props.addSort}
+            </button>
+          </PropRow>
+          {/* Rows sit full width under the label: beside it, four 22px buttons left the field ~20px wide. */}
+          <div className="band-sort-list">
             <datalist id={listId}>
               {fieldNames.map((n) => <option key={n} value={n} />)}
             </datalist>
@@ -111,12 +118,8 @@ export function BandConditions({
                   title={t.props.removeSort} onClick={() => commitRows(rows.filter((_, j) => j !== i))}>×</button>
               </div>
             ))}
-            <button type="button" className="band-sort-btn" style={{ width: "auto", padding: "0 6px" }}
-              onClick={() => setRows([...rows, { text: "", desc: false }])}>
-              + {t.props.addSort}
-            </button>
           </div>
-        </PropRow>
+        </>
       )}
       <PropRow label={t.props.keepTogether}>
         <PropSwitch checked={band.keepTogether || false} onChange={(v) => patch({ keepTogether: v }, true)} />
