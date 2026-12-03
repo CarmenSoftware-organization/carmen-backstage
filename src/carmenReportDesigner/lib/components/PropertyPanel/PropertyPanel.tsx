@@ -303,7 +303,8 @@ export function PropertyPanel() {
                         <option value="">{t.props.unbound}</option>
                         {report.dataSources.filter((d) => d.type !== "dataset").map((ds) => (
                           <option key={ds.id} value={ds.id}>
-                            {ds.name} ({t.props.rowsCount(ds.data?.length || 0)})
+                            {/* ds.data is design-time sample data; live sources load it only at preview, so 0 would mislead. */}
+                            {ds.data?.length ? `${ds.name} (${t.props.rowsCount(ds.data.length)})` : ds.name}
                           </option>
                         ))}
                       </select>
