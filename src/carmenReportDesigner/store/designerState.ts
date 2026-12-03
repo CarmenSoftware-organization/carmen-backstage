@@ -714,6 +714,13 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
           if (b.type === "detail" || (b.type === "data" && last < 0)) last = i;
         });
         if (last >= 0) at = last + 1;
+      } else if (type === "data" && bands.some((b) => b.type === "data")) {
+        // Another data band prints after the existing ones: put it below the last band of their blocks.
+        let last = -1;
+        bands.forEach((b, i) => {
+          if (b.type === "data" || b.type === "detail" || b.type === "groupFooter") last = i;
+        });
+        at = last + 1;
       }
       bands.splice(at, 0, makeBand(type, 40));
       return { report: { ...state.report, bands } };

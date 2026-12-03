@@ -301,7 +301,8 @@ export function PropertyPanel() {
                       <select className="prop-select" value={currentBand.dataSourceId || ""}
                         onChange={(e) => patchBand({ dataSourceId: e.target.value || undefined }, true)}>
                         <option value="">{t.props.unbound}</option>
-                        {report.dataSources.filter((d) => d.type !== "dataset").map((ds) => (
+                        {/* a second data band usually loops an extra query (dataset) source */}
+                        {report.dataSources.map((ds) => (
                           <option key={ds.id} value={ds.id}>
                             {/* ds.data is design-time sample data; live sources load it only at preview, so 0 would mislead. */}
                             {ds.data?.length ? `${ds.name} (${t.props.rowsCount(ds.data.length)})` : ds.name}

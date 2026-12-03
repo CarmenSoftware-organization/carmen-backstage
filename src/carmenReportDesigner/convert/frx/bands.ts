@@ -94,7 +94,6 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
   const lists: BandLists = { reportHeader: [], pageHeader: [], body: [], reportFooter: [], pageFooter: [] };
   const dataSourceId = ctx.mainSource;
   const groups: GroupLevel[] = [];
-  let dataBands = 0;
 
   /**
    * FastReport ChildBand prints right after its parent band. Under a group header it becomes another
@@ -205,8 +204,6 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
         if (a.KeepTogether === "true") issue(ctx, "info", "KeepTogether is not converted", n.attrs.Name, undefined, 'KeepTogether="true"');
         if (a.CanBreak === "false") issue(ctx, "info", "CanBreak is not converted", n.attrs.Name, undefined, 'CanBreak="false"');
         if (a.RowCount !== undefined && a.RowCount !== "1") issue(ctx, "info", "RowCount is not converted; all rows print", n.attrs.Name, undefined, 'RowCount="' + a.RowCount + '"');
-        dataBands++;
-        if (dataBands > 1) issue(ctx, "warning", "More than one DataBand; the designer prints one data band, check the extra one", n.attrs.Name);
         lists.body.push(makeBand(ctx, n, "data", contentWidth, extra));
         for (let i = 0; i < n.children.length; i++) {
           const c = n.children[i];

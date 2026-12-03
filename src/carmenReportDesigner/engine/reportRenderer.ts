@@ -293,6 +293,70 @@ function shouldPrintBand(band: Band, dataRow?: Row): boolean {
 const elementsOf = (report: Report, band: Band): ReportElement[] =>
   (band.elements || []).map((id) => report.elements[id]).filter(Boolean);
 
+// ─── Data sections ───────────────────────────────────────────────
+
+/** One data band with the group and detail bands that belong to it, printed as one block. */
+interface DataSection {
+  dataBand: Band;
+  groupHeaders: Band[];
+  groupFooters: Band[];
+  detailBands: Band[];
+  /** Distinct group-header expressions, outermost first. */
+  levels: string[];
+}
+
+/**
+ * The report's data bands in band order, each with the bands it owns. With one data band every
+ * group header / footer and detail band belongs to it, wherever it sits. With several, ownership
+ * follows band order: a group header belongs to the next data band below it, a group footer or
+ * detail band to the nearest data band above it (falling back to the last / first data band).
+ */
+function dataSectionsOf(report: Report): DataSection[] {
+  const bands = report.bands;
+  const dataAt: number[] = [];
+  for (let i = 0; i < bands.length; i++) {
+    const b = bands[i];
+    // a data band bound to a source the report does not declare prints nothing and owns nothing
+    if (b.type !== "data" || (b.dataSourceId && !report.dataSources.some((d) => d.id === b.dataSourceId))) continue;
+    dataAt.push(i);
+  }
+  const sections: DataSection[] = dataAt.map((i) => ({
+    dataBand: bands[i],
+    groupHeaders: [],
+    groupFooters: [],
+    detailBands: [],
+    levels: [],
+  }));
+  if (sections.length === 0) return sections;
+
+  const below = (i: number): number => {
+    for (let k = 0; k < dataAt.length; k++) if (dataAt[k] > i) return k;
+    return dataAt.length - 1;
+  };
+  const above = (i: number): number => {
+    for (let k = dataAt.length - 1; k >= 0; k--) if (dataAt[k] < i) return k;
+    return 0;
+  };
+  for (let i = 0; i < bands.length; i++) {
+    const b = bands[i];
+    if (b.type === "groupHeader") sections[sections.length === 1 ? 0 : below(i)].groupHeaders.push(b);
+    else if (b.type === "groupFooter") sections[sections.length === 1 ? 0 : above(i)].groupFooters.push(b);
+    else if (b.type === "detail") sections[sections.length === 1 ? 0 : above(i)].detailBands.push(b);
+  }
+  for (const s of sections) {
+    for (const gh of s.groupHeaders) {
+      if (gh.groupExpression && s.levels.indexOf(gh.groupExpression) < 0) s.levels.push(gh.groupExpression);
+    }
+  }
+  return sections;
+}
+
+/** Group level of a group band within its section: a band without an expression of its own is outermost. */
+function levelIn(section: DataSection, band: Band): number {
+  const at = band.groupExpression ? section.levels.indexOf(band.groupExpression) : -1;
+  return at < 0 ? 0 : at;
+}
+
 // ─── Band expansion ──────────────────────────────────────────────
 
 function expandBands(report: Report, _globalData: Row[], totalPages: number): RenderedBand[] {
@@ -301,38 +365,39 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
   const titleBand = report.bands.find((b) => b.type === "title");
   const headerBand = report.bands.find((b) => b.type === "reportHeader");
   const footerBand = report.bands.find((b) => b.type === "reportFooter");
-  const dataBand = report.bands.find((b) => b.type === "data");
-  const groupHeaders = report.bands.filter((b) => b.type === "groupHeader");
-  const groupFooters = report.bands.filter((b) => b.type === "groupFooter");
-  const detailBands = report.bands.filter((b) => b.type === "detail");
+  const sections = dataSectionsOf(report);
   // Child rows grouped by childField, built once per detail band.
   const detailIndex = new Map<string, Map<string, Row[]>>();
-  for (const db of detailBands) {
-    if (!db.dataSourceId || !db.masterField || !db.childField) continue;
-    const idx = new Map<string, Row[]>();
-    for (const child of resolveBandData(db, report)) {
-      const raw = child?.[db.childField];
-      if (raw === null || raw === undefined) continue;
-      const key = String(raw);
-      const list = idx.get(key);
-      if (list) list.push(child);
-      else idx.set(key, [child]);
+  for (const section of sections) {
+    for (const db of section.detailBands) {
+      if (!db.dataSourceId || !db.masterField || !db.childField) continue;
+      const idx = new Map<string, Row[]>();
+      for (const child of resolveBandData(db, report)) {
+        const raw = child?.[db.childField];
+        if (raw === null || raw === undefined) continue;
+        const key = String(raw);
+        const list = idx.get(key);
+        if (list) list.push(child);
+        else idx.set(key, [child]);
+      }
+      detailIndex.set(db.id, idx);
     }
-    detailIndex.set(db.id, idx);
   }
 
-  const dataRows = dataBand
-    ? sortAndFilterData(resolveBandData(dataBand, report), dataBand.sortExpressions, dataBand.filterExpression)
-    : [];
+  const sectionRows = sections.map((s) =>
+    sortAndFilterData(resolveBandData(s.dataBand, report), s.dataBand.sortExpressions, s.dataBand.filterExpression),
+  );
+  // Title, report header and report footer see the first data band's rows, as with one data band.
+  const dataRows = sectionRows.length > 0 ? sectionRows[0] : [];
 
-  const oneRow = withSources(report, dataBand?.dataSourceId || report.dataSources[0]?.id);
+  const firstRow = withSources(report, sections[0]?.dataBand.dataSourceId || report.dataSources[0]?.id);
   const makeContext = (pageNumber: number, extra?: Partial<RenderContext>): RenderContext => ({
     pageNumber,
     totalPages,
     allData: dataRows,
     reportName: report.name,
     ...withParams(),
-    ...oneRow,
+    ...firstRow,
     ...extra,
   });
 
@@ -366,33 +431,28 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
     out.push({ ...base(band, type, els), renderContext: ctx ?? makeContext(1), ...extra });
   };
 
-  pushSingle(titleBand, "title");
-  pushSingle(headerBand, "reportHeader");
-
-  if (dataRows.length > 0) {
-    // Group levels, outermost first: each distinct expression among the group headers. A header
-    // or footer without an expression of its own (a column header, a plain total) belongs to
-    // the outermost level, so it prints once per outermost group.
-    const levels: string[] = [];
-    for (const gh of groupHeaders) {
-      if (gh.groupExpression && levels.indexOf(gh.groupExpression) < 0) levels.push(gh.groupExpression);
-    }
-    const levelOf = (band: Band): number => {
-      const at = band.groupExpression ? levels.indexOf(band.groupExpression) : -1;
-      return at < 0 ? 0 : at;
-    };
+  /**
+   * One data band with its groups and detail bands. Totals without a group (allData), RowNumber and
+   * AbsRowNumber count this section's rows only; its source's fields fill `{source.field}`.
+   */
+  const emitSection = (section: DataSection, rows: Row[]) => {
+    const { dataBand, groupHeaders, groupFooters, detailBands, levels } = section;
+    if (rows.length === 0) return;
+    const ownRow = withSources(report, dataBand.dataSourceId || report.dataSources[0]?.id);
+    const sectionContext = (extra?: Partial<RenderContext>): RenderContext =>
+      makeContext(1, { allData: rows, ...ownRow, ...extra });
 
     const headerFor = (gh: Band, ghEls: ReportElement[], g: DataGroup): RenderedBand => ({
       ...base(gh, "groupHeader", ghEls),
       dataRow: g.rows[0],
       groupKey: g.key,
       isGroupBoundary: true,
-      renderContext: makeContext(1, { groupData: g.rows, rowIndices: [g.startIndex, g.endIndex] }),
+      renderContext: sectionContext({ groupData: g.rows, rowIndices: [g.startIndex, g.endIndex] }),
       repeatOnEveryPage: gh.repeatOnEveryPage,
     });
 
     const emitRows = (group: DataGroup) => {
-      if (!dataBand || !dataBand.visible) return;
+      if (!dataBand.visible) return;
       group.rows.forEach((row, i) => {
         if (!shouldPrintBand(dataBand, row)) return;
         const index = group.startIndex + i;
@@ -406,7 +466,7 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
           height: Math.max(dataBand.height, naturalHeight(dataBand)),
           dataRow,
           dataIndex: index,
-          renderContext: makeContext(1),
+          renderContext: sectionContext(),
         });
         for (const db of detailBands) {
           if (!db.visible) continue;
@@ -422,7 +482,7 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
               ...base(db, "detail", dbEls),
               height: Math.max(db.height, naturalHeight(db)),
               dataRow: { ...child, __rowIndex: ci },
-              renderContext: makeContext(1),
+              renderContext: sectionContext(),
             });
           }
         }
@@ -432,7 +492,7 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
     /** One group of `level`: its headers, then the next level (or the rows), then its footers. */
     const emitGroup = (group: DataGroup, level: number) => {
       for (const gh of groupHeaders) {
-        if (levelOf(gh) !== level) continue;
+        if (levelIn(section, gh) !== level) continue;
         if (!gh.visible || !shouldPrintBand(gh, group.rows[0])) continue;
         const ghEls = elementsOf(report, gh);
         if (ghEls.length === 0) continue;
@@ -450,7 +510,7 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
 
       const lastRow = group.rows[group.rows.length - 1];
       for (const gf of groupFooters) {
-        if (levelOf(gf) !== level) continue;
+        if (levelIn(section, gf) !== level) continue;
         if (!gf.visible || !shouldPrintBand(gf, lastRow)) continue;
         const gfEls = elementsOf(report, gf);
         if (gfEls.length === 0) continue;
@@ -459,16 +519,21 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
           dataRow: lastRow,
           groupKey: group.key,
           isGroupBoundary: true,
-          renderContext: makeContext(1, { groupData: group.rows, rowIndices: [group.startIndex, group.endIndex] }),
+          renderContext: sectionContext({ groupData: group.rows, rowIndices: [group.startIndex, group.endIndex] }),
         });
       }
     };
 
     const top: DataGroup[] = levels.length > 0
-      ? computeGroups(dataRows, levels[0])
-      : [{ key: "__all__", startIndex: 0, endIndex: dataRows.length - 1, rows: dataRows }];
+      ? computeGroups(rows, levels[0])
+      : [{ key: "__all__", startIndex: 0, endIndex: rows.length - 1, rows }];
     for (const group of top) emitGroup(group, 0);
-  }
+  };
+
+  pushSingle(titleBand, "title");
+  pushSingle(headerBand, "reportHeader");
+
+  sections.forEach((section, i) => emitSection(section, sectionRows[i]));
 
   pushSingle(
     footerBand,
@@ -655,20 +720,24 @@ export function splitBand(band: RenderedBand, room: number): [RenderedBand, Rend
 const COLUMN_BAND_TYPES = new Set(["data", "detail", "groupHeader", "groupFooter"]);
 
 /**
- * Group level of a group header / footer band id: the position of its expression among the distinct
- * group-header expressions (outermost = 0). Same rule as expandBands; a band without an expression of
- * its own belongs to the outermost level.
+ * Group level and data section of each band id. Levels count within the band's own data section
+ * (same rule as expandBands): a group band without an expression of its own is outermost. The
+ * section index is -1 for bands outside every section (title, report header/footer, page furniture).
  */
-function groupLevelOf(report: Report): (bandId: string) => number {
-  const levels: string[] = [];
-  for (const b of report.bands) {
-    if (b.type === "groupHeader" && b.groupExpression && levels.indexOf(b.groupExpression) < 0) levels.push(b.groupExpression);
-  }
-  const byId = new Map(report.bands.map((b) => [b.id, b]));
-  return (bandId) => {
-    const expr = byId.get(bandId)?.groupExpression;
-    const at = expr ? levels.indexOf(expr) : -1;
-    return at < 0 ? 0 : at;
+function groupLevelOf(report: Report): { levelOf: (bandId: string) => number; sectionOf: (bandId: string) => number } {
+  const level = new Map<string, number>();
+  const section = new Map<string, number>();
+  dataSectionsOf(report).forEach((s, si) => {
+    section.set(s.dataBand.id, si);
+    for (const b of s.detailBands) section.set(b.id, si);
+    for (const b of s.groupHeaders.concat(s.groupFooters)) {
+      section.set(b.id, si);
+      level.set(b.id, levelIn(s, b));
+    }
+  });
+  return {
+    levelOf: (bandId) => level.get(bandId) ?? 0,
+    sectionOf: (bandId) => section.get(bandId) ?? -1,
   };
 }
 
@@ -823,15 +892,17 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
    * its group footer(s), or up to the next header at the same or an outer level, or the end of the
    * body. Header bands that follow one another at the same level belong to the same group.
    */
-  const levelOf = groupLevelOf(report);
+  const { levelOf, sectionOf } = groupLevelOf(report);
   const groupExtent = (i: number): number => {
     const lvl = levelOf(expanded[i].bandId);
+    const sec = sectionOf(expanded[i].bandId);
     let sum = expanded[i].height;
     let seenBody = false;
     let inFooters = false;
     for (let j = i + 1; j < expanded.length; j++) {
       const b = expanded[j];
       const t = b.bandType;
+      if (sectionOf(b.bandId) !== sec) break; // the next data band's block
       if (t === "groupHeader") {
         const l = levelOf(b.bandId);
         if (inFooters || l < lvl || (l === lvl && seenBody)) break;
@@ -1311,8 +1382,14 @@ export async function* renderReportProgressive(
   report: Report,
   chunkSize: number = 100,
 ): AsyncGenerator<RenderedPage, void, unknown> {
-  const dataBand = report.bands.find((b) => b.type === "data");
-  if (!dataBand) return;
+  const dataBands = report.bands.filter((b) => b.type === "data");
+  if (dataBands.length === 0) return;
+  const dataBand = dataBands[0];
+  if (dataBands.length > 1) {
+    // chunking the first band's rows would repeat every other data band in each chunk: render once
+    for (const page of (await renderReportAsync(report)).pages) yield page;
+    return;
+  }
 
   const allData = sortAndFilterData(
     await resolveBandDataAsync(dataBand, report),
