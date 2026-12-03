@@ -1,14 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type RefObject } from "react";
 import type { TextElement, RenderContext } from "../../../types";
 import { fontToCSS, bordersToCSS, evaluateExpression } from "../../../utils/elementFactory";
-import { useDesignerStoreApi } from "../../store";
 import { useT } from "../../i18n";
 import { FIELD_REF, cleanFieldName } from "../Elements/elementHelpers";
 
 export interface TextContentProps {
   element: TextElement;
   previewMode: boolean;
-  isEditing: boolean;
   dataRow?: Record<string, any>;
   renderContext?: RenderContext;
 }
@@ -55,60 +53,6 @@ function layoutStyle(el: TextElement): CSSProperties {
   };
 }
 
-/** Mounted only while editing, so the contenteditable's children are rendered once. */
-function TextEditor({ element }: { element: TextElement }) {
-  const storeApi = useDesignerStoreApi();
-  const editRef = useRef<HTMLDivElement>(null);
-  const committed = useRef(false); // guards the blur that follows a keyboard-driven commit
-  const [initialContent] = useState(element.content);
-  const filled = element.backgroundColor !== "transparent";
-
-  // On entering edit mode: focus and select the whole text.
-  useEffect(() => {
-    const node = editRef.current;
-    if (!node) return;
-    node.focus();
-    const range = document.createRange();
-    range.selectNodeContents(node);
-    const sel = window.getSelection();
-    sel?.removeAllRanges();
-    sel?.addRange(range);
-  }, []);
-
-  const commitEdit = () => {
-    if (committed.current) return;
-    committed.current = true;
-    const s = storeApi.getState();
-    if (editRef.current) {
-      s.updateElement(element.id, { content: editRef.current.innerText } as any);
-    }
-    s.setEditingElementId(null);
-  };
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    // Enter or Escape commits; Shift+Enter inserts a line break.
-    if (e.key === "Escape" || (e.key === "Enter" && !e.shiftKey)) {
-      e.preventDefault();
-      commitEdit();
-    }
-    e.stopPropagation();
-  };
-
-  return (
-    <div
-      ref={editRef}
-      contentEditable
-      suppressContentEditableWarning
-      className="text-element-content editing"
-      style={{ ...layoutStyle(element), backgroundColor: filled ? element.backgroundColor : "#fff" }}
-      onBlur={commitEdit}
-      onKeyDown={onKeyDown}
-    >
-      {initialContent}
-    </div>
-  );
-}
-
 /**
  * Preview shrink-to-fit (autoShrink): from the set size, lower the node's font size by 0.5 while the text
  * overflows the box, never below min(autoShrinkMinSize, size). Writes the style directly (no state), so
@@ -148,7 +92,7 @@ function useShrinkToFit(
   }, [ref, active, text, size, cssSize, min, wrap, element.width, element.height]);
 }
 
-export function TextContent({ element, previewMode, isEditing, dataRow, renderContext }: TextContentProps) {
+export function TextContent({ element, previewMode, dataRow, renderContext }: TextContentProps) {
   const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
 
@@ -158,8 +102,7 @@ export function TextContent({ element, previewMode, isEditing, dataRow, renderCo
   const text = String(resolved !== undefined && resolved !== null ? resolved : "");
   const displayText = previewMode ? formatByFieldName(text, element) : text;
   const filled = element.backgroundColor !== "transparent";
-  useShrinkToFit(boxRef, previewMode && !isEditing && element.autoShrink === true, displayText, element);
-  if (isEditing) return <TextEditor element={element} />;
+  useShrinkToFit(boxRef, previewMode && element.autoShrink === true, displayText, element);
 
   return (
     <div

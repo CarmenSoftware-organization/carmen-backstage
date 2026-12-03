@@ -382,13 +382,6 @@
     padding: 2px 4px;
     box-sizing: border-box;
 
-    &.editing {
-      pointer-events: auto !important;
-      outline: 2px solid var(--c-accent);
-      cursor: text;
-      user-select: text;
-      background: var(--c-paper);
-    }
   }
 
   /* Rectangle */
