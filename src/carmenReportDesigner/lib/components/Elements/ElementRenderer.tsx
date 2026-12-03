@@ -106,7 +106,7 @@ export function ElementRenderer({
       content = <BarcodeContent element={element} dataRow={dataRow} previewMode={previewMode} />;
       break;
     case "qrcode":
-      content = <QRCodeContent element={element} dataRow={dataRow} previewMode={previewMode} />;
+      content = <QRCodeContent element={element} dataRow={dataRow} renderContext={renderContext} previewMode={previewMode} />;
       break;
     case "chart":
       content = <ChartContent element={element} />;

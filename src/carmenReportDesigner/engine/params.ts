@@ -28,6 +28,11 @@ export const BU_PARAM_KEYS: readonly string[] = [
   "BU.Logo",
 ];
 
+/** Host-supplied print facts: a QR link and a revision stamp. An absent key reads as "" (the formula engine's param fallback), never as the literal `[Report.QrLink]`; defaulting it into the render context would change golden output. Keep in sync with micro-report. */
+export const REPORT_QR_LINK = "Report.QrLink";
+export const REPORT_REVISION = "Report.Revision";
+export const REPORT_PARAM_KEYS: readonly string[] = [REPORT_QR_LINK, REPORT_REVISION];
+
 const EMPTY: ReportParams = Object.freeze({});
 let current: ReportParams = EMPTY;
 
