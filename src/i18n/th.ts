@@ -4504,6 +4504,7 @@ export const th: Translations = {
         subreportOptionsFailed: 'โหลดรายการเทมเพลตสำหรับ subreport ไม่สำเร็จ: {{error}} Carmen Report Designer เปิดโดยไม่มีรายการนี้',
         frxSourceOptionsFailed: 'โหลดรายการเทมเพลต FastReport สำหรับแนบหมายเหตุไม่สำเร็จ: {{error}}',
         sourcesFailed: 'โหลดแหล่งข้อมูลไม่สำเร็จ: {{error}} Carmen Report Designer เปิดโดยไม่มีแหล่งข้อมูล',
+        sourcesUnavailableForBu: 'เทมเพลตนี้ใช้กับ BU {{bu}} ไม่ได้ เพราะ Business Unit Scope หรือวิธีคิดต้นทุนไม่รวม BU นี้ เลือก BU ที่เทมเพลตครอบคลุมในช่อง "ข้อมูลตัวอย่างจาก" แล้วเปิด Carmen Report Designer อีกครั้ง',
         contentError: 'บรรทัด {{line}} คอลัมน์ {{column}}: {{message}}',
         openFailed: 'เปิด Carmen Report Designer ไม่ได้: {{error}}',
         saveBlocked: 'ยังไม่ได้บันทึก เนื้อหา (Content) ไม่ถูกต้อง: {{error}}',

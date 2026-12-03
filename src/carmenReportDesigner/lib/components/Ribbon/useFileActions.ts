@@ -68,6 +68,8 @@ export function useFileActions() {
   const pickerRef = useRef<HTMLInputElement>(null);
   const hostData = host.resolveHostData;
   const loadSubreport = host.loadSubreport;
+  // Same inputs as the preview (Canvas): without `parameters` every export printed Param.* / BU.* blank.
+  const renderOpts = { hostData, locale, parameters: host.previewParameters, loadSubreport };
 
   // ── New / Save / Open ──────────────────────────────────────────────
 
@@ -137,7 +139,7 @@ export function useFileActions() {
   const handleExportPDF = async () => {
     const report = api.getState().report;
     try {
-      const bytes = await renderPdf(report, undefined, { hostData, locale, loadSubreport });
+      const bytes = await renderPdf(report, undefined, renderOpts);
       const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
       download(url, `${fileBase(report.name)}.pdf`);
       setTimeout(() => URL.revokeObjectURL(url), 10000);
@@ -153,7 +155,7 @@ export function useFileActions() {
     try {
       const ExcelJS = (await import("exceljs")).default;
       const wb = new ExcelJS.Workbook();
-      const { pages } = await paginateDetached(report, { hostData, locale, loadSubreport });
+      const { pages } = await paginateDetached(report, renderOpts);
       fill(wb, pages);
       addRawDataSheets(wb, report, new Set<string>());
       const buf = await wb.xlsx.writeBuffer();
@@ -180,7 +182,7 @@ export function useFileActions() {
   const handleExportCsv = async () => {
     const report = api.getState().report;
     try {
-      const { pages } = await paginateDetached(report, { hostData, locale, loadSubreport });
+      const { pages } = await paginateDetached(report, renderOpts);
       const csv = dataTableToCsv(pagesToDataTable(pages));
       const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
       download(url, `${fileBase(report.name)}.csv`);
@@ -222,7 +224,7 @@ export function useFileActions() {
   const handlePrint = async () => {
     const report = api.getState().report;
     try {
-      const bytes = await renderPdf(report, undefined, { hostData, locale, loadSubreport });
+      const bytes = await renderPdf(report, undefined, renderOpts);
       printPdf(bytes);
     } catch (err) {
       devLog("Direct print error:", err);

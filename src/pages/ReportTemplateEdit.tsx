@@ -30,7 +30,7 @@ import { toast } from 'sonner';
 import Can from '../components/Can';
 import { validateField } from '../utils/validation';
 import { reportTemplateErrorDetail } from './reportTemplates/formatErrors';
-import { getErrorDetail, devLog, isNotFoundError } from '../utils/errorParser';
+import { getErrorDetail, getErrorCode, devLog, isNotFoundError } from '../utils/errorParser';
 import { getDocVersion, isVersionConflict, notifyVersionConflict } from '../utils/docVersion';
 import { formatRevision, revisionOf } from '../utils/reportRevision';
 import { RevisionBumpToggle } from './reportTemplates/RevisionBumpToggle';
@@ -541,7 +541,18 @@ const ReportTemplateEdit: React.FC = () => {
                   template_type: formData.template_type,
                 })
                 .then(setDesignerSources)
-                .catch((err) => setDesignerSourcesError(getErrorDetail(err)))
+                .catch((err) =>
+                  // 403 REPORT_TEMPLATE_UNAVAILABLE: BU นี้อยู่นอก scope / วิธีคิดต้นทุนของเทมเพลต ลองใหม่ก็ไม่หาย
+                  // ต้องบอกให้เลือก BU อื่น ไม่ใช่ "ลองใหม่ภายหลัง" ที่ getErrorDetail ให้ใน production
+                  setDesignerSourcesError(
+                    getErrorCode(err) === 'REPORT_TEMPLATE_UNAVAILABLE'
+                      ? t('pages.reportTemplates.designer.sourcesUnavailableForBu', { bu: probeBuCode })
+                      : t('pages.reportTemplates.designer.sourcesFailed', {
+                          // ข้อความ error ลงท้ายด้วย "." อยู่แล้ว ตัดออกไม่ให้ซ้อนกับจุดของประโยค
+                          error: getErrorDetail(err).replace(/\.\s*$/, ''),
+                        }),
+                  ),
+                )
             : Promise.resolve(),
           wantsDatasets ? loadDatasetOptions() : Promise.resolve([]),
         ]);
@@ -1355,6 +1366,8 @@ const ReportTemplateEdit: React.FC = () => {
                                 // picker แจ้ง onChange ซ้ำด้วย code เดิมหลัง hydrate — โหลดเฉพาะตอน code เปลี่ยนจริง
                                 if (code === probeBuCode) return;
                                 setProbeBuCode(code);
+                                // ข้อความเดิมเป็นของ BU ก่อนหน้า — เปิด designer ใหม่จะโหลดด้วย BU นี้
+                                setDesignerSourcesError('');
                                 if (code) localStorage.setItem('report_template_probe_bu', code);
                                 else localStorage.removeItem('report_template_probe_bu');
                                 loadDbObjects(code);
@@ -1715,7 +1728,7 @@ const ReportTemplateEdit: React.FC = () => {
                           )}
                           {designerSourcesError && (
                             <p className="text-xs text-destructive">
-                              {t('pages.reportTemplates.designer.sourcesFailed', { error: designerSourcesError })}
+                              {designerSourcesError}
                             </p>
                           )}
                         </div>
