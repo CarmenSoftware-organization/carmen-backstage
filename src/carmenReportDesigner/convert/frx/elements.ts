@@ -48,19 +48,84 @@ function noteDates(ctx: ConvCtx): void {
   issue(ctx, "info", "Dates read as th-TH: yyyy printed as Buddhist year");
 }
 
+/** "#,##0.00"-style placeholders for DecimalDigits / GroupSeparator ("" turns grouping off). */
+function numberCore(a: Record<string, string>): string {
+  const digits = Math.max(0, Math.floor(num(a["Format.DecimalDigits"], 2)));
+  let core = a["Format.GroupSeparator"] === "" ? "0" : "#,##0";
+  if (digits > 0) {
+    core += ".";
+    for (let i = 0; i < digits; i++) core += "0";
+  }
+  return core;
+}
+
+/** Text as Format() mask literal: double-quoted only when it holds a mask character (0 # , . % ; quotes). */
+function lit(text: string): string {
+  const t = text.replace(/"/g, "");
+  return /[0#,.%;'\\]/.test(t) ? '"' + t + '"' : t;
+}
+
+/** .NET currency patterns: n is the number, $ the symbol, - the sign. */
+const CURRENCY_POS = ["$n", "n$", "$ n", "n $"];
+const CURRENCY_NEG = ["($n)", "-$n", "$-n", "$n-", "(n$)", "-n$", "n-$", "n$-", "-n $", "-$ n", "n $-", "$ n-", "$ -n", "n- $", "($ n)", "(n $)"];
+/** .NET percent patterns: n is the number, % the symbol, - the sign. */
+const PERCENT_POS = ["n %", "n%", "%n", "% n"];
+const PERCENT_NEG = ["-n %", "-n%", "-%n", "%-n", "%n-", "n-%", "n%-", "-% n", "n %-", "% n-", "% -n", "n- %"];
+
+/** A .NET pattern as a mask section: `n` -> the placeholders, `sym` -> the symbol mask text. */
+function patternSection(pattern: string, core: string, symChar: string, sym: string): string {
+  let out = "";
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern.charAt(i);
+    if (c === "n") out += core;
+    else if (c === symChar) out += sym;
+    else out += c === " " ? " " : lit(c);
+  }
+  return out;
+}
+
 function formatOf(ctx: ConvCtx, a: Record<string, string>, band: BandInfo): FrxFormat | null {
   const f = a.Format;
   if (!f) return null;
+  // UseLocale (the FastReport default) reads the report's culture, which the converter takes as th-TH
+  const locale = a["Format.UseLocale"] !== "false";
+  const pick = (key: string, fallback: number, max: number): number => {
+    const v = locale ? fallback : Math.floor(num(a[key], fallback));
+    return v >= 0 && v <= max ? v : fallback;
+  };
   if (f === "Number") {
-    const digits = Math.max(0, Math.floor(num(a["Format.DecimalDigits"], 2)));
-    let mask = "#,##0";
-    if (digits > 0) {
-      mask += ".";
-      for (let i = 0; i < digits; i++) mask += "0";
-    }
+    const mask = numberCore(a);
     // NegativePattern 0 is "(n)"; the default 1 is "-n", which a plain mask already prints
-    if (a["Format.NegativePattern"] === "0") mask = mask + ";(" + mask + ")";
+    if (a["Format.NegativePattern"] === "0") return { kind: "Number", mask: mask + ";(" + mask + ")" };
     return { kind: "Number", mask };
+  }
+  if (f === "Currency") {
+    // th-TH: ฿n, -฿n
+    const core = numberCore(locale ? {} : a);
+    const sym = lit(locale ? "฿" : (a["Format.CurrencySymbol"] ?? "฿"));
+    const pos = patternSection(CURRENCY_POS[pick("Format.PositivePattern", 0, 3)], core, "$", sym);
+    const neg = patternSection(CURRENCY_NEG[pick("Format.NegativePattern", 1, 15)], core, "$", sym);
+    return { kind: "Number", mask: pos + ";" + neg };
+  }
+  if (f === "Percent") {
+    // th-TH: n%, -n%. The mask's % multiplies by 100 as FastReport does; another symbol cannot.
+    const symbol = locale ? "%" : (a["Format.PercentSymbol"] ?? "%");
+    if (symbol !== "%") issue(ctx, "info", "Percent symbol '" + symbol + "' printed as %", band.name, a.Name);
+    const core = numberCore(locale ? {} : a);
+    const pos = patternSection(PERCENT_POS[pick("Format.PositivePattern", 1, 3)], core, "%", "%");
+    const neg = patternSection(PERCENT_NEG[pick("Format.NegativePattern", 1, 11)], core, "%", "%");
+    return { kind: "Number", mask: pos + ";" + neg };
+  }
+  if (f === "Custom") {
+    const spec = a["Format.Format"] ?? "";
+    if (/[#0]/.test(spec.replace(/'[^']*'|"[^"]*"|\\./g, ""))) return { kind: "Number", mask: spec };
+    const mask = spec ? netDateMask(spec) : null;
+    if (mask !== null) {
+      noteDates(ctx);
+      return { kind: "Date", mask };
+    }
+    issue(ctx, "info", "Custom format '" + spec + "' is not converted", band.name, a.Name);
+    return null;
   }
   if (f === "Date") {
     const spec = a["Format.Format"] ?? "d";

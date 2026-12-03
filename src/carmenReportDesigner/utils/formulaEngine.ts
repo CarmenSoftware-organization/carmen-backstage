@@ -900,7 +900,12 @@ function compareValues(l: any, r: any): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** Number mask ('#', '0', ',', '.00', leading $ or ￥); non numeric values pass through. */
+/**
+ * Number mask, .NET style: '#', '0', ',' and '.' placeholders, '%' (multiplies by 100), and any
+ * other text around them printed as is ('฿#,##0.00', '#,##0.00 บาท', '0.0%'). Quoted text and
+ * a backslash-escaped character are always literal. A date mask formats dates; non numeric values
+ * pass through.
+ */
 function applyFormatting(value: any, mask: string): string {
   if (value == null) return "";
   if (isDateMask(mask)) {
@@ -908,41 +913,129 @@ function applyFormatting(value: any, mask: string): string {
     if (d !== null) return d;
   }
   if (value instanceof Date) return toText(value);
-  if (mask.indexOf(";") >= 0) return applySectionedMask(value, mask);
+  if (splitSections(mask).length > 1) return applySectionedMask(value, mask);
   const num = Number(value);
-  if (isNaN(num) || !(mask.includes("#") || mask.includes("0"))) return String(value);
+  if (isNaN(num) || numberCore(mask) === "") return String(value);
+  const text = formatNumberSection(Math.abs(num), mask);
+  // .NET puts the sign before the whole section, literals included: -฿5.00
+  return num < 0 && Number(text.replace(/[^0-9]/g, "")) !== 0 ? "-" + text : text;
+}
 
-  const decimals = mask.match(/\.(0+)/)?.[1].length ?? 0;
-  let text = num.toFixed(decimals);
-  if (mask.includes(",")) {
-    const [int, frac] = text.split(".");
-    const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    text = frac !== undefined ? `${grouped}.${frac}` : grouped;
+/** The mask split on ';' outside quotes and escapes. */
+function splitSections(mask: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  for (let i = 0; i < mask.length; i++) {
+    const c = mask.charAt(i);
+    if (c === "'" || c === '"') {
+      const end = mask.indexOf(c, i + 1);
+      const stop = end < 0 ? mask.length - 1 : end;
+      cur += mask.substring(i, stop + 1);
+      i = stop;
+    } else if (c === "\\") {
+      cur += mask.substring(i, i + 2);
+      i++;
+    } else if (c === ";") {
+      out.push(cur);
+      cur = "";
+    } else cur += c;
   }
-  if (mask.startsWith("￥") || mask.startsWith("\\￥")) return "￥" + text;
-  if (mask.startsWith("$")) return "$" + text;
-  return text;
+  out.push(cur);
+  return out;
+}
+
+/** One section read as literal text before the number, the placeholders, literal text after, and whether it has '%'. */
+function readSection(section: string): { pre: string; core: string; post: string; percent: boolean } {
+  let pre = "";
+  let core = "";
+  let post = "";
+  let percent = false;
+  let phase = 0; // 0 before the placeholders, 1 inside, 2 after
+  let i = 0;
+  while (i < section.length) {
+    const c = section.charAt(i);
+    let lit: string;
+    if (c === "'" || c === '"') {
+      const end = section.indexOf(c, i + 1);
+      const stop = end < 0 ? section.length : end;
+      lit = section.substring(i + 1, stop);
+      i = stop + 1;
+    } else if (c === "\\") {
+      lit = section.charAt(i + 1);
+      i += 2;
+    } else if (phase < 2 && (c === "#" || c === "0" || (phase === 1 && (c === "," || c === ".")))) {
+      phase = 1;
+      core += c;
+      i++;
+      continue;
+    } else {
+      if (c === "%") percent = true;
+      lit = c;
+      i++;
+    }
+    if (phase === 0) pre += lit;
+    else {
+      phase = 2;
+      post += lit;
+    }
+  }
+  return { pre, core, post, percent };
+}
+
+function numberCore(section: string): string {
+  return readSection(section).core;
+}
+
+/**
+ * A non-negative number written to one mask section. Decimals: at least the '0's after the point,
+ * at most the '0's and '#'s; integer digits padded to the '0's before the point; ',' groups thousands.
+ */
+function formatNumberSection(num: number, section: string): string {
+  const { pre, core, post, percent } = readSection(section);
+  if (core === "") return pre + post;
+  const value = percent ? num * 100 : num;
+  const dot = core.indexOf(".");
+  const intPart = dot >= 0 ? core.substring(0, dot) : core;
+  const fracPart = dot >= 0 ? core.substring(dot + 1).replace(/[^0#]/g, "") : "";
+  const minFrac = (fracPart.match(/0/g) || []).length;
+  const maxFrac = fracPart.length;
+  let text = value.toFixed(maxFrac);
+  if (maxFrac > minFrac) {
+    let end = text.length;
+    while (end > text.length - (maxFrac - minFrac) && text.charAt(end - 1) === "0") end--;
+    text = text.substring(0, end);
+    if (text.charAt(text.length - 1) === ".") text = text.substring(0, text.length - 1);
+  }
+  const parts = text.split(".");
+  let int = parts[0];
+  const frac = parts[1];
+  const minInt = (intPart.match(/0/g) || []).length;
+  while (int.length < minInt) int = "0" + int;
+  if (minInt === 0 && int === "0" && frac !== undefined && intPart.indexOf("#") >= 0 && intPart.indexOf("0") < 0) int = "";
+  if (intPart.indexOf(",") >= 0) int = int.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return pre + (frac !== undefined ? int + "." + frac : int) + post;
 }
 
 /**
  * .NET style "positive;negative;zero" mask. The negative section formats the absolute value and
  * keeps its own literals, so '#,##0.00;(#,##0.00)' prints -5 as (5.00). A missing or empty
- * section falls back to the first one.
+ * section falls back to the first one (with a leading '-' for a negative value).
  */
 function applySectionedMask(value: any, mask: string): string {
-  const sections = mask.split(";");
+  const sections = splitSections(mask);
   const num = Number(value);
   if (isNaN(num)) return String(value);
-  const section = (s: string, n: number): string => {
-    const m = /[#0][#0,.]*/.exec(s);
-    if (!m) return s;
-    return s.substring(0, m.index) + applyFormatting(n, m[0]) + s.substring(m.index + m[0].length);
-  };
-  const decimals = sections[0].match(/\.(0+)/)?.[1].length ?? 0;
-  const rounded = Number(Math.abs(num).toFixed(decimals));
-  if (rounded === 0) return sections.length > 2 && sections[2] !== "" ? section(sections[2], 0) : section(sections[0], 0);
-  if (num < 0 && sections[1]) return section(sections[1], Math.abs(num));
+  const first = readSection(sections[0]);
+  const decimals = first.core.indexOf(".") >= 0 ? first.core.substring(first.core.indexOf(".") + 1).replace(/[^0#]/g, "").length : 0;
+  const rounded = Number(Math.abs(first.percent ? num * 100 : num).toFixed(decimals));
+  if (rounded === 0) return formatNumberSection(0, sections.length > 2 && sections[2] !== "" ? sections[2] : sections[0]);
+  if (num < 0 && sections[1]) return formatNumberSection(Math.abs(num), sections[1]);
   return applyFormatting(num, sections[0]);
+}
+
+/** A number written to a number mask (see applyFormatting), for callers outside formulas. */
+export function formatNumberMask(value: number, mask: string): string {
+  return applyFormatting(value, mask);
 }
 
 // ─── Public entry ────────────────────────────────────────────────
