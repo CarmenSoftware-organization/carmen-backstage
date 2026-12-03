@@ -161,24 +161,24 @@ function placeRevisions(ctx: ConvCtx, report: Report, contentWidth: number): voi
     }
     for (let f = 0; f < found.length; f++) {
       const on = report.elements[found[f]] as unknown as Obj;
-      // Left-aligned text ends inside its box; otherwise the stamp starts past the box.
+      // Left-aligned text in an invisible box ends inside it, so the stamp may sit over the empty rest of
+      // the box; a box with a border or background is ink, and so is any other alignment: stamp goes past it.
       const left = on.horizontalAlign !== "right" && on.horizontalAlign !== "center";
-      const x = Math.ceil((left ? printOnEnd(on) + REV_GAP : on.x + on.width + REV_GAP) * 100) / 100;
+      const visibleBox = bordersInk(on.borders, boxOf(on), []) || !isLightColor(on.backgroundColor) || (on.backgroundColor !== undefined && on.backgroundColor !== "" && on.backgroundColor !== "transparent");
+      const x = Math.ceil((left && !visibleBox ? printOnEnd(on) + REV_GAP : on.x + on.width + REV_GAP) * 100) / 100;
       let limit = contentWidth;
       const ink = bandInk(report, band, [found[f]]).ink;
       for (let i = 0; i < ink.length; i++) {
         const k = ink[i];
         // Thin horizontal lines (a band border) are not beside the text.
         if (k.bottom - k.top <= 1 || k.top >= on.y + on.height || k.bottom <= on.y || k.right <= x) continue;
-        limit = Math.min(limit, Math.max(k.left, x));
+        limit = Math.min(limit, Math.max(k.left - QR_GAP, x));
       }
       if (limit - x < REV_MIN_WIDTH) {
         issue(ctx, "info", "No room beside 'Print On' for the revision stamp", band.id, on.name);
         continue;
       }
-      // The Print-On box would run under the stamp; cut it back to just short of it (text keeps ~11 px of slack).
-      if (left && on.x + on.width > x - 1) on.width = Math.floor((x - 1 - on.x) * 100) / 100;
-      const id = addPlainText(ctx, { name: REV_NAME, x, y: on.y, width: Math.floor((limit - x) * 100) / 100 - 0.01, height: on.height, text: "[" + REPORT_REVISION + "]", size: on.font.size, bold: false, align: "left" });
+      const id = addPlainText(ctx, { name: REV_NAME, x, y: on.y, width: Math.floor((limit - x) * 100) / 100 - 0.01, height: on.height, text: "[" + REPORT_REVISION + "]", size: on.font && on.font.size ? on.font.size : 10, bold: false, align: "left" });
       (report.elements[id] as unknown as Obj).font.color = REV_COLOR;
       band.elements.push(id);
     }
