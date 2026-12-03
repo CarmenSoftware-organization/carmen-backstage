@@ -1,6 +1,6 @@
 /**
  * The three selects that bind a detail band to a dataset source: Source, Master field (a field of
- * the main source) and Child field (a field of the chosen dataset). Rendered inline in the band
+ * the source of the data band above it) and Child field (a field of the chosen dataset). Rendered inline in the band
  * list, so a freshly added empty detail band can be configured without selecting an element in it.
  */
 import { useDesignerStore, useDesignerStoreApi } from "../../store";
@@ -15,10 +15,14 @@ export function DetailBandBinding({ band }: { band: Band }) {
   const patch = (p: Partial<Band>) => storeApi.getState().updateBand(band.id, p);
 
   const datasets = report.dataSources.filter((d) => d.type === "dataset");
-  const dataBand = report.bands.find((b) => b.type === "data");
+  // The master is the data band this detail band prints under: the nearest one above it.
+  const at = report.bands.findIndex((b) => b.id === band.id);
+  let dataBand: Band | undefined;
+  for (let i = at - 1; i >= 0 && !dataBand; i--) if (report.bands[i].type === "data") dataBand = report.bands[i];
+  dataBand = dataBand ?? report.bands.find((b) => b.type === "data");
   const masterSrc =
-    report.dataSources.find((d) => d.role === "main") ??
-    report.dataSources.find((d) => d.id === dataBand?.dataSourceId);
+    report.dataSources.find((d) => d.id === dataBand?.dataSourceId) ??
+    report.dataSources.find((d) => d.role === "main");
   const childSrc = report.dataSources.find((d) => d.id === band.dataSourceId);
   const fieldSelect = (value: string | undefined, fields: { name: string }[] | undefined, key: "masterField" | "childField") => (
     <select className="prop-select" value={value || ""} onChange={(e) => patch({ [key]: e.target.value || undefined })}>
