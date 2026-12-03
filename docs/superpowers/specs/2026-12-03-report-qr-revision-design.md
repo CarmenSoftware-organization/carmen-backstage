@@ -32,8 +32,7 @@ File name is **not** a gap: v2 uploads the PDF as `tmpl.Name + ".pdf"` (`designe
    BU/filter header in `convert/frx/printHeader.ts`):
    - **QR:** a `qrcode` element named `QrLink`, ~44 report units (FastReport 1/96 in) → convert to px the way
      the rest of the converter does, value `[Report.QrLink]`, error level `L`, placed in free space at the
-     top right of the band page one prints first (report title, else page header; respect
-     `TitleBeforeHeader`), searching from the top-right corner down. Port the geometry of
+     top right of the band page one prints first (report title, else page header), searching from the top-right corner down. Port the geometry of
      `injectQrLink`/`freeQrSpot`/`bandInk` but at convert time: there are no print values, so a data-field
      text counts as filling its whole box (Go's rule for a field with no value). If the FRX already has a
      `BarcodeObject Name="QrLink"`, convert that object into the QR element instead of adding one. No free
@@ -75,8 +74,7 @@ File name is **not** a gap: v2 uploads the PDF as `tmpl.Name + ".pdf"` (`designe
 ## Constraints
 - Engine stays DOM-free and ES5-safe (micro-report runs it via `report-render`). Run
   `bun run check:report-engine` after engine changes.
-- Deploy order: backstage engine + converter first (old micro-report sends no `Report.*` params → QR hidden,
-  stamp empty: harmless); then micro-report with the new `report-render`.
+- Deploy order: micro-report first (new `report-render`), then backstage (converter). The old engine prints the literal `[Report.QrLink]` / `[Report.Revision]` when a param is absent, so a template converted before micro-report ships would put those literals on paper; the new engine reads absent params as "", so micro-report first is harmless to existing templates. Until micro-report is live, nobody converts or re-converts FRX templates.
 - `BU_PARAM_KEYS` is mirrored in `micro-report/service/designer_params.go` — if `Report.*` keys get a similar
   list, keep both in sync.
 

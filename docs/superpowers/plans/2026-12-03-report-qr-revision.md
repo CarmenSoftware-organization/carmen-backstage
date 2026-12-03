@@ -26,7 +26,7 @@ Paths are relative to `src/carmenReportDesigner/` unless they start with `src/`,
 
 ## Review Focus
 
-1. **Old micro-report + new template** (no `Report.*` params sent): QR draws nothing and the stamp text prints empty — not `[Report.Revision]`, not `https://example.com`. Verify in Task 1 step 4.
+1. **Old micro-report + new template** is NOT safe: the old engine prints the literal `[Report.QrLink]` / `[Report.Revision]`. It is prevented by deploy order (micro-report first, then backstage) and by not converting FRX templates before micro-report is live. The new engine with absent `Report.*` params must draw no QR and print an empty stamp — not `[Report.Revision]`, not `https://example.com`. Verify in Task 1 step 4.
 2. **Header with no free top-right corner** (filter block or wide title fills it): no QR element, one `info` issue, nothing overlaps. Verify in Task 3 step 4 (tally run).
 3. **Footer with ink right of "Print On"** (page number at the right edge): revision element skipped with an `info` issue, never overlapping. Task 3 step 4.
 4. **Existing `qrcode` elements with a static non-empty `value`** keep printing exactly as before; goldens unchanged. Task 1 step 4 (`check:report-engine`).
@@ -109,5 +109,5 @@ Repo `../micro-report`, branch `feature/report-qr-revision` (Global Constraints)
 ### Task 5: Ship
 
 - [ ] **Step 1:** backstage `bun run test` (existing suite) → pass; `trail check` → no conflict.
-- [ ] **Step 2:** Push both branches, open both PRs. Each PR body: deploy order (backstage first, then micro-report — old micro-report sends no `Report.*`, so the baked QR stays hidden), the tally counts from Task 3, and that already-converted v2 templates on DEV need re-conversion (list them: templates with `template_format = carmen_report_designer` converted from FRX — the PR says "re-convert from the FRX original" rather than naming each).
+- [ ] **Step 2:** Push both branches, open both PRs. Each PR body: deploy order (micro-report first with the new `report-render`, then backstage — a template converted before micro-report ships would print the literal `[Report.QrLink]` / `[Report.Revision]` on the old engine), the tally counts from Task 3, and that already-converted v2 templates on DEV need re-conversion (list them: templates with `template_format = carmen_report_designer` converted from FRX — the PR says "re-convert from the FRX original" rather than naming each).
 - [ ] **Step 3:** Merge only after the user says so; then `deploy-dev.yml` for backstage and micro-report's DEV deploy, and a real document print on DEV (scan the QR with a phone).
