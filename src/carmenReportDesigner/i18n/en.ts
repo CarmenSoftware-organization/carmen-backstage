@@ -133,6 +133,7 @@ export const en = {
     select: "Select",
   },
   contextMenu: {
+    editText: "Edit text…",
     copy: "Copy",
     paste: "Paste",
     duplicate: "Duplicate",

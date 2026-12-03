@@ -27,6 +27,7 @@ export function ContextMenu({ menu, onClose }: ContextMenuProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const api = useDesignerStoreApi();
   const multiSelected = useDesignerStore((s) => s.selectedElementIds.length > 1);
+  const menuElement = useDesignerStore((s) => (menu.elementId ? s.report.elements[menu.elementId] : undefined));
   const t = useT();
   const bandNames = t.bands as Record<string, string>;
 
@@ -80,6 +81,15 @@ export function ContextMenu({ menu, onClose }: ContextMenuProps) {
     <div ref={rootRef} className="context-menu" style={{ left: menu.x, top: menu.y }}>
       {menu.type === "element" && (
         <>
+          {menuElement?.type === "text" && (
+            <>
+              <button className="ctx-item" disabled={menuElement.locked}
+                onClick={withElement((id) => api.getState().openTextEditor(id))}>
+                <span className="ctx-icon">✎</span> {t.contextMenu.editText}
+              </button>
+              <div className="ctx-sep" />
+            </>
+          )}
           <button className="ctx-item" onClick={run(() => api.getState().copySelected())}>
             <span className="ctx-icon">📋</span> {t.contextMenu.copy}
             <span className="ctx-shortcut">Ctrl+C</span>
