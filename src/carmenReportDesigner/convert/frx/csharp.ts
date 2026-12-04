@@ -380,7 +380,6 @@ class Parser {
     }
   }
 
-  /** `.Member` and `.Method(args)` chained on a value. */
   /** Member calls after a primary; `this.ty` comes in as the receiver's type and leaves as the result's. */
   private postfix(value: string): string {
     let code = value;
