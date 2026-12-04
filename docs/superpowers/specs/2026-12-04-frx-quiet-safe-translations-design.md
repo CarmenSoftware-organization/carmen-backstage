@@ -34,7 +34,7 @@ switch-over. Make them `info` (not shown as review notes) and keep `warning` for
    ". Check it"; risky ones stay `warning` exactly as today.
 3. Totals (402, 416) and CheckBox (353) stay `warning` regardless (they infer meaning, not syntax).
 4. Measure with `bun scripts/frx-usage-tally.ts --tally <dir>` over the 56 DEV FRX copies: warnings
-   drop from 374 to roughly 117 (± the classifier's exact edges), no new error, no change to any
+   drop from 374 to roughly 117 (measured: 119 after the type-based revision), no new error, no change to any
    converted formula (only issue levels/messages change).
 
 ## Non-goals
@@ -51,13 +51,18 @@ switch-over. Make them `info` (not shown as review notes) and keep `warning` for
 
 ## My calls
 
-- Classify on the **produced formula code** (a small tokenizer-free scan after stripping string
-  literals), not inside the C# parser: one function, `isPlainFormula(code: string): boolean`, in
-  `convert/frx/csharp.ts`, usable by every call site. A Total reference that resolved to `Sum(…)`
-  therefore makes the expression risky automatically.
-- `<`/`>`/`<=`/`>=` count as plain: C# only compiles them on numbers/dates, which compare the same.
-- `+` counts as plain: string + anything concatenates and number + number adds in both languages.
-- Unary `-` and binary `-` are risky (kept simple; C# integer/decimal edge cases).
+- **Revised after the final review (2026-12-04):** the first cut classified on the produced formula
+  text (`isPlainFormula`) and the reviewer broke it with four real cases: date + text, a boolean
+  printed (`True` vs `true`), `<` on digit strings (`"10" < "9"`), and `== ""` on a field the
+  converter does not coalesce. Classification now happens **inside the C# parser by type**: each
+  operand is string / number / boolean only when it is a literal or a coalesced field
+  (`({F} ?? '')`, `({F} ?? 0)`); date, unknown-kind fields, `null`, `[BU.Name]`, totals and any call
+  are unknown. `+` joins two strings only (number + number can print float sums C# decimal does not);
+  `== !=` need one type on both sides; `< > <= >=` numbers only; `&& || !` booleans only; `??`,
+  `- * / %` never; `?:` needs a boolean condition and branches of one type.
+- A text piece is plain only if its type is string or number (a printed boolean differs), and not
+  when the element's Format wraps a non-number result.
+- Measured: warnings 374 → **119**, error 0, converted formulas identical on 56/56 templates.
 
 ## Deploy
 

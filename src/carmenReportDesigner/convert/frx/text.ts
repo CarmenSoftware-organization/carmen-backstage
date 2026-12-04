@@ -5,7 +5,7 @@
  * reference stays literal. A bracket whose inside is a C# expression goes through `translateCsharp`;
  * only what that subset cannot express stays unconvertible.
  */
-import { isPlainFormula, translateCsharp } from "./csharp";
+import { translateCsharp } from "./csharp";
 
 /** Number / date formatting of a FastReport TextObject. `mask` is the designer Format() mask. */
 export interface FrxFormat {
@@ -35,7 +35,7 @@ export interface TextResult {
   reason?: string;
   /** True when a C# expression was translated: the person should check the result. */
   translated?: boolean;
-  /** With `translated`: every translated piece is a plain formula (isPlainFormula), so nothing to check. */
+  /** With `translated`: every translated piece is plain (translateCsharp `plain`, not a boolean), so nothing to check. */
   plain?: boolean;
 }
 
@@ -127,7 +127,7 @@ export function convertCondition(expr: string, sources: string[], ctx: TextConte
   });
   if ("error" in t) return t;
   if (t.dateMask && ctx.onDateMask) ctx.onDateMask();
-  return { code: t.code, plain: !t.dateMask && isPlainFormula(t.code) };
+  return { code: t.code, plain: t.plain };
 }
 
 /** A format always applies to a lone reference; among other pieces only to a field/total of its own type. */
@@ -168,7 +168,8 @@ export function convertText(text: string, format: FrxFormat | null, sources: str
       });
       if ("error" in t) return { converted: false, reason: "C# expression [" + inner + "] " + t.error };
       translated = true;
-      if (t.dateMask || !isPlainFormula(t.code)) allPlain = false;
+      // printed booleans differ (C# True / engine true); a Format over a non-number result is a guess
+      if (!t.plain || t.type === "b" || (format && !t.hasString && t.type !== "n")) allPlain = false;
       if (t.dateMask && ctx.onDateMask) ctx.onDateMask();
       // a format fits the whole value only when the expression builds no text of its own
       r = { code: t.code, fmt: !t.hasString };

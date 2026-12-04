@@ -13,7 +13,46 @@
 /** Resolve the inside of a `[...]` reference to formula code, or a reason it cannot be resolved. */
 export type RefResolver = (inner: string) => { code: string } | { error: string };
 
-export type CsharpResult = { code: string; hasString: boolean; dateMask?: boolean } | { error: string };
+/**
+ * `plain`: the formula cannot print differently from the C# (see Parser type tracking); `type` is the
+ * result's type when plain ("s" string, "n" number, "b" boolean).
+ */
+export type CsharpResult = { code: string; hasString: boolean; dateMask?: boolean; plain: boolean; type?: "s" | "n" | "b" } | { error: string };
+
+/**
+ * Static type of a translated piece: "s" / "n" / "b" when the formula engine and C# agree on every
+ * value of that type, "u" when they may not (an uncoalesced, date or unknown field, null, a call,
+ * arithmetic, mixed-type operands). Anything "u" is reported for a person to check.
+ */
+type Ty = "s" | "n" | "b" | "u";
+
+/** C# binary precedence (higher binds tighter); the formula engine shares it for these operators. */
+const PREC: Record<string, number> = {
+  "*": 5, "/": 5, "%": 5, "+": 4, "-": 4, "<": 3, ">": 3, "<=": 3, ">=": 3, "==": 2, "!=": 2, "&&": 1, "||": 0, "??": -1,
+};
+
+/**
+ * Result type of `l op r`, "u" unless the engine and C# agree: `+` only joins two strings (number +
+ * number prints float sums such as 0.30000000000000004 where C# decimal prints 0.3); `== !=` need
+ * operands of one type; `< > <= >=` numbers only (the engine compares digit strings as numbers);
+ * `&& ||` booleans only; `??` and `- * / %` never.
+ */
+function combine(op: string, l: Ty, r: Ty): Ty {
+  if (l === "u" || r === "u") return "u";
+  if (op === "+") return l === "s" && r === "s" ? "s" : "u";
+  if (op === "==" || op === "!=") return l === r ? "b" : "u";
+  if (op === "<" || op === ">" || op === "<=" || op === ">=") return l === "n" && r === "n" ? "b" : "u";
+  if (op === "&&" || op === "||") return l === "b" && r === "b" ? "b" : "u";
+  return "u";
+}
+
+/** Type of a resolved `[...]` reference or literal code token: coalesced fields only (see text.ts nullSafe). */
+function codeType(v: string): Ty {
+  if (v === "true" || v === "false") return "b";
+  if (/ \?\? ''\)$/.test(v)) return "s";
+  if (/ \?\? 0\)$/.test(v)) return "n";
+  return "u";
+}
 
 type Tok = { t: "str" | "num" | "code" | "op" | "lp" | "rp" | "q" | "colon" | "id" | "dot" | "comma"; v: string };
 
@@ -248,6 +287,8 @@ class Parser {
   private p = 0;
   hasString = false;
   dateMask = false;
+  /** Type of the code the last parse method returned (see Ty). */
+  ty: Ty = "u";
   constructor(private toks: Tok[]) {}
 
   private peek(): Tok | undefined {
@@ -263,23 +304,44 @@ class Parser {
     const cond = this.seq();
     const t = this.peek();
     if (!t || t.t !== "q") return cond;
+    const condTy = this.ty;
     this.p++;
     const a = this.ternary();
+    const aTy = this.ty;
     const c = this.peek();
     if (!c || c.t !== "colon") throw new Error("has '?' without ':'");
     this.p++;
     const b = this.ternary();
+    this.ty = condTy === "b" && aTy !== "u" && aTy === this.ty ? aTy : "u";
     return "If(" + cond + ", " + a + ", " + b + ")";
   }
 
   /** seq := unit (binop unit)* — the engine's precedence matches C# for these operators. */
   private seq(): string {
     let s = this.unit();
+    // operand types and operators, reduced by precedence for the type only (the code stays flat)
+    const tys: Ty[] = [this.ty];
+    const ops: string[] = [];
+    const reduce = (minPrec: number) => {
+      while (ops.length > 0 && PREC[ops[ops.length - 1]] >= minPrec) {
+        const op = ops.pop() as string;
+        const r = tys.pop() as Ty;
+        const l = tys.pop() as Ty;
+        tys.push(combine(op, l, r));
+      }
+    };
     for (;;) {
       const t = this.peek();
-      if (!t || t.t !== "op" || t.v === "!") return s;
+      if (!t || t.t !== "op" || t.v === "!") {
+        reduce(-Infinity);
+        this.ty = tys[0];
+        return s;
+      }
       this.p++;
+      reduce(PREC[t.v]);
+      ops.push(t.v);
       s += " " + t.v + " " + this.unit();
+      tys.push(this.ty);
     }
   }
 
@@ -287,9 +349,16 @@ class Parser {
     const t = this.peek();
     if (t && t.t === "op" && (t.v === "!" || t.v === "-")) {
       this.p++;
-      return t.v + this.unit();
+      const inner = this.unit();
+      this.ty = t.v === "!" && this.ty === "b" ? "b" : "u";
+      return t.v + inner;
     }
-    return this.postfix(this.primary());
+    const value = this.primary();
+    const ty = this.ty;
+    const code = this.postfix(value);
+    // any member call (ToLower, Substring, ToString, …) is checked by a person
+    this.ty = code === value ? ty : "u";
+    return code;
   }
 
   /** `( a, b )` after the opening parenthesis was consumed. `raw` keeps string literals unquoted. */
@@ -366,8 +435,10 @@ class Parser {
       if (nm === null) throw new Error("uses the format '" + a[0].str + "', which has no designer equivalent");
       this.hasString = true;
       if (nm.date) this.dateMask = true;
+      this.ty = "u";
       return "Format(" + a[1].code + ", " + quote(nm.mask) + ")";
     }
+    this.ty = "u";
     if (TO_NUMBER.indexOf(name) >= 0 && a.length === 1) return "ToNumber(" + a[0].code + ")";
     throw new Error("uses '" + name + "', which has no designer equivalent");
   }
@@ -378,9 +449,17 @@ class Parser {
     this.p++;
     if (t.t === "str") {
       this.hasString = true;
+      this.ty = "s";
       return quote(t.v);
     }
-    if (t.t === "num" || t.t === "code") return t.v;
+    if (t.t === "num") {
+      this.ty = "n";
+      return t.v;
+    }
+    if (t.t === "code") {
+      this.ty = codeType(t.v);
+      return t.v;
+    }
     if (t.t === "id") return this.named(t.v);
     if (t.t === "lp") {
       const inner = this.ternary();
@@ -402,65 +481,11 @@ export function translateCsharp(src: string, resolve: RefResolver): CsharpResult
   try {
     const code = parser.ternary();
     if (!parser.done()) return { error: "has trailing tokens" };
-    return parser.dateMask ? { code, hasString: parser.hasString, dateMask: true } : { code, hasString: parser.hasString };
+    const plain = !parser.dateMask && parser.ty !== "u";
+    const typed = plain ? { plain, type: parser.ty as "s" | "n" | "b" } : { plain };
+    return parser.dateMask ? { code, hasString: parser.hasString, dateMask: true, ...typed } : { code, hasString: parser.hasString, ...typed };
   } catch (e) {
     return { error: (e as Error).message };
   }
 }
 
-/** Identifiers a plain formula may contain besides `If(`: literals and system variables. */
-const PLAIN_IDS = ["true", "false", "null", "PageNumber", "TotalPages", "RowNumber", "AbsRowNumber"];
-/** Two-character operators a plain formula may contain. */
-const PLAIN_OPS2 = ["??", "==", "!=", "<=", ">=", "&&", "||"];
-
-/**
- * True when a translated formula cannot print differently from the C# it came from: only field
- * references (`{…}`, `[…]`), string / number / true / false / null literals, parentheses, commas,
- * `?? == != < > <= >= && || ! +` and `If(…)` (from `?:`). Any other call (Sum, Lower, Substring,
- * Format, …), `-`, `*`, `/` or `%` makes it risky: the person should check it.
- */
-export function isPlainFormula(code: string): boolean {
-  let i = 0;
-  while (i < code.length) {
-    const ch = code.charAt(i);
-    if (ch === "'") {
-      i++;
-      while (i < code.length && code.charAt(i) !== "'") i += code.charAt(i) === "\\" ? 2 : 1;
-      i++;
-      continue;
-    }
-    if (ch === "{" || ch === "[") {
-      const close = code.indexOf(ch === "{" ? "}" : "]", i);
-      if (close < 0) return false;
-      i = close + 1;
-      continue;
-    }
-    if (ch === " " || ch === "(" || ch === ")" || ch === ",") {
-      i++;
-      continue;
-    }
-    const two = code.substr(i, 2);
-    if (PLAIN_OPS2.indexOf(two) >= 0) {
-      i += 2;
-      continue;
-    }
-    if (ch === "!" || ch === "+" || ch === "<" || ch === ">") {
-      i++;
-      continue;
-    }
-    if (/[0-9.]/.test(ch)) {
-      while (i < code.length && /[0-9.]/.test(code.charAt(i))) i++;
-      continue;
-    }
-    if (/[A-Za-z_]/.test(ch)) {
-      let j = i;
-      while (j < code.length && /\w/.test(code.charAt(j))) j++;
-      const id = code.substring(i, j);
-      if (id === "If" ? code.charAt(j) !== "(" : PLAIN_IDS.indexOf(id) < 0) return false;
-      i = j;
-      continue;
-    }
-    return false;
-  }
-  return true;
-}
