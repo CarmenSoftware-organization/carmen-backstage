@@ -47,6 +47,17 @@ describe("rounding a half", () => {
   });
 });
 
+describe("adding number columns the print service sends as text", () => {
+  it("joins text with + but sums ToNumber of each side", () => {
+    const rows = [{ net: "100.00", disc: "5.00" }, { net: "10.50", disc: "1.00" }];
+    const sum = (f: string) => evaluateFormula(f, rows[0], { pageNumber: 1, totalPages: 1, allData: rows });
+    expect(sum("=({net} ?? 0) + ({disc} ?? 0)")).toBe("100.005.00");
+    expect(sum("=Sum('=ToNumber(({net} ?? 0)) + ToNumber(({disc} ?? 0))')")).toBe(116.5);
+    // a total whose row value is an If returning the text column still sums it
+    expect(sum("=Sum('=If(({net} ?? 0) > 50, ({net} ?? 0), 0)')")).toBe(100);
+  });
+});
+
 describe("ordering comparisons", () => {
   it("compares text as text and numbers as numbers", () => {
     expect(run("={day} >= '2026-01-31'")).toBe(true);

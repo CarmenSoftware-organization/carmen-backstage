@@ -15,9 +15,12 @@ export type RefResolver = (inner: string) => { code: string } | { error: string 
 
 /**
  * `plain`: the formula cannot print differently from the C# (see Parser type tracking); `type` is the
- * result's type when plain ("s" string, "n" number, "b" boolean).
+ * result's type when plain ("s" string, "n" number, "b" boolean). `arith`: not plain, but only number
+ * operands joined by `+ - *` (a sum may print float noise as text; as a total's row value it is exact enough).
  */
-export type CsharpResult = { code: string; hasString: boolean; dateMask?: boolean; plain: boolean; type?: "s" | "n" | "b" } | { error: string };
+export type CsharpResult =
+  | { code: string; hasString: boolean; dateMask?: boolean; plain: boolean; type?: "s" | "n" | "b"; arith?: boolean }
+  | { error: string };
 
 /**
  * Static type of a translated piece: "s" / "n" / "b" when the formula engine and C# agree on every
@@ -52,6 +55,34 @@ function codeType(v: string): Ty {
   if (/ \?\? ''\)$/.test(v)) return "s";
   if (/ \?\? 0\)$/.test(v)) return "n";
   return "u";
+}
+
+/** `/` is left out: a zero divisor sums Infinity, which a person should look at. */
+const ARITH = ["+", "-", "*"];
+
+/**
+ * The flat code of `unit op unit ...`. A number field next to `+` is wrapped in `ToNumber` unless the
+ * other side is text:
+ * the print service hands Postgres NUMERIC columns over as text ("100.00"), and the engine's `+`
+ * joins text, so `{NetAmt} + {Discount}` would print "100.005.00" where FastReport adds two Doubles.
+ * `- * /` and comparisons already read digit text as numbers.
+ */
+function joinUnits(units: Array<{ code: string; ty: Ty }>, ops: string[]): string {
+  const wrap: boolean[] = units.map(() => false);
+  for (let i = 0; i < ops.length; i++) {
+    // the other side may be a parenthesised sum or `-x` (typed "u"); only text on the other side
+    // leaves the field alone, and even then C# prints a Double the way ToNumber does
+    if (ops[i] !== "+") continue;
+    if (units[i + 1].ty !== "s") wrap[i] = true;
+    if (units[i].ty !== "s") wrap[i + 1] = true;
+  }
+  let s = "";
+  for (let i = 0; i < units.length; i++) {
+    const u = units[i];
+    if (i > 0) s += " " + ops[i - 1] + " ";
+    s += wrap[i] && codeType(u.code) === "n" ? "ToNumber(" + u.code + ")" : u.code;
+  }
+  return s;
 }
 
 type Tok = { t: "str" | "num" | "code" | "op" | "lp" | "rp" | "q" | "colon" | "id" | "dot" | "comma"; v: string };
@@ -292,6 +323,8 @@ class Parser {
   dateMask = false;
   /** Type of the code the last parse method returned (see Ty). */
   ty: Ty = "u";
+  /** The last sequence parsed is numbers joined by `+ - *` only (see CsharpResult.arith). */
+  arith = false;
   constructor(private toks: Tok[]) {}
 
   private peek(): Tok | undefined {
@@ -315,13 +348,15 @@ class Parser {
     if (!c || c.t !== "colon") throw new Error("has '?' without ':'");
     this.p++;
     const b = this.ternary();
+    this.arith = false;
     this.ty = condTy === "b" && aTy !== "u" && aTy === this.ty ? aTy : "u";
     return "If(" + cond + ", " + a + ", " + b + ")";
   }
 
   /** seq := unit (binop unit)* — the engine's precedence matches C# for these operators. */
   private seq(): string {
-    let s = this.unit();
+    const units: Array<{ code: string; ty: Ty }> = [{ code: this.unit(), ty: this.ty }];
+    const seqOps: string[] = [];
     // operand types and operators, reduced by precedence for the type only (the code stays flat)
     const tys: Ty[] = [this.ty];
     const ops: string[] = [];
@@ -338,12 +373,14 @@ class Parser {
       if (!t || t.t !== "op" || t.v === "!") {
         reduce(-Infinity);
         this.ty = tys[0];
-        return s;
+        this.arith = seqOps.length > 0 && units.every((u) => u.ty === "n") && seqOps.every((o) => ARITH.indexOf(o) >= 0);
+        return joinUnits(units, seqOps);
       }
       this.p++;
       reduce(PREC[t.v]);
       ops.push(t.v);
-      s += " " + t.v + " " + this.unit();
+      seqOps.push(t.v);
+      units.push({ code: this.unit(), ty: this.ty });
       tys.push(this.ty);
     }
   }
@@ -492,7 +529,7 @@ export function translateCsharp(src: string, resolve: RefResolver): CsharpResult
     const code = parser.ternary();
     if (!parser.done()) return { error: "has trailing tokens" };
     const plain = !parser.dateMask && parser.ty !== "u";
-    const typed = plain ? { plain, type: parser.ty as "s" | "n" | "b" } : { plain };
+    const typed = plain ? { plain, type: parser.ty as "s" | "n" | "b" } : parser.arith ? { plain, arith: true } : { plain };
     return parser.dateMask ? { code, hasString: parser.hasString, dateMask: true, ...typed } : { code, hasString: parser.hasString, ...typed };
   } catch (e) {
     return { error: (e as Error).message };
