@@ -62,6 +62,12 @@ set up. Close that gap so the PDF (and the preview, which mirrors the PDF) follo
 - Borders draw over the default grid rather than replacing it.
 - Conditional borders merge per edge (an edge the format leaves unset keeps the element's own).
 - No-wrap text is not clipped (PDF never clips; matches current text-element behaviour).
+- `TableEditor`'s `freshCellStyle` creates cells with `wordWrap: false`, which today still wraps in
+  print. Honouring it would turn wrapping off for every newly built table, so the fresh-cell default
+  becomes `wordWrap: true`. Measured 2026-12-04: 0 of the 56 designer templates in the DEV snapshot
+  (`reports-backup/report-templates/dev`) contain a table, so no stored template changes print.
+- `verticalAlign: "middle"` centres the whole line block (as text elements do), not just the first
+  line — affects multi-line cells only; same 0-template measurement applies.
 
 ## Deploy
 
