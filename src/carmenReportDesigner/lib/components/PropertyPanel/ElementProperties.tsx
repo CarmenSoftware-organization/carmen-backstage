@@ -75,6 +75,9 @@ export function ElementProperties({ element, onUpdate }: ElementPropertiesProps)
     top: t.props.top, right: t.props.right, bottom: t.props.bottom, left: t.props.left,
   };
 
+  /** Only these element types print `borders` (engine/pdf/index.ts), so only they get border rows. */
+  const formatsCanBorder = element.type === "text" || element.type === "rectangle";
+
   const Editor = typeEditors[element.type];
 
   return (
@@ -125,7 +128,7 @@ export function ElementProperties({ element, onUpdate }: ElementPropertiesProps)
                 <input type="color" className="prop-color" value={cf.font?.color || "#333333"}
                   onChange={(e) => patchFormat(idx, { font: { ...cf.font, color: e.target.value } })} />
               </PropRow>
-              {(["top", "bottom", "left", "right"] as const).map((side) => (
+              {formatsCanBorder && (["top", "bottom", "left", "right"] as const).map((side) => (
                 <PropRow key={side} label={`${t.props.border} · ${sideLabel[side]}`}>
                   <BorderEdit
                     borderStyle={cf.borders?.[side]?.style}
