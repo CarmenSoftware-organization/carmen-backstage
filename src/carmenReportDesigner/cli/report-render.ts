@@ -1,11 +1,11 @@
 /**
- * report-render: render a report (CarmenReport XML or legacy JSON) + data JSON to a PDF with the report engine (Node).
+ * report-render: render a report (CarmenReport XML or legacy JSON) + data JSON to a PDF or an Excel workbook with the report engine (Node).
  *
  * Drop-in replacement for the Rust binary of the same name that micro-report runs
  * (service/render/designer_renderer.go): same arguments, same exit status (0 = PDF written,
  * 1 = error on stderr). Bundled into one file by `bun run build:report-render`.
  *
- *   report-render <report.xml|report.json> <data.json> -o <out.pdf> [--params p.json] [--fonts DIR]
+ *   report-render <report.xml|report.json> <data.json> -o <out.pdf|out.xlsx> [--format pdf|xlsx] [--params p.json] [--fonts DIR]
  *     (--fonts DIR: a fonts root holding <family>/ dirs such as sarabun/, or a dir with Sarabun-*.ttf only)
  *     [--now RFC3339] [--tz IANA] [--locale en|th] [--allow-image-host HOST]...
  *     [--max-remote-images N] [--fetch-budget-secs N] [--max-image-bytes N] [--max-total-image-bytes N]
@@ -13,20 +13,26 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import ExcelJS from "exceljs";
 import type { Report } from "../types";
-import { setCurrentLocale, type Locale } from "../i18n/locale";
+import { getT, setCurrentLocale, type Locale } from "../i18n/locale";
 import { parseReportContent, ReportXmlError } from "../engine/xml";
 import { paginateReport } from "../engine/paginate";
 import { subreportIds, takeSubreports } from "../engine/subreports";
 import { withRenderClock } from "../engine/clock";
 import { imageSources, renderPdf, type FontSet } from "../engine/pdf";
 import { FONT_FAMILIES, fontFileName, usedFamilies, type FontFamilyDef, type FontStyleKey } from "../engine/fontFamilies";
+import { pagesToDataTable, pagesToLayoutGrid } from "../utils/exportGrid";
+// writeWorkbook is DOM-free (exceljs only); the no-restricted-imports rule bans lib/ wholesale
+// eslint-disable-next-line no-restricted-imports
+import { addDataSheet, addLayoutSheet } from "../lib/export/writeWorkbook";
 import { decodeDataUri, fetchHttp, redact, type FetchPolicy } from "./imagePolicy";
 
 interface Args {
   report: string;
   data: string;
   output: string;
+  format: "pdf" | "xlsx";
   params?: string;
   fonts?: string;
   now?: string;
@@ -40,11 +46,12 @@ interface Args {
 }
 
 const USAGE =
-  "usage: report-render <report.xml|report.json> <data.json> -o <out.pdf> [--params FILE] [--fonts DIR] [--now RFC3339] [--tz IANA] [--locale en|th] [--allow-image-host HOST]... [--max-remote-images N] [--fetch-budget-secs N] [--max-image-bytes N] [--max-total-image-bytes N]\n  data.json may hold \"__subreports\": { \"<reportId>\": { \"report\": \"<XML or JSON string>\", \"data\": { \"<sourceId>\": [rows] } } } for subreport child templates\n  --fonts DIR: a fonts root with one directory per family (sarabun/, noto-sans-thai/, ...), or a directory holding Sarabun-*.ttf directly (other families are then read from DIR/..)";
+  "usage: report-render <report.xml|report.json> <data.json> -o <out.pdf|out.xlsx> [--format pdf|xlsx] [--params FILE] [--fonts DIR] [--now RFC3339] [--tz IANA] [--locale en|th] [--allow-image-host HOST]... [--max-remote-images N] [--fetch-budget-secs N] [--max-image-bytes N] [--max-total-image-bytes N]\n  data.json may hold \"__subreports\": { \"<reportId>\": { \"report\": \"<XML or JSON string>\", \"data\": { \"<sourceId>\": [rows] } } } for subreport child templates\n  --fonts DIR: a fonts root with one directory per family (sarabun/, noto-sans-thai/, ...), or a directory holding Sarabun-*.ttf directly (other families are then read from DIR/..)";
 
 function parseArgs(argv: string[]): Args {
   const positional: string[] = [];
   const a: Partial<Args> & { allowImageHost: string[] } = {
+    format: "pdf",
     allowImageHost: [],
     maxRemoteImages: 20,
     fetchBudgetSecs: 30,
@@ -70,6 +77,12 @@ function parseArgs(argv: string[]): Args {
       case "--output":
         a.output = value();
         break;
+      case "--format": {
+        const v = value();
+        if (v !== "pdf" && v !== "xlsx") throw new Error(`invalid --format ${JSON.stringify(v)} (expected "pdf" or "xlsx")`);
+        a.format = v;
+        break;
+      }
       case "--params":
         a.params = value();
         break;
@@ -266,11 +279,30 @@ async function run(argv: string[]): Promise<void> {
     throw new Error(`unknown --tz ${JSON.stringify(timeZone)} (expected an IANA name, e.g. Asia/Bangkok)`);
   }
 
-  const { fonts, families } = loadFonts(fontsLayout(args.fonts), Array.from(new Set([...usedFamilies(report), ...Object.values(subreports).flatMap((s) => usedFamilies(s.report))])));
+  // fonts are only read for the PDF
+  const { fonts, families } =
+    args.format === "pdf"
+      ? loadFonts(fontsLayout(args.fonts), Array.from(new Set([...usedFamilies(report), ...Object.values(subreports).flatMap((s) => usedFamilies(s.report))])))
+      : { fonts: {} as FontSet, families: {} as Record<string, FontSet> };
   setCurrentLocale(args.locale ?? "en");
 
   const clock = { now: args.now ?? new Date().toISOString(), timeZone };
   const rendered = withRenderClock(clock, () => paginateReport(report, data, params, subreports));
+
+  if (args.format === "xlsx") {
+    const wb = new ExcelJS.Workbook();
+    const t = getT();
+    addLayoutSheet(wb, t.menu.excelLayoutSheet, pagesToLayoutGrid(rendered.pages));
+    addDataSheet(wb, t.menu.excelDataSheet, pagesToDataTable(rendered.pages));
+    const xlsx = Buffer.from(await wb.xlsx.writeBuffer());
+    try {
+      writeFileSync(args.output, xlsx);
+    } catch (e) {
+      throw new Error(`cannot write ${args.output}: ${(e as Error).message}`);
+    }
+    process.stderr.write(`${args.output}: ${rendered.totalPages} pages, ${xlsx.length} bytes\n`);
+    return;
+  }
 
   const policy: FetchPolicy = {
     allowedHosts: args.allowImageHost.map((h) => h.trim().replace(/\.$/, "").toLowerCase()),
