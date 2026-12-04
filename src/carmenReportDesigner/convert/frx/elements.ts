@@ -30,6 +30,8 @@ function make(ctx: ConvCtx, type: ElementType, a: Record<string, string>, fallba
   el.height = round2(num(a.Height, 0));
   el.zOrder = ++ctx.z;
   if (a.Visible === "false") el.visible = false;
+  if (a.ShiftMode === "Never") el.shiftMode = "never";
+  else if (a.ShiftMode === "WhenOverlapped") el.shiftMode = "whenOverlapped";
   return el;
 }
 

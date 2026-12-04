@@ -1,6 +1,6 @@
 /** Property grid body for one selected element. */
 import type { ComponentType } from "react";
-import type { BorderStyle, Borders, ReportElement } from "../../../types";
+import type { BorderStyle, Borders, ReportElement, ShiftMode } from "../../../types";
 import { BorderEdit } from "./BorderEdit";
 import { useDesignerStore } from "../../store";
 import { useT } from "../../i18n";
@@ -107,6 +107,15 @@ export function ElementProperties({ element, onUpdate }: ElementPropertiesProps)
           </PropRow>
           <PropRow label={t.props.locked}>
             <PropSwitch checked={element.locked} onChange={(v) => edit({ locked: v })} />
+          </PropRow>
+          {/* FastReport ShiftMode: what this element does when an element above it in the band grows */}
+          <PropRow label={t.props.shiftMode}>
+            <select className="prop-select" value={element.shiftMode ?? "always"}
+              onChange={(e) => edit({ shiftMode: e.target.value === "always" ? undefined : (e.target.value as ShiftMode) })}>
+              <option value="always">{t.props.shiftAlways}</option>
+              <option value="never">{t.props.shiftNever}</option>
+              <option value="whenOverlapped">{t.props.shiftWhenOverlapped}</option>
+            </select>
           </PropRow>
         </PropSection>
 

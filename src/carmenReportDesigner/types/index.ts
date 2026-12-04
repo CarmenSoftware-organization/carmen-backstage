@@ -137,6 +137,13 @@ export interface ChartData {
 
 // ---- Elements -----------------------------------------------------------------
 
+/**
+ * What an element does when an element above it in the same band grows (FastReport `ShiftMode`):
+ * `always` moves down with the growth (the default), `never` stays where it was designed, and
+ * `whenOverlapped` moves only when it overlaps the grown element horizontally.
+ */
+export type ShiftMode = "always" | "never" | "whenOverlapped";
+
 /** Fields every element has. */
 export interface BaseElement {
   id: string;
@@ -150,6 +157,8 @@ export interface BaseElement {
   visible: boolean;
   name: string;
   printOn?: BandType[]; // render only on these band types
+  /** Moving down when an element above grows; undefined = `always`. Stored as `<Extra>`. */
+  shiftMode?: ShiftMode;
   conditionalFormats?: ConditionalFormat[];
   /**
    * Per-property expression bindings evaluated for each data row at render

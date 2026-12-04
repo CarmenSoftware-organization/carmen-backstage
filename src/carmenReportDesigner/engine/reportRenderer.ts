@@ -1635,12 +1635,13 @@ export function layoutBandElements(
       item.embedded = embedded;
     }
 
-    // growth pushes everything that started below this element's old bottom
+    // growth pushes everything that started below this element's old bottom, unless its shiftMode
+    // says it stays (`never`) or it is beside the grown element (`whenOverlapped`)
     const delta = el.height - item.originalHeight;
     if (delta > 0) {
       const oldBottom = item.originalY + item.originalHeight;
       items.forEach((other, j) => {
-        if (j !== i && other.originalY >= oldBottom - 2) {
+        if (j !== i && other.originalY >= oldBottom - 2 && shiftsWith(other.el, el)) {
           other.el.y += delta;
           other.originalY += delta;
         }
@@ -1658,6 +1659,13 @@ export function layoutBandElements(
     if (item.embedded) result.push(...item.embedded);
   }
   return { elements: result, height: Math.max(20, maxBottom) };
+}
+
+/** Whether `other`, below a grown element `grown`, moves down with the growth (see `ShiftMode`). */
+function shiftsWith(other: ReportElement, grown: ReportElement): boolean {
+  if (other.shiftMode === "never") return false;
+  if (other.shiftMode === "whenOverlapped") return other.x < grown.x + grown.width && grown.x < other.x + other.width;
+  return true;
 }
 
 // ─── Per-row subreport ───────────────────────────────────────────

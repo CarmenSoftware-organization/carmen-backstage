@@ -45,6 +45,13 @@ describe("FastReport expressions", () => {
     expect(levelOf("[String.Format(&quot;{0:dd/MM/yyyy}&quot;, [Main.Qty])]")).toEqual(["warning"]);
   });
 
+  it("keeps FastReport ShiftMode Never and WhenOverlapped, and leaves Always as the default", () => {
+    const c = convert(frx(text('Text="a" ShiftMode="Never"') + text('Text="b" ShiftMode="WhenOverlapped"').replace("T1", "T2") + text('Text="c"').replace("T1", "T3")));
+    expect(c.el("t1").shiftMode).toBe("never");
+    expect(c.el("t2").shiftMode).toBe("whenOverlapped");
+    expect(c.el("t3").shiftMode).toBeUndefined();
+  });
+
   it("translates string methods to formula functions", () => {
     const c = convert(frx(text('Text="[[Main.GroupBy].ToLower() == &quot;vendor&quot; ? &quot;Vendor&quot; : &quot;Location&quot;]"')));
     expect(c.el("t1").content).toBe("=If(Lower(({GroupBy} ?? '')) == 'vendor', 'Vendor', 'Location')");
