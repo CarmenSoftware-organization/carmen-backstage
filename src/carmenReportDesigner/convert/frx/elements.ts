@@ -422,8 +422,9 @@ function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group"
       t.printService === true && field === stem && kind !== null &&
       (kind[1] === "Sum" ? band.type === "reportFooter" : band.type === "groupFooter" && ctx.groupFooterCount === 1);
     if (printed) {
-      if (!ctx.inferredTotals[name]) {
-        ctx.inferredTotals[name] = true;
+      // own key: a correct use must not silence the warning for a later misplaced use
+      if (!ctx.inferredTotals[name + "|printService"]) {
+        ctx.inferredTotals[name + "|printService"] = true;
         issue(ctx, "info", "Total [" + name + "] has no expression in the template; the print service sums '" + field + "' (" + (scope === "group" ? "per group" : "report") + "), as converted", band.name);
       }
       return { code: fn + "('" + field + "', '" + scope + "')", exact: true };
