@@ -256,6 +256,7 @@ export const th: Dict = {
     visible: "แสดงผล",
     locked: "ล็อก",
     shiftMode: "เลื่อนลงเมื่อตัวบนยืด",
+    growToBottom: "ยืดถึงขอบล่างของ band",
     shiftAlways: "เสมอ",
     shiftNever: "ไม่เลื่อน",
     shiftWhenOverlapped: "เฉพาะเมื่ออยู่ตรงใต้ตัวที่ยืด",

@@ -32,6 +32,7 @@ function make(ctx: ConvCtx, type: ElementType, a: Record<string, string>, fallba
   if (a.Visible === "false") el.visible = false;
   if (a.ShiftMode === "Never") el.shiftMode = "never";
   else if (a.ShiftMode === "WhenOverlapped") el.shiftMode = "whenOverlapped";
+  if (a.GrowToBottom === "true") el.growToBottom = true;
   return el;
 }
 

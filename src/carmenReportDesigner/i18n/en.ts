@@ -271,6 +271,7 @@ export const en = {
     visible: "Visible",
     locked: "Locked",
     shiftMode: "Move down when above grows",
+    growToBottom: "Grow to band bottom",
     shiftAlways: "Always",
     shiftNever: "Never",
     shiftWhenOverlapped: "Only when directly below",
