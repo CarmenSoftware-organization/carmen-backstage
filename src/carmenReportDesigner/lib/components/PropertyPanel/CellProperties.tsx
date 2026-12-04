@@ -147,7 +147,7 @@ export function CellProperties({ element, rowIndex, colIndex, onUpdate }: CellPr
 
       <PropSection title={t.props.advanced}>
         <PropRow label={t.props.wordWrap}>
-          <PropSwitch checked={cell.wordWrap ?? false} onChange={(v) => patchCell({ wordWrap: v })} />
+          <PropSwitch checked={cell.wordWrap !== false} onChange={(v) => patchCell({ wordWrap: v })} />
         </PropRow>
         <PropRow label={t.props.autoGrow}>
           <PropSwitch checked={cell.autoGrow ?? false} onChange={(v) => patchCell({ autoGrow: v })} />

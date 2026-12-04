@@ -36,7 +36,7 @@ const freshCellStyle = (header = false): Omit<TableCell, 'id' | 'content'> => {
     horizontalAlign: 'center' as const,
     verticalAlign: 'middle' as const,
     diagonalLine: false,
-    wordWrap: false,
+    wordWrap: true,
     autoGrow: false,
     mask: '',
     format: '',
