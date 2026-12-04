@@ -416,6 +416,18 @@ function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group"
     const cols = ctx.mainSource ? ctx.fields[ctx.mainSource] || [] : [];
     for (let i = 0; i < cols.length; i++) if (cols[i].toLowerCase() === stem.toLowerCase()) field = cols[i];
     inferred = true;
+    // micro-report rewrites Sum_X (report summary) / Group_X (the only group footer) to a sum of X
+    const kind = /^(Sum|Group)_/.exec(name);
+    const printed =
+      t.printService === true && field === stem && kind !== null &&
+      (kind[1] === "Sum" ? band.type === "reportFooter" : band.type === "groupFooter" && ctx.groupFooterCount === 1);
+    if (printed) {
+      if (!ctx.inferredTotals[name]) {
+        ctx.inferredTotals[name] = true;
+        issue(ctx, "info", "Total [" + name + "] has no expression in the template; the print service sums '" + field + "' (" + (scope === "group" ? "per group" : "report") + "), as converted", band.name);
+      }
+      return { code: fn + "('" + field + "', '" + scope + "')", exact: true };
+    }
     if (field && !ctx.inferredTotals[name]) {
       ctx.inferredTotals[name] = true;
       issue(ctx, "warning", "Total [" + name + "] has no expression in the template; " + fn + " of '" + field + "' was inferred from its name. Check it", band.name);
