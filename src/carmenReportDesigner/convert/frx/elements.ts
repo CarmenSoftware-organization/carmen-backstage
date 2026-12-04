@@ -425,7 +425,9 @@ function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group"
     if ("error" in r) return { error: "Total [" + name + "] uses a C# expression (" + t.expression + ") that " + r.error };
     if (!ctx.inferredTotals[name]) {
       ctx.inferredTotals[name] = true;
-      issue(ctx, "warning", "Total [" + name + "] (" + t.expression + ") became " + fn + " of =" + r.code + ". Check it", band.name);
+      // a number per row (number fields joined by + - *, or a typed If) sums as FastReport does
+      const numeric = r.arith === true || (r.plain && r.type === "n");
+      issue(ctx, numeric ? "info" : "warning", "Total [" + name + "] (" + t.expression + ") became " + fn + " of =" + r.code + (numeric ? "" : ". Check it"), band.name);
     }
     return { code: fn + "(" + quote("=" + r.code) + ", '" + scope + "')" };
   } else {

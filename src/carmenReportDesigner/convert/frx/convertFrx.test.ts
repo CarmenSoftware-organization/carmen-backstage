@@ -58,6 +58,24 @@ describe("FastReport expressions", () => {
     expect(c.el("t2").growToBottom).toBeUndefined();
   });
 
+  it("adds two number fields as numbers, since the print service sends NUMERIC columns as text", () => {
+    const totals =
+      '<Total Name="Grp_Price" Expression="[Main.Net] + [Main.Disc]" Evaluator="Data1" PrintOn="GroupFooter1"/>' +
+      '<Total Name="Grp_Open" Expression="[Main.Status] == &quot;void&quot; ? 0 : [Main.Qty]" Evaluator="Data1" PrintOn="GroupFooter1"/>';
+    const c = convert(frx(text('Text="[Grp_Price] [Grp_Open]"') + text('Text="[[Main.Net] + [Main.Disc] * 2] [[Main.Code] + [Main.Qty]]"').replace("T1", "T2"), { totals }));
+    expect(c.el("t1").content).toContain("Sum('=ToNumber(({Net} ?? 0)) + ToNumber(({Disc} ?? 0))', 'report')");
+    expect(c.el("t2").content).toContain("ToNumber(({Net} ?? 0)) + ToNumber(({Disc} ?? 0)) * 2");
+    // text joined to a number stays a join
+    expect(c.el("t2").content).toContain("({Code} ?? '') + ({Qty} ?? 0)");
+    // a negated or bracketed number on the other side still adds
+    const c2 = convert(frx(text('Text="[-[Main.Net] + [Main.Disc]] [([Main.Net] + [Main.Disc]) + [Main.Qty]] [[Main.Qty] + ([Main.Net] * [Main.Disc])]"')));
+    expect(c2.el("t1").content).toContain("ToNumber(-({Net} ?? 0)) + ToNumber(({Disc} ?? 0))");
+    expect(c2.el("t1").content).toContain("(ToNumber(({Net} ?? 0)) + ToNumber(({Disc} ?? 0))) + ToNumber(({Qty} ?? 0))");
+    expect(c2.el("t1").content).toContain("ToNumber(({Qty} ?? 0)) + (({Net} ?? 0) * ({Disc} ?? 0))");
+    const totalLevels = c.issues.filter((i) => i.message.indexOf("Total [") === 0).map((i) => i.level);
+    expect(totalLevels).toEqual(["info", "info"]);
+  });
+
   it("translates string methods to formula functions", () => {
     const c = convert(frx(text('Text="[[Main.GroupBy].ToLower() == &quot;vendor&quot; ? &quot;Vendor&quot; : &quot;Location&quot;]"')));
     expect(c.el("t1").content).toBe("=If(Lower(({GroupBy} ?? '')) == 'vendor', 'Vendor', 'Location')");
@@ -144,6 +162,6 @@ describe("FastReport bands", () => {
   it("sums a computed total row by row", () => {
     const totals = '<Total Name="All_Price" Expression="[Main.Net] + [Main.Disc]" Evaluator="Data1"/>';
     const c = convert(frx(text('Text="[All_Price]"'), { totals }));
-    expect(c.el("t1").content).toBe("=Sum('=({Net} ?? 0) + ({Disc} ?? 0)', 'report')");
+    expect(c.el("t1").content).toBe("=Sum('=ToNumber(({Net} ?? 0)) + ToNumber(({Disc} ?? 0))', 'report')");
   });
 });

@@ -119,7 +119,11 @@ function nullSafe(p: Piece): string {
  * A bare C# expression (VisibleExpression, a Highlight condition, a data band Filter) as formula
  * code without the leading `=`, or the reason it has no designer equivalent.
  */
-export function convertCondition(expr: string, sources: string[], ctx: TextContext = {}): { code: string; plain: boolean } | { error: string } {
+export function convertCondition(
+  expr: string,
+  sources: string[],
+  ctx: TextContext = {},
+): { code: string; plain: boolean; type?: "s" | "n" | "b"; arith?: boolean } | { error: string } {
   const t = translateCsharp(ctx.substitute ? ctx.substitute(expr) : expr, (ref) => {
     const p = resolveRef(ref, sources, ctx);
     if (typeof p === "string") return { error: p };
@@ -127,7 +131,7 @@ export function convertCondition(expr: string, sources: string[], ctx: TextConte
   });
   if ("error" in t) return t;
   if (t.dateMask && ctx.onDateMask) ctx.onDateMask();
-  return { code: t.code, plain: t.plain };
+  return { code: t.code, plain: t.plain, type: t.type, arith: t.arith };
 }
 
 /** A format always applies to a lone reference; among other pieces only to a field/total of its own type. */
