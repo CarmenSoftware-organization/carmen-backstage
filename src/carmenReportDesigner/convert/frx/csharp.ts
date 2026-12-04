@@ -357,7 +357,9 @@ class Parser {
     this.p++;
     const b = this.ternary();
     this.arith = false;
-    this.ty = condTy !== "b" || aTy === "u" ? "u" : aTy === this.ty ? aTy : isNum(aTy) && isNum(this.ty) ? "n" : "u";
+    const ty: Ty = condTy !== "b" || aTy === "u" ? "u" : aTy === this.ty ? aTy : isNum(aTy) && isNum(this.ty) ? "n" : "u";
+    // branches are not wrapped in ToNumber (joinUnits), so an If of whole numbers is a plain number
+    this.ty = ty === "i" ? "n" : ty;
     return "If(" + cond + ", " + a + ", " + b + ")";
   }
 
@@ -458,7 +460,8 @@ class Parser {
       if (name.v === "ToString" && a.length === 0 && receiver === "i") {
         this.hasString = true;
         ty = "s";
-        code = "ToString(" + code + ")";
+        // a NUMERIC column handed over as "15.00000" prints 15 only through ToNumber, as FastReport's Int32
+        code = "ToString(" + (codeType(code) === "n" ? "ToNumber(" + code + ")" : code) + ")";
         continue;
       }
       if (name.v === "ToString" && a.length === 1 && a[0].str !== undefined) {
@@ -529,6 +532,8 @@ class Parser {
       const c = this.peek();
       if (!c || c.t !== "rp") throw new Error("has an unbalanced '('");
       this.p++;
+      // the ToNumber wrap (joinUnits) reaches only a bare field, so a bracketed whole number is a plain number
+      if (this.ty === "i") this.ty = "n";
       return "(" + inner + ")";
     }
     throw new Error("has an unexpected '" + t.v + "'");
