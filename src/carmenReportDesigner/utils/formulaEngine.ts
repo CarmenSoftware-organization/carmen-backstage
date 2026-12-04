@@ -578,12 +578,12 @@ export class Evaluator {
         const list = this.runningList(a[1] || "report");
         if (list.length === 0 || typeof field !== "string") return 0;
         const upTo = this.currentIndex(list);
-        let sum = 0;
+        const nums: number[] = [];
         for (let i = 0; i <= upTo && i < list.length; i++) {
           const v = Number(getNestedProperty(list[i], field));
-          if (!isNaN(v)) sum += v;
+          if (!isNaN(v)) nums.push(v);
         }
-        return sum;
+        return decimalSum(nums);
       }
       case "runningcount": {
         const list = this.runningList(a[0] || "report");
@@ -651,9 +651,9 @@ export class Evaluator {
 
     switch (fn) {
       case "sum":
-        return nums.reduce((s, v) => s + v, 0);
+        return decimalSum(nums);
       case "avg":
-        return nums.reduce((s, v) => s + v, 0) / nums.length;
+        return decimalSum(nums) / nums.length;
       case "min":
         return Math.min(...nums);
       case "max":
@@ -1000,6 +1000,37 @@ export function roundHalfAway(value: number, decimals: number): number {
   const abs = Math.abs(Number(value.toPrecision(15)));
   const r = shiftDecimal(Math.round(shiftDecimal(abs, d)), -d);
   return value < 0 && r !== 0 ? -r : r;
+}
+
+/**
+ * Sum the way C# `decimal` (FastReport totals) does: each value is first reduced to 15 significant
+ * digits, then the values are added as whole numbers of their smallest decimal place, so 0.1 + 0.2
+ * is 0.3 and 5.10 + -5.10 is exactly 0. Plain float addition leaves 0.30000000000000004 or 1e-16
+ * behind, which prints as noise and breaks `Sum(...) == 0`. Values written in exponent form, more
+ * than 9 decimals, or a total past 2^53 fall back to float addition.
+ */
+export function decimalSum(nums: number[]): number {
+  let scale = 0;
+  const trimmed: number[] = [];
+  for (let i = 0; i < nums.length; i++) {
+    const t = Number(nums[i].toPrecision(15));
+    const s = String(t);
+    if (!isFinite(t) || /e/i.test(s)) return floatSum(nums);
+    const dot = s.indexOf(".");
+    if (dot >= 0) scale = Math.max(scale, s.length - dot - 1);
+    trimmed.push(t);
+  }
+  if (scale > 9) return floatSum(nums);
+  const f = Math.pow(10, scale);
+  let acc = 0;
+  for (let i = 0; i < trimmed.length; i++) acc += Math.round(trimmed[i] * f);
+  return Number.isSafeInteger(acc) ? acc / f : floatSum(nums);
+}
+
+function floatSum(nums: number[]): number {
+  let s = 0;
+  for (let i = 0; i < nums.length; i++) s += nums[i];
+  return s;
 }
 
 /** `x` × 10^k by moving the decimal exponent in text, so no binary multiplication error creeps in. */

@@ -3,7 +3,7 @@
  * Pure and DOM-free (also runs in micro-report via report-render).
  */
 import type { ChartAggregate, ChartData } from "../types";
-import { getNestedProperty } from "../utils/formulaEngine";
+import { decimalSum, getNestedProperty } from "../utils/formulaEngine";
 
 type Series = ChartData["series"][number];
 
@@ -41,7 +41,7 @@ function aggregate(kind: ChartAggregate, rows: Record<string, unknown>[], field:
     acc = nums[0];
     for (let i = 1; i < nums.length; i++) acc = kind === "min" ? Math.min(acc, nums[i]) : Math.max(acc, nums[i]);
   } else {
-    for (let i = 0; i < nums.length; i++) acc += nums[i];
+    acc = decimalSum(nums);
     if (kind === "avg") acc = acc / nums.length;
   }
   return isFinite(acc) ? acc : 0;

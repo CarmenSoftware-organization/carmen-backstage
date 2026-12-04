@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateFormula } from "./formulaEngine";
+import { decimalSum, evaluateFormula } from "./formulaEngine";
 
 const row = { day: "2026-12-01", stamp: "2026-12-01T10:30:00", text: "01/12/2026", amount: -1234.5, code: "A&B" };
 const run = (formula: string) => evaluateFormula(formula, row, { pageNumber: 1, totalPages: 1, allData: [row] });
@@ -75,5 +75,19 @@ describe("string functions", () => {
     expect(run("=Trim('  a ')")).toBe("a");
     expect(run("=ToString(5) + 1")).toBe("51");
     expect(run("=ToNumber('1,234.5') + 1")).toBe(1235.5);
+  });
+});
+
+describe("decimalSum", () => {
+  it("adds like C# decimal, so cancelling values sum to exactly 0", () => {
+    expect(decimalSum([0.1, 0.2])).toBe(0.3);
+    expect(decimalSum([0.1, 0.2, -0.3])).toBe(0);
+    expect(decimalSum([1234.5, "99.95" as unknown as number].map(Number))).toBe(1334.45);
+    expect(decimalSum([])).toBe(0);
+  });
+
+  it("makes Sum(...) == 0 hold for a group whose amounts cancel", () => {
+    const rows = [{ amt: "0.10" }, { amt: "0.20" }, { amt: "-0.30" }];
+    expect(evaluateFormula("=Sum('amt', 'report') == 0", rows[0], { pageNumber: 1, totalPages: 1, allData: rows })).toBe(true);
   });
 });

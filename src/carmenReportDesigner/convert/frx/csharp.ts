@@ -11,7 +11,8 @@
  */
 
 /** Resolve the inside of a `[...]` reference to formula code, or a reason it cannot be resolved. */
-export type RefResolver = (inner: string) => { code: string } | { error: string };
+/** `ty: "n"`: the code always yields a number the engine computes as C# does (an exact total, see elements.ts resolveTotal). */
+export type RefResolver = (inner: string) => { code: string; ty?: "n" } | { error: string };
 
 /**
  * `plain`: the formula cannot print differently from the C# (see Parser type tracking); `type` is the
@@ -85,7 +86,7 @@ function joinUnits(units: Array<{ code: string; ty: Ty }>, ops: string[]): strin
   return s;
 }
 
-type Tok = { t: "str" | "num" | "code" | "op" | "lp" | "rp" | "q" | "colon" | "id" | "dot" | "comma"; v: string };
+type Tok = { t: "str" | "num" | "code" | "op" | "lp" | "rp" | "q" | "colon" | "id" | "dot" | "comma"; v: string; ty?: "n" };
 
 /** `x.Method(args)` -> `Fn(x, args)`: formula function and how many arguments the C# method may take. */
 const METHODS: Record<string, { fn: string; min: number; max: number }> = {
@@ -251,7 +252,7 @@ function tokenize(src: string, resolve: RefResolver): Tok[] | { error: string } 
       if (close < 0 || inner.indexOf("[") >= 0) return { error: "has a nested or unbalanced bracket" };
       const r = resolve(inner);
       if ("error" in r) return r;
-      out.push({ t: "code", v: r.code });
+      out.push(r.ty ? { t: "code", v: r.code, ty: r.ty } : { t: "code", v: r.code });
       i = close + 1;
       continue;
     }
@@ -390,7 +391,8 @@ class Parser {
     if (t && t.t === "op" && (t.v === "!" || t.v === "-")) {
       this.p++;
       const inner = this.unit();
-      this.ty = t.v === "!" && this.ty === "b" ? "b" : "u";
+      // negating a number flips its sign in both engines: `-0.005`, `-({Amt} ?? 0)` stay numbers
+      this.ty = t.v === "!" ? (this.ty === "b" ? "b" : "u") : this.ty === "n" ? "n" : "u";
       return t.v + inner;
     }
     return this.postfix(this.primary());
@@ -504,7 +506,7 @@ class Parser {
       return t.v;
     }
     if (t.t === "code") {
-      this.ty = codeType(t.v);
+      this.ty = t.ty || codeType(t.v);
       return t.v;
     }
     if (t.t === "id") return this.named(t.v);

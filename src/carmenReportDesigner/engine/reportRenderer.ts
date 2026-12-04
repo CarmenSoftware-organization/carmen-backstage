@@ -29,6 +29,7 @@ import { getDataSourceData } from "../utils/dataRegistry";
 import { childRowIndex, currentSubreports, inChildReport, subreportDepth } from "./subreports";
 import { getT } from "../i18n/locale";
 import { listPages, reportForPage } from "../utils/reportPages";
+import { decimalSum } from "../utils/formulaEngine";
 
 // ─── Public types ────────────────────────────────────────────────
 
@@ -267,7 +268,7 @@ export function computeAggregate(
   };
 
   const nums = data.map(read);
-  const total = nums.reduce((a, b) => a + b, 0);
+  const total = decimalSum(nums);
   switch (func) {
     case "sum":
       return total;

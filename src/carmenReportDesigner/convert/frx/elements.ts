@@ -383,15 +383,21 @@ const COUNT_IF_SET = /^\(?\s*\[(\w+)\.(\w+)\]\s*!=\s*(?:""|null)\s*\)?\s*\?\s*1\
 const AGG: Record<string, string> = { sum: "Sum", avg: "Avg", min: "Min", max: "Max", count: "Count" };
 
 /** `[Total]` -> `Sum('Field', 'scope')`. The engine takes the field as a quoted name, not `{Field}`. */
-function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group" | "report"): { code: string } | { error: string } | null {
+/**
+ * `exact`: the aggregate is what FastReport computes — Sum/Avg/Min/Max of a named field or of a
+ * per-row number, or a count — so a condition on it (`[Total] == 0`) needs no review. Engine sums are
+ * decimal-exact (formulaEngine decimalSum). A total inferred from its name is not exact.
+ */
+function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group" | "report"): { code: string; exact?: boolean } | { error: string } | null {
   const t = ctx.totals[name];
   if (!t) return null;
   const type = (t.totalType || "Sum").toLowerCase();
   const fn = Object.prototype.hasOwnProperty.call(AGG, type) ? AGG[type] : undefined;
   if (!fn) return { error: "Total [" + name + "] has TotalType " + t.totalType + ", which has no designer function" };
-  if (type === "count" && (!t.expression || t.expression === "0")) return { code: "Count('" + scope + "')" };
+  if (type === "count" && (!t.expression || t.expression === "0")) return { code: "Count('" + scope + "')", exact: true };
 
   let field: string | null = null;
+  let inferred = false;
   let m = /^\[(\w+)\.(\w+)\]$/.exec(t.expression.trim());
   if (m) {
     if (m[1] !== ctx.mainSource) return { error: "Total [" + name + "] sums a field of '" + m[1] + "', which is not the main source" };
@@ -404,11 +410,12 @@ function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group"
       ctx.inferredTotals[name] = true;
       issue(ctx, "info", "Total [" + name + "] (" + t.expression + ") counts rows where '" + m[2] + "' is not empty", band.name);
     }
-    return { code: "Sum('=If(({" + m[2] + '} ?? "") != "", 1, 0)\', \'' + scope + "')" };
+    return { code: "Sum('=If(({" + m[2] + '} ?? "") != "", 1, 0)\', \'' + scope + "')", exact: true };
   } else if (t.expression.trim() === "0" || t.expression.trim() === "") {
     const stem = name.replace(/^(sum|group|total|grp|avg|min|max|count)_/i, "");
     const cols = ctx.mainSource ? ctx.fields[ctx.mainSource] || [] : [];
     for (let i = 0; i < cols.length; i++) if (cols[i].toLowerCase() === stem.toLowerCase()) field = cols[i];
+    inferred = true;
     if (field && !ctx.inferredTotals[name]) {
       ctx.inferredTotals[name] = true;
       issue(ctx, "warning", "Total [" + name + "] has no expression in the template; " + fn + " of '" + field + "' was inferred from its name. Check it", band.name);
@@ -423,19 +430,21 @@ function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group"
       },
     });
     if ("error" in r) return { error: "Total [" + name + "] uses a C# expression (" + t.expression + ") that " + r.error };
+    // a number per row (number fields joined by + - *, or a typed If) sums as FastReport does
+    const numeric = r.arith === true || (r.plain && r.type === "n");
     if (!ctx.inferredTotals[name]) {
       ctx.inferredTotals[name] = true;
-      // a number per row (number fields joined by + - *, or a typed If) sums as FastReport does
-      const numeric = r.arith === true || (r.plain && r.type === "n");
       issue(ctx, numeric ? "info" : "warning", "Total [" + name + "] (" + t.expression + ") became " + fn + " of =" + r.code + (numeric ? "" : ". Check it"), band.name);
     }
-    return { code: fn + "(" + quote("=" + r.code) + ", '" + scope + "')" };
+    const code = fn + "(" + quote("=" + r.code) + ", '" + scope + "')";
+    return numeric ? { code, exact: true } : { code };
   } else {
     return { error: "Total [" + name + "] uses a C# expression (" + t.expression + ")" };
   }
   if (!field && /^p_/i.test(name)) return { error: "[" + name + "] is a filter value the print service fills in; use [Param.<Control>] from the filter block" };
   if (!field) return { error: "Total [" + name + "] has no field to " + fn.toLowerCase() };
-  return { code: fn + "('" + field + "', '" + scope + "')" };
+  const code = fn + "('" + field + "', '" + scope + "')";
+  return inferred ? { code } : { code, exact: true };
 }
 
 function pictureObject(ctx: ConvCtx, n: XNode, band: BandInfo): string {
