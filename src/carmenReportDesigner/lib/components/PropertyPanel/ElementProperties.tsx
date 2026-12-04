@@ -1,6 +1,7 @@
 /** Property grid body for one selected element. */
 import type { ComponentType } from "react";
-import type { ReportElement } from "../../../types";
+import type { BorderStyle, Borders, ReportElement } from "../../../types";
+import { BorderEdit } from "./BorderEdit";
 import { useDesignerStore } from "../../store";
 import { useT } from "../../i18n";
 import { LengthInput } from "./LengthInput";
@@ -60,6 +61,20 @@ export function ElementProperties({ element, onUpdate }: ElementPropertiesProps)
     edit({ conditionalFormats: next });
   };
 
+  /** One edge of a format's borders: "none" removes the edge so the element's own one shows. */
+  const patchFormatBorder = (idx: number, side: keyof Borders, style: BorderStyle | null, color?: string) => {
+    const borders: Borders = { ...(formats[idx].borders ?? {}) };
+    if (style === "none") delete borders[side];
+    else {
+      const prev = borders[side];
+      borders[side] = { style: style ?? prev?.style ?? "solid", width: prev?.width ?? 1, color: color ?? prev?.color ?? "#000000" };
+    }
+    patchFormat(idx, { borders: Object.keys(borders).length > 0 ? borders : undefined });
+  };
+  const sideLabel: Record<keyof Borders, string> = {
+    top: t.props.top, right: t.props.right, bottom: t.props.bottom, left: t.props.left,
+  };
+
   const Editor = typeEditors[element.type];
 
   return (
@@ -94,7 +109,7 @@ export function ElementProperties({ element, onUpdate }: ElementPropertiesProps)
 
         {Editor && <Editor element={element} onUpdate={onUpdate} />}
 
-        {/* Each rule: a condition plus the background / font colour applied when it holds. */}
+        {/* Each rule: a condition plus the background / font colour / borders applied when it holds. */}
         <PropSection title={t.props.conditionalFormat}>
           {formats.map((cf, idx) => (
             <div key={cf.id} className="conditional-format-item" style={formatItemStyle}>
@@ -110,6 +125,16 @@ export function ElementProperties({ element, onUpdate }: ElementPropertiesProps)
                 <input type="color" className="prop-color" value={cf.font?.color || "#333333"}
                   onChange={(e) => patchFormat(idx, { font: { ...cf.font, color: e.target.value } })} />
               </PropRow>
+              {(["top", "bottom", "left", "right"] as const).map((side) => (
+                <PropRow key={side} label={`${t.props.border} · ${sideLabel[side]}`}>
+                  <BorderEdit
+                    borderStyle={cf.borders?.[side]?.style}
+                    color={cf.borders?.[side]?.color}
+                    onStyle={(st) => patchFormatBorder(idx, side, st)}
+                    onColor={(c) => patchFormatBorder(idx, side, null, c)}
+                  />
+                </PropRow>
+              ))}
               <button className="prop-btn" style={deleteBtnStyle}
                 onClick={() => edit({ conditionalFormats: formats.filter((_, i) => i !== idx) })}>
                 {t.props.delete}
