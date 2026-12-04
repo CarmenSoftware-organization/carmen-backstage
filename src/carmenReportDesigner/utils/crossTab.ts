@@ -1,4 +1,5 @@
 /** Cross-tab pivot used by the designer's cross-tab element preview. */
+import { decimalSum } from "./formulaEngine";
 type Row = Record<string, any>;
 
 const stripBraces = (s: string) => s.replace(/^\{|\}$/g, "");
@@ -26,7 +27,7 @@ export function computeAggregate(
   };
 
   const nums = data.map(read);
-  const total = nums.reduce((a, b) => a + b, 0);
+  const total = decimalSum(nums);
   switch (func) {
     case "sum":
       return total;

@@ -164,4 +164,16 @@ describe("FastReport bands", () => {
     const c = convert(frx(text('Text="[All_Price]"'), { totals }));
     expect(c.el("t1").content).toBe("=Sum('=ToNumber(({Net} ?? 0)) + ToNumber(({Disc} ?? 0))', 'report')");
   });
+
+  it("trusts a condition on a total of a named field, but not on one inferred from its name", () => {
+    const totals =
+      '<Total Name="Grp_Qty" Expression="[Main.Qty]" Evaluator="Data1"/><Total Name="Sum_Net" Expression="0" Evaluator="Data1"/>';
+    const levelOf = (cond: string) => {
+      const c = convert(frx(text('Text="x" VisibleExpression="' + cond + '"'), { totals }));
+      return c.issues.filter((i) => i.message.indexOf("VisibleExpression was translated") === 0).map((i) => i.level);
+    };
+    expect(levelOf("[Grp_Qty] == 0")).toEqual(["info"]);
+    expect(levelOf("[Grp_Qty] &gt; -0.005 &amp;&amp; [Grp_Qty] &lt; 0.005")).toEqual(["info"]);
+    expect(levelOf("[Sum_Net] == 0")).toEqual(["warning"]);
+  });
 });

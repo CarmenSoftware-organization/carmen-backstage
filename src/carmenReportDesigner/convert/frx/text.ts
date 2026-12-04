@@ -18,7 +18,7 @@ export interface TextContext {
   /** Name of the main (data band) source: its fields become `{Field}`. */
   mainSource?: string;
   /** Resolve a bare `[Name]` (a FastReport Total): formula code, an error, or null when unknown. */
-  resolveTotal?: (name: string) => { code: string } | { error: string } | null;
+  resolveTotal?: (name: string) => { code: string; exact?: boolean } | { error: string } | null;
   /** Designer type of `[Src.Field]`, so a multi-piece text formats only the pieces the format fits. */
   fieldKind?: (src: string, field: string) => "number" | "date" | "string" | undefined;
   /** Called when a date mask was converted through an expression or `[Date]` (th-TH note). */
@@ -46,6 +46,8 @@ interface Piece {
   fmt?: boolean;
   /** Type of a data field or total; a format on a multi-piece text applies only to a matching piece. */
   kind?: "number" | "date" | "string";
+  /** A total whose aggregate matches FastReport's (elements.ts resolveTotal `exact`): a C# number. */
+  exact?: boolean;
 }
 
 const REF = /^([A-Za-z_]\w*)\.(\w+)$/;
@@ -84,7 +86,7 @@ function resolveRef(inner: string, sources: string[], ctx: TextContext): Piece |
     const t = ctx.resolveTotal ? ctx.resolveTotal(ref) : null;
     if (!t) return "[" + ref + "] is not a data field or a known total";
     if ("error" in t) return t.error;
-    return { code: t.code, fmt: true, kind: "number" };
+    return { code: t.code, fmt: true, kind: "number", exact: t.exact };
   }
   return "[" + ref + "] is not a plain field reference";
 }
@@ -127,7 +129,7 @@ export function convertCondition(
   const t = translateCsharp(ctx.substitute ? ctx.substitute(expr) : expr, (ref) => {
     const p = resolveRef(ref, sources, ctx);
     if (typeof p === "string") return { error: p };
-    return { code: nullSafe(p) };
+    return p.exact ? { code: nullSafe(p), ty: "n" } : { code: nullSafe(p) };
   });
   if ("error" in t) return t;
   if (t.dateMask && ctx.onDateMask) ctx.onDateMask();
@@ -168,7 +170,7 @@ export function convertText(text: string, format: FrxFormat | null, sources: str
       const t = translateCsharp(ctx.substitute ? ctx.substitute(inner) : inner, (ref) => {
         const p = resolveRef(ref, sources, ctx);
         if (typeof p === "string") return { error: p };
-        return { code: nullSafe(p) };
+        return p.exact ? { code: nullSafe(p), ty: "n" } : { code: nullSafe(p) };
       });
       if ("error" in t) return { converted: false, reason: "C# expression [" + inner + "] " + t.error };
       translated = true;
