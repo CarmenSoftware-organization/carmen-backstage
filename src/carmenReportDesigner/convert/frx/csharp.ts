@@ -407,3 +407,60 @@ export function translateCsharp(src: string, resolve: RefResolver): CsharpResult
     return { error: (e as Error).message };
   }
 }
+
+/** Identifiers a plain formula may contain besides `If(`: literals and system variables. */
+const PLAIN_IDS = ["true", "false", "null", "PageNumber", "TotalPages", "RowNumber", "AbsRowNumber"];
+/** Two-character operators a plain formula may contain. */
+const PLAIN_OPS2 = ["??", "==", "!=", "<=", ">=", "&&", "||"];
+
+/**
+ * True when a translated formula cannot print differently from the C# it came from: only field
+ * references (`{…}`, `[…]`), string / number / true / false / null literals, parentheses, commas,
+ * `?? == != < > <= >= && || ! +` and `If(…)` (from `?:`). Any other call (Sum, Lower, Substring,
+ * Format, …), `-`, `*`, `/` or `%` makes it risky: the person should check it.
+ */
+export function isPlainFormula(code: string): boolean {
+  let i = 0;
+  while (i < code.length) {
+    const ch = code.charAt(i);
+    if (ch === "'") {
+      i++;
+      while (i < code.length && code.charAt(i) !== "'") i += code.charAt(i) === "\\" ? 2 : 1;
+      i++;
+      continue;
+    }
+    if (ch === "{" || ch === "[") {
+      const close = code.indexOf(ch === "{" ? "}" : "]", i);
+      if (close < 0) return false;
+      i = close + 1;
+      continue;
+    }
+    if (ch === " " || ch === "(" || ch === ")" || ch === ",") {
+      i++;
+      continue;
+    }
+    const two = code.substr(i, 2);
+    if (PLAIN_OPS2.indexOf(two) >= 0) {
+      i += 2;
+      continue;
+    }
+    if (ch === "!" || ch === "+" || ch === "<" || ch === ">") {
+      i++;
+      continue;
+    }
+    if (/[0-9.]/.test(ch)) {
+      while (i < code.length && /[0-9.]/.test(code.charAt(i))) i++;
+      continue;
+    }
+    if (/[A-Za-z_]/.test(ch)) {
+      let j = i;
+      while (j < code.length && /\w/.test(code.charAt(j))) j++;
+      const id = code.substring(i, j);
+      if (id === "If" ? code.charAt(j) !== "(" : PLAIN_IDS.indexOf(id) < 0) return false;
+      i = j;
+      continue;
+    }
+    return false;
+  }
+  return true;
+}

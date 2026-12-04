@@ -174,6 +174,15 @@ function textContext(ctx: ConvCtx, band: BandInfo): TextContext {
 }
 
 /**
+ * A successful C# translation: `info` when the formula cannot differ from C# (isPlainFormula), else a
+ * `warning` the person reviews in the Check tab.
+ */
+function translatedIssue(ctx: ConvCtx, plain: boolean, what: string, band: string, element: string | undefined, original: string): void {
+  if (plain) issue(ctx, "info", what, band, element, original);
+  else issue(ctx, "warning", what + ". Check it", band, element, original);
+}
+
+/**
  * FastReport `VisibleExpression` -> the `visible` property expression of an element or a band.
  * Returns null (with a warning) when the condition cannot be translated: the target stays shown.
  */
@@ -184,7 +193,7 @@ export function visibleExpression(ctx: ConvCtx, expr: string, band: BandInfo, el
     issue(ctx, "warning", what + " is not converted (" + r.error + "); the " + (element === undefined ? "band" : "element") + " is always shown", band.name, element, expr);
     return null;
   }
-  issue(ctx, "warning", what + " was translated to =" + r.code + ". Check it", band.name, element, expr);
+  translatedIssue(ctx, r.plain, what + " was translated to =" + r.code, band.name, element, expr);
   return "=" + r.code;
 }
 
@@ -198,7 +207,7 @@ export function keyExpression(ctx: ConvCtx, expr: string, band: BandInfo, what: 
     issue(ctx, "warning", what + " was not converted (" + r.error + "); " + lost, band.name, undefined, expr);
     return null;
   }
-  issue(ctx, "warning", what + " was translated to =" + r.code + ". Check it", band.name, undefined, expr);
+  translatedIssue(ctx, r.plain, what + " was translated to =" + r.code, band.name, undefined, expr);
   return "=" + r.code;
 }
 
@@ -209,7 +218,7 @@ export function filterExpression(ctx: ConvCtx, expr: string, band: BandInfo): st
     issue(ctx, "warning", "Data band Filter is not converted (" + r.error + "); rows FastReport hid will print", band.name, undefined, expr);
     return null;
   }
-  issue(ctx, "warning", "Data band Filter was translated to =" + r.code + ". Check it", band.name, undefined, expr);
+  translatedIssue(ctx, r.plain, "Data band Filter was translated to =" + r.code, band.name, undefined, expr);
   return "=" + r.code;
 }
 
@@ -296,7 +305,7 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo): string {
   if (r.converted) {
     // One Text field: a formula replaces the label it used to sit beside (that label never printed).
     el.content = r.expression !== undefined ? r.expression : r.content !== undefined ? r.content : "";
-    if (r.translated) issue(ctx, "warning", "C# expression was translated to " + r.expression + ". Check it", band.name, a.Name, text);
+    if (r.translated) translatedIssue(ctx, r.plain === true, "C# expression was translated to " + r.expression, band.name, a.Name, text);
   } else {
     el.content = text.replace(/\r\n/g, "\n");
     el.font.color = UNCONVERTED_RED;
