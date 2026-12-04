@@ -3,6 +3,7 @@
  * Pure and DOM-free (also runs in micro-report via report-render).
  */
 import type { ChartAggregate, ChartData } from "../types";
+import { getNestedProperty } from "../utils/formulaEngine";
 
 type Series = ChartData["series"][number];
 
@@ -16,26 +17,34 @@ export function isChartBound(cd: ChartData | undefined | null): boolean {
   return cd.series.some(seriesIsBound);
 }
 
-function num(v: unknown): number {
-  if (typeof v === "number") return isFinite(v) ? v : 0;
-  if (typeof v === "string" && v.trim() !== "") {
-    const n = Number(v);
-    return isFinite(n) ? n : 0;
+/** Same semantics as the formula engine's Sum/Avg/Min/Max/Count (utils/formulaEngine.ts `aggregate`). */
+function aggregate(kind: ChartAggregate, rows: Record<string, unknown>[], field: string | undefined): number {
+  if (rows.length === 0) return 0;
+  if (kind === "count") {
+    if (!field) return rows.length;
+    let n = 0;
+    for (let i = 0; i < rows.length; i++) {
+      const v = getNestedProperty(rows[i], field);
+      if (v !== undefined && v !== null) n++;
+    }
+    return n;
   }
-  return 0;
-}
-
-function aggregate(kind: ChartAggregate, values: number[]): number {
-  if (kind === "count") return values.length;
-  if (values.length === 0) return 0;
+  if (!field) return 0;
+  const nums: number[] = [];
+  for (let i = 0; i < rows.length; i++) {
+    const v = Number(getNestedProperty(rows[i], field));
+    if (!isNaN(v)) nums.push(v);
+  }
+  if (nums.length === 0) return 0;
   let acc = 0;
   if (kind === "min" || kind === "max") {
-    acc = values[0];
-    for (let i = 1; i < values.length; i++) acc = kind === "min" ? Math.min(acc, values[i]) : Math.max(acc, values[i]);
-    return acc;
+    acc = nums[0];
+    for (let i = 1; i < nums.length; i++) acc = kind === "min" ? Math.min(acc, nums[i]) : Math.max(acc, nums[i]);
+  } else {
+    for (let i = 0; i < nums.length; i++) acc += nums[i];
+    if (kind === "avg") acc = acc / nums.length;
   }
-  for (let i = 0; i < values.length; i++) acc += values[i];
-  return kind === "avg" ? acc / values.length : acc;
+  return isFinite(acc) ? acc : 0;
 }
 
 export function bindChartData(cd: ChartData, rows: Record<string, unknown>[]): ChartData {
@@ -45,7 +54,8 @@ export function bindChartData(cd: ChartData, rows: Record<string, unknown>[]): C
   const index: Record<string, number> = Object.create(null);
   const buckets: Record<string, unknown>[][] = [];
   for (let i = 0; i < rows.length; i++) {
-    const raw = rows[i] ? rows[i][field] : undefined;
+    if (!rows[i] || typeof rows[i] !== "object") continue;
+    const raw = getNestedProperty(rows[i], field);
     const key = raw === undefined || raw === null ? "" : String(raw);
     if (index[key] === undefined) {
       index[key] = categories.length;
@@ -56,12 +66,7 @@ export function bindChartData(cd: ChartData, rows: Record<string, unknown>[]): C
   }
   const series = cd.series.map((s) => {
     const kind: ChartAggregate = s.aggregate || "sum";
-    const data = buckets.map((bucket) => {
-      if (kind === "count") return bucket.length;
-      if (!s.valueField) return 0;
-      const vf = s.valueField;
-      return aggregate(kind, bucket.map((r) => num(r[vf])));
-    });
+    const data = buckets.map((bucket) => aggregate(kind, bucket, s.valueField || undefined));
     return { ...s, data };
   });
   return { ...cd, categories, series };

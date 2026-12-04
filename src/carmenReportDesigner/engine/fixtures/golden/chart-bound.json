@@ -2041,7 +2041,7 @@
                     "name": "Avg",
                     "data": [
                       75,
-                      40
+                      80
                     ],
                     "valueField": "amount",
                     "aggregate": "avg"
