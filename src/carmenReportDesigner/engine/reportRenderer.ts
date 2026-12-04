@@ -19,6 +19,8 @@ import type {
   PageSettings,
   SubreportElement,
   SubPart,
+  Borders,
+  BorderConfig,
 } from "../types";
 import { evaluateExpression } from "../utils/elementFactory";
 import { currentRenderParams } from "./params";
@@ -1226,7 +1228,8 @@ function computeVariables(report: Report, pages: RenderedPage[]): void {
 
 /**
  * Copy of `element` with every matching conditional format written onto its own
- * fields (backgroundColor, font.color/bold/italic/underline). Later formats win.
+ * fields (backgroundColor, font.color/bold/italic/underline, borders per edge: an edge the format
+ * leaves unset keeps the element's own). Later formats win.
  * A condition that throws is skipped. Height is never re-measured.
  */
 export function applyConditionalFormatting(
@@ -1264,6 +1267,14 @@ export function applyConditionalFormatting(
       if (cf.font.bold) font.bold = true;
       if (cf.font.italic) font.italic = true;
       if (cf.font.underline) font.underline = true;
+    }
+    if (cf.borders) {
+      const edges = (["top", "right", "bottom", "left"] as const).filter((side) => cf.borders?.[side]);
+      if (edges.length > 0) {
+        const borders = { ...((out as { borders?: Borders }).borders ?? {}) };
+        for (const side of edges) borders[side] = { ...(cf.borders[side] as BorderConfig) };
+        (out as { borders?: Borders }).borders = borders;
+      }
     }
   }
   return out;

@@ -6,7 +6,7 @@ import type { RenderedBand } from "../../core/types";
 import type { TableCell, TableElement } from "../../types";
 import { evaluateExpression } from "../../utils/elementFactory";
 import type { Painter } from "./context";
-import { type BoxPx, type Paint, BLACK, drawLine, drawRect, parseColor } from "./shapes";
+import { type BoxPx, type Paint, BLACK, drawBorders, drawLine, drawRect, parseColor } from "./shapes";
 import { type HAlign, drawText } from "./text";
 
 /** TS `x || fallback` for a number (0, NaN and missing fall back). */
@@ -83,6 +83,8 @@ export function drawTable(p: Painter, t: TableElement, ox: number, oy: number, r
         const c = parseColor("#94a3b8");
         if (c) drawLine(p.pdf, [b.x, b.y], [b.x + b.w, b.y + b.h], c, 1);
       }
+      // the cell's own borders go over the default grid line
+      drawBorders(p.pdf, b, cell.borders);
 
       const v = evaluateExpression(cellSource(cell), rb.dataRow, rb.renderContext);
       const text = v === undefined || v === null ? "" : String(v);
@@ -98,6 +100,9 @@ export function drawTable(p: Painter, t: TableElement, ox: number, oy: number, r
           pad: pad(cell.padding),
           h: align,
           baseline: b.y + b.h / 2 + size / 3,
+          v: cell.verticalAlign === "top" || cell.verticalAlign === "bottom" ? cell.verticalAlign : "middle",
+          // unset wraps (as before); only an explicit false keeps the text on its own lines
+          wrap: cell.wordWrap !== false,
         });
       }
       colX += cw;

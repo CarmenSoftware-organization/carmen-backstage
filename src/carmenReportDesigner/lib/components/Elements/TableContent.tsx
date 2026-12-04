@@ -92,10 +92,10 @@ function placeCells(element: TableElement): PlacedCell[] {
 }
 
 /**
- * Text placement inside a preview cell, as the PDF writer `draw_text` places it in the PDF: lines
- * wrap within the width minus left/right padding, the FIRST line is centred on the cell's middle
- * and further lines continue downward at 1.15 x font size (verticalAlign and top/bottom padding
- * are not used); horizontalAlign "left" / "right" respect the padding, anything else centres.
+ * Text placement inside a preview cell, as the PDF writer `drawText` places it: lines wrap within
+ * the width minus left/right padding unless `wordWrap` is false (unset wraps), at 1.15 x font size;
+ * the line block sits on the top padding, the bottom padding, or centred (verticalAlign, default
+ * middle); horizontalAlign "left" / "right" respect the padding, anything else centres.
  */
 function previewTextStyle(p: PlacedCell): CSSProperties {
   const pad = p.cell.padding;
@@ -103,12 +103,22 @@ function previewTextStyle(p: PlacedCell): CSSProperties {
   const right = size(pad?.right, 4);
   const align: CSSProperties["textAlign"] =
     p.cell.horizontalAlign === "left" || p.cell.horizontalAlign === "right" ? p.cell.horizontalAlign : "center";
+  const v = p.cell.verticalAlign;
+  const place: CSSProperties =
+    v === "top"
+      ? { top: size(pad?.top, 2) + "px" }
+      : v === "bottom"
+        ? { bottom: size(pad?.bottom, 2) + "px" }
+        : { top: "50%", transform: "translateY(-50%)" };
+  const wrap = p.cell.wordWrap !== false;
   return {
     left: left + "px",
     right: right + "px",
-    top: `calc(${p.h / 2}px - 0.575em)`,
+    ...place,
     lineHeight: 1.15,
     textAlign: align,
+    whiteSpace: wrap ? "pre-wrap" : "pre",
+    wordBreak: wrap ? "break-word" : "normal",
   };
 }
 
@@ -153,10 +163,9 @@ export function TableContent({ element, previewMode, dataRow, renderContext }: T
       textAlign: cell.horizontalAlign || "left",
       verticalAlign: cell.verticalAlign || "middle",
       padding: `${pad?.top || 2}px ${pad?.right || 4}px ${pad?.bottom || 2}px ${pad?.left || 4}px`,
-      // Preview mirrors the PDF: the PDF writer always wraps cell text and never clips it, so a cell
-      // whose text outgrows the estimated row height shows all of it instead of hiding the rest.
-      whiteSpace: previewMode || cell.wordWrap ? "pre-wrap" : "nowrap",
-      wordBreak: previewMode || cell.wordWrap ? "break-word" : "normal",
+      // Unset wraps, as the PDF does. The PDF never clips, so preview lets text overflow the cell.
+      whiteSpace: cell.wordWrap !== false ? "pre-wrap" : "nowrap",
+      wordBreak: cell.wordWrap !== false ? "break-word" : "normal",
       overflow: previewMode ? "visible" : "hidden",
       textOverflow: previewMode ? "clip" : undefined,
     };

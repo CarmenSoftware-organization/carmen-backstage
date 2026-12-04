@@ -481,9 +481,9 @@
                   "color": "#000000"
                 },
                 "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#b45309"
                 },
                 "left": {
                   "style": "none",
@@ -5082,9 +5082,9 @@
                   "color": "#000000"
                 },
                 "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#b45309"
                 },
                 "left": {
                   "style": "none",
@@ -7918,9 +7918,9 @@
                   "color": "#000000"
                 },
                 "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#b45309"
                 },
                 "left": {
                   "style": "none",
@@ -10045,9 +10045,9 @@
                   "color": "#000000"
                 },
                 "bottom": {
-                  "style": "none",
-                  "width": 1,
-                  "color": "#000000"
+                  "style": "solid",
+                  "width": 2,
+                  "color": "#b45309"
                 },
                 "left": {
                   "style": "none",
