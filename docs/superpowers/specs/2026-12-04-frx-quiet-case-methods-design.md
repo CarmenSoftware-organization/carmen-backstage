@@ -16,7 +16,7 @@ as unknown, so the whole formula is flagged even though it cannot print differen
 
 ## My calls
 - Engine `Lower/Upper/Trim` are JS `toLowerCase/toUpperCase/trim`; C# uses the th-TH culture. Thai and Latin text
-  give the same result; only Turkish/Lithuanian casing and rare whitespace such as U+FEFF in `Trim` differ.
+  give the same result; only Turkish/Lithuanian casing, German ß (JS upper-cases it to SS) and rare whitespace such as U+FEFF in `Trim` differ.
   Accepted.
 
 ## Anti-goals
