@@ -89,6 +89,16 @@ describe("FastReport bands", () => {
     expect(c.messages.filter((m) => m.indexOf("outside any band") >= 0)).toEqual([]);
   });
 
+  it("keeps a data header with its first row when KeepWithData is set", () => {
+    const header = (attrs: string) => '<DataHeaderBand Name="DataHeader1" Width="718" Height="18" RepeatOnEveryPage="true" ' + attrs + "/>";
+    const kept = convert(frx(header('KeepWithData="true"') + text('Text="x"')));
+    // the data header is the only repeating group header in the sample
+    const dataHeader = (r: typeof kept) => r.report.bands.filter((b) => b.type === "groupHeader" && b.repeatOnEveryPage)[0];
+    expect(dataHeader(kept).keepTogether).toBe(true);
+    const plain = convert(frx(header("") + text('Text="x"')));
+    expect(dataHeader(plain).keepTogether).toBeUndefined();
+  });
+
   it("converts a data band Filter", () => {
     const c = convert(frx(text('Text="x"'), { dataBandAttrs: 'Filter="[Main.Qty] &gt; 0"' }));
     expect(c.band("data").filterExpression).toBe("=({Qty} ?? 0) > 0");

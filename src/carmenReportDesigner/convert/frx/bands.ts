@@ -141,9 +141,13 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
         lists.reportFooter.push(makeBand(ctx, n, "reportFooter", contentWidth, {}));
         return;
       case "ColumnHeaderBand":
-      case "DataHeaderBand":
-        lists.body.push(makeBand(ctx, n, "groupHeader", contentWidth, { repeatOnEveryPage: true }));
+      case "DataHeaderBand": {
+        const extra: Partial<Band> = { repeatOnEveryPage: true };
+        // the header must not be left alone at the foot of a page (as for GroupHeaderBand)
+        if (n.attrs.KeepWithData === "true") extra.keepTogether = true;
+        lists.body.push(makeBand(ctx, n, "groupHeader", contentWidth, extra));
         return;
+      }
       case "GroupHeaderBand": {
         const level: GroupLevel = {};
         const cond = n.attrs.Condition;
