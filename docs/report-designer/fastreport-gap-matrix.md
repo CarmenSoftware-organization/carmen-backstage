@@ -253,6 +253,8 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 - FastReport docs: https://fastreports.github.io/FastReport.Documentation/ (หน้า COMPARISON, Bands, ReportObjects, Script, Totals, Exporting) — เว็บ fastreport.com ขึ้นหน้า parked domain ใช้ไม่ได้ ฟีเจอร์เฉพาะ .NET จึงอ้างจากตาราง COMPARISON เท่านั้น; รายชื่อฟังก์ชันย่อยแต่ละหมวดยืนยันจากเอกสารไม่ได้
 
 **คอลัมน์ FRX (วัดแล้วจาก DEV, prod ยังไม่วัด)** — รอบ 2026-12-03 ใช้ snapshot `reports-backup/report-templates/dev` แทนการ `--fetch`: คัดไฟล์ `*.content.xml` ที่ขึ้นต้นด้วย `<Report ` ไปเป็น `<id>.frx` ในโฟลเดอร์นอก repo แล้วรัน `--tally` และ `--fill` วิธีดึงตรงจาก DEV:
+
+**คำเตือน "Check it" ของตัวแปลง (2026-12-04)** — การแปลง C# ที่ให้ผลต่างจาก C# ไม่ได้ (มีแค่ field, ค่าคงที่, `== != < > <= >= && || ! + ??`, `?:` → `If`) บันทึกเป็น info แทน warning จึงไม่ขึ้นเป็น review note ในแท็บ ตรวจสอบ/Check (`isPlainFormula` ใน `R/convert/frx/csharp.ts`); ที่มี `Sum`/`Lower`/`Substring`/`Format`/`- * / %` ยังเป็น warning, Total และ CheckBox เป็น warning เสมอ. วัดบน 56 FRX ของ DEV: warning **374 → 116**, error 0, สูตรที่แปลงออกมาเหมือนเดิมทั้ง 56 template; template v2 ที่ attach โน้ตไว้แล้วต้องกด Attach ใหม่ถึงจะเห็นรายการที่สั้นลง
 ```
 CARMEN_TOKEN=<DEV access token> bun scripts/frx-usage-tally.ts --fetch <dir นอก repo>
 bun scripts/frx-usage-tally.ts --tally <dir>
