@@ -75,6 +75,7 @@ function readSources(ctx: ConvCtx, dict: XNode | undefined): DataSource[] {
         const f: DataField = { name: c.attrs.Name, type: fieldType(c.attrs.DataType) };
         fields.push(f);
         ctx.fieldTypes[name + "." + f.name] = f.type as "number" | "date" | "string" | "boolean";
+        if (/^System\.(U?Int\d+|S?Byte)$/.test(c.attrs.DataType || "")) (ctx.intFields = ctx.intFields || {})[name + "." + f.name] = true;
       }
     }
     ctx.sourceNames.push(name);

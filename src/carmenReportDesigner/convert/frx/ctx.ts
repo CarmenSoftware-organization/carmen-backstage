@@ -32,6 +32,8 @@ export interface ConvCtx {
   totals: Record<string, TotalDef>;
   /** Designer type per `Source.Field`. */
   fieldTypes: Record<string, "number" | "date" | "string" | "boolean">;
+  /** `Src.Field` keys FastReport declares as a whole-number type (System.Int32 ...). */
+  intFields?: Record<string, boolean>;
   /** The one-per-report "dates read as th-TH" info issue was emitted. */
   dateNoted?: boolean;
   /** Totals already reported as inferred from their name (one issue each). */
