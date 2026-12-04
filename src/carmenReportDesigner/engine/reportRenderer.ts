@@ -14,6 +14,7 @@ import type {
   RenderContext,
   TextElement,
   TableElement,
+  ChartElement,
   TableCell,
   PageSettings,
   SubreportElement,
@@ -21,6 +22,7 @@ import type {
 } from "../types";
 import { evaluateExpression } from "../utils/elementFactory";
 import { currentRenderParams } from "./params";
+import { bindChartData, isChartBound } from "./chartData";
 import { getDataSourceData } from "../utils/dataRegistry";
 import { childRowIndex, currentSubreports, inChildReport, subreportDepth } from "./subreports";
 import { getT } from "../i18n/locale";
@@ -1551,6 +1553,11 @@ export function layoutBandElements(
       if (t.canShrink && text.trim() === "") {
         el.height = 0;
         shrunk.add(el);
+      }
+    } else if (el.type === "chart") {
+      const chart = el as ChartElement;
+      if (isChartBound(chart.chartData)) {
+        chart.chartData = bindChartData(chart.chartData, (renderContext.groupData ?? renderContext.allData ?? []) as Row[]);
       }
     } else if (el.type === "table") {
       const { tableData } = el as TableElement;

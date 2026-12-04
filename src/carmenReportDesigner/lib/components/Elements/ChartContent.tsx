@@ -1,11 +1,14 @@
 import { useEffect, useRef } from "react";
 import type { ChartElement } from "../../../types";
+import { useT } from "../../i18n";
+import { isChartBound } from "../../../engine/chartData";
 import { drawBarChart, drawLineChart, drawPieChart, drawAreaChart } from "../../../utils/chartRenderer";
 
 const CHART_COLORS = ["#4f46e5", "#06b6d4", "#10b981", "#f59e0b", "#ef4444"];
 const CHART_PADDING = { top: 30, right: 20, bottom: 30, left: 40 };
 
-export function ChartContent({ element }: { element: ChartElement }) {
+export function ChartContent({ element, previewMode = false }: { element: ChartElement; previewMode?: boolean }) {
+  const t = useT();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { chartData, width, height } = element;
 
@@ -81,6 +84,11 @@ export function ChartContent({ element }: { element: ChartElement }) {
         height={element.height}
         style={{ width: "100%", height: "100%" }}
       />
+      {!previewMode && isChartBound(chartData) && (
+        <div style={{ position: "absolute", top: 2, right: 4, fontSize: 9, color: "#666", pointerEvents: "none" }}>
+          {t.props.chartBoundCaption(chartData.categoryField ?? "")}
+        </div>
+      )}
     </div>
   );
 }
