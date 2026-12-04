@@ -124,11 +124,15 @@ export interface TableData {
 
 // ---- Charts -------------------------------------------------------------------
 
+export type ChartAggregate = "sum" | "count" | "avg" | "min" | "max";
+
 export interface ChartData {
   chartType: ChartType;
   title?: string;
   categories: string[];
-  series: { name: string; data: number[] }[];
+  /** Bound mode: the field whose distinct values become the categories (first appearance). */
+  categoryField?: string;
+  series: { name: string; data: number[]; valueField?: string; aggregate?: ChartAggregate }[];
 }
 
 // ---- Elements -----------------------------------------------------------------

@@ -1,0 +1,2323 @@
+{
+  "pages": [
+    {
+      "bands": [
+        {
+          "bandId": "b_gh",
+          "bandType": "groupHeader",
+          "height": 24,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "gh_dept",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 300,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "gh_dept",
+              "zOrder": 1,
+              "content": "Dept: Drink",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "dept": "Drink",
+            "item": "Tea",
+            "amount": 30
+          },
+          "groupKey": "Drink",
+          "isGroupBoundary": true,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "reportName": "chart-bound",
+            "groupData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "rowIndices": [
+              0,
+              2
+            ],
+            "pageData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a",
+                "__rowIndex": 6
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_item",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 200,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_item",
+              "zOrder": 2,
+              "content": "Tea",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 210,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 3,
+              "content": "30",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "dept": "Drink",
+            "item": "Tea",
+            "amount": 30,
+            "__rowIndex": 0
+          },
+          "dataIndex": 0,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "reportName": "chart-bound",
+            "pageData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a",
+                "__rowIndex": 6
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_item",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 200,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_item",
+              "zOrder": 2,
+              "content": "Coffee",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 210,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 3,
+              "content": "45",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "dept": "Drink",
+            "item": "Coffee",
+            "amount": 45,
+            "__rowIndex": 1
+          },
+          "dataIndex": 1,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "reportName": "chart-bound",
+            "pageData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a",
+                "__rowIndex": 6
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_item",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 200,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_item",
+              "zOrder": 2,
+              "content": "Tea",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 210,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 3,
+              "content": "20",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "dept": "Drink",
+            "item": "Tea",
+            "amount": 20,
+            "__rowIndex": 2
+          },
+          "dataIndex": 2,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "reportName": "chart-bound",
+            "pageData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a",
+                "__rowIndex": 6
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_gf",
+          "bandType": "groupFooter",
+          "height": 150,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "gf_chart",
+              "type": "chart",
+              "x": 0,
+              "y": 5,
+              "width": 340,
+              "height": 140,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "gf_chart",
+              "zOrder": 4,
+              "chartData": {
+                "chartType": "bar",
+                "title": "Per item in group",
+                "categories": [
+                  "Tea",
+                  "Coffee"
+                ],
+                "categoryField": "item",
+                "series": [
+                  {
+                    "name": "Rows",
+                    "data": [
+                      2,
+                      1
+                    ],
+                    "aggregate": "count"
+                  },
+                  {
+                    "name": "Avg",
+                    "data": [
+                      25,
+                      45
+                    ],
+                    "valueField": "amount",
+                    "aggregate": "avg"
+                  }
+                ]
+              },
+              "backgroundColor": "#ffffff"
+            }
+          ],
+          "dataRow": {
+            "dept": "Drink",
+            "item": "Tea",
+            "amount": 20
+          },
+          "groupKey": "Drink",
+          "isGroupBoundary": true,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "reportName": "chart-bound",
+            "groupData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "rowIndices": [
+              0,
+              2
+            ],
+            "pageData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a",
+                "__rowIndex": 6
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_gh",
+          "bandType": "groupHeader",
+          "height": 24,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "gh_dept",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 300,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "gh_dept",
+              "zOrder": 1,
+              "content": "Dept: Food",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "dept": "Food",
+            "item": "Rice",
+            "amount": 100
+          },
+          "groupKey": "Food",
+          "isGroupBoundary": true,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "reportName": "chart-bound",
+            "groupData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              }
+            ],
+            "rowIndices": [
+              3,
+              6
+            ],
+            "pageData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a",
+                "__rowIndex": 6
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_item",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 200,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_item",
+              "zOrder": 2,
+              "content": "Rice",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 210,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 3,
+              "content": "100",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "dept": "Food",
+            "item": "Rice",
+            "amount": 100,
+            "__rowIndex": 3
+          },
+          "dataIndex": 3,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "reportName": "chart-bound",
+            "pageData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a",
+                "__rowIndex": 6
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_item",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 200,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_item",
+              "zOrder": 2,
+              "content": "Rice",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 210,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 3,
+              "content": "50",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "dept": "Food",
+            "item": "Rice",
+            "amount": 50,
+            "__rowIndex": 4
+          },
+          "dataIndex": 4,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "reportName": "chart-bound",
+            "pageData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a",
+                "__rowIndex": 6
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_item",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 200,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_item",
+              "zOrder": 2,
+              "content": "Fish",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 210,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 3,
+              "content": "80",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "dept": "Food",
+            "item": "Fish",
+            "amount": 80,
+            "__rowIndex": 5
+          },
+          "dataIndex": 5,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "reportName": "chart-bound",
+            "pageData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a",
+                "__rowIndex": 6
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_data",
+          "bandType": "data",
+          "height": 20,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "d_item",
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 200,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_item",
+              "zOrder": 2,
+              "content": "Fish",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            },
+            {
+              "id": "d_amt",
+              "type": "text",
+              "x": 210,
+              "y": 0,
+              "width": 100,
+              "height": 20,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "d_amt",
+              "zOrder": 3,
+              "content": "n/a",
+              "font": {
+                "family": "helvetica",
+                "size": 11,
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "color": "#222222"
+              },
+              "backgroundColor": "transparent",
+              "borders": {
+                "top": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "right": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "bottom": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                },
+                "left": {
+                  "style": "none",
+                  "width": 1,
+                  "color": "#000000"
+                }
+              },
+              "padding": {
+                "top": 2,
+                "right": 4,
+                "bottom": 2,
+                "left": 4
+              },
+              "horizontalAlign": "left",
+              "verticalAlign": "middle",
+              "wordWrap": true,
+              "autoSize": false
+            }
+          ],
+          "dataRow": {
+            "dept": "Food",
+            "item": "Fish",
+            "amount": "n/a",
+            "__rowIndex": 6
+          },
+          "dataIndex": 6,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "reportName": "chart-bound",
+            "pageData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a",
+                "__rowIndex": 6
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_gf",
+          "bandType": "groupFooter",
+          "height": 150,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "gf_chart",
+              "type": "chart",
+              "x": 0,
+              "y": 5,
+              "width": 340,
+              "height": 140,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "gf_chart",
+              "zOrder": 4,
+              "chartData": {
+                "chartType": "bar",
+                "title": "Per item in group",
+                "categories": [
+                  "Rice",
+                  "Fish"
+                ],
+                "categoryField": "item",
+                "series": [
+                  {
+                    "name": "Rows",
+                    "data": [
+                      2,
+                      2
+                    ],
+                    "aggregate": "count"
+                  },
+                  {
+                    "name": "Avg",
+                    "data": [
+                      75,
+                      40
+                    ],
+                    "valueField": "amount",
+                    "aggregate": "avg"
+                  }
+                ]
+              },
+              "backgroundColor": "#ffffff"
+            }
+          ],
+          "dataRow": {
+            "dept": "Food",
+            "item": "Fish",
+            "amount": "n/a"
+          },
+          "groupKey": "Food",
+          "isGroupBoundary": true,
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "reportName": "chart-bound",
+            "groupData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              }
+            ],
+            "rowIndices": [
+              3,
+              6
+            ],
+            "pageData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a",
+                "__rowIndex": 6
+              }
+            ]
+          }
+        },
+        {
+          "bandId": "b_sum",
+          "bandType": "reportFooter",
+          "height": 150,
+          "backgroundColor": "transparent",
+          "elements": [
+            {
+              "id": "sum_chart",
+              "type": "chart",
+              "x": 0,
+              "y": 5,
+              "width": 340,
+              "height": 140,
+              "rotation": 0,
+              "locked": false,
+              "visible": true,
+              "name": "sum_chart",
+              "zOrder": 5,
+              "chartData": {
+                "chartType": "bar",
+                "title": "Total per dept",
+                "categories": [
+                  "Food",
+                  "Drink"
+                ],
+                "categoryField": "dept",
+                "series": [
+                  {
+                    "name": "Total",
+                    "data": [
+                      230,
+                      95
+                    ],
+                    "valueField": "amount"
+                  }
+                ]
+              },
+              "backgroundColor": "#ffffff"
+            }
+          ],
+          "renderContext": {
+            "pageNumber": 1,
+            "totalPages": 1,
+            "allData": [
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a"
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20
+              }
+            ],
+            "reportName": "chart-bound",
+            "pageData": [
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 30,
+                "__rowIndex": 0
+              },
+              {
+                "dept": "Drink",
+                "item": "Coffee",
+                "amount": 45,
+                "__rowIndex": 1
+              },
+              {
+                "dept": "Drink",
+                "item": "Tea",
+                "amount": 20,
+                "__rowIndex": 2
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 100,
+                "__rowIndex": 3
+              },
+              {
+                "dept": "Food",
+                "item": "Rice",
+                "amount": 50,
+                "__rowIndex": 4
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": 80,
+                "__rowIndex": 5
+              },
+              {
+                "dept": "Food",
+                "item": "Fish",
+                "amount": "n/a",
+                "__rowIndex": 6
+              }
+            ]
+          },
+          "dataRow": {
+            "dept": "Drink",
+            "item": "Tea",
+            "amount": 20
+          }
+        }
+      ],
+      "pageNumber": 1,
+      "totalContentHeight": 638,
+      "pageSettings": {
+        "width": 794,
+        "height": 1123,
+        "orientation": "portrait",
+        "marginTop": 40,
+        "marginBottom": 40,
+        "marginLeft": 40,
+        "marginRight": 40,
+        "columns": 1,
+        "columnGap": 0
+      }
+    }
+  ],
+  "totalPages": 1
+}
