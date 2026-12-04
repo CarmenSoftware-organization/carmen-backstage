@@ -1405,47 +1405,6 @@ export async function renderReportAsync(
   return result;
 }
 
-/** Renders large data sets chunk by chunk, yielding pages as they are produced. */
-// Detail bands are not rendered progressively.
-export async function* renderReportProgressive(
-  report: Report,
-  chunkSize: number = 100,
-): AsyncGenerator<RenderedPage, void, unknown> {
-  const dataBands = report.bands.filter((b) => b.type === "data");
-  if (dataBands.length === 0) return;
-  const dataBand = dataBands[0];
-  if (dataBands.length > 1) {
-    // chunking the first band's rows would repeat every other data band in each chunk: render once
-    for (const page of (await renderReportAsync(report)).pages) yield page;
-    return;
-  }
-
-  const allData = sortAndFilterData(
-    await resolveBandDataAsync(dataBand, report),
-    dataBand.sortExpressions,
-    dataBand.filterExpression,
-  );
-  if (allData.length === 0) return;
-
-  const sourceId = dataBand.dataSourceId || report.dataSources[0]?.id;
-  const chunks = Math.ceil(allData.length / chunkSize);
-
-  for (let c = 0; c < chunks; c++) {
-    const chunk = allData.slice(c * chunkSize, Math.min((c + 1) * chunkSize, allData.length));
-    const partial: Report = {
-      ...report,
-      dataSources: report.dataSources.map((ds) => (ds.id === sourceId ? { ...ds, data: chunk } : ds)),
-    };
-
-    const offset = c * 1000; // coarse, keeps numbers unique across chunks
-    for (const page of renderReportPaginated(partial).pages) {
-      page.pageNumber += offset;
-      for (const band of page.bands) band.renderContext.pageNumber += offset;
-      yield page;
-    }
-  }
-}
-
 // ─── Text measurement & layout ───────────────────────────────────
 
 /**
