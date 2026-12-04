@@ -1,0 +1,89 @@
+{
+  "orders": [
+    {
+      "cust": "Beta",
+      "item": "Item 01",
+      "amt": 137.25
+    },
+    {
+      "cust": "Alpha",
+      "item": "Item 02",
+      "amt": 174.5
+    },
+    {
+      "cust": "Beta",
+      "item": "Item 03",
+      "amt": 211.75
+    },
+    {
+      "cust": "Alpha",
+      "item": "Item 04",
+      "amt": 249.0
+    },
+    {
+      "cust": "Gamma",
+      "item": "Item 05",
+      "amt": 286.25
+    },
+    {
+      "cust": "Alpha",
+      "item": "Item 06",
+      "amt": 323.5
+    },
+    {
+      "cust": "Beta",
+      "item": "Item 07",
+      "amt": 360.75
+    }
+  ],
+  "payments": [
+    {
+      "ref": "PAY-001",
+      "paid": 262.5
+    },
+    {
+      "ref": "PAY-002",
+      "paid": 275.0
+    },
+    {
+      "ref": "PAY-003",
+      "paid": 287.5
+    },
+    {
+      "ref": "PAY-004",
+      "paid": 300.0
+    },
+    {
+      "ref": "PAY-005",
+      "paid": 312.5
+    },
+    {
+      "ref": "PAY-006",
+      "paid": 325.0
+    },
+    {
+      "ref": "PAY-007",
+      "paid": 337.5
+    },
+    {
+      "ref": "PAY-008",
+      "paid": 350.0
+    },
+    {
+      "ref": "PAY-009",
+      "paid": 362.5
+    },
+    {
+      "ref": "PAY-010",
+      "paid": 375.0
+    },
+    {
+      "ref": "PAY-011",
+      "paid": 387.5
+    },
+    {
+      "ref": "PAY-012",
+      "paid": 400.0
+    }
+  ]
+}
