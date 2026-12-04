@@ -15,6 +15,11 @@ export interface TotalDef {
   name: string;
   expression: string;
   totalType: string;
+  /**
+   * `<Total Name="Sum_X|Group_X" Expression="0" Evaluator="…"/>` and nothing else: micro-report
+   * (service/template_rewrite.go) rewrites this shape before FastReport runs, so it prints a sum of X.
+   */
+  printService?: boolean;
 }
 
 export interface ConvCtx {
@@ -40,6 +45,8 @@ export interface ConvCtx {
   z: number;
   /** FRX objects (text, picture, line, shape) that became designer elements. */
   objectCount: number;
+  /** GroupFooterBand count on the converted page; micro-report resets Group_X at the first one. */
+  groupFooterCount?: number;
 }
 
 export function issue(ctx: ConvCtx, level: "warning" | "info", message: string, band?: string, element?: string, original?: string): void {

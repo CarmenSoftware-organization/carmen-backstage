@@ -61,6 +61,8 @@ function readSources(ctx: ConvCtx, dict: XNode | undefined): DataSource[] {
     const n = dict.children[i];
     if (n.tag === "Total") {
       const t: TotalDef = { name: n.attrs.Name || "", expression: n.attrs.Expression || "", totalType: n.attrs.TotalType || "" };
+      const keys = Object.keys(n.attrs).sort().join(",");
+      if (keys === "Evaluator,Expression,Name" && n.attrs.Expression === "0" && /^(Sum|Group)_\w+$/.test(t.name)) t.printService = true;
       if (t.name) ctx.totals[t.name] = t;
       continue;
     }
@@ -135,6 +137,12 @@ function collectScriptFlags(ctx: ConvCtx, script: string): void {
   if (Object.keys(flags).length > 0) ctx.scriptFlags = flags;
 }
 
+function countTag(n: XNode, tag: string): number {
+  let c = n.tag === tag ? 1 : 0;
+  for (let i = 0; i < n.children.length; i++) c += countTag(n.children[i], tag);
+  return c;
+}
+
 /** Build the report, including the baked print header. */
 export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreResult {
   const root = readXml(frxXml);
@@ -167,6 +175,7 @@ export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreRes
   if (pages.length === 0) throw new FrxConvertError("The FastReport file has no <ReportPage>");
   if (pages.length > 1) issue(ctx, "warning", "The template has " + pages.length + " pages; only the first was converted");
   const page = pages[0];
+  ctx.groupFooterCount = countTag(page, "GroupFooterBand");
 
   const dataSources = readSources(ctx, dict);
   ctx.mainSource = pickMain(ctx, page);
