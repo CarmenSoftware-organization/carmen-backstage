@@ -66,6 +66,9 @@ const METHODS: Record<string, { fn: string; min: number; max: number }> = {
   Substring: { fn: "Substring", min: 1, max: 2 },
 };
 
+/** Methods that keep a text receiver text and print the same as C#. */
+const CASE_SAFE = ["ToLower", "ToUpper", "Trim"];
+
 /** `Fn(x)` conversions to a number. */
 const TO_NUMBER = ["ToDouble", "ToDecimal", "ToSingle", "ToInt32", "ToInt64"];
 
@@ -353,12 +356,7 @@ class Parser {
       this.ty = t.v === "!" && this.ty === "b" ? "b" : "u";
       return t.v + inner;
     }
-    const value = this.primary();
-    const ty = this.ty;
-    const code = this.postfix(value);
-    // any member call (ToLower, Substring, ToString, …) is checked by a person
-    this.ty = code === value ? ty : "u";
-    return code;
+    return this.postfix(this.primary());
   }
 
   /** `( a, b )` after the opening parenthesis was consumed. `raw` keeps string literals unquoted. */
@@ -383,11 +381,20 @@ class Parser {
   }
 
   /** `.Member` and `.Method(args)` chained on a value. */
+  /** Member calls after a primary; `this.ty` comes in as the receiver's type and leaves as the result's. */
   private postfix(value: string): string {
     let code = value;
+    // the type is kept locally: parsing a method's arguments overwrites this.ty
+    let ty = this.ty;
     for (;;) {
       const dot = this.peek();
-      if (!dot || dot.t !== "dot") return code;
+      if (!dot || dot.t !== "dot") {
+        this.ty = ty;
+        return code;
+      }
+      // ToLower/ToUpper/Trim on text print the same as C# (th-TH casing = JS casing for Thai and Latin);
+      // every other member (Substring, Replace, ToString, Length) is checked by a person
+      ty = ty === "s" && CASE_SAFE.indexOf((this.toks[this.p + 1] || { v: "" }).v) >= 0 ? "s" : "u";
       const name = this.toks[this.p + 1];
       if (!name || name.t !== "id") throw new Error("uses '.', which has no designer equivalent");
       const call = this.toks[this.p + 2];
