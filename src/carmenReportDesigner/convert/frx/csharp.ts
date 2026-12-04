@@ -12,7 +12,8 @@
 
 /** Resolve the inside of a `[...]` reference to formula code, or a reason it cannot be resolved. */
 /** `ty: "n"`: the code always yields a number the engine computes as C# does (an exact total, see elements.ts resolveTotal). */
-export type RefResolver = (inner: string) => { code: string; ty?: "n" } | { error: string };
+/** `ty: "i"`: a whole number (an integer column, a row number, a count) — prints the same joined to text. */
+export type RefResolver = (inner: string) => { code: string; ty?: "n" | "i" } | { error: string };
 
 /**
  * `plain`: the formula cannot print differently from the C# (see Parser type tracking); `type` is the
@@ -28,7 +29,12 @@ export type CsharpResult =
  * value of that type, "u" when they may not (an uncoalesced, date or unknown field, null, a call,
  * arithmetic, mixed-type operands). Anything "u" is reported for a person to check.
  */
-type Ty = "s" | "n" | "b" | "u";
+type Ty = "s" | "n" | "i" | "b" | "u";
+
+/** "i" (a whole number) is a number everywhere; it differs only when joined to text, which prints the same. */
+function isNum(t: Ty): boolean {
+  return t === "n" || t === "i";
+}
 
 /** C# binary precedence (higher binds tighter); the formula engine shares it for these operators. */
 const PREC: Record<string, number> = {
@@ -43,9 +49,10 @@ const PREC: Record<string, number> = {
  */
 function combine(op: string, l: Ty, r: Ty): Ty {
   if (l === "u" || r === "u") return "u";
-  if (op === "+") return l === "s" && r === "s" ? "s" : "u";
-  if (op === "==" || op === "!=") return l === r ? "b" : "u";
-  if (op === "<" || op === ">" || op === "<=" || op === ">=") return l === "n" && r === "n" ? "b" : "u";
+  // text + a whole number prints the same (no decimal trailing zeros to differ on)
+  if (op === "+") return (l === "s" && r === "s") || (l === "s" && r === "i") || (l === "i" && r === "s") ? "s" : "u";
+  if (op === "==" || op === "!=") return l === r || (isNum(l) && isNum(r)) ? "b" : "u";
+  if (op === "<" || op === ">" || op === "<=" || op === ">=") return isNum(l) && isNum(r) ? "b" : "u";
   if (op === "&&" || op === "||") return l === "b" && r === "b" ? "b" : "u";
   return "u";
 }
@@ -74,8 +81,8 @@ function joinUnits(units: Array<{ code: string; ty: Ty }>, ops: string[]): strin
     // the other side may be a parenthesised sum or `-x` (typed "u"); only text on the other side
     // leaves the field alone, and even then C# prints a Double the way ToNumber does
     if (ops[i] !== "+") continue;
-    if (units[i + 1].ty !== "s") wrap[i] = true;
-    if (units[i].ty !== "s") wrap[i + 1] = true;
+    if (units[i + 1].ty !== "s" || units[i].ty === "i") wrap[i] = true;
+    if (units[i].ty !== "s" || units[i + 1].ty === "i") wrap[i + 1] = true;
   }
   let s = "";
   for (let i = 0; i < units.length; i++) {
@@ -86,7 +93,7 @@ function joinUnits(units: Array<{ code: string; ty: Ty }>, ops: string[]): strin
   return s;
 }
 
-type Tok = { t: "str" | "num" | "code" | "op" | "lp" | "rp" | "q" | "colon" | "id" | "dot" | "comma"; v: string; ty?: "n" };
+type Tok = { t: "str" | "num" | "code" | "op" | "lp" | "rp" | "q" | "colon" | "id" | "dot" | "comma"; v: string; ty?: "n" | "i" };
 
 /** `x.Method(args)` -> `Fn(x, args)`: formula function and how many arguments the C# method may take. */
 const METHODS: Record<string, { fn: string; min: number; max: number }> = {
@@ -350,7 +357,7 @@ class Parser {
     this.p++;
     const b = this.ternary();
     this.arith = false;
-    this.ty = condTy === "b" && aTy !== "u" && aTy === this.ty ? aTy : "u";
+    this.ty = condTy !== "b" || aTy === "u" ? "u" : aTy === this.ty ? aTy : isNum(aTy) && isNum(this.ty) ? "n" : "u";
     return "If(" + cond + ", " + a + ", " + b + ")";
   }
 
@@ -374,7 +381,7 @@ class Parser {
       if (!t || t.t !== "op" || t.v === "!") {
         reduce(-Infinity);
         this.ty = tys[0];
-        this.arith = seqOps.length > 0 && units.every((u) => u.ty === "n") && seqOps.every((o) => ARITH.indexOf(o) >= 0);
+        this.arith = seqOps.length > 0 && units.every((u) => isNum(u.ty)) && seqOps.every((o) => ARITH.indexOf(o) >= 0);
         return joinUnits(units, seqOps);
       }
       this.p++;
@@ -392,7 +399,7 @@ class Parser {
       this.p++;
       const inner = this.unit();
       // negating a number flips its sign in both engines: `-0.005`, `-({Amt} ?? 0)` stay numbers
-      this.ty = t.v === "!" ? (this.ty === "b" ? "b" : "u") : this.ty === "n" ? "n" : "u";
+      this.ty = t.v === "!" ? (this.ty === "b" ? "b" : "u") : isNum(this.ty) ? this.ty : "u";
       return t.v + inner;
     }
     return this.postfix(this.primary());
@@ -447,12 +454,19 @@ class Parser {
       if (!m || !call || call.t !== "lp") throw new Error("uses '." + name.v + "', which has no designer equivalent");
       this.p += 3;
       const a = this.args();
+      // a whole number's ToString() prints the same digits in both
+      if (name.v === "ToString" && a.length === 0 && receiver === "i") {
+        this.hasString = true;
+        ty = "s";
+        code = "ToString(" + code + ")";
+        continue;
+      }
       if (name.v === "ToString" && a.length === 1 && a[0].str !== undefined) {
         const sm = netSpecMask(a[0].str);
         if (sm === null) throw new Error("uses the format '" + a[0].str + "', which has no designer equivalent");
         if (sm.date) this.dateMask = true;
         this.hasString = true;
-        ty = !sm.date && receiver === "n" ? "s" : "u";
+        ty = !sm.date && isNum(receiver) ? "s" : "u";
         code = "Format(" + code + ", " + quote(sm.mask) + ")";
         continue;
       }
@@ -484,7 +498,7 @@ class Parser {
       this.hasString = true;
       if (nm.date) this.dateMask = true;
       // a number mask on a number prints the same as .NET Framework (Format rounds a half away from zero)
-      this.ty = !nm.date && a[1].ty === "n" ? "s" : "u";
+      this.ty = !nm.date && isNum(a[1].ty) ? "s" : "u";
       return "Format(" + a[1].code + ", " + quote(nm.mask) + ")";
     }
     this.ty = "u";
@@ -502,7 +516,7 @@ class Parser {
       return quote(t.v);
     }
     if (t.t === "num") {
-      this.ty = "n";
+      this.ty = /^\d+$/.test(t.v) ? "i" : "n";
       return t.v;
     }
     if (t.t === "code") {
@@ -531,7 +545,7 @@ export function translateCsharp(src: string, resolve: RefResolver): CsharpResult
     const code = parser.ternary();
     if (!parser.done()) return { error: "has trailing tokens" };
     const plain = !parser.dateMask && parser.ty !== "u";
-    const typed = plain ? { plain, type: parser.ty as "s" | "n" | "b" } : parser.arith ? { plain, arith: true } : { plain };
+    const typed = plain ? { plain, type: (parser.ty === "i" ? "n" : parser.ty) as "s" | "n" | "b" } : parser.arith ? { plain, arith: true } : { plain };
     return parser.dateMask ? { code, hasString: parser.hasString, dateMask: true, ...typed } : { code, hasString: parser.hasString, ...typed };
   } catch (e) {
     return { error: (e as Error).message };

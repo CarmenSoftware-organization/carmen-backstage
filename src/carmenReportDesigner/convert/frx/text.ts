@@ -18,7 +18,9 @@ export interface TextContext {
   /** Name of the main (data band) source: its fields become `{Field}`. */
   mainSource?: string;
   /** Resolve a bare `[Name]` (a FastReport Total): formula code, an error, or null when unknown. */
-  resolveTotal?: (name: string) => { code: string; exact?: boolean } | { error: string } | null;
+  resolveTotal?: (name: string) => { code: string; exact?: boolean; int?: boolean } | { error: string } | null;
+  /** True when `[Src.Field]` is a whole-number column (System.Int32 ...). */
+  fieldInt?: (src: string, field: string) => boolean;
   /** Designer type of `[Src.Field]`, so a multi-piece text formats only the pieces the format fits. */
   fieldKind?: (src: string, field: string) => "number" | "date" | "string" | undefined;
   /** Called when a date mask was converted through an expression or `[Date]` (th-TH note). */
@@ -48,6 +50,8 @@ interface Piece {
   kind?: "number" | "date" | "string";
   /** A total whose aggregate matches FastReport's (elements.ts resolveTotal `exact`): a C# number. */
   exact?: boolean;
+  /** Always a whole number (integer column, row number, count): joined to text it prints as C# does. */
+  int?: boolean;
 }
 
 const REF = /^([A-Za-z_]\w*)\.(\w+)$/;
@@ -69,8 +73,8 @@ function resolveRef(inner: string, sources: string[], ctx: TextContext): Piece |
   const ref = inner.trim();
   if (ref === "Page#") return { code: "PageNumber" };
   if (ref === "TotalPages#") return { code: "TotalPages" };
-  if (ref === "Row#") return { code: "RowNumber" };
-  if (ref === "AbsRow#") return { code: "AbsRowNumber" };
+  if (ref === "Row#") return { code: "RowNumber", int: true };
+  if (ref === "AbsRow#") return { code: "AbsRowNumber", int: true };
   if (ref === "Date") {
     if (ctx.onDateMask) ctx.onDateMask();
     return { code: "Format(Today(), 'dd/MM/bbbb')" };
@@ -80,13 +84,13 @@ function resolveRef(inner: string, sources: string[], ctx: TextContext): Piece |
   const m = REF.exec(ref);
   if (m) {
     const code = fieldCode(m[1], m[2], sources, ctx.mainSource);
-    return code ? { code, fmt: true, kind: ctx.fieldKind ? ctx.fieldKind(m[1], m[2]) : undefined } : "[" + ref + "] refers to an unknown data source";
+    return code ? { code, fmt: true, kind: ctx.fieldKind ? ctx.fieldKind(m[1], m[2]) : undefined, int: ctx.fieldInt ? ctx.fieldInt(m[1], m[2]) : undefined } : "[" + ref + "] refers to an unknown data source";
   }
   if (NAME.test(ref)) {
     const t = ctx.resolveTotal ? ctx.resolveTotal(ref) : null;
     if (!t) return "[" + ref + "] is not a data field or a known total";
     if ("error" in t) return t.error;
-    return { code: t.code, fmt: true, kind: "number", exact: t.exact };
+    return { code: t.code, fmt: true, kind: "number", exact: t.exact, int: t.int };
   }
   return "[" + ref + "] is not a plain field reference";
 }
@@ -129,7 +133,7 @@ export function convertCondition(
   const t = translateCsharp(ctx.substitute ? ctx.substitute(expr) : expr, (ref) => {
     const p = resolveRef(ref, sources, ctx);
     if (typeof p === "string") return { error: p };
-    return p.exact ? { code: nullSafe(p), ty: "n" } : { code: nullSafe(p) };
+    return p.int ? { code: nullSafe(p), ty: "i" } : p.exact ? { code: nullSafe(p), ty: "n" } : { code: nullSafe(p) };
   });
   if ("error" in t) return t;
   if (t.dateMask && ctx.onDateMask) ctx.onDateMask();
@@ -170,7 +174,7 @@ export function convertText(text: string, format: FrxFormat | null, sources: str
       const t = translateCsharp(ctx.substitute ? ctx.substitute(inner) : inner, (ref) => {
         const p = resolveRef(ref, sources, ctx);
         if (typeof p === "string") return { error: p };
-        return p.exact ? { code: nullSafe(p), ty: "n" } : { code: nullSafe(p) };
+        return p.int ? { code: nullSafe(p), ty: "i" } : p.exact ? { code: nullSafe(p), ty: "n" } : { code: nullSafe(p) };
       });
       if ("error" in t) return { converted: false, reason: "C# expression [" + inner + "] " + t.error };
       translated = true;

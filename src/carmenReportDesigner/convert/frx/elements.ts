@@ -173,6 +173,7 @@ function textContext(ctx: ConvCtx, band: BandInfo): TextContext {
       const k = ctx.fieldTypes[src + "." + field];
       return k === "boolean" ? "string" : k;
     },
+    fieldInt: (src, field) => !!(ctx.intFields && ctx.intFields[src + "." + field]),
   };
 }
 
@@ -388,13 +389,16 @@ const AGG: Record<string, string> = { sum: "Sum", avg: "Avg", min: "Min", max: "
  * per-row number, or a count — so a condition on it (`[Total] == 0`) needs no review. Engine sums are
  * decimal-exact (formulaEngine decimalSum). A total inferred from its name is not exact.
  */
-function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group" | "report"): { code: string; exact?: boolean } | { error: string } | null {
+function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group" | "report"): { code: string; exact?: boolean; int?: boolean } | { error: string } | null {
+  // a count, or Sum/Min/Max of a whole-number column, is a whole number (`int`)
+  const intOf = (fn: string, field: string | null) =>
+    fn !== "Avg" && !!field && !!ctx.mainSource && !!ctx.intFields && ctx.intFields[ctx.mainSource + "." + field] === true;
   const t = ctx.totals[name];
   if (!t) return null;
   const type = (t.totalType || "Sum").toLowerCase();
   const fn = Object.prototype.hasOwnProperty.call(AGG, type) ? AGG[type] : undefined;
   if (!fn) return { error: "Total [" + name + "] has TotalType " + t.totalType + ", which has no designer function" };
-  if (type === "count" && (!t.expression || t.expression === "0")) return { code: "Count('" + scope + "')", exact: true };
+  if (type === "count" && (!t.expression || t.expression === "0")) return { code: "Count('" + scope + "')", exact: true, int: true };
 
   let field: string | null = null;
   let inferred = false;
@@ -410,7 +414,7 @@ function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group"
       ctx.inferredTotals[name] = true;
       issue(ctx, "info", "Total [" + name + "] (" + t.expression + ") counts rows where '" + m[2] + "' is not empty", band.name);
     }
-    return { code: "Sum('=If(({" + m[2] + '} ?? "") != "", 1, 0)\', \'' + scope + "')", exact: true };
+    return { code: "Sum('=If(({" + m[2] + '} ?? "") != "", 1, 0)\', \'' + scope + "')", exact: true, int: true };
   } else if (t.expression.trim() === "0" || t.expression.trim() === "") {
     const stem = name.replace(/^(sum|group|total|grp|avg|min|max|count)_/i, "");
     const cols = ctx.mainSource ? ctx.fields[ctx.mainSource] || [] : [];
@@ -427,7 +431,7 @@ function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group"
         ctx.inferredTotals[name + "|printService"] = true;
         issue(ctx, "info", "Total [" + name + "] has no expression in the template; the print service sums '" + field + "' (" + (scope === "group" ? "per group" : "report") + "), as converted", band.name);
       }
-      return { code: fn + "('" + field + "', '" + scope + "')", exact: true };
+      return { code: fn + "('" + field + "', '" + scope + "')", exact: true, int: intOf(fn, field) };
     }
     if (field && !ctx.inferredTotals[name]) {
       ctx.inferredTotals[name] = true;
@@ -457,7 +461,7 @@ function resolveTotal(ctx: ConvCtx, name: string, band: BandInfo, scope: "group"
   if (!field && /^p_/i.test(name)) return { error: "[" + name + "] is a filter value the print service fills in; use [Param.<Control>] from the filter block" };
   if (!field) return { error: "Total [" + name + "] has no field to " + fn.toLowerCase() };
   const code = fn + "('" + field + "', '" + scope + "')";
-  return inferred ? { code } : { code, exact: true };
+  return inferred ? { code } : { code, exact: true, int: type === "count" || intOf(fn, field) };
 }
 
 function pictureObject(ctx: ConvCtx, n: XNode, band: BandInfo): string {
