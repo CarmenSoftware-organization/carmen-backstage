@@ -709,18 +709,22 @@ export function splitBand(band: RenderedBand, room: number): [RenderedBand, Rend
       first.push(el);
     }
   }
-  const bottomOf = (els: ReportElement[]) => els.reduce((m, el) => Math.max(m, el.y + el.height), 0);
+  // growToBottom cells were stretched to the whole band: a part is as tall as its other elements, then
+  // its stretched cells are fitted to that height (a cell starting below it keeps its own height)
+  const bottomOf = (els: ReportElement[]) => els.reduce((m, el) => (el.growToBottom === true ? m : Math.max(m, el.y + el.height)), 0);
+  const fit = (els: ReportElement[], height: number) =>
+    els.map((el) => (el.growToBottom === true && el.y < height ? { ...el, height: height - el.y } : el));
   const part = band.continuation?.elementId === target.id ? band.continuation.part + 1 : 1;
   const p1: RenderedBand = {
     ...band,
-    elements: first,
+    elements: fit(first, Math.max(20, bottomOf(first))),
     height: Math.max(20, bottomOf(first)),
     pageBreakAfter: false,
     keepTogether: false,
   };
   const p2: RenderedBand = {
     ...band,
-    elements: second,
+    elements: fit(second, Math.max(20, bottomOf(second))),
     height: Math.max(20, bottomOf(second)),
     pageBreakBefore: false,
     continuation: { elementId: target.id, part },
