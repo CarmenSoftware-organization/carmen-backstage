@@ -360,8 +360,8 @@ class Parser {
   }
 
   /** `( a, b )` after the opening parenthesis was consumed. `raw` keeps string literals unquoted. */
-  private args(): Array<{ code: string; str?: string }> {
-    const out: Array<{ code: string; str?: string }> = [];
+  private args(): Array<{ code: string; str?: string; ty: Ty }> {
+    const out: Array<{ code: string; str?: string; ty: Ty }> = [];
     let t = this.peek();
     if (t && t.t === "rp") {
       this.p++;
@@ -372,7 +372,7 @@ class Parser {
       const next = this.toks[this.p + 1];
       const lone = first && first.t === "str" && next && (next.t === "comma" || next.t === "rp");
       const code = this.ternary();
-      out.push(lone ? { code, str: (first as Tok).v } : { code });
+      out.push(lone ? { code, str: (first as Tok).v, ty: this.ty } : { code, ty: this.ty });
       t = this.peek();
       if (!t || (t.t !== "comma" && t.t !== "rp")) throw new Error("has an unbalanced '('");
       this.p++;
@@ -392,7 +392,9 @@ class Parser {
         return code;
       }
       // ToLower/ToUpper/Trim on text print the same as C# (th-TH casing = JS casing for Thai and Latin);
-      // every other member (Substring, Replace, ToString, Length) is checked by a person
+      // a number's ToString(number mask) prints the same (Format rounds as .NET Framework does);
+      // every other member (Substring, Replace, Length) is checked by a person
+      const receiver = ty;
       ty = ty === "s" && CASE_SAFE.indexOf((this.toks[this.p + 1] || { v: "" }).v) >= 0 ? "s" : "u";
       const name = this.toks[this.p + 1];
       if (!name || name.t !== "id") throw new Error("uses '.', which has no designer equivalent");
@@ -411,6 +413,7 @@ class Parser {
         if (sm === null) throw new Error("uses the format '" + a[0].str + "', which has no designer equivalent");
         if (sm.date) this.dateMask = true;
         this.hasString = true;
+        ty = !sm.date && receiver === "n" ? "s" : "u";
         code = "Format(" + code + ", " + quote(sm.mask) + ")";
         continue;
       }
@@ -441,7 +444,8 @@ class Parser {
       if (nm === null) throw new Error("uses the format '" + a[0].str + "', which has no designer equivalent");
       this.hasString = true;
       if (nm.date) this.dateMask = true;
-      this.ty = "u";
+      // a number mask on a number prints the same as .NET Framework (Format rounds a half away from zero)
+      this.ty = !nm.date && a[1].ty === "n" ? "s" : "u";
       return "Format(" + a[1].code + ", " + quote(nm.mask) + ")";
     }
     this.ty = "u";

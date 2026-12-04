@@ -34,6 +34,17 @@ function convert(xml: string) {
 }
 
 describe("FastReport expressions", () => {
+  it("keeps a number mask on a number field quiet, and checks one on a text field", () => {
+    const levelOf = (expr: string) => {
+      const c = convert(frx(text('Text="' + expr + '"')));
+      return c.issues.filter((i) => i.message.indexOf("C# expression was translated") === 0).map((i) => i.level);
+    };
+    expect(levelOf("[String.Format(&quot;{0:#,##0.00;(#,##0.00)}&quot;, [Main.Qty])]")).toEqual(["info"]);
+    expect(levelOf("[[Main.Net].ToString(&quot;N2&quot;)]")).toEqual(["info"]);
+    expect(levelOf("[String.Format(&quot;{0:N2}&quot;, [Main.Code])]")).toEqual(["warning"]);
+    expect(levelOf("[String.Format(&quot;{0:dd/MM/yyyy}&quot;, [Main.Qty])]")).toEqual(["warning"]);
+  });
+
   it("translates string methods to formula functions", () => {
     const c = convert(frx(text('Text="[[Main.GroupBy].ToLower() == &quot;vendor&quot; ? &quot;Vendor&quot; : &quot;Location&quot;]"')));
     expect(c.el("t1").content).toBe("=If(Lower(({GroupBy} ?? '')) == 'vendor', 'Vendor', 'Location')");
