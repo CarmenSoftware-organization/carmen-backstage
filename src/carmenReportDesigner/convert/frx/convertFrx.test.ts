@@ -52,6 +52,12 @@ describe("FastReport expressions", () => {
     expect(c.el("t3").shiftMode).toBeUndefined();
   });
 
+  it("keeps FastReport GrowToBottom", () => {
+    const c = convert(frx(text('Text="a" GrowToBottom="true"') + text('Text="b"').replace("T1", "T2")));
+    expect(c.el("t1").growToBottom).toBe(true);
+    expect(c.el("t2").growToBottom).toBeUndefined();
+  });
+
   it("translates string methods to formula functions", () => {
     const c = convert(frx(text('Text="[[Main.GroupBy].ToLower() == &quot;vendor&quot; ? &quot;Vendor&quot; : &quot;Location&quot;]"')));
     expect(c.el("t1").content).toBe("=If(Lower(({GroupBy} ?? '')) == 'vendor', 'Vendor', 'Location')");

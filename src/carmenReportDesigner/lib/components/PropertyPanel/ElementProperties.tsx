@@ -108,6 +108,9 @@ export function ElementProperties({ element, onUpdate }: ElementPropertiesProps)
           <PropRow label={t.props.locked}>
             <PropSwitch checked={element.locked} onChange={(v) => edit({ locked: v })} />
           </PropRow>
+          <PropRow label={t.props.growToBottom}>
+            <PropSwitch checked={element.growToBottom === true} onChange={(v) => edit({ growToBottom: v ? true : undefined })} />
+          </PropRow>
           {/* FastReport ShiftMode: what this element does when an element above it in the band grows */}
           <PropRow label={t.props.shiftMode}>
             <select className="prop-select" value={element.shiftMode ?? "always"}

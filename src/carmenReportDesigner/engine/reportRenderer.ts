@@ -559,7 +559,8 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
 
   return bound.map((rb) => {
     const layout = layoutBandElements(rb.elements, rb.dataRow, rb.renderContext);
-    return { ...rb, elements: layout.elements, height: bandHeight(rb, layout) };
+    const height = bandHeight(rb, layout);
+    return { ...rb, elements: stretchToBottom(layout.elements, height), height };
   });
 }
 
@@ -575,6 +576,15 @@ function bandHeight(rb: RenderedBand, layout: { elements: ReportElement[]; heigh
   // shrunk texts are already absent from layout.elements; a 0-height line still counts
   for (const el of layout.elements) bottom = Math.max(bottom, el.y + el.height);
   return Math.min(grown, bottom);
+}
+
+/**
+ * `growToBottom` elements stretched to the band's laid-out height (FastReport GrowToBottom), so the
+ * cells of a row whose neighbour grew keep one height. Elements already reaching it are unchanged.
+ */
+function stretchToBottom(elements: ReportElement[], height: number): ReportElement[] {
+  const short = (e: ReportElement) => e.growToBottom === true && e.y + e.height < height;
+  return elements.some(short) ? elements.map((e) => (short(e) ? { ...e, height: height - e.y } : e)) : elements;
 }
 
 // ─── Splitting a band across pages ───────────────────────────────
@@ -699,18 +709,22 @@ export function splitBand(band: RenderedBand, room: number): [RenderedBand, Rend
       first.push(el);
     }
   }
-  const bottomOf = (els: ReportElement[]) => els.reduce((m, el) => Math.max(m, el.y + el.height), 0);
+  // growToBottom cells were stretched to the whole band: a part is as tall as its other elements, then
+  // its stretched cells are fitted to that height (a cell starting below it keeps its own height)
+  const bottomOf = (els: ReportElement[]) => els.reduce((m, el) => (el.growToBottom === true ? m : Math.max(m, el.y + el.height)), 0);
+  const fit = (els: ReportElement[], height: number) =>
+    els.map((el) => (el.growToBottom === true && el.y < height ? { ...el, height: height - el.y } : el));
   const part = band.continuation?.elementId === target.id ? band.continuation.part + 1 : 1;
   const p1: RenderedBand = {
     ...band,
-    elements: first,
+    elements: fit(first, Math.max(20, bottomOf(first))),
     height: Math.max(20, bottomOf(first)),
     pageBreakAfter: false,
     keepTogether: false,
   };
   const p2: RenderedBand = {
     ...band,
-    elements: second,
+    elements: fit(second, Math.max(20, bottomOf(second))),
     height: Math.max(20, bottomOf(second)),
     pageBreakBefore: false,
     continuation: { elementId: target.id, part },
@@ -772,12 +786,13 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
     if (!tpl || !active) return null;
     const ctx: RenderContext = { pageNumber: pn, totalPages, allData: [], reportName: report.name, ...withParams(), ...oneRow };
     const layout = layoutBandElements(elementsOf(report, tpl), undefined, ctx);
+    const height = Math.max(tpl.height, layout.height);
     return {
       bandId: tpl.id,
       bandType: type,
-      height: Math.max(tpl.height, layout.height),
+      height,
       backgroundColor: tpl.backgroundColor,
-      elements: layout.elements,
+      elements: stretchToBottom(layout.elements, height),
       renderContext: ctx,
     };
   };
@@ -1621,14 +1636,15 @@ export function layoutBandElements(
       for (const band of expandBands(template, subData, 1)) {
         band.renderContext.parameters = { ...currentRenderParams(), ...params };
         const layout = layoutBandElements(band.elements, band.dataRow, band.renderContext);
-        for (const child of layout.elements) {
+        const height = bandHeight(band, layout);
+        for (const child of stretchToBottom(layout.elements, height)) {
           const copy = JSON.parse(JSON.stringify(child)) as ReportElement;
           copy.x = el.x + copy.x;
           copy.y = el.y + offsetY + copy.y;
           copy.id = `${el.id}_sub_${copy.id}`;
           embedded.push(copy);
         }
-        offsetY += bandHeight(band, layout);
+        offsetY += height;
       }
 
       if (offsetY > 0) el.height = offsetY;
@@ -1736,9 +1752,10 @@ function layoutSubreportRows(el: SubreportElement, dataRow: Row | undefined, ren
     for (const band of expandBands(copy, shown, 1)) {
       band.renderContext.parameters = { ...currentRenderParams(), ...params };
       const layout = layoutBandElements(band.elements, band.dataRow, band.renderContext);
+      const height = bandHeight(band, layout);
       parts.push({
-        height: bandHeight(band, layout),
-        elements: layout.elements
+        height,
+        elements: stretchToBottom(layout.elements, height)
           .filter((e) => e.type !== "subreport")
           .map((e) => JSON.parse(JSON.stringify(e)) as ReportElement),
         dataRow: band.dataRow,

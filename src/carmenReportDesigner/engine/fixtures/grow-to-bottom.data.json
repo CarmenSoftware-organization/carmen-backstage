@@ -1,0 +1,10 @@
+{
+  "rows": [
+    {
+      "note": "A long note that wraps over several lines inside this narrow growing box"
+    },
+    {
+      "note": "short"
+    }
+  ]
+}

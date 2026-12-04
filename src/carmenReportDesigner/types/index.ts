@@ -159,6 +159,8 @@ export interface BaseElement {
   printOn?: BandType[]; // render only on these band types
   /** Moving down when an element above grows; undefined = `always`. Stored as `<Extra>`. */
   shiftMode?: ShiftMode;
+  /** Stretch down to the band's bottom when the band grows (FastReport GrowToBottom). Stored as `<Extra>`. */
+  growToBottom?: boolean;
   conditionalFormats?: ConditionalFormat[];
   /**
    * Per-property expression bindings evaluated for each data row at render
