@@ -36,6 +36,17 @@ describe("Format with number sections", () => {
   });
 });
 
+describe("rounding a half", () => {
+  it("rounds away from zero on the 15-digit value, as .NET Framework and Excel print it", () => {
+    expect(run("=Format(1.005, '0.00')")).toBe("1.01");
+    expect(run("=Format(2.675, '#,##0.00')")).toBe("2.68");
+    expect(run("=Format(-1.005, '#,##0.00;(#,##0.00)')")).toBe("(1.01)");
+    expect(run("=Format(-0.005, '#,##0.00')")).toBe("-0.01");
+    expect(run("=Round(1.005, 2)")).toBe(1.01);
+    expect(run("=Round(-2.5, 0)")).toBe(-3);
+  });
+});
+
 describe("ordering comparisons", () => {
   it("compares text as text and numbers as numbers", () => {
     expect(run("={day} >= '2026-01-31'")).toBe(true);

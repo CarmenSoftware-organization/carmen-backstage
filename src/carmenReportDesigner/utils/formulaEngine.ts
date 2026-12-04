@@ -566,7 +566,7 @@ export class Evaluator {
       case "abs":
         return Math.abs(Number(a[0]) || 0);
       case "round":
-        return Number((Number(a[0]) || 0).toFixed(Number(a[1]) || 0));
+        return roundHalfAway(Number(a[0]) || 0, Number(a[1]) || 0);
       case "ceil":
         return Math.ceil(Number(a[0]) || 0);
       case "floor":
@@ -989,6 +989,26 @@ function numberCore(section: string): string {
 }
 
 /**
+ * `value` rounded to `decimals` places the way .NET Framework and Excel print it: first reduced to 15
+ * significant digits (so 1.005, stored as 1.00499999…, counts as 1.005), then a half rounds away from
+ * zero (1.005 → 1.01, -2.5 → -3). `toFixed` alone works on the binary value and prints 1.00.
+ * Magnitudes of 1e15 and up, and non-finite values, fall back to `toFixed`.
+ */
+export function roundHalfAway(value: number, decimals: number): number {
+  const d = Math.max(0, Math.min(15, Math.floor(decimals) || 0));
+  if (!isFinite(value) || Math.abs(value) >= 1e15) return Number(value.toFixed(d));
+  const abs = Math.abs(Number(value.toPrecision(15)));
+  const r = shiftDecimal(Math.round(shiftDecimal(abs, d)), -d);
+  return value < 0 && r !== 0 ? -r : r;
+}
+
+/** `x` × 10^k by moving the decimal exponent in text, so no binary multiplication error creeps in. */
+function shiftDecimal(x: number, k: number): number {
+  const parts = x.toExponential().split("e");
+  return Number(parts[0] + "e" + (Number(parts[1]) + k));
+}
+
+/**
  * A non-negative number written to one mask section. Decimals: at least the '0's after the point,
  * at most the '0's and '#'s; integer digits padded to the '0's before the point; ',' groups thousands.
  */
@@ -1001,7 +1021,7 @@ function formatNumberSection(num: number, section: string): string {
   const fracPart = dot >= 0 ? core.substring(dot + 1).replace(/[^0#]/g, "") : "";
   const minFrac = (fracPart.match(/0/g) || []).length;
   const maxFrac = fracPart.length;
-  let text = value.toFixed(maxFrac);
+  let text = roundHalfAway(value, maxFrac).toFixed(maxFrac);
   if (maxFrac > minFrac) {
     let end = text.length;
     while (end > text.length - (maxFrac - minFrac) && text.charAt(end - 1) === "0") end--;
@@ -1029,7 +1049,7 @@ function applySectionedMask(value: any, mask: string): string {
   if (isNaN(num)) return String(value);
   const first = readSection(sections[0]);
   const decimals = first.core.indexOf(".") >= 0 ? first.core.substring(first.core.indexOf(".") + 1).replace(/[^0#]/g, "").length : 0;
-  const rounded = Number(Math.abs(first.percent ? num * 100 : num).toFixed(decimals));
+  const rounded = roundHalfAway(Math.abs(first.percent ? num * 100 : num), decimals);
   if (rounded === 0) return formatNumberSection(0, sections.length > 2 && sections[2] !== "" ? sections[2] : sections[0]);
   if (num < 0 && sections[1]) return formatNumberSection(Math.abs(num), sections[1]);
   return applyFormatting(num, sections[0]);
