@@ -66,7 +66,8 @@ Deleting the last field of a `<Group>` removes the group as well.
 
 ## Fixtures
 
-`fixtures/<name>.xml` + `fixtures/<name>.expected.json`. Both frontends run every
+Fixtures live in the reporting plugin: `src/plugins/reporting/fixtures/dialog-xml/<name>.xml` +
+`<name>.expected.json` (repo `backstage-plugin-reporting`). Both frontends run every
 fixture as a test. The inventory copy lives at
 `carmen-frontend/routes/report/list/__fixtures__/dialog-xml/` —
 re-copy it by hand whenever this set changes. `real-*` files are the DEV

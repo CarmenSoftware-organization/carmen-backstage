@@ -71,10 +71,7 @@ const CORE_FEATURE_CATALOG: readonly FeatureDefinition[] = [
   { key: 'license_ai_credit', labelKey: 'nav.licenseAiCredit', groupKey: 'navGroup.licenseManagement', defaultState: 'hide' },
   // คุมเฉพาะส่วน "โควตา DB" ของใบ STQ (ขนาด DB ที่ใช้ไปยังโชว์) — gateway ก็อ่านคีย์นี้เพื่อปิดผลของโควตา DB ด้วย
   { key: 'license_storage_quota', labelKey: 'nav.licenseStorageQuota', groupKey: 'navGroup.licenseManagement', defaultState: 'hide' },
-  // Content
-  { key: 'report_templates', labelKey: 'nav.reportTemplates', groupKey: 'navGroup.content', defaultState: 'active' },
-  { key: 'report_form_groups', labelKey: 'nav.formGroups', groupKey: 'navGroup.content', defaultState: 'active' },
-  { key: 'dashboard_templates', labelKey: 'nav.dashboardTemplates', groupKey: 'navGroup.content', defaultState: 'active' },
+  // Content — มาจาก plugin `reporting` และ `communications`
   // News, Broadcasts, AI, Analytics, Scheduling — มาจาก plugin (communications, ai_providers, analytics, scheduling)
   // Backstage — plugin settings, communications (Email), applications แทรกก่อน backstage_roles
   { key: 'backstage_roles', labelKey: 'nav.backstageRoles', groupKey: 'navGroup.backstage', defaultState: 'active' },

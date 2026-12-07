@@ -125,7 +125,7 @@ After create: `navigate(\`/items/\${created.id}/edit\`, { replace: true })` — 
 
 `src/pages/ReportTemplateEdit.tsx` uses a different layout from other Edit pages: a left panel (one `Card`, three `border-t` sections: Info / BU Scope / Data Source) that scrolls with the page + a **sticky** tabbed right column (Dialog XML / Content XML / Export XML, `lg:top-20`, editors sized `calc(100vh - 21rem)`; the Dialog XML tab holds the editor **and** the Dialog Preview, side by side from `2xl:` (Tailwind's default 1536px — the `1400px` in `tailwind.config.js` is `container.screens`, not a breakpoint) and stacked below it, and the preview keeps its last valid render while the XML is mid-edit and broken) + sticky bottom action bar (offset matches sidebar: `md:left-16 lg:left-60`). The subtitle is a `SourceLineage` strip (Dialog fields → source → builder key); read mode leaves report group / kind / status to the header badges. Wrap page in `pb-20` so the bar doesn't overlap content. Use `<div hidden={...}>` for tab panels containing CodeMirror so editors stay mounted.
 
-XML utils in `src/utils/xml.ts`: `formatXml`, `validateXml`, `countLines`, `byteSize`, `formatBytes`, `downloadText`. Prefer `XmlEditor`/`DialogPreview` over raw util calls.
+XML utils in `src/plugins/reporting/utils/xml.ts`: `formatXml`, `validateXml`, `countLines`, `byteSize`, `formatBytes`, `downloadText`. Prefer `XmlEditor`/`DialogPreview` over raw util calls.
 
 ## Configuration Page Pattern
 

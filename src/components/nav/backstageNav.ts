@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Network, Building2, Users, FileText, ShieldCheck, ShieldAlert, UserCog, LayoutGrid, KeyRound, ToggleLeft, Tags, Receipt, Inbox, HardDrive,
+  LayoutDashboard, Network, Building2, Users, ShieldCheck, ShieldAlert, UserCog, LayoutGrid, KeyRound, ToggleLeft, Tags, Receipt, Inbox, HardDrive,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { TKey } from '../../i18n/types';
@@ -40,11 +40,7 @@ const CORE_BACKSTAGE_NAV_ITEMS: NavItem[] = [
   { path: '/license-features', labelKey: 'nav.licenseFeatures', icon: Tags, permission: 'license_feature.read', groupKey: 'navGroup.licenseManagement', feature: 'license_features' },
   { path: '/license-intakes', labelKey: 'nav.licenseIntakes', icon: Inbox, permission: 'subscription.read', groupKey: 'navGroup.licenseManagement', feature: 'license_intakes', countKey: 'licenseIntakesPending' },
   { path: '/storage-usage', labelKey: 'nav.storageUsage', icon: HardDrive, permission: 'storage_quota.read', widePermission: true, groupKey: 'navGroup.licenseManagement' },
-  // Content
-  { path: '/report-templates', labelKey: 'nav.reportTemplates', icon: FileText, permission: 'report_template.read', groupKey: 'navGroup.content', feature: 'report_templates' },
-  { path: '/report-form-groups', labelKey: 'nav.formGroups', icon: LayoutGrid, permission: 'report_template.read', groupKey: 'navGroup.content', feature: 'report_form_groups' },
-  { path: '/dashboard-templates', labelKey: 'nav.dashboardTemplates', icon: LayoutDashboard, permission: 'dashboard_template.read', groupKey: 'navGroup.content', feature: 'dashboard_templates' },
-  // News / Broadcasts — plugin `communications` ต่อท้ายกลุ่มนี้ (มีเส้นคั่นของตัวเอง)
+  // Content — plugin `reporting` (แม่แบบรายงาน) แล้วตามด้วย `communications` (News / Broadcasts มีเส้นคั่นของตัวเอง)
   // Analytics, Scheduling — plugin `analytics`, `scheduling` (กลุ่มของตัวเอง วางตาม NAV_GROUP_ORDER)
   // Backstage — plugin `settings` (Config), `communications` (Email), `applications` แทรกก่อน /backstage/roles ตามลำดับนี้
   // เส้นคั่น: เหนือเส้นคือการตั้งค่าตัวระบบ ใต้เส้นคือการกำหนดว่าใครทำอะไรได้

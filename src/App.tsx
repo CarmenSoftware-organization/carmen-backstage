@@ -37,10 +37,6 @@ const LicenseCatalog = lazy(() => import("./pages/LicenseCatalog"));
 const LicenseFeatureGroupEdit = lazy(() => import("./pages/LicenseFeatureGroupEdit"));
 const UserManagement = lazy(() => import("./pages/UserManagement"));
 const UserEdit = lazy(() => import("./pages/UserEdit"));
-const ReportTemplateManagement = lazy(() => import("./pages/ReportTemplateManagement"));
-const ReportTemplateEdit = lazy(() => import("./pages/ReportTemplateEdit"));
-const ReportFormGroupManagement = lazy(() => import("./pages/ReportFormGroupManagement"));
-const DashboardTemplateManagement = lazy(() => import("./pages/DashboardTemplateManagement"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Changelog = lazy(() => import("./pages/Changelog"));
 const RoleManagement = lazy(() => import("./pages/RoleManagement"));
@@ -309,46 +305,6 @@ function AppContent() {
               element={
                 <PrivateRoute requiredPermission="license_feature_group.read" feature="license_feature_groups">
                   <LicenseFeatureGroupEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/report-form-groups"
-              element={
-                <PrivateRoute requiredPermission="report_template.read" feature="report_form_groups">
-                  <ReportFormGroupManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/report-templates"
-              element={
-                <PrivateRoute requiredPermission="report_template.read" feature="report_templates">
-                  <ReportTemplateManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/report-templates/new"
-              element={
-                <PrivateRoute requiredPermission="report_template.create" feature="report_templates">
-                  <ReportTemplateEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/report-templates/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="report_template.update" feature="report_templates">
-                  <ReportTemplateEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/dashboard-templates"
-              element={
-                <PrivateRoute requiredPermission="dashboard_template.read" feature="dashboard_templates">
-                  <DashboardTemplateManagement />
                 </PrivateRoute>
               }
             />

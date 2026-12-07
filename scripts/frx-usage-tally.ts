@@ -19,8 +19,8 @@
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { convertFrxCore } from "../src/carmenReportDesigner/convert/frx";
-import { readXml, FrxConvertError, type XNode } from "../src/carmenReportDesigner/convert/frx/xmlReader";
+import { convertFrxCore } from "../src/plugins/reporting/carmenReportDesigner/convert/frx";
+import { readXml, FrxConvertError, type XNode } from "../src/plugins/reporting/carmenReportDesigner/convert/frx/xmlReader";
 import { templateFormat } from "../src/utils/designerReport";
 
 const PAGE_SIZE = 100;

@@ -9,6 +9,7 @@ import communicationsPlugin from './communications/plugin';
 import settingsPlugin from './settings/plugin';
 import databasePlugin from './database/plugin';
 import tenantOpsPlugin from './tenantOps/plugin';
+import reportingPlugin from './reporting/plugin';
 import type { Anchor } from './mergeByGroup';
 
 /**
@@ -17,6 +18,8 @@ import type { Anchor } from './mergeByGroup';
  */
 export const INSTALLED_PLUGINS: readonly BackstagePlugin[] = [
   tenantOpsPlugin,
+  // reporting before communications: both fill the Content group, report rows first
+  reportingPlugin,
   analyticsPlugin,
   aiProvidersPlugin,
   schedulingPlugin,
