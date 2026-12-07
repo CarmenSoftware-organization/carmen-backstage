@@ -140,12 +140,13 @@ Guards: `private` = `PrivateRoute` (`requiredPermission` via `hasPermission()`, 
 | `/applications/new` | `ApplicationEdit` | `application.create` | `applications` |
 | `/applications/:id/edit` | `ApplicationEdit` | `application.update` | `applications` |
 
-## AI Purchase Request Price Finder — `src/plugins/aiProviders` ([carmen-backstage-plugin-ai-purchase-request-price-finder](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-ai-purchase-request-price-finder))
+## AI Purchase Request Price Finder — `src/plugins/aiPurchaseRequestPriceFinder` ([carmen-backstage-plugin-ai-purchase-request-price-finder](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-ai-purchase-request-price-finder))
 
 | Path | Component | Access | Feature |
 |---|---|---|---|
-| `/purchase-request-ai-providers` | `AiProviderManagement` | `ai_provider.read` | `ai_providers` |
-| `/ai-providers` | redirect → `/purchase-request-ai-providers` | Public | — |
+| `/ai-purchase-request-price-finder` | `AiProviderManagement` | `ai_purchase_request_price_finder.read` | `ai_purchase_request_price_finder` |
+| `/purchase-request-ai-providers` | redirect → `/ai-purchase-request-price-finder` | Public | — |
+| `/ai-providers` | redirect → `/ai-purchase-request-price-finder` | Public | — |
 
 ## Database — `src/plugins/database` ([carmen-backstage-plugin-database](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-database))
 
@@ -206,7 +207,7 @@ Built by `buildBackstageNav` in `src/components/nav/backstageNav.ts` from the co
 | Backstage | Backstage Users | `/backstage/user-backstage` | `user_backstage.read` | 50 |
 | Backstage | Super Admins | `/backstage/super-admins` | Super admin only | 60 |
 | Backstage | Feature Flags | `/backstage/features` | `feature_flag.manage` | 70 |
-| AI | Purchase Request | `/purchase-request-ai-providers` | `ai_provider.read` | 10 |
+| AI | Purchase Request | `/ai-purchase-request-price-finder` | `ai_purchase_request_price_finder.read` | 10 |
 | Database | Backstage Migrations | `/backstage/migrations` | Super admin only | 10 |
 | Database | SQL Workbench | `/sql-workbench` | `sql_workbench.read` | 20 |
 | Database | DB Objects (all BUs) | `/db-objects` | `sql_workbench.read` | 30 |

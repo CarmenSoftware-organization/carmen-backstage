@@ -30,7 +30,7 @@ describe('PluginManagement', () => {
     vi.clearAllMocks();
     svc.getAll.mockResolvedValue([
       row({}),
-      row({ id: 'ai_providers', name: 'AI Providers', slug: 'ai-providers', status: 'inactive', doc_version: 1 }),
+      row({ id: 'ai_purchase_request_price_finder', name: 'AI Providers', slug: 'ai-providers', status: 'inactive', doc_version: 1 }),
     ]);
     svc.setStatus.mockResolvedValue({});
     svc.remove.mockResolvedValue(undefined);
@@ -50,7 +50,7 @@ describe('PluginManagement', () => {
     renderPage();
     const items = await screen.findAllByRole('listitem');
     await userEvent.click(within(items[0]).getByRole('button', { name: 'Turn on' }));
-    await waitFor(() => expect(svc.setStatus).toHaveBeenCalledWith('ai_providers', 'active', 1));
+    await waitFor(() => expect(svc.setStatus).toHaveBeenCalledWith('ai_purchase_request_price_finder', 'active', 1));
   });
 
   it('asks before turning a plugin off', async () => {
@@ -71,7 +71,7 @@ describe('PluginManagement', () => {
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Delete AI Providers?')).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
-    await waitFor(() => expect(svc.remove).toHaveBeenCalledWith('ai_providers'));
+    await waitFor(() => expect(svc.remove).toHaveBeenCalledWith('ai_purchase_request_price_finder'));
   });
 
   it('uploads a zip and rejects other files', async () => {

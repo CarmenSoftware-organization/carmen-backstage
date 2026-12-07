@@ -14,7 +14,7 @@ import * as communicationsI18n from './communications/i18n';
 import * as analyticsI18n from './analytics/i18n';
 import * as schedulingI18n from './scheduling/i18n';
 import * as settingsI18n from './settings/i18n';
-import * as aiProvidersI18n from './aiProviders/i18n';
+import * as aiProvidersI18n from './aiPurchaseRequestPriceFinder/i18n';
 import * as databaseI18n from './database/i18n';
 import * as clusterAdminI18n from './clusterAdmin/i18n';
 import { registerCatalogs } from '../i18n/translate';

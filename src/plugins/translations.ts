@@ -1,4 +1,4 @@
-import type { en as aiProvidersEn } from './aiProviders/i18n';
+import type { en as aiProvidersEn } from './aiPurchaseRequestPriceFinder/i18n';
 import type { en as analyticsEn } from './analytics/i18n';
 import type { en as clusterAdminEn } from './clusterAdmin/i18n';
 import type { en as communicationsEn } from './communications/i18n';
