@@ -14,7 +14,7 @@ import { useFeatureFlags } from '../context/FeatureFlagContext';
 import featureFlagService from '../services/featureFlagService';
 import { getErrorDetail } from '../utils/errorParser';
 import {
-  FEATURE_CATALOG,
+  getFeatureCatalog,
   isFeatureKey,
   type FeatureDefinition,
   type FeatureState,
@@ -57,7 +57,7 @@ const FeatureFlagManagement: React.FC = () => {
   // Grouped by consecutive runs, exactly like the sidebar, so the order matches the menu.
   const groups = useMemo(() => {
     const out: { groupKey: TKey; items: FeatureDefinition[] }[] = [];
-    for (const f of FEATURE_CATALOG) {
+    for (const f of getFeatureCatalog()) {
       const last = out[out.length - 1];
       if (last && last.groupKey === f.groupKey) last.items.push(f);
       else out.push({ groupKey: f.groupKey, items: [f] });

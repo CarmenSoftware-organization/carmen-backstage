@@ -1,8 +1,28 @@
-import { en } from './en';
-import { th } from './th';
+import { coreEn } from './en';
+import { coreTh } from './th';
+import { mergeCatalogs } from './mergeCatalogs';
 import { DEFAULT_LANG, type Lang, type TKey } from './types';
 
-const CATALOGS = { en, th } as const;
+/**
+ * The live catalogs: core's strings plus every registered plugin's. Plugins add theirs at boot,
+ * before the first render, so `translate()` never sees a half-built catalog.
+ */
+const CATALOGS: Record<Lang, Record<string, unknown>> = {
+  en: mergeCatalogs(coreEn),
+  th: mergeCatalogs(coreTh),
+};
+
+/**
+ * Merges one plugin's strings into the live catalogs.
+ * @throws when a key already exists (core or another plugin) — same rule as `mergeCatalogs`.
+ */
+export function registerCatalogs(en: Record<string, unknown>, th: Record<string, unknown>): void {
+  // merge both before assigning either, so a clash leaves the catalogs untouched
+  const nextEn = mergeCatalogs<Record<string, unknown>>(CATALOGS.en, en);
+  const nextTh = mergeCatalogs<Record<string, unknown>>(CATALOGS.th, th);
+  CATALOGS.en = nextEn;
+  CATALOGS.th = nextTh;
+}
 
 /** Walks a dotted path into a catalog. Returns undefined when the path does not resolve. */
 function lookup(catalog: unknown, key: string): string | undefined {

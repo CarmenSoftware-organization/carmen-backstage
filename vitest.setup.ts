@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
+import { registerBundledCatalogs } from './src/plugins/bundledCatalogs';
+
+// คำแปลของทุก plugin (ข้อมูลล้วน) — manifest ไม่ลงที่นี่ เพราะมันลาก service เข้ามาก่อน `vi.mock` ของแต่ละ test
+// test ที่ต้องการ route/เมนู/สวิตช์ฟีเจอร์ของ plugin ให้ import './src/plugins/testing/withBundledPlugins'
+// Plugin translations only (plain data). Manifests would load services before a test's `vi.mock`;
+// a test that needs plugin routes, nav or features imports `src/plugins/testing/withBundledPlugins`.
+registerBundledCatalogs();
 
 // RTL's automatic cleanup is only auto-registered when Vitest `globals` is on.
 // We use explicit imports (no globals), so unmount rendered trees after each test

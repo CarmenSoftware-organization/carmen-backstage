@@ -1,26 +1,23 @@
-import { mergeCatalogs } from '../i18n/mergeCatalogs';
-import { en as aiProvidersEn, th as aiProvidersTh } from './aiProviders/i18n';
-import { en as analyticsEn, th as analyticsTh } from './analytics/i18n';
-import { en as clusterAdminEn, th as clusterAdminTh } from './clusterAdmin/i18n';
-import { en as communicationsEn, th as communicationsTh } from './communications/i18n';
-import { en as databaseEn, th as databaseTh } from './database/i18n';
-import { en as licensingEn, th as licensingTh } from './licensing/i18n';
-import { en as organizationEn, th as organizationTh } from './organization/i18n';
-import { en as reportingEn, th as reportingTh } from './reporting/i18n';
-import { en as schedulingEn, th as schedulingTh } from './scheduling/i18n';
-import { en as settingsEn, th as settingsTh } from './settings/i18n';
-import { en as tenantOpsEn, th as tenantOpsTh } from './tenantOps/i18n';
-import { en as usersAccessEn, th as usersAccessTh } from './usersAccess/i18n';
+import type { en as aiProvidersEn } from './aiProviders/i18n';
+import type { en as analyticsEn } from './analytics/i18n';
+import type { en as clusterAdminEn } from './clusterAdmin/i18n';
+import type { en as communicationsEn } from './communications/i18n';
+import type { en as databaseEn } from './database/i18n';
+import type { en as licensingEn } from './licensing/i18n';
+import type { en as organizationEn } from './organization/i18n';
+import type { en as reportingEn } from './reporting/i18n';
+import type { en as schedulingEn } from './scheduling/i18n';
+import type { en as settingsEn } from './settings/i18n';
+import type { en as tenantOpsEn } from './tenantOps/i18n';
+import type { en as usersAccessEn } from './usersAccess/i18n';
 
 /**
- * คำแปลที่ plugin แต่ละตัวนำมาเอง — core รวมเข้ากับคำแปลของตัวเองใน `src/i18n/en.ts` / `th.ts`
- * คีย์ยังเป็นชื่อเดิมทั้งหมด (เช่น `pages.users.title`) จึงไม่ต้องแก้ `t('…')` ที่จุดเรียกใช้
+ * ชนิดของคำแปลทุก plugin — ใช้ตรวจคีย์ `t('…')` ตอน compile เท่านั้น (`import type` จึงไม่ลากโค้ด plugin เข้า bundle)
+ * ค่าจริงลงทะเบียนตอนบูตผ่าน `registerPlugin(plugin, i18n)` — ดู `./bundled.ts` และ `./runtime/loader.ts`
  *
- * Translations each plugin ships. Like `registry.ts`, this is the one place core imports
- * plugin files; a plugin's `i18n/` holds plain data only, so there is no import cycle.
- * Removing a plugin: drop its two lines here and its manifest from `registry.ts`.
+ * The type of every plugin's catalog, for compile-time key checking only. Type-only imports, so no
+ * plugin code reaches the host bundle; the values are registered at boot by `registerPlugin()`.
+ * A plugin that is not in this checkout still works at runtime; its keys just are not type-checked here.
  */
 export type PluginCatalog = typeof aiProvidersEn & typeof analyticsEn & typeof clusterAdminEn & typeof communicationsEn & typeof databaseEn & typeof licensingEn & typeof organizationEn & typeof reportingEn & typeof schedulingEn & typeof settingsEn & typeof tenantOpsEn & typeof usersAccessEn;
 
-export const pluginEn: PluginCatalog = mergeCatalogs(aiProvidersEn, analyticsEn, clusterAdminEn, communicationsEn, databaseEn, licensingEn, organizationEn, reportingEn, schedulingEn, settingsEn, tenantOpsEn, usersAccessEn);
-export const pluginTh: PluginCatalog = mergeCatalogs(aiProvidersTh, analyticsTh, clusterAdminTh, communicationsTh, databaseTh, licensingTh, organizationTh, reportingTh, schedulingTh, settingsTh, tenantOpsTh, usersAccessTh);

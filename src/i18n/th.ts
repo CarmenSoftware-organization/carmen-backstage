@@ -1,16 +1,13 @@
-import type { Translations } from './types';
 import type { CoreCatalog } from './en';
-import { mergeCatalogs } from './mergeCatalogs';
-import { pluginTh } from '../plugins/translations';
 
 /**
- * Thai catalog. Typed as `Translations`, so a missing key is a compile error.
+ * Thai catalog for core strings. Typed as `CoreCatalog`, so a missing key is a compile error.
  *
  * Terminology: entity names the system uses in URLs and support conversations stay
  * in English (Cluster, SQL Workbench, Platform, Dashboard); descriptive labels and
  * general UI vocabulary are translated. See the plan's terminology table.
  */
-const coreTh: CoreCatalog = {
+export const coreTh: CoreCatalog = {
   language: {
     label: 'ภาษา',
     switch: 'เปลี่ยนภาษา',
@@ -2093,6 +2090,3 @@ const coreTh: CoreCatalog = {
     googleDisabled: 'ปิดการเข้าสู่ระบบด้วย Google อยู่ กรุณาเข้าสู่ระบบด้วยอีเมลและรหัสผ่าน',
   },
 };
-
-/** Core + every installed plugin's Thai strings. */
-export const th: Translations = mergeCatalogs(coreTh, pluginTh);

@@ -6,7 +6,7 @@ import type { TKey } from '../../i18n/types';
 import type { NavItem } from '../Sidebar';
 import type { FeatureState } from '../../constants/featureFlags';
 import { BACKSTAGE_SCOPED_RECORD } from '../../utils/permissions';
-import { pluginNavItems } from '../../plugins/registry';
+import { installedPlugins, pluginNavItems } from '../../plugins/registry';
 import { orderRows } from '../../plugins/orderRows';
 
 /**
@@ -38,7 +38,16 @@ const CORE_BACKSTAGE_NAV_ITEMS: NavItem[] = [
  * เมนูของ core + plugin เรียงตามกลุ่ม (`NAV_GROUP_ORDER`) แล้วตาม `order` ในกลุ่ม
  * Core rows plus every installed plugin's rows, sorted by group then `order`.
  */
-export const ALL_BACKSTAGE_NAV_ITEMS: NavItem[] = orderRows([...CORE_BACKSTAGE_NAV_ITEMS, ...pluginNavItems()], NAV_GROUP_ORDER);
+/** เมนูทั้งหมด (core + plugin) — ฟังก์ชันเพราะ plugin ลงทะเบียนตอนบูต · Every row; plugins register at boot. */
+let navMemo: { plugins: number; rows: NavItem[] } | null = null;
+export function allBackstageNavItems(): NavItem[] {
+  // same array every call once boot is done (stable identity for hook deps)
+  const plugins = installedPlugins().length;
+  if (!navMemo || navMemo.plugins !== plugins) {
+    navMemo = { plugins, rows: orderRows([...CORE_BACKSTAGE_NAV_ITEMS, ...pluginNavItems()], NAV_GROUP_ORDER) };
+  }
+  return navMemo.rows;
+}
 
 /**
  * The order the sidebar puts resources in, derived from the nav itself so the two can
@@ -48,7 +57,7 @@ export const ALL_BACKSTAGE_NAV_ITEMS: NavItem[] = orderRows([...CORE_BACKSTAGE_N
  */
 const NAV_RESOURCE_ORDER: string[] = (() => {
   const order: string[] = [];
-  for (const item of ALL_BACKSTAGE_NAV_ITEMS) {
+  for (const item of allBackstageNavItems()) {
     if (!item.permission) continue;
     const resource = item.permission.split('.')[0];
     if (!order.includes(resource)) order.push(resource);
@@ -79,7 +88,7 @@ export interface ResourceNavMeta {
  * without a second mapping to keep in sync. `undefined` for a resource with no menu entry.
  */
 export const resourceNavMeta = (resource: string): ResourceNavMeta | undefined => {
-  const item = ALL_BACKSTAGE_NAV_ITEMS.find((i) => i.permission?.split('.')[0] === resource);
+  const item = allBackstageNavItems().find((i) => i.permission?.split('.')[0] === resource);
   return item ? { groupKey: item.groupKey, labelKey: item.labelKey, icon: item.icon } : undefined;
 };
 
@@ -90,7 +99,7 @@ export function buildBackstageNav(opts: {
   /** สถานะฟีเจอร์จาก FeatureFlagContext — ผู้เรียกต้องส่งมาเสมอ */
   flagOf: (key: string) => FeatureState;
 }): NavItem[] {
-  return ALL_BACKSTAGE_NAV_ITEMS.filter(
+  return allBackstageNavItems().filter(
     (item) =>
       (!item.permission ||
         opts.hasPermission(

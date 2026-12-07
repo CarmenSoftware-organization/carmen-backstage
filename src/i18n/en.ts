@@ -8,11 +8,12 @@
  * the default language and the provider-less fallback, so existing component tests
  * assert against exactly these strings.
  */
-import { mergeCatalogs } from './mergeCatalogs';
-import { pluginEn, type PluginCatalog } from '../plugins/translations';
 
-/** Strings core owns; each plugin ships the rest in `src/plugins/<id>/i18n/`. */
-const coreEn = {
+/**
+ * Strings core owns; each plugin ships the rest in `src/plugins/<id>/i18n/` and registers them at boot
+ * (`registerPlugin` → `registerCatalogs` in `./translate.ts`).
+ */
+export const coreEn = {
   language: {
     label: 'Language',
     switch: 'Switch language',
@@ -2727,6 +2728,3 @@ const coreEn = {
 
 /** The shape of core's own strings. `th.ts` types its core part as this. */
 export type CoreCatalog = typeof coreEn;
-
-/** Core + every installed plugin's strings, keyed exactly as before the split. */
-export const en: CoreCatalog & PluginCatalog = mergeCatalogs(coreEn, pluginEn);

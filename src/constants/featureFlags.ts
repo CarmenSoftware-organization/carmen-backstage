@@ -1,5 +1,5 @@
 import type { TKey } from '../i18n/types';
-import { pluginFeatures } from '../plugins/registry';
+import { installedPlugins, pluginFeatures } from '../plugins/registry';
 import { orderRows } from '../plugins/orderRows';
 
 /**
@@ -76,10 +76,20 @@ const CATALOG_GROUP_ORDER: readonly TKey[] = [
   'navGroup.clusterAdmin',
 ];
 
-/** แค็ตตาล็อกเต็ม: ของ core + ของ plugin ที่ติดตั้ง · Core features plus every installed plugin's features. */
-export const FEATURE_CATALOG: readonly FeatureDefinition[] = orderRows([...CORE_FEATURE_CATALOG, ...pluginFeatures()], CATALOG_GROUP_ORDER);
-
-const CATALOG_KEYS = new Set<string>(FEATURE_CATALOG.map((f) => f.key));
+/**
+ * แค็ตตาล็อกเต็ม: ของ core + ของ plugin ที่ติดตั้ง — เป็นฟังก์ชันเพราะ plugin ลงทะเบียนตอนบูต (ไม่ใช่ตอน import)
+ * Core features plus every installed plugin's. A function, not a constant: plugins register at boot,
+ * after this module is imported.
+ */
+let catalogMemo: { plugins: number; rows: readonly FeatureDefinition[] } | null = null;
+export function getFeatureCatalog(): readonly FeatureDefinition[] {
+  // same array every call once boot is done (stable identity for hook deps)
+  const plugins = installedPlugins().length;
+  if (!catalogMemo || catalogMemo.plugins !== plugins) {
+    catalogMemo = { plugins, rows: orderRows([...CORE_FEATURE_CATALOG, ...pluginFeatures()], CATALOG_GROUP_ORDER) };
+  }
+  return catalogMemo.rows;
+}
 
 /**
  * คีย์นี้อยู่ในแค็ตตาล็อกหรือไม่ — ใช้แยก "คีย์กำพร้า" ที่ค้างใน DB ออกจากคีย์ที่ยังใช้อยู่
@@ -88,16 +98,16 @@ const CATALOG_KEYS = new Set<string>(FEATURE_CATALOG.map((f) => f.key));
  * @returns true เมื่อคีย์อยู่ในแค็ตตาล็อก
  */
 export function isFeatureKey(key: string): boolean {
-  return CATALOG_KEYS.has(key);
+  return getFeatureCatalog().some((f) => f.key === key);
 }
 
 /**
  * แมปค่าตั้งต้นของทุกฟีเจอร์ — ใช้เป็นฐานที่ค่าจาก backend มาทับทีละคีย์
  * The in-code baseline the backend map is layered on top of, key by key.
  */
-export const DEFAULT_FEATURE_STATES: Record<string, FeatureState> = Object.fromEntries(
-  FEATURE_CATALOG.map((f) => [f.key, f.defaultState]),
-);
+export function getDefaultFeatureStates(): Record<string, FeatureState> {
+  return Object.fromEntries(getFeatureCatalog().map((f) => [f.key, f.defaultState]));
+}
 
 /**
  * คีย์ flag ที่คุมโควตา DB ของใบ STQ — ต้องตรงกับ `DB_QUOTA_FLAG_KEY` ใน gateway (storage-quota.service.ts)
