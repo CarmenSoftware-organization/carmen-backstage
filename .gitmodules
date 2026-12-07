@@ -1,39 +1,39 @@
 [submodule "src/plugins/analytics"]
 	path = src/plugins/analytics
-	url = https://github.com/CarmenSoftware-organization/backstage-plugin-analytics.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-analytics.git
 [submodule "src/plugins/aiProviders"]
 	path = src/plugins/aiProviders
-	url = https://github.com/CarmenSoftware-organization/backstage-plugin-ai-providers.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-ai-providers.git
 [submodule "src/plugins/scheduling"]
 	path = src/plugins/scheduling
-	url = https://github.com/CarmenSoftware-organization/backstage-plugin-scheduling.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-scheduling.git
 [submodule "src/plugins/applications"]
 	path = src/plugins/applications
-	url = https://github.com/CarmenSoftware-organization/backstage-plugin-applications.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-applications.git
 [submodule "src/plugins/communications"]
 	path = src/plugins/communications
-	url = https://github.com/CarmenSoftware-organization/backstage-plugin-communications.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-communications.git
 [submodule "src/plugins/settings"]
 	path = src/plugins/settings
-	url = https://github.com/CarmenSoftware-organization/backstage-plugin-settings.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-settings.git
 [submodule "src/plugins/database"]
 	path = src/plugins/database
-	url = https://github.com/CarmenSoftware-organization/backstage-plugin-database.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-database.git
 [submodule "src/plugins/tenantOps"]
 	path = src/plugins/tenantOps
-	url = https://github.com/CarmenSoftware-organization/backstage-plugin-tenant-ops.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-tenant-ops.git
 [submodule "src/plugins/reporting"]
 	path = src/plugins/reporting
-	url = https://github.com/CarmenSoftware-organization/backstage-plugin-reporting.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-reporting.git
 [submodule "src/plugins/usersAccess"]
 	path = src/plugins/usersAccess
-	url = https://github.com/CarmenSoftware-organization/backstage-plugin-users-access.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-users-access.git
 [submodule "src/plugins/organization"]
 	path = src/plugins/organization
-	url = https://github.com/CarmenSoftware-organization/backstage-plugin-organization.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-organization.git
 [submodule "src/plugins/licensing"]
 	path = src/plugins/licensing
-	url = https://github.com/CarmenSoftware-organization/backstage-plugin-licensing.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-licensing.git
 [submodule "src/plugins/clusterAdmin"]
 	path = src/plugins/clusterAdmin
-	url = https://github.com/CarmenSoftware-organization/backstage-plugin-cluster-admin.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-cluster-admin.git

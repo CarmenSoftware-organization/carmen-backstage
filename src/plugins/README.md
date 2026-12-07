@@ -3,7 +3,7 @@
 A feature can live in `src/plugins/<id>/` as a plugin, the way a WordPress plugin sits beside core.
 Core owns the shell, auth, guards, design system and i18n. A plugin adds itself through a manifest.
 
-Each plugin is its own repo, `CarmenSoftware-organization/backstage-plugin-<slug>`, mounted
+Each plugin is its own repo, `CarmenSoftware-organization/carmen-backstage-plugin-<slug>`, mounted
 here as a git submodule at `src/plugins/<folder>` (see `.gitmodules`).
 
 ## Working with submodules
@@ -18,7 +18,7 @@ Change a plugin: edit inside `src/plugins/<folder>`, run `bun run typecheck && b
 from the host root, commit and push **in the submodule first**, then commit the new pointer in the host.
 A host commit whose pointer was never pushed breaks every other clone.
 
-New plugin: create `backstage-plugin-<slug>`, `git submodule add <url> src/plugins/<folder>`,
+New plugin: create `carmen-backstage-plugin-<slug>`, `git submodule add <url> src/plugins/<folder>`,
 then add its manifest to `INSTALLED_PLUGINS` in `registry.ts` and its `i18n` to `translations.ts`.
 
 ## Lifecycle
@@ -69,16 +69,16 @@ Not yet per plugin: shared types (`src/types/index.ts`).
 
 | Folder | Repo | Routes |
 |---|---|---|
-| `analytics` | `backstage-plugin-analytics` | `/analytics`, `/activity-events` |
-| `aiProviders` | `backstage-plugin-ai-providers` | `/purchase-request-ai-providers` |
-| `scheduling` | `backstage-plugin-scheduling` | `/cronjobs*` |
-| `applications` | `backstage-plugin-applications` | `/applications*` |
-| `communications` | `backstage-plugin-communications` | `/news*`, `/broadcasts*`, `/backstage/email-settings` |
-| `settings` | `backstage-plugin-settings` | `/backstage/configs` |
-| `database` | `backstage-plugin-database` | `/backstage/migrations`, `/sql-workbench`, `/db-objects`, `/backstage/database-pools*` |
-| `tenantOps` | `backstage-plugin-tenant-ops` | `/tenant-migrations`, `/tenant-seeds`, `/tenant-imports` |
-| `reporting` | `backstage-plugin-reporting` | `/report-templates*`, `/report-form-groups`, `/dashboard-templates` (+ report designer) |
-| `usersAccess` | `backstage-plugin-users-access` | `/users*`, `/backstage/roles*`, `/backstage/category-permissions`, `/backstage/super-admins`, `/backstage/user-backstage*` |
-| `organization` | `backstage-plugin-organization` | `/clusters*`, `/business-units*`, `/customers*` |
-| `licensing` | `backstage-plugin-licensing` | `/licenses*`, `/license-modules*`, `/license-features`, `/license-intakes*`, `/storage-usage` |
-| `clusterAdmin` | `backstage-plugin-cluster-admin` | `/cluster-admin/*` |
+| `analytics` | `carmen-backstage-plugin-analytics` | `/analytics`, `/activity-events` |
+| `aiProviders` | `carmen-backstage-plugin-ai-providers` | `/purchase-request-ai-providers` |
+| `scheduling` | `carmen-backstage-plugin-scheduling` | `/cronjobs*` |
+| `applications` | `carmen-backstage-plugin-applications` | `/applications*` |
+| `communications` | `carmen-backstage-plugin-communications` | `/news*`, `/broadcasts*`, `/backstage/email-settings` |
+| `settings` | `carmen-backstage-plugin-settings` | `/backstage/configs` |
+| `database` | `carmen-backstage-plugin-database` | `/backstage/migrations`, `/sql-workbench`, `/db-objects`, `/backstage/database-pools*` |
+| `tenantOps` | `carmen-backstage-plugin-tenant-ops` | `/tenant-migrations`, `/tenant-seeds`, `/tenant-imports` |
+| `reporting` | `carmen-backstage-plugin-reporting` | `/report-templates*`, `/report-form-groups`, `/dashboard-templates` (+ report designer) |
+| `usersAccess` | `carmen-backstage-plugin-users-access` | `/users*`, `/backstage/roles*`, `/backstage/category-permissions`, `/backstage/super-admins`, `/backstage/user-backstage*` |
+| `organization` | `carmen-backstage-plugin-organization` | `/clusters*`, `/business-units*`, `/customers*` |
+| `licensing` | `carmen-backstage-plugin-licensing` | `/licenses*`, `/license-modules*`, `/license-features`, `/license-intakes*`, `/storage-usage` |
+| `clusterAdmin` | `carmen-backstage-plugin-cluster-admin` | `/cluster-admin/*` |
