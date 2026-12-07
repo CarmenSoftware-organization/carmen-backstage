@@ -1,16 +1,29 @@
-import type { ComponentType, LazyExoticComponent } from 'react';
+import type { ComponentType } from 'react';
 import type { NavItem } from '../components/Sidebar';
 import type { FeatureDefinition } from '../constants/featureFlags';
-import type { Anchor } from './mergeByGroup';
 
 /**
- * เส้นทางหนึ่งเส้นที่ plugin ลงทะเบียน — core ห่อด้วย `<PrivateRoute>` ให้เอง
- * One route a plugin registers. Core wraps it in `<PrivateRoute>`; a plugin never builds its own guard.
+ * ตัวคุมทางเข้าที่ core ห่อให้ route ของ plugin
+ * - `private` (ค่าเริ่มต้น) — `<PrivateRoute>` ตรวจสิทธิ์ backstage + feature
+ * - `clusterAdmin` — `<ClusterAdminRoute>` สำหรับหน้าฝั่งผู้ดูแล cluster (`/cluster-admin/:clusterId/*`)
+ * - `authed` — `<AuthedRoute>` แค่ต้องล็อกอิน
+ * - `public` — ไม่ห่อเลย (ใช้กับ redirect ของ path เก่า)
+ *
+ * The guard core wraps a plugin route in. A plugin never builds its own guard.
+ */
+export type PluginRouteGuard = 'private' | 'clusterAdmin' | 'authed' | 'public';
+
+/**
+ * เส้นทางหนึ่งเส้นที่ plugin ลงทะเบียน · One route a plugin registers.
  */
 export interface PluginRoute {
   path: string;
-  /** โหลดแบบ lazy เสมอ เพื่อให้ plugin ที่ไม่ได้เปิดไม่เพิ่มขนาด bundle แรก */
-  component: LazyExoticComponent<ComponentType>;
+  /** ควรเป็น `lazy()` เพื่อให้ plugin ไม่เพิ่มขนาด bundle แรก · Prefer `lazy()` so a plugin adds nothing to the first bundle */
+  component: ComponentType<any>;
+  /** props ที่ส่งให้ component เช่น `{ mode: 'edit' }` · Props passed to the component */
+  props?: Record<string, unknown>;
+  /** ค่าเริ่มต้น `private` · Defaults to `private` */
+  guard?: PluginRouteGuard;
   requiredPermission?: string;
   widePermission?: boolean;
   requireSuperAdmin?: boolean;
@@ -35,8 +48,11 @@ export interface BackstagePlugin {
   routes: PluginRoute[];
   /** เส้นทางเก่าที่ต้องพาไปเส้นทางใหม่ (บุ๊กมาร์กเดิม) · Legacy paths redirected with `<Navigate replace>` */
   redirects?: { from: string; to: string }[];
-  /** รายการเมนู sidebar — core แทรกเข้ากลุ่มตาม `groupKey` หรือตาม `after`/`before` (path ของแถว core) */
-  nav?: (NavItem & Anchor)[];
-  /** สวิตช์ฟีเจอร์ที่ plugin นำมาเอง — แสดงในหน้า /backstage/features · `after`/`before` อ้าง key ของ core */
-  features?: (FeatureDefinition & Anchor)[];
+  /**
+   * รายการเมนู sidebar — วางตาม `groupKey` แล้วเรียงตาม `order` ในกลุ่ม (ต้องระบุ)
+   * Sidebar rows, placed by `groupKey` and sorted by `order` (required) within the group.
+   */
+  nav?: (NavItem & { order: number })[];
+  /** สวิตช์ฟีเจอร์ที่ plugin นำมาเอง — แสดงในหน้า /backstage/features เรียงตาม `order` */
+  features?: (FeatureDefinition & { order: number })[];
 }

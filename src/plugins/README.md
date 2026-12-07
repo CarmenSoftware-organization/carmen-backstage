@@ -27,8 +27,8 @@ then add its manifest to `INSTALLED_PLUGINS` in `registry.ts`.
 |---|---|
 | Install / uninstall | `git submodule add` / `git rm` the plugin repo, and add or remove its manifest in `registry.ts` |
 | Activate / deactivate | Feature flag at `/backstage/features` (`active` / `inactive` / `hide`) |
-| `add_menu_page` | `nav` rows in the manifest |
-| Rewrite rules | `routes` in the manifest; core wraps each in `<PrivateRoute>` |
+| `add_menu_page` + menu position | `nav` rows in the manifest, each with a `groupKey` and an `order` |
+| Rewrite rules | `routes` in the manifest; core wraps each in the `guard` it names (`private` default, `clusterAdmin`, `authed`, `public`) |
 
 ## Layout
 
@@ -43,12 +43,12 @@ src/plugins/<id>/
 
 ## Rules
 
-- A plugin imports from core (`components/`, `hooks/`, `utils/`, `services/api`), never from another plugin or from `src/pages/`.
+- A plugin imports from core (`components/`, `hooks/`, `utils/`, `services/`, `shared/`, `types`, `i18n`) and may lazy-load a core page such as `pages/Profile`. It never imports another plugin.
+- Code two plugins both need lives in core. `src/shared/tenancy/` holds what Organization, Licensing and Cluster Admin share (BU/licence widgets and hooks).
 - Core never imports a plugin's files, except `registry.ts` importing each `plugin.ts`.
 - `plugin.ts` may only `import type` from `components/nav/backstageNav` and `constants/featureFlags`; those read the registry, so a runtime import would be a cycle.
-- Pages are `lazy()` so a plugin adds nothing to the first bundle.
-- Anchor `after`/`before` on **core** rows only (a plugin may be uninstalled; a missing anchor falls back to group placement). When several plugins anchor on the same row, their order in `INSTALLED_PLUGINS` decides.
-- Nav rows and features name a `groupKey`; core merges them with `mergeByGroup`, so a group stays contiguous. A group with no core rows is placed by `NAV_GROUP_ORDER` / `CATALOG_GROUP_ORDER`.
+- Pages are `lazy()` so a plugin adds nothing to the first bundle. Per-route props go in `props`.
+- Placement is like WordPress menu position: rows sort by group (`NAV_GROUP_ORDER` / `CATALOG_GROUP_ORDER`), then by `order` inside the group (`orderRows`). A group therefore stays contiguous, and `INSTALLED_PLUGINS` order does not matter. Orders use gaps of 10 so a new row can slot in.
 - `registry.test.ts` pins the sidebar and feature-page order. Extracting a feature must not move a row; adding a new one updates that list on purpose.
 
 Not yet per plugin: i18n strings (still in `src/i18n/en.ts` / `th.ts`) and shared types (`src/types/index.ts`).

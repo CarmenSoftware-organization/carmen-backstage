@@ -12,6 +12,6 @@ Add a core nav item by editing `CORE_BACKSTAGE_NAV_ITEMS` in **`src/components/n
 { path: '/clusters', labelKey: 'nav.clusters', icon: Network, permission: 'cluster.read', groupKey: 'navGroup.organization' }
 { path: '/backstage/super-admins', labelKey: 'nav.superAdmins', icon: ShieldAlert, superAdminOnly: true, groupKey: 'navGroup.backstage' }
 ```
-Filtered via `(!item.permission || hasPermission(item.permission)) && (!item.superAdminOnly || isSuperAdmin)` from `AuthContext`. Items with no `groupKey` (e.g. Dashboard) render ungrouped at top. Collapsed state shows icons only, with right-side tooltips (`delayDuration={200}`). **Keep a group's items contiguous in the array** — `Sidebar` groups by consecutive runs of `groupKey`, so splitting them renders the heading twice.
+Filtered via `(!item.permission || hasPermission(item.permission)) && (!item.superAdminOnly || isSuperAdmin)` from `AuthContext`. Items with no `groupKey` (e.g. Dashboard) render ungrouped at top. Collapsed state shows icons only, with right-side tooltips (`delayDuration={200}`). `Sidebar` groups by consecutive runs of `groupKey`; `orderRows` keeps each group contiguous by sorting on group (`NAV_GROUP_ORDER`) then `order`, so every row needs an `order` (gaps of 10).
 
 Adding a nav item is only one of the three places a gate lives — see `agent-os/standards/permissions/gating-a-page.md`.

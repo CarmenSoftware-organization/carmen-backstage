@@ -1,33 +1,39 @@
 import type { NavItem } from '../components/Sidebar';
 import type { FeatureDefinition } from '../constants/featureFlags';
 import type { BackstagePlugin, PluginRoute } from './types';
-import analyticsPlugin from './analytics/plugin';
-import aiProvidersPlugin from './aiProviders/plugin';
-import schedulingPlugin from './scheduling/plugin';
-import applicationsPlugin from './applications/plugin';
-import communicationsPlugin from './communications/plugin';
-import settingsPlugin from './settings/plugin';
-import databasePlugin from './database/plugin';
+import organizationPlugin from './organization/plugin';
 import tenantOpsPlugin from './tenantOps/plugin';
+import usersAccessPlugin from './usersAccess/plugin';
+import licensingPlugin from './licensing/plugin';
 import reportingPlugin from './reporting/plugin';
-import type { Anchor } from './mergeByGroup';
+import communicationsPlugin from './communications/plugin';
+import analyticsPlugin from './analytics/plugin';
+import schedulingPlugin from './scheduling/plugin';
+import settingsPlugin from './settings/plugin';
+import applicationsPlugin from './applications/plugin';
+import aiProvidersPlugin from './aiProviders/plugin';
+import databasePlugin from './database/plugin';
+import clusterAdminPlugin from './clusterAdmin/plugin';
 
 /**
- * Plugin ที่ติดตั้งอยู่ — ลำดับในอาร์เรย์คือลำดับที่แทรกเข้ากลุ่ม (กรณีหลาย plugin ใช้กลุ่มเดียวกัน)
- * Installed plugins. Add a manifest here to install it; remove the line to uninstall.
+ * Plugin ที่ติดตั้งอยู่ — เพิ่ม manifest ที่นี่เพื่อติดตั้ง ลบบรรทัดเพื่อถอด
+ * ลำดับในอาร์เรย์ไม่มีผลกับเมนู (เมนูเรียงตาม `groupKey` + `order`)
+ * Installed plugins. Array order does not affect the menu: rows sort by group, then `order`.
  */
 export const INSTALLED_PLUGINS: readonly BackstagePlugin[] = [
+  organizationPlugin,
   tenantOpsPlugin,
-  // reporting before communications: both fill the Content group, report rows first
+  usersAccessPlugin,
+  licensingPlugin,
   reportingPlugin,
-  analyticsPlugin,
-  aiProvidersPlugin,
-  schedulingPlugin,
-  // settings → communications → applications: all three sit before /backstage/roles, in this order
-  settingsPlugin,
   communicationsPlugin,
+  analyticsPlugin,
+  schedulingPlugin,
+  settingsPlugin,
   applicationsPlugin,
+  aiProvidersPlugin,
   databasePlugin,
+  clusterAdminPlugin,
 ];
 
 function assertUnique(kind: string, values: string[]): void {
@@ -43,5 +49,5 @@ assertUnique('plugin route', INSTALLED_PLUGINS.flatMap((p) => [...p.routes.map((
 
 export const pluginRoutes = (): PluginRoute[] => INSTALLED_PLUGINS.flatMap((p) => p.routes);
 export const pluginRedirects = (): { from: string; to: string }[] => INSTALLED_PLUGINS.flatMap((p) => p.redirects ?? []);
-export const pluginNavItems = (): (NavItem & Anchor)[] => INSTALLED_PLUGINS.flatMap((p) => p.nav ?? []);
-export const pluginFeatures = (): (FeatureDefinition & Anchor)[] => INSTALLED_PLUGINS.flatMap((p) => p.features ?? []);
+export const pluginNavItems = (): NavItem[] => INSTALLED_PLUGINS.flatMap((p) => p.nav ?? []);
+export const pluginFeatures = (): FeatureDefinition[] => INSTALLED_PLUGINS.flatMap((p) => p.features ?? []);

@@ -26,6 +26,11 @@ export interface NavItem {
    *  translated text, so a language change cannot re-partition the menu. */
   groupKey?: TKey;
   /**
+   * ลำดับภายในกลุ่ม (น้อยมาก่อน) — แบบเดียวกับ menu position ของ WordPress ทั้ง core และ plugin ใช้ตัวเลขนี้
+   * Position inside the group, lower first. Leave gaps (10, 20, …) so a plugin can slot in between.
+   */
+  order?: number;
+  /**
    * ฟีเจอร์ที่รายการนี้สังกัด — คีย์ในแค็ตตาล็อก `src/constants/featureFlags.ts`
    * รายการที่ไม่ระบุจะแสดงเสมอ (ปิดไม่ได้) เช่น Dashboard และหน้าสวิตช์ฟีเจอร์เอง
    * The catalog key this item belongs to; an item without one can never be gated.
