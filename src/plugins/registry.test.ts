@@ -20,7 +20,8 @@ const CATALOG_ORDER = [
   'licenses', 'license_feature_groups', 'license_features', 'license_intakes', 'license_ai_credit', 'license_storage_quota',
   'report_templates', 'report_form_groups', 'dashboard_templates', 'news', 'broadcasts', 'ai_providers',
   'usage_analytics', 'activity_events', 'cronjobs',
-  'applications', 'email_settings', 'backstage_config', 'backstage_roles', 'super_admins', 'user_backstage',
+  // Backstage: Feature Flags page now follows the sidebar order (config, email, applications)
+  'backstage_config', 'email_settings', 'applications', 'backstage_roles', 'super_admins', 'user_backstage',
   'backstage_migrations', 'sql_workbench', 'database_pools',
   'cluster_admin_cluster', 'cluster_admin_business_units', 'cluster_admin_licenses', 'cluster_admin_users',
 ];

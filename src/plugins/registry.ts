@@ -6,6 +6,9 @@ import aiProvidersPlugin from './aiProviders/plugin';
 import schedulingPlugin from './scheduling/plugin';
 import applicationsPlugin from './applications/plugin';
 import communicationsPlugin from './communications/plugin';
+import settingsPlugin from './settings/plugin';
+import databasePlugin from './database/plugin';
+import tenantOpsPlugin from './tenantOps/plugin';
 import type { Anchor } from './mergeByGroup';
 
 /**
@@ -13,11 +16,15 @@ import type { Anchor } from './mergeByGroup';
  * Installed plugins. Add a manifest here to install it; remove the line to uninstall.
  */
 export const INSTALLED_PLUGINS: readonly BackstagePlugin[] = [
+  tenantOpsPlugin,
   analyticsPlugin,
   aiProvidersPlugin,
   schedulingPlugin,
-  applicationsPlugin,
+  // settings → communications → applications: all three sit before /backstage/roles, in this order
+  settingsPlugin,
   communicationsPlugin,
+  applicationsPlugin,
+  databasePlugin,
 ];
 
 function assertUnique(kind: string, values: string[]): void {

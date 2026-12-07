@@ -35,10 +35,6 @@ const StorageLicenseForm = lazy(() => import("./pages/licenses/StorageLicenseFor
 // หน้าเดียวสอง tab แต่ยังสองเส้นทาง — ด่านสิทธิ์/flag ของแต่ละ tab จึงยังเป็นของ route ตัวเอง
 const LicenseCatalog = lazy(() => import("./pages/LicenseCatalog"));
 const LicenseFeatureGroupEdit = lazy(() => import("./pages/LicenseFeatureGroupEdit"));
-const TenantMigrationManagement = lazy(() => import("./pages/TenantMigrationManagement"));
-const TenantSeedManagement = lazy(() => import("./pages/TenantSeedManagement"));
-const BackstageMigrationManagement = lazy(() => import("./pages/BackstageMigrationManagement"));
-const TenantImportWizard = lazy(() => import("./pages/TenantImportWizard"));
 const UserManagement = lazy(() => import("./pages/UserManagement"));
 const UserEdit = lazy(() => import("./pages/UserEdit"));
 const ReportTemplateManagement = lazy(() => import("./pages/ReportTemplateManagement"));
@@ -53,11 +49,6 @@ const PermissionCatalog = lazy(() => import("./pages/PermissionCatalog"));
 const SuperAdminManagement = lazy(() => import("./pages/SuperAdminManagement"));
 const UserBackstageManagement = lazy(() => import("./pages/UserBackstageManagement"));
 const UserBackstageEdit = lazy(() => import("./pages/UserBackstageEdit"));
-const SqlWorkbench = lazy(() => import("./pages/sqlWorkbench/SqlWorkbench"));
-const DbObjectFleet = lazy(() => import("./pages/dbObjectFleet/DbObjectFleet"));
-const BackstageConfigManagement = lazy(() => import("./pages/BackstageConfigManagement"));
-const DatabasePoolManagement = lazy(() => import("./pages/DatabasePoolManagement"));
-const DatabasePoolEdit = lazy(() => import("./pages/DatabasePoolEdit"));
 const CustomerManagement = lazy(() => import("./pages/CustomerManagement"));
 const CustomerEdit = lazy(() => import("./pages/CustomerEdit"));
 const LicenseIntakeManagement = lazy(() => import("./pages/LicenseIntakeManagement"));
@@ -258,30 +249,6 @@ function AppContent() {
             <Route path="/subscriptions/new" element={<Navigate to="/licenses/subscriptions/new" replace />} />
             <Route path="/subscriptions/:id/edit" element={<SubscriptionEditRedirect />} />
             <Route
-              path="/tenant-migrations"
-              element={
-                <PrivateRoute requiredPermission="tenant_migration.read" feature="tenant_migrations">
-                  <TenantMigrationManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/tenant-seeds"
-              element={
-                <PrivateRoute requiredPermission="tenant_seed.read" feature="tenant_seeds">
-                  <TenantSeedManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/tenant-imports"
-              element={
-                <PrivateRoute requiredPermission="data_import.manage" feature="tenant_imports">
-                  <TenantImportWizard />
-                </PrivateRoute>
-              }
-            />
-            <Route
               path="/users"
               element={
                 <PrivateRoute requiredPermission="user.read" feature="users">
@@ -419,14 +386,6 @@ function AppContent() {
               }
             />
             <Route
-              path="/backstage/migrations"
-              element={
-                <PrivateRoute requireSuperAdmin feature="backstage_migrations">
-                  <BackstageMigrationManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
               path="/backstage/super-admins"
               element={
                 <PrivateRoute requireSuperAdmin feature="super_admins">
@@ -447,30 +406,6 @@ function AppContent() {
               element={
                 <PrivateRoute requiredPermission="user_backstage.read" feature="user_backstage">
                   <UserBackstageEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/sql-workbench"
-              element={
-                <PrivateRoute requiredPermission="sql_workbench.read" feature="sql_workbench">
-                  <SqlWorkbench />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/db-objects"
-              element={
-                <PrivateRoute requiredPermission="sql_workbench.read" feature="sql_workbench">
-                  <DbObjectFleet />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/configs"
-              element={
-                <PrivateRoute requiredPermission="backstage_config.read" feature="backstage_config">
-                  <BackstageConfigManagement />
                 </PrivateRoute>
               }
             />
@@ -511,30 +446,6 @@ function AppContent() {
               element={
                 <PrivateRoute requiredPermission="subscription.read" feature="license_intakes">
                   <LicenseIntakeDetail />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/database-pools"
-              element={
-                <PrivateRoute requiredPermission="database_pool.read" feature="database_pools">
-                  <DatabasePoolManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/database-pools/new"
-              element={
-                <PrivateRoute requiredPermission="database_pool.read" feature="database_pools">
-                  <DatabasePoolEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/database-pools/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="database_pool.read" feature="database_pools">
-                  <DatabasePoolEdit />
                 </PrivateRoute>
               }
             />

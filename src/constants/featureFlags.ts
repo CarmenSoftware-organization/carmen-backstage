@@ -59,9 +59,7 @@ const CORE_FEATURE_CATALOG: readonly FeatureDefinition[] = [
   // Organization
   { key: 'clusters', labelKey: 'nav.clusters', groupKey: 'navGroup.organization', defaultState: 'active' },
   { key: 'business_units', labelKey: 'nav.businessUnits', groupKey: 'navGroup.organization', defaultState: 'active' },
-  { key: 'tenant_migrations', labelKey: 'nav.tenantMigrations', groupKey: 'navGroup.organization', defaultState: 'active' },
-  { key: 'tenant_seeds', labelKey: 'nav.tenantSeeds', groupKey: 'navGroup.organization', defaultState: 'active' },
-  { key: 'tenant_imports', labelKey: 'nav.dataImport', groupKey: 'navGroup.organization', defaultState: 'active' },
+  // Tenant Migrations / Seeds / Data Import — มาจาก plugin `tenant_ops` (ก่อน users)
   { key: 'users', labelKey: 'nav.users', groupKey: 'navGroup.organization', defaultState: 'active' },
   { key: 'customers', labelKey: 'nav.customers', groupKey: 'navGroup.organization', defaultState: 'active' },
   // License management
@@ -77,18 +75,12 @@ const CORE_FEATURE_CATALOG: readonly FeatureDefinition[] = [
   { key: 'report_templates', labelKey: 'nav.reportTemplates', groupKey: 'navGroup.content', defaultState: 'active' },
   { key: 'report_form_groups', labelKey: 'nav.formGroups', groupKey: 'navGroup.content', defaultState: 'active' },
   { key: 'dashboard_templates', labelKey: 'nav.dashboardTemplates', groupKey: 'navGroup.content', defaultState: 'active' },
-  // AI
-  // Analytics — มาจาก plugin `src/plugins/analytics` · contributed by the analytics plugin
-  // Scheduling
-  // Backstage
-  { key: 'backstage_config', labelKey: 'nav.backstageConfig', groupKey: 'navGroup.backstage', defaultState: 'active' },
+  // News, Broadcasts, AI, Analytics, Scheduling — มาจาก plugin (communications, ai_providers, analytics, scheduling)
+  // Backstage — plugin settings, communications (Email), applications แทรกก่อน backstage_roles
   { key: 'backstage_roles', labelKey: 'nav.backstageRoles', groupKey: 'navGroup.backstage', defaultState: 'active' },
   { key: 'super_admins', labelKey: 'nav.superAdmins', groupKey: 'navGroup.backstage', defaultState: 'active' },
   { key: 'user_backstage', labelKey: 'nav.userBackstage', groupKey: 'navGroup.backstage', defaultState: 'active' },
-  // Database — กลุ่มเดียวกับที่ sidebar ใช้ ทั้งสองหน้าต้องจัดกลุ่มตรงกัน
-  { key: 'backstage_migrations', labelKey: 'nav.backstageMigrations', groupKey: 'navGroup.database', defaultState: 'active' },
-  { key: 'sql_workbench', labelKey: 'nav.sqlWorkbench', groupKey: 'navGroup.database', defaultState: 'active' },
-  { key: 'database_pools', labelKey: 'nav.databasePools', groupKey: 'navGroup.database', defaultState: 'active' },
+  // Database — มาจาก plugin `database`
   // Cluster admin — คีย์แยกจากของ platform เพราะเป็นคนละหน้าคนละสิทธิ์ ต่อให้ชื่อเมนูซ้ำกัน
   { key: 'cluster_admin_cluster', labelKey: 'nav.cluster', groupKey: 'navGroup.clusterAdmin', defaultState: 'active' },
   { key: 'cluster_admin_business_units', labelKey: 'nav.businessUnits', groupKey: 'navGroup.clusterAdmin', defaultState: 'active' },

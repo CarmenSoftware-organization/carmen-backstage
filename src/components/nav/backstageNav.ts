@@ -1,7 +1,5 @@
 import {
-  LayoutDashboard, Network, Building2, Users, FileText,
-  ShieldCheck, ShieldAlert, UserCog, DatabaseZap, Database, DatabaseBackup, LayoutGrid, FileSpreadsheet,
-  Settings, Server, KeyRound, ToggleLeft, Tags, Sprout, Receipt, Inbox, HardDrive, Layers
+  LayoutDashboard, Network, Building2, Users, FileText, ShieldCheck, ShieldAlert, UserCog, LayoutGrid, KeyRound, ToggleLeft, Tags, Receipt, Inbox, HardDrive,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { TKey } from '../../i18n/types';
@@ -31,10 +29,7 @@ const CORE_BACKSTAGE_NAV_ITEMS: NavItem[] = [
   // Organization
   { path: '/clusters', labelKey: 'nav.clusters', icon: Network, permission: 'cluster.read', groupKey: 'navGroup.organization', feature: 'clusters' },
   { path: '/business-units', labelKey: 'nav.businessUnits', icon: Building2, permission: 'cluster.read', groupKey: 'navGroup.organization', feature: 'business_units' },
-  // งานฐานข้อมูลราย BU — วาดเป็นแถวย่อยใต้ Business Units ต้องอยู่ถัดจากแม่ติดกัน
-  { path: '/tenant-migrations', labelKey: 'nav.tenantMigrations', icon: DatabaseZap, permission: 'tenant_migration.read', groupKey: 'navGroup.organization', feature: 'tenant_migrations', parentPath: '/business-units' },
-  { path: '/tenant-seeds', labelKey: 'nav.tenantSeeds', icon: Sprout, permission: 'tenant_seed.read', groupKey: 'navGroup.organization', feature: 'tenant_seeds', parentPath: '/business-units' },
-  { path: '/tenant-imports', labelKey: 'nav.dataImport', icon: FileSpreadsheet, permission: 'data_import.manage', groupKey: 'navGroup.organization', feature: 'tenant_imports', parentPath: '/business-units' },
+  // Tenant Migrations / Seeds / Data Import — plugin `tenant_ops` แทรกเป็นแถวย่อยใต้ Business Units (ก่อน /users)
   { path: '/users', labelKey: 'nav.users', icon: Users, permission: 'user.read', groupKey: 'navGroup.organization', feature: 'users' },
   { path: '/customers', labelKey: 'nav.customers', icon: Receipt, permission: 'customer.read', groupKey: 'navGroup.organization', feature: 'customers' },
   // License management — ต้องอยู่ติดกัน: Sidebar จัดกลุ่มจากแถวที่ groupKey ซ้ำกันติด ๆ
@@ -51,8 +46,7 @@ const CORE_BACKSTAGE_NAV_ITEMS: NavItem[] = [
   { path: '/dashboard-templates', labelKey: 'nav.dashboardTemplates', icon: LayoutDashboard, permission: 'dashboard_template.read', groupKey: 'navGroup.content', feature: 'dashboard_templates' },
   // News / Broadcasts — plugin `communications` ต่อท้ายกลุ่มนี้ (มีเส้นคั่นของตัวเอง)
   // Analytics, Scheduling — plugin `analytics`, `scheduling` (กลุ่มของตัวเอง วางตาม NAV_GROUP_ORDER)
-  // Backstage — plugin `communications` (Email) และ `applications` แทรกถัดจาก /backstage/configs
-  { path: '/backstage/configs', labelKey: 'nav.backstageConfig', icon: Settings, permission: 'backstage_config.read', groupKey: 'navGroup.backstage', feature: 'backstage_config' },
+  // Backstage — plugin `settings` (Config), `communications` (Email), `applications` แทรกก่อน /backstage/roles ตามลำดับนี้
   // เส้นคั่น: เหนือเส้นคือการตั้งค่าตัวระบบ ใต้เส้นคือการกำหนดว่าใครทำอะไรได้
   { path: '/backstage/roles', labelKey: 'nav.backstageRoles', icon: ShieldCheck, permission: 'backstage_role.read', groupKey: 'navGroup.backstage', feature: 'backstage_roles', dividerBefore: true },
   { path: '/backstage/user-backstage', labelKey: 'nav.userBackstage', icon: UserCog, permission: 'user_backstage.read', groupKey: 'navGroup.backstage', feature: 'user_backstage' },
@@ -63,13 +57,7 @@ const CORE_BACKSTAGE_NAV_ITEMS: NavItem[] = [
   // Deliberately ungated: a switch that could hide itself could never be restored from the UI.
   { path: '/backstage/features', labelKey: 'nav.featureFlags', icon: ToggleLeft, permission: 'feature_flag.manage', groupKey: 'navGroup.backstage' },
   // AI — plugin `ai_providers` (กลุ่มของตัวเอง วางก่อน Database ตาม NAV_GROUP_ORDER)
-  // Database — ต้องอยู่ท้ายสุด: ทั้งสองแถวเคยอยู่กลางกลุ่ม Backstage การแยกออกเป็นกลุ่มของตัวเอง
-  // โดยทิ้งไว้ตำแหน่งเดิมจะทำให้กลุ่ม Backstage ขาดเป็นสองท่อนและวาดหัวข้อซ้ำสองครั้ง
-  // Must stay last: pulling these out mid-group would split Backstage's heading in two.
-  { path: '/backstage/migrations', labelKey: 'nav.backstageMigrations', icon: DatabaseBackup, superAdminOnly: true, groupKey: 'navGroup.database', feature: 'backstage_migrations' },
-  { path: '/sql-workbench', labelKey: 'nav.sqlWorkbench', icon: Database, permission: 'sql_workbench.read', groupKey: 'navGroup.database', feature: 'sql_workbench' },
-  { path: '/db-objects', labelKey: 'nav.dbObjectFleet', icon: Layers, permission: 'sql_workbench.read', groupKey: 'navGroup.database', feature: 'sql_workbench' },
-  { path: '/backstage/database-pools', labelKey: 'nav.databasePools', icon: Server, permission: 'database_pool.read', groupKey: 'navGroup.database', feature: 'database_pools' },
+  // Database — plugin `database` (กลุ่มของตัวเอง ท้ายสุดตาม NAV_GROUP_ORDER)
 ];
 
 /** เมนูของ core + เมนูจาก plugin ที่ติดตั้ง · Core rows plus every installed plugin's rows. */
