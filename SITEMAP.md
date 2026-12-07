@@ -1,104 +1,227 @@
 # SITEMAP
 
-All routes in the Carmen Blue Backstage SPA. Source: `src/App.tsx`.
+Every route in the Carmen Blue Backstage SPA. Core routes live in `src/App.tsx`; every other route is
+declared by a plugin in `src/plugins/<folder>/plugin.ts` (each plugin is its own repo, mounted as a git
+submodule). Regenerate this file from the manifests when routes change.
 
-## Route table
+Guards: `private` = `PrivateRoute` (`requiredPermission` via `hasPermission()`, or `requireSuperAdmin`);
+`clusterAdmin` = `ClusterAdminRoute`; `authed` = `AuthedRoute`; `public` = no guard. A failed check renders
+`<Forbidden />` in place (URL unchanged). **Feature** is the switch at `/backstage/features`
+(`active` / `inactive` → Coming soon / `hide` → 404).
 
-Route guards are **permission-based**: `PrivateRoute` takes `requiredPermission="<module>.<action>"` (checked via `hasPermission()`) or `requireSuperAdmin`. Role names are no longer hard-coded on routes (Backstage RBAC).
+## Core routes (`src/App.tsx`)
 
-| Path | Component | Access | Purpose |
+| Path | Component | Access |
+|---|---|---|
+| `/` | `Landing` | Public |
+| `/login` | `Login` | Public |
+| `/login/callback` | `AuthCallback` | Public |
+| `/changelog` | `Changelog` | Public |
+| `/dashboard` | `Dashboard` | Signed in |
+| `/backstage/features` | `FeatureFlagManagement` | `feature_flag.manage` (never feature-gated) |
+| `/profile` | `Profile` | Signed in |
+| `/403` | `Forbidden` | Signed in |
+| `/platform/*` | `LegacyPlatformRedirect` | Public — old `/platform/*` → `/backstage/*` |
+| `*` | `NotFound` | — |
+
+## Organization — `src/plugins/organization` ([carmen-backstage-plugin-organization](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-organization))
+
+| Path | Component | Access | Feature |
 |---|---|---|---|
-| `/` | `Landing` | Public | Marketing/landing page |
-| `/login` | `Login` | Public | Username/password form |
-| `/changelog` | `Changelog` | Public | Version history (Keep a Changelog) |
-| `/dashboard` | `Dashboard` | Authenticated | Home hub, summary cards |
-| `/clusters` | `ClusterManagement` | `cluster.read` | Cluster list (DataTable + filters + CSV export) |
-| `/clusters/new` | `ClusterEdit` | `cluster.create` | Create cluster |
-| `/clusters/:id/edit` | `ClusterEdit` | `cluster.update` | View/edit cluster + BUs + users |
-| `/applications` | `ApplicationManagement` | `application.read` | Application (`x-app-id`) list |
-| `/applications/new` | `ApplicationEdit` | `application.create` | Create application |
-| `/applications/:id/edit` | `ApplicationEdit` | `application.update` | View/edit application + grouped API-name selector |
-| `/business-units` | `BusinessUnitManagement` | `cluster.read` | Business unit list |
-| `/business-units/new` | `BusinessUnitEdit` | `cluster.create` | Create BU (sectioned form) |
-| `/business-units/:id/edit` | `BusinessUnitEdit` | `cluster.update` | View/edit BU |
-| `/tenant-migrations` | `TenantMigrationManagement` | `tenant_migration.read` | Tenant migration status + deploy (apply/resolve need `tenant_migration.apply`, platform scope) |
-| `/tenant-seeds` | `TenantSeedManagement` | `tenant_seed.read` | Tenant seed status + seeding (seed needs `tenant_seed.apply`, platform scope) |
-| `/db-objects` | `DbObjectFleet` | `sql_workbench.read` | Central definitions of tenant views / functions / procedures (`tb_db_object`), kept as a form (metadata) plus a body, and how every BU stands against them. Create / edit / import / remove needs `db_object.manage`; approving an edit needs `db_object.approve`; dry-run, apply and remove-from-BU need `sql_workbench.manage`, and a real run needs an approved definition |
-| `/users` | `UserManagement` | `user.read` | User list (role + status filters) |
-| `/users/new` | `UserEdit` | `user.create` | Create user |
-| `/users/:id/edit` | `UserEdit` | `user.update` | View/edit user + BU assignments |
-| `/report-templates` | `ReportTemplateManagement` | `report_template.read` | Report template list |
-| `/report-templates/new` | `ReportTemplateEdit` | `report_template.create` | Create report template |
-| `/report-templates/:id/edit` | `ReportTemplateEdit` | `report_template.update` | View/edit report template (XML editors + preview) |
-| `/print-template-mapping` | `PrintTemplateMappingManagement` | `print_template_mapping.read` | Mapping list grouped by document type |
-| `/print-template-mapping/new` | `PrintTemplateMappingEdit` | `print_template_mapping.create` | Create print template mapping |
-| `/print-template-mapping/:id/edit` | `PrintTemplateMappingEdit` | `print_template_mapping.update` | View/edit print template mapping |
-| `/news` | `NewsManagement` | `news.read` | News list |
-| `/news/new` | `NewsEdit` | `news.create` | Create news (image upload) |
-| `/news/:id/edit` | `NewsEdit` | `news.update` | View/edit news |
-| `/broadcasts/new` | `BroadcastCompose` | `broadcast.send` | Compose broadcast (system / BU targets) |
-| `/backstage/roles` | `RoleManagement` | `role.read` | Backstage role list |
-| `/backstage/roles/new` | `RoleEdit` | `role.create` | Create platform role |
-| `/backstage/roles/:id/edit` | `RoleEdit` | `role.update` | View/edit platform role + permissions |
-| `/backstage/permissions` | `PermissionCatalog` | `role.read` | Read-only permission catalog |
-| `/backstage/super-admins` | `SuperAdminManagement` | Super admin only | Super admin management |
-| `/backstage/user-backstage` | `UserBackstageManagement` | `user_backstage.read` | User ↔ platform-role assignments |
-| `/backstage/user-backstage/:userId` | `UserBackstageEdit` | `user_backstage.read` | Edit a user's platform-role scope |
-| `/profile` | `Profile` | Authenticated | View/edit own profile, change password |
-| `*` | `<Navigate to="/" />` | — | Catch-all redirect to Landing |
+| `/clusters` | `ClusterManagement` | `cluster.read` | `clusters` |
+| `/clusters/new` | `ClusterEdit` | `cluster.create` | `clusters` |
+| `/clusters/:id/edit` | `ClusterEdit` | `cluster.update` | `clusters` |
+| `/business-units` | `BusinessUnitManagement` | `cluster.read` | `business_units` |
+| `/business-units/new` | `BusinessUnitEdit` | `cluster.create` | `business_units` |
+| `/business-units/:id/edit` | `BusinessUnitEdit` | `cluster.update` | `business_units` |
+| `/customers` | `CustomerManagement` | `customer.read` | `customers` |
+| `/customers/new` | `CustomerEdit` | `customer.manage` | `customers` |
+| `/customers/:id/edit` | `CustomerEdit` | `customer.read` | `customers` |
 
-"Authenticated" means `PrivateRoute` with no `requiredPermission`/`requireSuperAdmin` — any logged-in user passes. A guard that fails its permission (or super-admin) check renders `<AccessDenied>`.
+## Tenant Operations — `src/plugins/tenantOps` ([carmen-backstage-plugin-tenant-ops](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-tenant-ops))
+
+| Path | Component | Access | Feature |
+|---|---|---|---|
+| `/tenant-migrations` | `TenantMigrationManagement` | `tenant_migration.read` | `tenant_migrations` |
+| `/tenant-seeds` | `TenantSeedManagement` | `tenant_seed.read` | `tenant_seeds` |
+| `/tenant-imports` | `TenantImportWizard` | `data_import.manage` | `tenant_imports` |
+
+## Users & Access — `src/plugins/usersAccess` ([carmen-backstage-plugin-users-access](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-users-access))
+
+| Path | Component | Access | Feature |
+|---|---|---|---|
+| `/users` | `UserManagement` | `user.read` | `users` |
+| `/users/new` | `UserEdit` | `user.create` | `users` |
+| `/users/:id/edit` | `UserEdit` | `user.update` | `users` |
+| `/backstage/roles` | `RoleManagement` | `backstage_role.read` | `backstage_roles` |
+| `/backstage/roles/new` | `RoleEdit` | `backstage_role.create` | `backstage_roles` |
+| `/backstage/roles/:id/edit` | `RoleEdit` | `backstage_role.update` | `backstage_roles` |
+| `/backstage/category-permissions` | `PermissionCatalog` | Signed in | — |
+| `/backstage/super-admins` | `SuperAdminManagement` | Super admin only | `super_admins` |
+| `/backstage/user-backstage` | `UserBackstageManagement` | `user_backstage.read` | `user_backstage` |
+| `/backstage/user-backstage/:userId` | `UserBackstageEdit` | `user_backstage.read` | `user_backstage` |
+
+## Licensing — `src/plugins/licensing` ([carmen-backstage-plugin-licensing](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-licensing))
+
+| Path | Component | Access | Feature |
+|---|---|---|---|
+| `/licenses` | `LicenseCenter` | `subscription.read` | `licenses` |
+| `/licenses/:clusterId` | `ClusterLicenseDetail` | `subscription.read` | `licenses` |
+| `/licenses/subscriptions/new` | `SubscriptionForm` | `subscription.manage` | `licenses` |
+| `/licenses/subscriptions/:id/edit` | `SubscriptionForm` | `subscription.read` | `licenses` |
+| `/licenses/seats/new` | `LicensePurchaseForm` | `subscription.manage` | `licenses` |
+| `/licenses/seats/:id/edit` | `LicensePurchaseForm` | `subscription.read` | `licenses` |
+| `/licenses/bu-quota/new` | `LicensePurchaseForm` | `subscription.manage` | `licenses` |
+| `/licenses/bu-quota/:id/edit` | `LicensePurchaseForm` | `subscription.read` | `licenses` |
+| `/licenses/interface/new` | `LicensePurchaseForm` | `subscription.manage` | `licenses` |
+| `/licenses/interface/:id/edit` | `LicensePurchaseForm` | `subscription.read` | `licenses` |
+| `/licenses/storage/new` | `StorageLicenseForm` | `subscription.manage` | `licenses` |
+| `/licenses/storage/:id/edit` | `StorageLicenseForm` | `subscription.read` | `licenses` |
+| `/storage-usage` | `StorageUsageList` | `storage_quota.read` (platform-wide) | — |
+| `/license-features` | `LicenseCatalog` | `license_feature.read` | `license_features` |
+| `/license-modules` | `LicenseCatalog` | `license_feature_group.read` | `license_feature_groups` |
+| `/license-modules/new` | `LicenseFeatureGroupEdit` | `license_feature_group.manage` | `license_feature_groups` |
+| `/license-modules/:id/edit` | `LicenseFeatureGroupEdit` | `license_feature_group.read` | `license_feature_groups` |
+| `/license-intakes` | `LicenseIntakeManagement` | `subscription.read` | `license_intakes` |
+| `/license-intakes/:id` | `LicenseIntakeDetail` | `subscription.read` | `license_intakes` |
+| `/subscriptions/:id/edit` | `SubscriptionEditRedirect` | Public (redirect) | — |
+| `/license-feature-groups/*` | `LegacyLicenseModuleRedirect` | Public (redirect) | — |
+| `/subscriptions` | redirect → `/licenses` | Public | — |
+| `/subscriptions/new` | redirect → `/licenses/subscriptions/new` | Public | — |
+
+## Reporting — `src/plugins/reporting` ([carmen-backstage-plugin-reporting](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-reporting))
+
+| Path | Component | Access | Feature |
+|---|---|---|---|
+| `/report-form-groups` | `ReportFormGroupManagement` | `report_template.read` | `report_form_groups` |
+| `/report-templates` | `ReportTemplateManagement` | `report_template.read` | `report_templates` |
+| `/report-templates/new` | `ReportTemplateEdit` | `report_template.create` | `report_templates` |
+| `/report-templates/:id/edit` | `ReportTemplateEdit` | `report_template.update` | `report_templates` |
+| `/dashboard-templates` | `DashboardTemplateManagement` | `dashboard_template.read` | `dashboard_templates` |
+
+## Communications — `src/plugins/communications` ([carmen-backstage-plugin-communications](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-communications))
+
+| Path | Component | Access | Feature |
+|---|---|---|---|
+| `/news` | `NewsManagement` | `news.read` | `news` |
+| `/news/new` | `NewsEdit` | `news.create` | `news` |
+| `/news/:id/edit` | `NewsEdit` | `news.update` | `news` |
+| `/broadcasts` | `BroadcastManagement` | `broadcast.read` | `broadcasts` |
+| `/broadcasts/new` | `BroadcastCompose` | `broadcast.send` | `broadcasts` |
+| `/broadcasts/:id/edit` | `BroadcastEdit` | `broadcast.read` | `broadcasts` |
+| `/backstage/email-settings` | `EmailSettingManagement` | `email_setting.read` | `email_settings` |
+
+## Analytics — `src/plugins/analytics` ([carmen-backstage-plugin-analytics](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-analytics))
+
+| Path | Component | Access | Feature |
+|---|---|---|---|
+| `/analytics` | `UsageAnalytics` | `activity_event.read` | `usage_analytics` |
+| `/activity-events` | `ActivityEventManagement` | `activity_event.detail` | `activity_events` |
+
+## Scheduling — `src/plugins/scheduling` ([carmen-backstage-plugin-scheduling](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-scheduling))
+
+| Path | Component | Access | Feature |
+|---|---|---|---|
+| `/cronjobs` | `CronJobManagement` | `cronjob.read` | `cronjobs` |
+| `/cronjobs/new` | `CronJobEdit` | `cronjob.read` | `cronjobs` |
+| `/cronjobs/:id/edit` | `CronJobEdit` | `cronjob.read` | `cronjobs` |
+
+## Settings — `src/plugins/settings` ([carmen-backstage-plugin-settings](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-settings))
+
+| Path | Component | Access | Feature |
+|---|---|---|---|
+| `/backstage/configs` | `BackstageConfigManagement` | `backstage_config.read` | `backstage_config` |
+
+## Applications — `src/plugins/applications` ([carmen-backstage-plugin-applications](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-applications))
+
+| Path | Component | Access | Feature |
+|---|---|---|---|
+| `/applications` | `ApplicationManagement` | `application.read` | `applications` |
+| `/applications/new` | `ApplicationEdit` | `application.create` | `applications` |
+| `/applications/:id/edit` | `ApplicationEdit` | `application.update` | `applications` |
+
+## AI Providers — `src/plugins/aiProviders` ([carmen-backstage-plugin-ai-providers](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-ai-providers))
+
+| Path | Component | Access | Feature |
+|---|---|---|---|
+| `/purchase-request-ai-providers` | `AiProviderManagement` | `ai_provider.read` | `ai_providers` |
+| `/ai-providers` | redirect → `/purchase-request-ai-providers` | Public | — |
+
+## Database — `src/plugins/database` ([carmen-backstage-plugin-database](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-database))
+
+| Path | Component | Access | Feature |
+|---|---|---|---|
+| `/backstage/migrations` | `BackstageMigrationManagement` | Super admin only | `backstage_migrations` |
+| `/sql-workbench` | `SqlWorkbench` | `sql_workbench.read` | `sql_workbench` |
+| `/db-objects` | `DbObjectFleet` | `sql_workbench.read` | `sql_workbench` |
+| `/backstage/database-pools` | `DatabasePoolManagement` | `database_pool.read` | `database_pools` |
+| `/backstage/database-pools/new` | `DatabasePoolEdit` | `database_pool.read` | `database_pools` |
+| `/backstage/database-pools/:id/edit` | `DatabasePoolEdit` | `database_pool.read` | `database_pools` |
+
+## Cluster Admin — `src/plugins/clusterAdmin` ([carmen-backstage-plugin-cluster-admin](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-cluster-admin))
+
+| Path | Component | Access | Feature |
+|---|---|---|---|
+| `/cluster-admin` | `ClusterAdminEntry` | Signed in | — |
+| `/cluster-admin/:clusterId/cluster` | `ClusterProfile` | Cluster admin of `:clusterId` | `cluster_admin_cluster` |
+| `/cluster-admin/:clusterId/business-units` | `BusinessUnitList` | Cluster admin of `:clusterId` | `cluster_admin_business_units` |
+| `/cluster-admin/:clusterId/business-units/:buId/edit` | `BusinessUnitForm` | Cluster admin of `:clusterId` | `cluster_admin_business_units` |
+| `/cluster-admin/:clusterId/users` | `ClusterUsers` | Cluster admin of `:clusterId` | `cluster_admin_users` |
+| `/cluster-admin/:clusterId/licenses` | `ClusterAdminLicenses` | Cluster admin of `:clusterId` | `cluster_admin_licenses` |
+| `/cluster-admin/:clusterId/profile` | `Profile` | Cluster admin of `:clusterId` | — |
 
 ## Sidebar navigation
 
-Defined in `allNavItems` in `src/components/Layout.tsx`. Items carry a `group` and gate on a single `permission` or `superAdminOnly`, filtered via `(!item.permission || hasPermission(item.permission)) && (!item.superAdminOnly || isSuperAdmin)` from `AuthContext`. Ungrouped items render first; grouped items follow under group headers. Display order:
+Built by `buildBackstageNav` in `src/components/nav/backstageNav.ts` from the core rows plus every plugin's
+`nav` rows, sorted by group (`NAV_GROUP_ORDER`) then `order`. A row shows when the user has its `permission`
+(or is super admin for `superAdminOnly`) and its feature is not `hide`; `inactive` shows it greyed out.
 
-- **Dashboard** — `/dashboard` — all authenticated users (ungrouped)
-- **Organization**
-  1. Clusters — `/clusters` — `cluster.read`
-  2. Business Units — `/business-units` — `cluster.read`
-  3. Tenant Migrations — `/tenant-migrations` — `tenant_migration.read`
-  4. Tenant Seeds — `/tenant-seeds` — `tenant_seed.read`
-  5. Users — `/users` — `user.read`
-- **Content**
-  6. Report Templates — `/report-templates` — `report_template.read`
-  7. Print Mapping — `/print-template-mapping` — `print_template_mapping.read`
-  8. News — `/news` — `news.read`
-  9. Send Broadcast — `/broadcasts/new` — `broadcast.send`
-- **Backstage**
-  10. Applications — `/applications` — `application.read`
-  11. Roles — `/backstage/roles` — `role.read`
-  12. Super Admins — `/backstage/super-admins` — super admin only
-  13. User Backstage — `/backstage/user-backstage` — `user_backstage.read`
+| Group | Item | Path | Gate | Order |
+|---|---|---|---|---|
+| — | Dashboard | `/dashboard` | Signed in | — |
+| Organization | Clusters | `/clusters` | `cluster.read` | 10 |
+| Organization | Business Units | `/business-units` | `cluster.read` | 20 |
+| Organization | ↳ Tenant Migrations | `/tenant-migrations` | `tenant_migration.read` | 21 |
+| Organization | ↳ Tenant Seed Data | `/tenant-seeds` | `tenant_seed.read` | 22 |
+| Organization | ↳ Data Import | `/tenant-imports` | `data_import.manage` | 23 |
+| Organization | Users | `/users` | `user.read` | 30 |
+| Organization | Customers | `/customers` | `customer.read` | 40 |
+| License Management | Licenses | `/licenses` | `subscription.read` | 10 |
+| License Management | License Modules | `/license-modules` | `license_feature_group.read` | 20 |
+| License Management | License Features | `/license-features` | `license_feature.read` | 30 |
+| License Management | License Intakes | `/license-intakes` | `subscription.read` | 40 |
+| License Management | Storage Usage | `/storage-usage` | `storage_quota.read` | 50 |
+| Content | Report Templates | `/report-templates` | `report_template.read` | 10 |
+| Content | Form Groups | `/report-form-groups` | `report_template.read` | 20 |
+| Content | Dashboard Templates | `/dashboard-templates` | `dashboard_template.read` | 30 |
+| Content | News | `/news` | `news.read` | 40 |
+| Content | Broadcasts | `/broadcasts` | `broadcast.read` | 50 |
+| Analytics | Usage Analytics | `/analytics` | `activity_event.read` | 10 |
+| Analytics | Activity Events | `/activity-events` | `activity_event.detail` | 20 |
+| Scheduling | Scheduled Jobs | `/cronjobs` | `cronjob.read` | 10 |
+| Backstage | Backstage Config | `/backstage/configs` | `backstage_config.read` | 10 |
+| Backstage | Email Settings | `/backstage/email-settings` | `email_setting.read` | 20 |
+| Backstage | Applications | `/applications` | `application.read` | 30 |
+| Backstage | Backstage Roles | `/backstage/roles` | `backstage_role.read` | 40 |
+| Backstage | Backstage Users | `/backstage/user-backstage` | `user_backstage.read` | 50 |
+| Backstage | Super Admins | `/backstage/super-admins` | Super admin only | 60 |
+| Backstage | Feature Flags | `/backstage/features` | `feature_flag.manage` | 70 |
+| AI | Purchase Request | `/purchase-request-ai-providers` | `ai_provider.read` | 10 |
+| Database | Backstage Migrations | `/backstage/migrations` | Super admin only | 10 |
+| Database | SQL Workbench | `/sql-workbench` | `sql_workbench.read` | 20 |
+| Database | DB Objects (all BUs) | `/db-objects` | `sql_workbench.read` | 30 |
+| Database | Database Pools | `/backstage/database-pools` | `database_pool.read` | 40 |
 
-Not in the sidebar (reached from within other pages): `/backstage/permissions` (from Role pages), `/changelog` (footer/version badge), `/profile` (avatar menu at the sidebar bottom).
+Not in the sidebar (reached from other pages): `/backstage/category-permissions` (from Roles), `/changelog`
+(footer / version badge), `/profile` (avatar menu). The cluster-admin view (`/cluster-admin/*`) has its own
+menu in `src/components/nav/clusterAdminNav.ts`.
 
 ## Route conventions
 
-Every domain entity follows the same two-page pattern:
+Most entities follow the two-page pattern:
 
 - **`/<entity>`** → Management page (list view, e.g. `ClusterManagement`)
-- **`/<entity>/new`** → Edit page in "create" mode
-- **`/<entity>/:id/edit`** → Edit page in "view" mode (switchable to edit)
+- **`/<entity>/new`** → Edit page in create mode
+- **`/<entity>/:id/edit`** → Edit page in view mode (switchable to edit)
 
-`XxxManagement` pages: server-side DataTable, debounced search, Sheet-based filters, CSV export, debug sheet (dev).
-`XxxEdit` pages: two-mode (read-only + edit), back button, save/cancel, debug sheet (dev), unsaved-changes warning.
-
-## Navigation examples
-
-```tsx
-import { useNavigate } from 'react-router-dom';
-
-const navigate = useNavigate();
-
-navigate('/clusters');                              // list
-navigate(`/clusters/${id}/edit`);                   // detail
-navigate(`/clusters/${created.id}/edit`, {          // after create
-  replace: true,
-});
-navigate(`/business-units/new?cluster_id=${id}`);   // create with query param
-```
-
----
-
-See [docs/OVERVIEW.md](docs/OVERVIEW.md) for pages/entities context and [CLAUDE.md](CLAUDE.md) for page patterns.
+Add or change a route in the owning plugin's `plugin.ts`, not in `src/App.tsx`. See `src/plugins/README.md`.

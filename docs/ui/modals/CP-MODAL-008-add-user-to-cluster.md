@@ -3,7 +3,7 @@
 **Title:** Add User to Cluster
 **Domain:** Carmen Blue Backstage — actor: Backstage user
 **Parent Page(s):** CP-PAGE-007 — Cluster Edit (Users tab)
-**Component:** inline `<Dialog>` in `src/pages/ClusterEdit.tsx` (~L689–816); data via `src/pages/clusterEdit/useClusterUsers.ts`
+**Component:** inline `<Dialog>` in `src/plugins/organization/pages/ClusterEdit.tsx` (~L689–816); data via `src/plugins/organization/pages/clusterEdit/useClusterUsers.ts`
 **Status:** Draft
 **Created:** 2026-09-29
 **Last Updated:** 2026-09-29

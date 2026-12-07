@@ -1,47 +1,61 @@
 # Carmen Blue Backstage
 
-**Version 1.1.0** · React + TypeScript admin dashboard for managing clusters, business units, users, and report templates. Backed by a separate NestJS/Prisma API.
+**Version 1.2.0** · React + TypeScript back-office console for the Carmen inventory platform: clusters, business units, licences, users, report templates and fleet-wide tenant operations. Backed by a separate NestJS/Prisma API.
 
-## What's in this version
+The version shown in the app comes from `src/data/changelog.json`, not `package.json`.
 
-- **Cluster management** — CRUD, user/BU assignment, license limits
-- **Business Unit management** — multi-section form (hotel/company info, formats, timezone, DB connection, config array)
-- **User management** — role + status filters, per-cluster BU assignments, hard/soft delete, password reset
-- **Report Templates** — XML-based report definitions with a tabbed editor:
-  - CodeMirror 6 syntax-highlighted XML editors (Dialog + Content) with line numbers, folding, search, format, upload, download
-  - Live validation with line/col error markers
-  - Dialog Preview tab renders `<Label>` + `<Date>` / `<Lookup>` pairs as a disabled form
-  - Chip inputs for business unit allow/deny lists
-  - Sticky bottom action bar with unsaved-changes indicator
-- **Print Template Mapping** — maps document types (invoices, receipts, etc.) to report templates with default + per-BU allow/deny rules, grouped by document type
-- **Applications** — manage `x-app-id` records + a grouped, per-module API-name selector
-- **News** — CRUD with image upload; public changelog page with version badge
-- **Broadcasts** — compose notifications with system-wide or per-BU targeting
-- **Tenant Migrations** — batch deploy operations streaming NDJSON progress
-- **Platform RBAC** — platform roles, permission catalog, super-admin management, user ↔ platform-role scope
-- **Profile** — view/edit, change password
-- **Auth** — JWT + permission-based route guards (Platform RBAC via `hasPermission()` / `requireSuperAdmin`)
-- **List pages** — server-side DataTable (TanStack Table v8 + virtual rows), debounced search, Sheet filters, CSV export
-- **Layout** — collapsible sidebar (240px / 64px), mobile drawer, global keyboard shortcuts (`?` for help), class-based light/dark theme
-- **Dev tooling** — per-page debug sheets showing raw API responses
+## Architecture: a host plus plugins
+
+Backstage works like WordPress core plus `wp-content/plugins`. This repo is the **host** (shell, auth, guards,
+design system, shared code, i18n). Each feature area is a **plugin**: its own repo, mounted as a git submodule at
+`src/plugins/<folder>`, that declares its routes, sidebar rows, feature flags and EN/TH strings in a manifest.
+
+| Plugin | Repo | What it covers |
+|---|---|---|
+| `organization` | [carmen-backstage-plugin-organization](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-organization) | Clusters, business units, customers (AR), staff notes |
+| `tenantOps` | [carmen-backstage-plugin-tenant-ops](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-tenant-ops) | Tenant migrations, seed data, data import |
+| `usersAccess` | [carmen-backstage-plugin-users-access](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-users-access) | Users, Backstage roles, permission catalog, super admins, user ↔ role scope |
+| `licensing` | [carmen-backstage-plugin-licensing](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-licensing) | Licences and subscriptions, modules, features, intakes, storage usage |
+| `reporting` | [carmen-backstage-plugin-reporting](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-reporting) | Report templates, form groups, dashboard templates, Carmen Report Designer |
+| `communications` | [carmen-backstage-plugin-communications](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-communications) | News, broadcasts, email settings |
+| `analytics` | [carmen-backstage-plugin-analytics](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-analytics) | Usage analytics, activity events |
+| `scheduling` | [carmen-backstage-plugin-scheduling](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-scheduling) | Cron jobs |
+| `settings` | [carmen-backstage-plugin-settings](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-settings) | Backstage configuration |
+| `applications` | [carmen-backstage-plugin-applications](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-applications) | Applications (`x-app-id`), API-name selector, service status, app secret |
+| `aiProviders` | [carmen-backstage-plugin-ai-providers](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-ai-providers) | Purchase Request AI providers |
+| `database` | [carmen-backstage-plugin-database](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-database) | SQL workbench, DB object fleet, database pools, Backstage migrations |
+| `clusterAdmin` | [carmen-backstage-plugin-cluster-admin](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-cluster-admin) | The customer-side cluster admin view (`/cluster-admin/*`) |
+
+Turn a plugin's pages on or off at `/backstage/features` (`active` / `inactive` / `hide`). How to write,
+install or change a plugin: [src/plugins/README.md](src/plugins/README.md).
+
+The host itself keeps the landing and login pages, the dashboard, profile, changelog, the feature-flag
+switchboard, and everything shared: layout and sidebar, route guards, `components/ui`, services, hooks,
+utils, `src/shared/tenancy/` (code Organization, Licensing and Cluster Admin share), types and core i18n.
 
 ## Quick start
 
 ```bash
-git clone <repo-url> carmen-backstage
+git clone --recurse-submodules https://github.com/CarmenSoftware-organization/carmen-backstage.git
 cd carmen-backstage
 cp .env.example .env.localhost   # edit REACT_APP_API_BASE_URL — never a bare .env (it leaks into every mode)
 bun install                      # or: npm install
 bun start                        # dev server at http://localhost:3304
 ```
 
+Already cloned without submodules, or pulled a change to them:
+
+```bash
+git submodule sync && git submodule update --init --recursive
+```
+
 ## Tech stack
 
-- React 19 + TypeScript 5 (strict), Vite 8, react-router-dom 6
+- React 19 + TypeScript 5 (strict), Vite 8, react-router-dom 7
 - Tailwind CSS 4 + shadcn/ui (Radix UI primitives + CVA), Inter font, class-based dark mode
 - TanStack Table v8 + `@tanstack/react-virtual`
-- CodeMirror 6 (XML syntax + folding + search)
-- Axios, Sonner, lucide-react
+- CodeMirror 6 (XML / SQL editors)
+- Axios, Sonner, lucide-react, Zustand
 - Vitest + React Testing Library (co-located unit/component tests)
 - Bun (primary) / npm, Node 24.x
 
@@ -50,19 +64,21 @@ bun start                        # dev server at http://localhost:3304
 | Document | What it covers |
 |---|---|
 | [docs/OVERVIEW.md](docs/OVERVIEW.md) | Product, architecture, entities, project structure |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Setup, env, API, auth, GCP deployment, CI, troubleshooting |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Setup, env, API, auth, plugins and submodules, GCP deployment, CI, troubleshooting |
+| [src/plugins/README.md](src/plugins/README.md) | Plugin manifest, rules, translations, submodule workflow |
 | [CLAUDE.md](CLAUDE.md) | Code conventions and patterns (primary source of truth) |
-| [SITEMAP.md](SITEMAP.md) | Routes and navigation |
+| [SITEMAP.md](SITEMAP.md) | Every route (core and per plugin) and the sidebar |
 
 ## Deployment
 
-Static SPA, three separate targets:
+Static SPA, three separate targets. Nothing deploys on its own:
 
-- **DEV** — a push to `main` deploys automatically (`deploy-dev.yml`) to `dev.blueledgers.com:9902`.
+- **DEV** — `gh workflow run deploy-dev.yml --ref main` ships to `dev.blueledgers.com:9902`.
 - **Vercel (production)** — tracks the `vercel` branch, not `main`: `git push origin main:vercel`.
 - **GCP** — Cloud Storage bucket behind an HTTPS load balancer with Cloud CDN (Terraform in `infra/gcp/`);
   `deploy-gcs.yml` is `workflow_dispatch` only.
 
+Every workflow checks out submodules (`submodules: recursive`); the plugin repos are public, so no token is needed.
 See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#ci-workflows).
 
 ---

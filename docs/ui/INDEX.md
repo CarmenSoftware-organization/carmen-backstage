@@ -1,7 +1,7 @@
 # Carmen Blue Backstage — UI Documentation Index
 
 **Last Updated:** 2026-09-29
-**Source:** `src/App.tsx` routes (70) → 53 page components + 2 error pages. See `project-config.md`.
+**Source:** `src/App.tsx` routes (70, as of writing — routes now live in the plugin manifests `src/plugins/*/plugin.ts`) → 53 page components + 2 error pages. See `project-config.md`.
 
 Status: `Planned` = in scope, not written (file `—`) · `Draft` · `Review` · `Stable` · `Deprecated`.
 Confidence on proposed Flows: **H** = sequence is enforced in code · **M** = sequence is the normal
