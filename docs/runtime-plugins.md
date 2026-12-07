@@ -122,7 +122,7 @@ signed code, never data.
 
 ```bash
 bun run plugin:keygen carmen-2026        # once: Ed25519 key in ~/.carmen/ (private key never in git)
-bun run plugin:pack aiProviders          # → dist/plugins/carmen-backstage-plugin-ai-providers-1.0.0.zip
+bun run plugin:pack aiProviders          # → dist/plugins/carmen-backstage-plugin-ai-purchase-request-price-finder-1.0.1.zip
 bun run plugin:pack --all
 bun run test:plugins                     # build/sign/zip tooling tests
 

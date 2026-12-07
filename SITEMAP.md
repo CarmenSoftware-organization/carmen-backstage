@@ -140,7 +140,7 @@ Guards: `private` = `PrivateRoute` (`requiredPermission` via `hasPermission()`, 
 | `/applications/new` | `ApplicationEdit` | `application.create` | `applications` |
 | `/applications/:id/edit` | `ApplicationEdit` | `application.update` | `applications` |
 
-## AI Providers — `src/plugins/aiProviders` ([carmen-backstage-plugin-ai-providers](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-ai-providers))
+## AI Purchase Request Price Finder — `src/plugins/aiProviders` ([carmen-backstage-plugin-ai-purchase-request-price-finder](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-ai-purchase-request-price-finder))
 
 | Path | Component | Access | Feature |
 |---|---|---|---|

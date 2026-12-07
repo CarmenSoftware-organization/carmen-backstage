@@ -22,7 +22,7 @@ design system, shared code, i18n). Each feature area is a **plugin**: its own re
 | `scheduling` | [carmen-backstage-plugin-scheduling](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-scheduling) | Cron jobs |
 | `settings` | [carmen-backstage-plugin-settings](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-settings) | Backstage configuration |
 | `applications` | [carmen-backstage-plugin-applications](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-applications) | Applications (`x-app-id`), API-name selector, service status, app secret |
-| `aiProviders` | [carmen-backstage-plugin-ai-providers](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-ai-providers) | Purchase Request AI providers |
+| `aiProviders` | [carmen-backstage-plugin-ai-purchase-request-price-finder](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-ai-purchase-request-price-finder) | Purchase Request AI providers |
 | `database` | [carmen-backstage-plugin-database](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-database) | SQL workbench, DB object fleet, database pools, Backstage migrations |
 | `clusterAdmin` | [carmen-backstage-plugin-cluster-admin](https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-cluster-admin) | The customer-side cluster admin view (`/cluster-admin/*`) |
 

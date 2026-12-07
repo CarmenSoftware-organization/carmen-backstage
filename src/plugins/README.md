@@ -87,7 +87,7 @@ Not yet per plugin: shared types (`src/types/index.ts`).
 | Folder | Repo | Routes |
 |---|---|---|
 | `analytics` | `carmen-backstage-plugin-analytics` | `/analytics`, `/activity-events` |
-| `aiProviders` | `carmen-backstage-plugin-ai-providers` | `/purchase-request-ai-providers` |
+| `aiProviders` | `carmen-backstage-plugin-ai-purchase-request-price-finder` | `/purchase-request-ai-providers` |
 | `scheduling` | `carmen-backstage-plugin-scheduling` | `/cronjobs*` |
 | `applications` | `carmen-backstage-plugin-applications` | `/applications*` |
 | `communications` | `carmen-backstage-plugin-communications` | `/news*`, `/broadcasts*`, `/backstage/email-settings` |

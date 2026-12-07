@@ -3,7 +3,7 @@
 	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-analytics.git
 [submodule "src/plugins/aiProviders"]
 	path = src/plugins/aiProviders
-	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-ai-providers.git
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-ai-purchase-request-price-finder.git
 [submodule "src/plugins/scheduling"]
 	path = src/plugins/scheduling
 	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-scheduling.git
