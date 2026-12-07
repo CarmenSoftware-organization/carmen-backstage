@@ -5,7 +5,7 @@ four places — keep them in step:
 
 | Reader | File |
 |---|---|
-| Backstage preview | `carmen-backstage/src/utils/dialogXml.ts` → `src/components/DialogPreview.tsx` |
+| Backstage preview | `carmen-backstage/src/plugins/reporting/utils/dialogXml.ts` → `src/plugins/reporting/components/DialogPreview.tsx` |
 | Inventory run dialog | `carmen-frontend/routes/report/list/parse-report-dialog.ts` |
 | Inventory schedule form | `carmen-frontend/routes/report/schedules/parse-schedule-dialog.ts` |
 | micro-report filter header | `micro-report/service/template_filter_inject.go` (`parseDialogDefs`) |
@@ -25,7 +25,7 @@ four places — keep them in step:
   Inventory renders only these two.
 - `DataSource="@…_list"` values the run dialog understands are inventory's
   `dataSourceMap` (`routes/report/list/parse-report-dialog.ts`). The platform
-  editor suggests the same list from `src/utils/dialogDataSources.ts` — change
+  editor suggests the same list from `src/plugins/reporting/utils/dialogDataSources.ts` — change
   both together. Other values are passed through unchanged.
 - `ColSpan="n"` on a control or `<Group>`: integer ≥ 1, clamped to `Cols`.
   Never on `<Label>` (no effect).

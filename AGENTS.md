@@ -18,8 +18,27 @@ work with files under their directory. Read the matching one before writing code
 | `src/pages/` | `src/pages/AGENTS.md` | The Two Page Patterns, Routes, Form Field Pattern, Validation Flow, Debug Sheet, Loading States Decision Table, Loading Button Pattern, Pagination & Sort, Filter Advance Query, Report Template Edit, Configuration Page Pattern, Tenant Data Import, Application Management |
 | `src/services/` | `src/services/AGENTS.md` | Service Layer shape, `/api` vs `/api-system` base paths, response unwrapping |
 | `src/components/` | `src/components/AGENTS.md` | Sidebar Layout, adding a nav item |
+| `src/plugins/` | `src/plugins/README.md` | Plugin manifest (`plugin.ts`), route guards, nav/feature `order`, translations, submodule workflow, installed plugins |
 
 Everything below applies **everywhere** in the repo.
+
+## Plugins (host + submodules)
+
+The app is a **host** (core shell: auth, layout, dashboard, feature flags, `src/shared/`) plus **13 plugins**, like
+WordPress core + `wp-content/plugins`. Each plugin is its own public repo
+`CarmenSoftware-organization/carmen-backstage-plugin-<slug>`, mounted as a **git submodule** at
+`src/plugins/<folder>` and listed in `src/plugins/registry.ts`. Most pages, services and translations now live in
+a plugin, not in `src/pages/` / `src/services/`.
+
+- Clone with `--recurse-submodules`; after a pull run `git submodule sync && git submodule update --init --recursive`.
+- A plugin's routes, redirects, sidebar rows and feature flags go in its `plugin.ts` manifest — **never** add a
+  plugin route to `src/App.tsx` or a nav row to `backstageNav.ts`. Ordering is the `order` number, not array position.
+- A plugin **never imports another plugin**. Code two plugins need goes to core (`src/shared/…`, `src/components/…`).
+- A plugin's strings live in its `i18n/en.ts` + `th.ts`; a key defined twice across plugins throws at startup.
+- Commit and push inside the plugin repo **first**, then commit the new submodule pointer in the host.
+- Plugin pages and services follow `src/pages/AGENTS.md` and `src/services/AGENTS.md` — those files do **not**
+  auto-load under `src/plugins/`, so read them yourself before editing a plugin page or service.
+- Full rules: `src/plugins/README.md`. Current routes and sidebar: `SITEMAP.md`.
 
 ## Commands
 

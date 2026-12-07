@@ -172,7 +172,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 | Data wizard / new-report wizard | ✅ | ❌ | P2 | |
 | Parameter / variable / style editor | ✅ | ❌ `R/lib/components/PropertyPanel/DataSourcePanel.tsx:239` | P1 | ไปคู่กับ 2.3 Parameters; ส่วน parameter ตัดออกโดยผู้ใช้ 2026-12-03 (แก้ผ่าน Dialog XML) แต่ variable/style editor ยังไม่มี จึงยัง ❌; แท็บ Data แสดง param แบบอ่านอย่างเดียว |
 | Hotkeys dialog, ภาษา UI | ✅ (29 ภาษา) | 🟡 th/en | — | |
-| Open XML template จาก UI | ✅ | 🟡 `useFileActions.ts:4`, `Ribbon.tsx:370` รับแค่ .json | P2 | File > Open ของ designer รับ `.json`/`.rpt.json`; หน้า host นำเข้า/แปลง XML เอง (`src/pages/reportTemplates/ReportTemplateImportDialog.tsx`) |
+| Open XML template จาก UI | ✅ | 🟡 `useFileActions.ts:4`, `Ribbon.tsx:370` รับแค่ .json | P2 | File > Open ของ designer รับ `.json`/`.rpt.json`; หน้า host นำเข้า/แปลง XML เอง (`src/plugins/reporting/pages/reportTemplates/ReportTemplateImportDialog.tsx`) |
 
 ### 2.7 Preview / Viewer
 
@@ -190,7 +190,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 
 | Feature | FastReport | Carmen | FRX | Priority | Note |
 |---|---|---|---|---|---|
-| แปลง FRX → Carmen | — | ✅ `R/convert/frx/convertFrx.ts:119` | 56/56<!--sample--> | — | ทางเดียว, หน้าแรกเท่านั้น; ใช้จริงในหน้า host: Duplicate dialog (`src/pages/reportTemplates/DuplicateTemplateDialog.tsx:13, 80`) และ bulk convert (`src/utils/reportTemplateBulkConvert.ts:72`) |
+| แปลง FRX → Carmen | — | ✅ `R/convert/frx/convertFrx.ts:119` | 56/56<!--sample--> | — | ทางเดียว, หน้าแรกเท่านั้น; ใช้จริงในหน้า host: Duplicate dialog (`src/plugins/reporting/pages/reportTemplates/DuplicateTemplateDialog.tsx:13, 80`) และ bulk convert (`src/plugins/reporting/utils/reportTemplateBulkConvert.ts:72`) |
 | Objects ที่แปลงได้ | — | 🟡 Text, Picture, Line, Shape (`R/convert/frx/elements.ts:396-404`) | ดู 2.1 | P2 | Table, Barcode, Matrix, Subreport, CheckBox และ object อื่นทุกตัวตกที่ default → "not converted"; จาก 56 template ใช้แค่ CheckBox 1 ตัว (เดิม P0 #3) |
 | C# expression | — | 🟡 `R/convert/frx/csharp.ts:1-34, 254-272` | ดู `issues` ใน tally.json | P2 | แปลงแล้ว (#533): `.ToLower/.ToUpper/.Trim/.ToString/.Replace/.Substring/.Length`, `ToDouble/ToDecimal/ToSingle/ToInt32/ToInt64` (→ number), `Format("{0:mask}")`/`String.Format`; mask วันที่ใน `ToString("…")`/`Format` อ่านแบบ th-TH (#539); ยังไม่รับ method อื่น, cast, char literal, `Convert.ToDateTime`, date method (`.AddDays`, `.Year`, `DateTime.Now`) — ข้อความที่แปลงไม่ได้เก็บดิบพร้อม warning |
 | Format (Currency/Percent/Custom) | — | 🟡 แปลงแค่ Number (+ NegativePattern 0 → mask `(n)`), Date `R/convert/frx/elements.ts:49-75`, `R/convert/frx/csharp.ts:60` | ดู 2.4 | P1 | Date แปลง .NET spec เป็น mask แบบ th-TH แล้ว (`yyyy` → `bbbb`, ชื่อเดือน/วันไทย, #539); spec ที่แปลงไม่ได้ตกเป็น `dd/MM/bbbb` พร้อม info |

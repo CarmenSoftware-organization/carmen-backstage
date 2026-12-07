@@ -11,12 +11,15 @@ Setup, commands, API, auth, testing, GCP deployment, and CI. For product overvie
 ## Setup
 
 ```bash
-git clone <repo-url> carmen-backstage
+git clone --recurse-submodules https://github.com/CarmenSoftware-organization/carmen-backstage.git
 cd carmen-backstage
 cp .env.example .env.localhost   # then set REACT_APP_API_BASE_URL=http://localhost:4000
 bun install        # or: npm install
 bun start          # or: npm start
 ```
+
+The 13 plugins are git submodules under `src/plugins/`; without `--recurse-submodules` the build fails on missing
+plugin files — run `git submodule update --init --recursive`. See [Plugins and submodules](#plugins-and-submodules).
 
 Dev server runs on `http://localhost:3304` (port set in `vite.config.mts`). `bun start` only needs `.env.localhost`; if you'll also run against the deployed DEV or prod backends, copy `.env.example` to `.env.dev` / `.env.prod` too — see [Commands](#commands) for which script uses which file, and the `.env.example` header for each mode's URL and app id.
 
@@ -144,7 +147,8 @@ Users with any other role are rejected with "access denied".
 - `PrivateRoute` wraps any authenticated route. If not authenticated → redirect to `/login`. If `requiredPermission` is set and `hasPermission()` returns false → renders `<Forbidden>`. If `requireSuperAdmin` is set and `isSuperAdmin` is false → renders `<Forbidden>`.
 - `hasPermission(key)` (from `AuthContext`): resolves the user's effective platform permissions and returns `true` if `key` (`<module>.<action>`) is present — with a bootstrap exception that grants access when the total user count is ≤ 1 (first-admin escape hatch). `isSuperAdmin` reflects `is_super_admin` on the resolved permissions.
 
-See `src/components/PrivateRoute.tsx` for the route-guard usage and `src/App.tsx` for per-route role configuration.
+See `src/components/PrivateRoute.tsx` for the guard itself. A route's permission lives on the route in its plugin's
+`src/plugins/<folder>/plugin.ts` (`requiredPermission`, `requireSuperAdmin`, `guard`); only core pages are in `src/App.tsx`.
 
 ## Layout and sidebar
 
@@ -163,33 +167,45 @@ See `src/components/PrivateRoute.tsx` for the route-guard usage and `src/App.tsx
 - Sidebar hidden; hamburger button in a sticky top header opens a Sheet drawer
 - Drawer auto-closes on route change
 
-**Nav items** — `allNavItems` in `Layout.tsx`. Each item carries a `group` and gates on a single `permission` or `superAdminOnly`, filtered via `(!item.permission || hasPermission(item.permission)) && (!item.superAdminOnly || isSuperAdmin)` from AuthContext. Ungrouped items render first, then group headers:
+**Nav items** — `buildBackstageNav` in `src/components/nav/backstageNav.ts` combines the core rows
+(Dashboard, Feature Flags) with every installed plugin's `nav` rows and sorts them by group (`NAV_GROUP_ORDER`)
+then `order`. A row shows when `(!item.permission || hasPermission(item.permission)) && (!item.superAdminOnly || isSuperAdmin)`
+and its feature flag is not `hide`; `inactive` renders it greyed out with a "coming soon" badge. Add or move a
+row in the owning plugin's manifest. The cluster-admin view has its own list in `nav/clusterAdminNav.ts`.
 
-| Path | Label | Group | Gate |
-|---|---|---|---|
-| `/dashboard` | Dashboard | — | (all authenticated) |
-| `/clusters` | Clusters | Organization | `cluster.read` |
-| `/business-units` | Business Units | Organization | `cluster.read` |
-| `/tenant-migrations` | Tenant Migrations | Organization | `tenant_migration.read` |
-| `/tenant-seeds` | Tenant Seeds | Organization | `tenant_seed.read` |
-| `/users` | Users | Organization | `user.read` |
-| `/report-templates` | Report Templates | Content | `report_template.read` |
-| `/print-template-mapping` | Print Mapping | Content | `print_template_mapping.read` |
-| `/news` | News | Content | `news.read` |
-| `/broadcasts/new` | Send Broadcast | Content | `broadcast.send` |
-| `/applications` | Applications | Backstage | `application.read` |
-| `/backstage/roles` | Roles | Backstage | `role.read` |
-| `/backstage/super-admins` | Super Admins | Backstage | super admin only |
-| `/backstage/user-backstage` | User Backstage | Backstage | `user_backstage.read` |
+The full, current sidebar table is in [../SITEMAP.md](../SITEMAP.md#sidebar-navigation).
 
 See [../SITEMAP.md](../SITEMAP.md) for the authoritative route list.
 
+## Plugins and submodules
+
+Each plugin is its own public repo, `CarmenSoftware-organization/carmen-backstage-plugin-<slug>`, mounted at
+`src/plugins/<folder>` (see `.gitmodules`). Plugins ship TypeScript source and import core by relative path,
+so they build, lint and test only inside this host.
+
+```bash
+git submodule sync && git submodule update --init --recursive   # after pulling a pointer or URL change
+git submodule update --remote src/plugins/<folder>              # take a plugin's latest main
+git submodule status                                            # which commit each plugin is on
+```
+
+Changing a plugin:
+
+1. Edit inside `src/plugins/<folder>` (it is a normal git checkout on `main`).
+2. From the host root: `bun run typecheck && bun run lint && bun run test`.
+3. Commit and push **in the plugin repo first**.
+4. Commit the new submodule pointer in the host (`git add src/plugins/<folder>`). A host commit that points at
+   an unpushed plugin commit breaks every other clone and CI.
+
+Adding, removing or turning off a plugin, the manifest fields, ordering and translations:
+[`../src/plugins/README.md`](../src/plugins/README.md).
+
 ## Unit & component tests
 
-[Vitest](https://vitest.dev) (jsdom) is the in-repo test runner. Config: `vitest.config.ts` (standalone — does not touch `vite.config.mts`); `vitest.setup.ts` registers jest-dom matchers + `afterEach(cleanup)`; `src/vitest.d.ts` exposes matcher types to tsc.
+[Vitest](https://vitest.dev) (jsdom) is the in-repo test runner. Config: `vitest.config.mts` (standalone — does not touch `vite.config.mts`); `vitest.setup.ts` registers jest-dom matchers + `afterEach(cleanup)`; `src/vitest.d.ts` exposes matcher types to tsc.
 
 - **Run:** `bun run test` (one-shot) · `test:watch` · `test:cov` (v8 coverage).
-- **Location:** co-locate `*.test.ts` / `*.test.tsx` beside the source.
+- **Location:** co-locate `*.test.ts` / `*.test.tsx` beside the source — plugin tests live in the plugin repo and run from the host.
 - **Imports:** explicit — `import { describe, it, expect, vi } from 'vitest'` (no globals).
 - Pure utils → unit test directly; components → React Testing Library; pages → `vi.mock` the shell (`Layout`, `Can`) + services, keep routing real via `MemoryRouter`.
 
@@ -219,8 +235,8 @@ project owner — see `infra/gcp/README.md`):
   stored GCP credentials)
 
 **Pipeline** (`.github/workflows/deploy-gcs.yml`). Its **only** trigger is
-`workflow_dispatch` — someone runs it by hand. (A push to `main` *does* deploy,
-but to the DEV host via `deploy-dev.yml`, not to GCS — see [CI workflows](#ci-workflows).)
+`workflow_dispatch` — someone runs it by hand. (A push to `main` deploys nothing; DEV
+is also manual via `deploy-dev.yml` — see [CI workflows](#ci-workflows).)
 1. `bun install --frozen-lockfile`
 2. Write `.env.prod` from repo Variables — `REACT_APP_*` is baked into the
    bundle at build time (there is no runtime `config.json`), and `.env.prod`
@@ -246,9 +262,13 @@ optional `REACT_APP_OTEL_ENABLED` (default `true`) / `REACT_APP_OTEL_ENVIRONMENT
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `deploy-dev.yml` | push to `main` (automatic) + `workflow_dispatch` | builds `--mode dev`, ships over SSH to the DEV host (`dev.blueledgers.com:9902`). Secrets `DEV_SSH_HOST/USER/KEY/PORT`, variable `DEV_API_APP_ID` |
+| `deploy-dev.yml` | `workflow_dispatch` only | builds `--mode dev`, ships over SSH to the DEV host (`dev.blueledgers.com:9902`). Secrets `DEV_SSH_HOST/USER/KEY/PORT`, variable `DEV_API_APP_ID` |
 | `deploy-gcs.yml` | `workflow_dispatch` only | the GCS + CDN pipeline above |
-| `verify.yml` | PRs to `main`; pushes to every branch except `main`/`vercel` | `bun run test` then `bun run build`; a second job repeats the build under `npm ci` to mirror Vercel |
+| `verify.yml` | `workflow_dispatch` only | `bun run test` then `bun run build`; a second job repeats the build under `npm ci` to mirror Vercel |
+
+Nothing runs on its own: ship DEV with `gh workflow run deploy-dev.yml --ref main`, and run
+`gh workflow run verify.yml --ref <branch>` before merging a PR. Every workflow checks out with
+`submodules: recursive`; the plugin repos are public, so the default token is enough.
 
 **Vercel** (`carmen-backstage.vercel.app`, the production users see)
 tracks the **`vercel`** branch, not `main` — ship with `git push origin main:vercel`.

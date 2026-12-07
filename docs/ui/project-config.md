@@ -36,7 +36,7 @@ property, not a data value.
 
 | Question | Read |
 |----------|------|
-| Which routes exist, their guard and permission | `src/App.tsx` |
+| Which routes exist, their guard and permission | each plugin's `src/plugins/<folder>/plugin.ts` (core pages: `src/App.tsx`); summary in `SITEMAP.md` |
 | Sidebar order and grouping | `src/components/nav/backstageNav.ts`, `clusterAdminNav.ts` |
 | Endpoint paths and DTO shapes | Backend Scalar at `/swagger` (two backends: `/api` and `/api-system`) |
 | UI copy (th/en) | `src/i18n/` catalogs |

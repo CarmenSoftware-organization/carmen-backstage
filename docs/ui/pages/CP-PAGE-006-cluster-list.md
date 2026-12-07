@@ -3,7 +3,7 @@
 **Title:** Cluster List (Cluster Management)
 **Domain:** Carmen Blue Backstage — actor: Backstage user
 **Route:** `/clusters`
-**Component:** `src/pages/ClusterManagement.tsx` (+ `src/pages/clusterManagement/FleetCapacity.tsx`, `CapacityGauge.tsx`, `CapacityMeter.tsx`)
+**Component:** `src/plugins/organization/pages/ClusterManagement.tsx` (+ `src/shared/tenancy/clusterManagement/FleetCapacity.tsx`, `CapacityGauge.tsx`, `CapacityMeter.tsx`)
 **Status:** Draft
 **Created:** 2026-09-29
 **Last Updated:** 2026-09-29
@@ -35,7 +35,7 @@ a cluster, opens its change history, or soft-deletes an empty cluster.
 - Sidebar → **Organization** → **Clusters**
 - Direct URL: `/clusters`
 
-**Route guard** (`src/App.tsx:112`): `PrivateRoute requiredPermission="cluster.read" feature="clusters"`.
+**Route guard** (`src/plugins/organization/plugin.ts`): `PrivateRoute requiredPermission="cluster.read" feature="clusters"`.
 Checks run in this order:
 1. Unauthenticated → `/login`.
 2. No Backstage authority but cluster-admin scope → `/cluster-admin` (CP-PAGE-048).

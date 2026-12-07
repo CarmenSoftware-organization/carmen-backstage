@@ -3,7 +3,7 @@
 **Title:** Cluster Edit (create / edit / read-only)
 **Domain:** Carmen Blue Backstage — actor: Backstage user
 **Route:** `/clusters/new`, `/clusters/:id/edit` (`?tab=business-units|users`)
-**Component:** `src/pages/ClusterEdit.tsx` + `src/pages/clusterManagement/ClusterCreateForm.tsx` + `src/pages/clusterEdit/*` (`ClusterDraftPlate`, `ClusterPlate`, `PlateField`, `InlineCell`, `BulkActionBar`, `TableToolbar`, `useClusterUsers`, `sections/BusinessUnitsSection`, `sections/UsersSection`, `sections/SubscriptionCard`)
+**Component:** `src/plugins/organization/pages/ClusterEdit.tsx` + `src/plugins/organization/pages/clusterManagement/ClusterCreateForm.tsx` + `src/pages/clusterEdit/*` (`ClusterDraftPlate`, `ClusterPlate`, `PlateField`, `InlineCell`, `BulkActionBar`, `TableToolbar`, `useClusterUsers`, `sections/BusinessUnitsSection`, `sections/UsersSection`, `sections/SubscriptionCard`)
 **Status:** Draft
 **Created:** 2026-09-29
 **Last Updated:** 2026-09-29

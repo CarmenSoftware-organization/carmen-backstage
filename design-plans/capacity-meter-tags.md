@@ -6,19 +6,19 @@ Status: proposed
 
 ## Evidence chain
 
-- Surface: the `/clusters` list (`src/pages/ClusterManagement.tsx`), columns **Business units** (`id: 'bu_count'`) and **Users** (`id: 'user_count'`). Both cells render `<CapacityMeter … finite />`.
+- Surface: the `/clusters` list (`src/plugins/organization/pages/ClusterManagement.tsx`), columns **Business units** (`id: 'bu_count'`) and **Users** (`id: 'user_count'`). Both cells render `<CapacityMeter … finite />`.
 - Problem:
-  1. The `warn` tag ("near" / "ใกล้เต็ม", shown at ≥90% of cap) is set at `text-[9px] font-bold` (`src/pages/clusterManagement/CapacityMeter.tsx:57`). That is below every size in the type ramp.
+  1. The `warn` tag ("near" / "ใกล้เต็ม", shown at ≥90% of cap) is set at `text-[9px] font-bold` (`src/shared/tenancy/clusterManagement/CapacityMeter.tsx:57`). That is below every size in the type ramp.
   2. The `over` level (≥100% of cap, which covers both exactly full and over) has no tag. `TAG` only has a `warn` entry (`CapacityMeter.tsx:19-21`), so the more severe state is carried by the red bar fill alone. The less severe state gets a word.
 - Design evidence:
   - `DESIGN.md` › Typography › Hierarchy. **Label** (500, 12px) is for "badges, small buttons and table header text". The smallest documented size is Mono at 10px.
   - `DESIGN.md` › Named Rules › **The Never-Colour-Alone Rule**: "A state carried by colour must also be carried by text or an icon … licence state … readable in greyscale."
   - `DESIGN.md` › Colors › **Status Ink**: status colour as text goes through `text-*-ink`, which clears 4.75:1 on "its own status's 5–15% tint".
   - The user chose the copy on 2026-11-24: **"full" / "เต็ม"** for the `over` level. It covers both 10/10 and 12/10; the `used / cap` figures beside it already say whether the cap is exceeded.
-- Owner: `src/pages/clusterManagement/CapacityMeter.tsx` (`TAG` map + tag `<span>`).
+- Owner: `src/shared/tenancy/clusterManagement/CapacityMeter.tsx` (`TAG` map + tag `<span>`).
 - Scope and affected surfaces: every `CapacityMeter` consumer:
-  - `src/pages/ClusterManagement.tsx` (`/clusters`, 2 columns)
-  - `src/pages/licenses/ClusterLicenseTable.tsx` (`/licenses` cluster tab, BU quota + Seats columns). The BU-quota column there intercepts `cap === 0` before the meter and shows "No licence", so it never reaches the new tag.
+  - `src/plugins/organization/pages/ClusterManagement.tsx` (`/clusters`, 2 columns)
+  - `src/plugins/licensing/pages/licenses/ClusterLicenseTable.tsx` (`/licenses` cluster tab, BU quota + Seats columns). The BU-quota column there intercepts `cap === 0` before the meter and shows "No licence", so it never reaches the new tag.
 - Uncertainty: the "no tag at/over cap" behaviour has existed since the component was created (`573305bd`). Its test asserts it, but no commit or comment says why. The user has decided to change it.
 
 ## Design decision
@@ -41,13 +41,13 @@ The meter's tag is a status chip, so it takes the **Label** role (`text-xs font-
 2. `src/i18n/th.ts` (same block, next to `nearTag: 'ใกล้เต็ม'`)
    - Change: add `fullTag: 'เต็ม',`.
    - Verify: the TH catalog type-checks against EN (`src/i18n/types.ts`).
-3. `src/pages/clusterManagement/CapacityMeter.tsx`
+3. `src/shared/tenancy/clusterManagement/CapacityMeter.tsx`
    - Change: add `over: { textKey: 'components.fleetCapacity.fullTag', cls: 'text-destructive-ink bg-destructive/15' },` to `TAG`.
    - Change: on the tag `<span>` (line 57), replace `text-[9px] font-bold` with `text-xs font-medium`. Keep `rounded px-1 py-0.5 uppercase tracking-wide` and `tag.cls`.
    - Change: update the header comment block (lines 6-10) so it says colour **and a word** are reserved for `warn`/`over`.
    - Preserve: `FILL` values, bar size `h-1 w-10`, the `used / cap` figure, `finite` semantics, and no tag for `ok`/`none`.
    - Verify: 9/10 shows "NEAR" in amber ink, 10/10 and 12/10 show "FULL" in red ink, 5/10 and uncapped show no tag.
-4. `src/pages/clusterManagement/CapacityMeter.test.tsx` (existing test, required so the suite stays green; don't add new test files)
+4. `src/shared/tenancy/clusterManagement/CapacityMeter.test.tsx` (existing test, required so the suite stays green; don't add new test files)
    - Change: in `'flags "near" at 90%, and shows no tag once at/over cap'`, replace the `queryByText('at cap')` absence check after `rerender(<CapacityMeter used={10} cap={10} />)` with `expect(screen.getByText('full')).toBeInTheDocument()`, and rename the test to `'flags "near" at 90% and "full" at/over cap'`. Keep the `near` absence assertion at 10/10.
    - Preserve: the uncapped test (no tag at all). Its `'at cap'` assertion can become `'full'`.
 
@@ -66,7 +66,7 @@ The meter's tag is a status chip, so it takes the **Label** role (`text-xs font-
   - Check 390px (mobile card layout via `meta.card`) and 1366px: the cell must not wrap the tag onto a new line or push the column wider than before by more than the tag width. "ใกล้เต็ม" at 12px is the longest label.
   - Measure contrast: FULL text vs `bg-destructive/15` over the card should be ≥4.5:1 in both themes (DESIGN.md says the ink clears 4.75:1 on its 5–15% tint).
 - System: the only tag styles are the two `TAG` entries. There is no parallel badge or inline `text-[..px]` left in `CapacityMeter.tsx`.
-- Repository: `bun run typecheck && bun run lint && bunx vitest run src/pages/clusterManagement/CapacityMeter.test.tsx` → all pass; then `bun run test` → full suite passes.
+- Repository: `bun run typecheck && bun run lint && bunx vitest run src/shared/tenancy/clusterManagement/CapacityMeter.test.tsx` → all pass; then `bun run test` → full suite passes.
 
 ## Stop conditions
 
