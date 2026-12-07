@@ -1,53 +1,62 @@
 import type { NavItem } from '../components/Sidebar';
 import type { FeatureDefinition } from '../constants/featureFlags';
-import type { BackstagePlugin, PluginRoute } from './types';
-import organizationPlugin from './organization/plugin';
-import tenantOpsPlugin from './tenantOps/plugin';
-import usersAccessPlugin from './usersAccess/plugin';
-import licensingPlugin from './licensing/plugin';
-import reportingPlugin from './reporting/plugin';
-import communicationsPlugin from './communications/plugin';
-import analyticsPlugin from './analytics/plugin';
-import schedulingPlugin from './scheduling/plugin';
-import settingsPlugin from './settings/plugin';
-import applicationsPlugin from './applications/plugin';
-import aiProvidersPlugin from './aiProviders/plugin';
-import databasePlugin from './database/plugin';
-import clusterAdminPlugin from './clusterAdmin/plugin';
+import { registerCatalogs } from '../i18n/translate';
+import type { BackstagePlugin, PluginCatalogs, PluginRoute } from './types';
 
 /**
- * Plugin ที่ติดตั้งอยู่ — เพิ่ม manifest ที่นี่เพื่อติดตั้ง ลบบรรทัดเพื่อถอด
- * ลำดับในอาร์เรย์ไม่มีผลกับเมนู (เมนูเรียงตาม `groupKey` + `order`)
- * Installed plugins. Array order does not affect the menu: rows sort by group, then `order`.
+ * Plugin ที่ติดตั้งอยู่ — เติมตอนบูตก่อน render (`bootPlugins()` ใน `./boot.ts`) แล้วไม่เปลี่ยนอีก
+ * - โหมด `bundled` (dev/test): มาจาก submodule ใน `src/plugins/<folder>` ผ่าน `./bundled.ts`
+ * - โหมด `runtime` (production): มาจากไฟล์ zip ที่อัปโหลดขึ้น backend ผ่าน `./runtime/loader.ts`
+ *
+ * Installed plugins. Filled once at boot, before the first render, then sealed. Every reader
+ * (routes, sidebar, feature catalog, translations) reads it after boot. Menu order comes from
+ * `groupKey` + `order`, never from registration order.
  */
-export const INSTALLED_PLUGINS: readonly BackstagePlugin[] = [
-  organizationPlugin,
-  tenantOpsPlugin,
-  usersAccessPlugin,
-  licensingPlugin,
-  reportingPlugin,
-  communicationsPlugin,
-  analyticsPlugin,
-  schedulingPlugin,
-  settingsPlugin,
-  applicationsPlugin,
-  aiProvidersPlugin,
-  databasePlugin,
-  clusterAdminPlugin,
-];
+const installed: BackstagePlugin[] = [];
+let sealed = false;
 
-function assertUnique(kind: string, values: string[]): void {
-  const seen = new Set<string>();
-  for (const v of values) {
-    if (seen.has(v)) throw new Error(`[plugins] duplicate ${kind}: ${v}`);
-    seen.add(v);
+/** Plugin ที่โหลดไม่สำเร็จ — แสดงในหน้า Plugins แทนที่จะทำให้ทั้งแอปพัง · A plugin that failed to load */
+export interface PluginLoadFailure {
+  id: string;
+  version?: string;
+  reason: string;
+}
+const failures: PluginLoadFailure[] = [];
+
+function assertNoClash(plugin: BackstagePlugin): void {
+  if (installed.some((p) => p.id === plugin.id)) throw new Error(`[plugins] duplicate plugin id: ${plugin.id}`);
+  const taken = new Set(installed.flatMap((p) => [...p.routes.map((r) => r.path), ...(p.redirects ?? []).map((r) => r.from)]));
+  const own = new Set<string>();
+  for (const path of [...plugin.routes.map((r) => r.path), ...(plugin.redirects ?? []).map((r) => r.from)]) {
+    if (taken.has(path) || own.has(path)) throw new Error(`[plugins] duplicate plugin route: ${path}`);
+    own.add(path);
   }
 }
 
-assertUnique('plugin id', INSTALLED_PLUGINS.map((p) => p.id));
-assertUnique('plugin route', INSTALLED_PLUGINS.flatMap((p) => [...p.routes.map((r) => r.path), ...(p.redirects ?? []).map((r) => r.from)]));
+/**
+ * ลงทะเบียน plugin หนึ่งตัว พร้อมคำแปลของมัน · Registers one plugin and its translations.
+ * @throws เมื่อ id/route ซ้ำ, คีย์คำแปลซ้ำ หรือเรียกหลังบูตเสร็จ
+ */
+export function registerPlugin(plugin: BackstagePlugin, i18n?: PluginCatalogs): void {
+  if (sealed) throw new Error(`[plugins] ${plugin.id}: registry is sealed after boot`);
+  assertNoClash(plugin);
+  if (i18n) registerCatalogs(i18n.en, i18n.th);
+  installed.push(plugin);
+}
 
-export const pluginRoutes = (): PluginRoute[] => INSTALLED_PLUGINS.flatMap((p) => p.routes);
-export const pluginRedirects = (): { from: string; to: string }[] => INSTALLED_PLUGINS.flatMap((p) => p.redirects ?? []);
-export const pluginNavItems = (): NavItem[] => INSTALLED_PLUGINS.flatMap((p) => p.nav ?? []);
-export const pluginFeatures = (): FeatureDefinition[] => INSTALLED_PLUGINS.flatMap((p) => p.features ?? []);
+/** บันทึก plugin ที่โหลดไม่ขึ้น · Records a plugin that could not be loaded. */
+export function recordPluginFailure(failure: PluginLoadFailure): void {
+  failures.push(failure);
+}
+
+/** ปิดรับการลงทะเบียน — เรียกครั้งเดียวหลังโหลดครบ · Freezes the registry once boot is done. */
+export function sealRegistry(): void {
+  sealed = true;
+}
+
+export const installedPlugins = (): readonly BackstagePlugin[] => installed;
+export const pluginLoadFailures = (): readonly PluginLoadFailure[] => failures;
+export const pluginRoutes = (): PluginRoute[] => installed.flatMap((p) => p.routes);
+export const pluginRedirects = (): { from: string; to: string }[] => installed.flatMap((p) => p.redirects ?? []);
+export const pluginNavItems = (): NavItem[] => installed.flatMap((p) => p.nav ?? []);
+export const pluginFeatures = (): FeatureDefinition[] => installed.flatMap((p) => p.features ?? []);

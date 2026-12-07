@@ -9,6 +9,13 @@ interface ImportMetaEnv {
   readonly REACT_APP_BUILD_DATE?: string;
   readonly REACT_APP_BUILD_SHA?: string;
   readonly REACT_APP_OTEL_ENVIRONMENT?: string;
+  /**
+   * `bundled` (default): plugins compiled in from the submodules. `runtime`: plugins loaded at boot
+   * from the zips uploaded to the backend (`/api-system/plugins/active`). See docs/runtime-plugins.md.
+   */
+  readonly REACT_APP_PLUGIN_MODE?: 'bundled' | 'runtime';
+  /** package.json version, injected by vite.config.mts; plugins check `requires.host` against it. */
+  readonly REACT_APP_HOST_VERSION?: string;
 }
 
 interface ImportMeta {

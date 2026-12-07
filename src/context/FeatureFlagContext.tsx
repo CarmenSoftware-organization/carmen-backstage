@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useAuth } from './AuthContext';
 import featureFlagService, { type FeatureStateMap } from '../services/featureFlagService';
-import { DEFAULT_FEATURE_STATES, type FeatureState } from '../constants/featureFlags';
+import { getDefaultFeatureStates, type FeatureState } from '../constants/featureFlags';
 import { devLog } from '../utils/errorParser';
 
 interface FeatureFlagContextValue {
@@ -31,16 +31,16 @@ const FeatureFlagContext = createContext<FeatureFlagContextValue | undefined>(un
  */
 export const FeatureFlagProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
-  const [states, setStates] = useState<Record<string, FeatureState>>(DEFAULT_FEATURE_STATES);
+  const [states, setStates] = useState<Record<string, FeatureState>>(getDefaultFeatureStates);
   const [isReady, setIsReady] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const remote: FeatureStateMap = await featureFlagService.getAll();
-      setStates({ ...DEFAULT_FEATURE_STATES, ...remote });
+      setStates({ ...getDefaultFeatureStates, ...remote });
     } catch (err) {
       devLog('featureFlags: falling back to in-code defaults', err);
-      setStates(DEFAULT_FEATURE_STATES);
+      setStates(getDefaultFeatureStates());
     } finally {
       setIsReady(true);
     }
@@ -54,7 +54,7 @@ export const FeatureFlagProvider: React.FC<{ children: React.ReactNode }> = ({ c
     // Public pages carry no flags and the endpoint needs a token — skip the call, but still mark
     // ready or those pages hang on the loader forever.
     if (!isAuthenticated) {
-      setStates(DEFAULT_FEATURE_STATES);
+      setStates(getDefaultFeatureStates());
       setIsReady(true);
       return;
     }

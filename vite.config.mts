@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import checker from 'vite-plugin-checker';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 // เลขเวอร์ชันใน changelog ค้างอยู่ระหว่างรีลีส ทุก build จึงดูเหมือนกันหมด — SHA บอกได้ว่า
 // build ที่รันอยู่มาจากโค้ดชุดไหน อ่าน env ของ CI ก่อน เพราะ Vercel clone แบบ shallow
@@ -57,6 +58,10 @@ export default defineConfig(({ mode }) => {
     envPrefix: 'REACT_APP_',
     define: {
       'import.meta.env.REACT_APP_BUILD_SHA': JSON.stringify(resolveBuildSha()),
+      // runtime plugins check `requires.host` against this (src/plugins/runtime/loader.ts)
+      'import.meta.env.REACT_APP_HOST_VERSION': JSON.stringify(
+        JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version,
+      ),
     },
     // ต้องตรงกับ compilerOptions.paths ใน tsconfig.json — shadcn CLI เขียนไฟล์ที่ import '@/lib/utils'
     // ไฟล์เดิมทั้ง repo ยังใช้ relative path ตามเดิม alias นี้ไม่บังคับให้ใครย้าย

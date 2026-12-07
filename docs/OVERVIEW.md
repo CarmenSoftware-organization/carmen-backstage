@@ -109,7 +109,7 @@ for Organization, Licensing and Cluster Admin). Full rules: [`src/plugins/README
 src/
   App.tsx                 # Core routes + renders every plugin route inside its guard
   plugins/
-    registry.ts           # INSTALLED_PLUGINS — install/uninstall a plugin here
+    registry.ts           # filled at boot (bundled.ts in dev/test, signed zips in production)
     translations.ts       # Merges each plugin's i18n into the core catalog
     types.ts              # BackstagePlugin / PluginRoute manifest types
     orderRows.ts          # Sorts sidebar + feature rows by group, then `order`

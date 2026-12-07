@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import { CURRENT_VERSION } from './components/VersionBadge';
+import { bootPlugins } from './plugins/boot';
 
 // Telemetry — import แบบ dynamic โดยตั้งใจ: environment ที่ไม่เปิดจะไม่โหลด
 // OTel SDK ลงเครื่องผู้ใช้เลย ไม่บล็อกการ render เพราะ error ที่เกิดก่อน SDK
@@ -15,9 +16,13 @@ if (import.meta.env.REACT_APP_OTEL_ENABLED === 'true') {
     .catch((e) => console.warn('[telemetry] init failed', e));
 }
 
+// plugin ต้องลงทะเบียนให้ครบก่อน render — route, เมนู, สวิตช์ฟีเจอร์ และคำแปลอ่านจาก registry
+// Plugins register before the first render: routes, sidebar, feature catalog and t() read the registry.
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
-root.render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+void bootPlugins().finally(() => {
+  root.render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>
+  );
+});

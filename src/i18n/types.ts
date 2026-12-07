@@ -5,7 +5,8 @@
  * exist in English is a compile error at every call site, and `th.ts` — which
  * declares itself as `Translations` — fails to compile if it omits one.
  */
-import type { en } from './en';
+import type { CoreCatalog } from './en';
+import type { PluginCatalog } from '../plugins/translations';
 
 export type Lang = 'en' | 'th';
 
@@ -22,10 +23,13 @@ type DottedPaths<T, Prefix extends string = ''> = {
 }[keyof T & string];
 
 /** Every valid key, e.g. 'nav.clusters' | 'table.noResults' | … */
-export type TKey = DottedPaths<typeof en>;
+export type TKey = DottedPaths<Translations>;
 
-/** The exact shape every catalog must have. `th.ts` is typed as this. */
-export type Translations = typeof en;
+/**
+ * Core + every plugin in this checkout. Plugin keys are type-checked from the submodule sources;
+ * their values arrive at boot (`registerCatalogs`), so a runtime-only plugin's keys still resolve.
+ */
+export type Translations = CoreCatalog & PluginCatalog;
 
 /** The signature shell components consume. */
 export type TFunction = (key: TKey, params?: Record<string, string | number>) => string;

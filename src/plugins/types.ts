@@ -56,3 +56,20 @@ export interface BackstagePlugin {
   /** สวิตช์ฟีเจอร์ที่ plugin นำมาเอง — แสดงในหน้า /backstage/features เรียงตาม `order` */
   features?: (FeatureDefinition & { order: number })[];
 }
+
+/**
+ * คำแปลที่ plugin นำมาเอง (โครงซ้อนแบบเดียวกับ catalog ของ core) · The translations a plugin ships.
+ * `th` ต้องมีคีย์ครบเท่า `en` — แต่ละ plugin บังคับเองด้วย `th: typeof en`
+ */
+export interface PluginCatalogs {
+  en: Record<string, unknown>;
+  th: Record<string, unknown>;
+}
+
+/**
+ * สิ่งที่ไฟล์ entry ของ plugin (`plugin.js` ใน zip) export ออกมา · What a runtime plugin's entry module exports.
+ */
+export interface PluginModule {
+  plugin: BackstagePlugin;
+  i18n?: PluginCatalogs;
+}

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { INSTALLED_PLUGINS, pluginRoutes } from './registry';
-import { ALL_BACKSTAGE_NAV_ITEMS } from '../components/nav/backstageNav';
-import { FEATURE_CATALOG } from '../constants/featureFlags';
+import './testing/withBundledPlugins';
+import { installedPlugins, pluginRoutes } from './registry';
+import { allBackstageNavItems } from '../components/nav/backstageNav';
+import { getFeatureCatalog } from '../constants/featureFlags';
 
 // ลำดับก่อนแยก plugin — การย้ายฟีเจอร์ไปเป็น plugin ต้องไม่ขยับเมนูหรือหน้าสวิตช์ฟีเจอร์แม้แต่แถวเดียว
 // The order before any plugin was extracted: moving a feature into a plugin must not move a single row.
@@ -11,7 +12,7 @@ const NAV_ORDER = [
   '/report-templates', '/report-form-groups', '/dashboard-templates', '/news', '/broadcasts',
   '/analytics', '/activity-events', '/cronjobs',
   '/backstage/configs', '/backstage/email-settings', '/applications', '/backstage/roles', '/backstage/user-backstage',
-  '/backstage/super-admins', '/backstage/features', '/purchase-request-ai-providers',
+  '/backstage/super-admins', '/backstage/features', '/backstage/plugins', '/purchase-request-ai-providers',
   '/backstage/migrations', '/sql-workbench', '/db-objects', '/backstage/database-pools',
 ];
 
@@ -28,11 +29,11 @@ const CATALOG_ORDER = [
 
 describe('plugin registry', () => {
   it('keeps the sidebar order unchanged', () => {
-    expect(ALL_BACKSTAGE_NAV_ITEMS.map((i) => i.path)).toEqual(NAV_ORDER);
+    expect(allBackstageNavItems().map((i) => i.path)).toEqual(NAV_ORDER);
   });
 
   it('keeps the feature catalog order unchanged', () => {
-    expect(FEATURE_CATALOG.map((f) => f.key)).toEqual(CATALOG_ORDER);
+    expect(getFeatureCatalog().map((f) => f.key)).toEqual(CATALOG_ORDER);
   });
 
   it('registers the analytics routes behind their permission and feature', () => {
@@ -42,8 +43,8 @@ describe('plugin registry', () => {
   });
 
   it('gates every plugin nav row and route on a feature the catalog knows', () => {
-    const keys = new Set(FEATURE_CATALOG.map((f) => f.key));
-    for (const p of INSTALLED_PLUGINS) {
+    const keys = new Set(getFeatureCatalog().map((f) => f.key));
+    for (const p of installedPlugins()) {
       for (const r of p.routes) if (r.feature) expect(keys.has(r.feature)).toBe(true);
       for (const n of p.nav ?? []) if (n.feature) expect(keys.has(n.feature)).toBe(true);
     }

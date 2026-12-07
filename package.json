@@ -89,7 +89,12 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "check:report-engine": "bun scripts/check-report-engine.ts",
-    "build:report-render": "bun scripts/build-report-render.ts"
+    "build:report-render": "bun scripts/build-report-render.ts",
+    "plugin:build": "bun scripts/plugins/build-plugin.ts",
+    "test:plugins": "bun test scripts/plugins",
+    "plugin:pack": "bun scripts/plugins/pack-plugin.ts",
+    "plugin:keygen": "bun scripts/plugins/pack-plugin.ts keygen",
+    "plugin:serve": "bun scripts/plugins/serve-local.ts"
   },
   "browserslist": {
     "production": [

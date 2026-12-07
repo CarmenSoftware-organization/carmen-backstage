@@ -1,16 +1,13 @@
-import type { Translations } from './types';
 import type { CoreCatalog } from './en';
-import { mergeCatalogs } from './mergeCatalogs';
-import { pluginTh } from '../plugins/translations';
 
 /**
- * Thai catalog. Typed as `Translations`, so a missing key is a compile error.
+ * Thai catalog for core strings. Typed as `CoreCatalog`, so a missing key is a compile error.
  *
  * Terminology: entity names the system uses in URLs and support conversations stay
  * in English (Cluster, SQL Workbench, Platform, Dashboard); descriptive labels and
  * general UI vocabulary are translated. See the plan's terminology table.
  */
-const coreTh: CoreCatalog = {
+export const coreTh: CoreCatalog = {
   language: {
     label: 'ภาษา',
     switch: 'เปลี่ยนภาษา',
@@ -49,6 +46,7 @@ const coreTh: CoreCatalog = {
     databasePools: 'Database Pools',
     cluster: 'Cluster',
     featureFlags: 'สวิตช์ฟีเจอร์',
+    plugins: 'Plugins',
     cronjobs: 'งานตามเวลา',
     dashboardTemplates: 'แม่แบบแดชบอร์ด',
     aiProviders: 'AI Providers ใบขอซื้อ',
@@ -730,6 +728,52 @@ const coreTh: CoreCatalog = {
     comingSoon: {
       title: 'กำลังพัฒนา',
       description: 'ฟีเจอร์นี้ยังพัฒนาไม่เสร็จ เมื่อพร้อมแล้วจะปรากฏที่นี่',
+    },
+    plugins: {
+      title: 'Plugins',
+      subtitle: 'ติดตั้ง เปิด และถอดฟีเจอร์ของ Backstage ที่แพ็กเป็น plugin แบบเซ็นแล้ว การเปลี่ยนแปลงมีผลหลังรีโหลด',
+      upload: 'อัปโหลด plugin',
+      uploading: 'กำลังอัปโหลด…',
+      uploadHint: 'ไฟล์ .zip ที่เซ็นแล้วจาก `bun run plugin:pack` อัปโหลดเวอร์ชันที่ใหม่กว่าของ plugin ที่ติดตั้งอยู่จะเป็นการอัปเกรด',
+      uploaded: 'ติดตั้ง {{name}} {{version}} แล้ว — เปิดใช้งานเพื่อโหลด',
+      upgraded: 'อัปเกรด {{name}} เป็น {{version}} แล้ว',
+      uploadFailed: 'ติดตั้ง plugin ไม่สำเร็จ',
+      notZip: 'กรุณาเลือกไฟล์ .zip',
+      empty: 'ยังไม่มี plugin ที่ติดตั้ง',
+      bundledMode: 'build นี้รวม plugin ไว้ในตัว (โหมด bundled) จึงไม่โหลด plugin ที่อัปโหลด การอัปโหลดที่นี่มีผลกับ build แบบ runtime',
+      columns: {
+        plugin: 'Plugin',
+        version: 'เวอร์ชัน',
+        status: 'สถานะ',
+        updated: 'อัปเดตล่าสุด',
+        actions: 'การทำงาน',
+      },
+      status: {
+        active: 'เปิดอยู่',
+        inactive: 'ปิดอยู่',
+        loaded: 'โหลดแล้ว',
+        notLoaded: 'ยังไม่ได้โหลด',
+        failed: 'โหลดไม่สำเร็จ',
+      },
+      activate: 'เปิดใช้งาน',
+      deactivate: 'ปิดใช้งาน',
+      delete: 'ลบ',
+      deleteOnlyInactive: 'ปิดใช้งาน plugin ก่อนจึงจะลบได้',
+      activated: 'เปิด {{name}} แล้ว — รีโหลดเพื่อโหลด',
+      deactivated: 'ปิด {{name}} แล้ว — รีโหลดเพื่อถอดออก',
+      deleted: 'ลบ {{name}} แล้ว',
+      actionFailed: 'อัปเดต plugin ไม่สำเร็จ',
+      reload: 'รีโหลดเลย',
+      confirmDeleteTitle: 'ลบ {{name}}?',
+      confirmDeleteBody: 'ลบ plugin และไฟล์ของมัน หน้าและเมนูของ plugin จะหายไปหลังรีโหลด ข้อมูลที่มันบันทึกผ่าน API ยังอยู่',
+      confirmDeactivateTitle: 'ปิด {{name}}?',
+      confirmDeactivateBody: 'หน้าและเมนูของ plugin จะหายไปสำหรับทุกคนหลังรีโหลดครั้งถัดไป',
+      failures: {
+        title: 'Plugin ที่โหลดไม่สำเร็จในรอบนี้',
+        description: 'ส่วนอื่นของ Backstage ยังใช้ได้ตามปกติ อัปโหลดเวอร์ชันที่ build สำหรับ host นี้ หรือปิด plugin นั้น',
+      },
+      needsHost: 'ต้องการ host {{range}}',
+      sharedModules: 'ใช้โมดูลของ host {{count}} ตัว',
     },
     featureFlags: {
       title: 'สวิตช์ฟีเจอร์',
@@ -2093,6 +2137,3 @@ const coreTh: CoreCatalog = {
     googleDisabled: 'ปิดการเข้าสู่ระบบด้วย Google อยู่ กรุณาเข้าสู่ระบบด้วยอีเมลและรหัสผ่าน',
   },
 };
-
-/** Core + every installed plugin's Thai strings. */
-export const th: Translations = mergeCatalogs(coreTh, pluginTh);

@@ -8,11 +8,12 @@
  * the default language and the provider-less fallback, so existing component tests
  * assert against exactly these strings.
  */
-import { mergeCatalogs } from './mergeCatalogs';
-import { pluginEn, type PluginCatalog } from '../plugins/translations';
 
-/** Strings core owns; each plugin ships the rest in `src/plugins/<id>/i18n/`. */
-const coreEn = {
+/**
+ * Strings core owns; each plugin ships the rest in `src/plugins/<id>/i18n/` and registers them at boot
+ * (`registerPlugin` → `registerCatalogs` in `./translate.ts`).
+ */
+export const coreEn = {
   language: {
     label: 'Language',
     switch: 'Switch language',
@@ -51,6 +52,7 @@ const coreEn = {
     databasePools: 'Database Pools',
     cluster: 'Cluster',
     featureFlags: 'Feature Flags',
+    plugins: 'Plugins',
     cronjobs: 'Scheduled Jobs',
     dashboardTemplates: 'Dashboard Templates',
     aiProviders: 'Purchase Request AI Providers',
@@ -955,6 +957,52 @@ const coreEn = {
     comingSoon: {
       title: 'Coming soon',
       description: 'This feature is still being built. It will appear here once it is ready.',
+    },
+    plugins: {
+      title: 'Plugins',
+      subtitle: 'Install, turn on and remove Backstage features packaged as signed plugins. Changes apply after a reload.',
+      upload: 'Upload plugin',
+      uploading: 'Uploading…',
+      uploadHint: 'A signed .zip made by `bun run plugin:pack`. Uploading a newer version of an installed plugin upgrades it.',
+      uploaded: '{{name}} {{version}} installed — turn it on to load it',
+      upgraded: '{{name}} upgraded to {{version}}',
+      uploadFailed: 'Could not install the plugin',
+      notZip: 'Choose a .zip file',
+      empty: 'No plugins installed yet',
+      bundledMode: 'This build compiles its plugins in (bundled mode), so it does not load uploaded plugins. Uploads here take effect on runtime builds.',
+      columns: {
+        plugin: 'Plugin',
+        version: 'Version',
+        status: 'Status',
+        updated: 'Updated',
+        actions: 'Actions',
+      },
+      status: {
+        active: 'Active',
+        inactive: 'Inactive',
+        loaded: 'Loaded',
+        notLoaded: 'Not loaded yet',
+        failed: 'Failed to load',
+      },
+      activate: 'Turn on',
+      deactivate: 'Turn off',
+      delete: 'Delete',
+      deleteOnlyInactive: 'Turn the plugin off before deleting it',
+      activated: '{{name}} turned on — reload to load it',
+      deactivated: '{{name}} turned off — reload to unload it',
+      deleted: '{{name}} deleted',
+      actionFailed: 'Could not update the plugin',
+      reload: 'Reload now',
+      confirmDeleteTitle: 'Delete {{name}}?',
+      confirmDeleteBody: 'Removes the plugin and its files. Its pages and menu items disappear after a reload. Data it saved through the API stays.',
+      confirmDeactivateTitle: 'Turn off {{name}}?',
+      confirmDeactivateBody: 'Its pages and menu items disappear for everyone after their next reload.',
+      failures: {
+        title: 'Plugins that failed to load in this session',
+        description: 'The rest of Backstage still works. Upload a version built for this host, or turn the plugin off.',
+      },
+      needsHost: 'Needs host {{range}}',
+      sharedModules: '{{count}} host {{count#module|modules}}',
     },
     featureFlags: {
       title: 'Feature Flags',
@@ -2727,6 +2775,3 @@ const coreEn = {
 
 /** The shape of core's own strings. `th.ts` types its core part as this. */
 export type CoreCatalog = typeof coreEn;
-
-/** Core + every installed plugin's strings, keyed exactly as before the split. */
-export const en: CoreCatalog & PluginCatalog = mergeCatalogs(coreEn, pluginEn);
