@@ -36,6 +36,9 @@ a plugin, not in `src/pages/` / `src/services/`.
 - A plugin **never imports another plugin**. Code two plugins need goes to core (`src/shared/…`, `src/components/…`).
 - A plugin's strings live in its `i18n/en.ts` + `th.ts`; a key defined twice across plugins throws at startup.
 - Commit and push inside the plugin repo **first**, then commit the new submodule pointer in the host.
+- Production loads plugins at boot from signed zips (`REACT_APP_PLUGIN_MODE=runtime`, Plugins page
+  `/backstage/plugins`); dev/tests compile the submodules in. Registry readers are functions called after boot —
+  never module-level constants. Renaming a core file a plugin imports breaks that plugin: `docs/runtime-plugins.md`.
 - Plugin pages and services follow `src/pages/AGENTS.md` and `src/services/AGENTS.md` — those files do **not**
   auto-load under `src/plugins/`, so read them yourself before editing a plugin page or service.
 - Full rules: `src/plugins/README.md`. Current routes and sidebar: `SITEMAP.md`.

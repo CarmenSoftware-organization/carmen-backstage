@@ -19,14 +19,15 @@ from the host root, commit and push **in the submodule first**, then commit the 
 A host commit whose pointer was never pushed breaks every other clone.
 
 New plugin: create `carmen-backstage-plugin-<slug>`, `git submodule add <url> src/plugins/<folder>`,
-then add its manifest to `INSTALLED_PLUGINS` in `registry.ts` and its `i18n` to `translations.ts`.
+then register it in `bundled.ts`, its `i18n` in `bundledCatalogs.ts`, and its catalog type in `translations.ts`.
 
 ## Lifecycle
 
 | WordPress | Backstage |
 |---|---|
-| Install / uninstall | `git submodule add` / `git rm` the plugin repo, and add or remove its manifest in `registry.ts` |
-| Activate / deactivate | Feature flag at `/backstage/features` (`active` / `inactive` / `hide`) |
+| Upload plugin (.zip) | Upload a signed zip on `/backstage/plugins` (production, runtime mode) |
+| Install / uninstall (source) | `git submodule add` / `git rm` the plugin repo, and add or remove it in `bundled.ts` + `bundledCatalogs.ts` (dev/test) |
+| Activate / deactivate | Turn on / off on `/backstage/plugins` (whole plugin, after reload); per feature: `/backstage/features` (`active` / `inactive` / `hide`) |
 | `add_menu_page` + menu position | `nav` rows in the manifest, each with a `groupKey` and an `order` |
 | Rewrite rules | `routes` in the manifest; core wraps each in the `guard` it names (`private` default, `clusterAdmin`, `authed`, `public`) |
 
@@ -46,11 +47,27 @@ src/plugins/<id>/
 
 - A plugin imports from core (`components/`, `hooks/`, `utils/`, `services/`, `shared/`, `types`, `i18n`) and may lazy-load a core page such as `pages/Profile`. It never imports another plugin.
 - Code two plugins both need lives in core. `src/shared/tenancy/` holds what Organization, Licensing and Cluster Admin share (BU/licence widgets and hooks).
-- Core never imports a plugin's files, except `registry.ts` importing each `plugin.ts`.
+- Core never imports a plugin's files, except `bundled.ts` / `bundledCatalogs.ts` (bundled mode only) and type-only imports in `translations.ts`.
 - `plugin.ts` may only `import type` from `components/nav/backstageNav` and `constants/featureFlags`; those read the registry, so a runtime import would be a cycle.
 - Pages are `lazy()` so a plugin adds nothing to the first bundle. Per-route props go in `props`.
-- Placement is like WordPress menu position: rows sort by group (`NAV_GROUP_ORDER` / `CATALOG_GROUP_ORDER`), then by `order` inside the group (`orderRows`). A group therefore stays contiguous, and `INSTALLED_PLUGINS` order does not matter. Orders use gaps of 10 so a new row can slot in.
+- Placement is like WordPress menu position: rows sort by group (`NAV_GROUP_ORDER` / `CATALOG_GROUP_ORDER`), then by `order` inside the group (`orderRows`). A group therefore stays contiguous, and registration order does not matter. Orders use gaps of 10 so a new row can slot in.
 - `registry.test.ts` pins the sidebar and feature-page order. Extracting a feature must not move a row; adding a new one updates that list on purpose.
+
+## Runtime plugins (zip install, no rebuild)
+
+Production loads plugins at boot from signed `.zip` packages uploaded on **/backstage/plugins** (super admin),
+like WordPress. Development and tests keep compiling the submodules in (`bundled` mode). The plugin source is
+the same in both modes. Full design: [`docs/runtime-plugins.md`](../../docs/runtime-plugins.md).
+
+- Release a plugin: bump `version` in its `plugin.ts`, push the plugin repo, then `bun run plugin:pack <folder>`
+  and upload the zip. Same version twice is refused (files are cached forever per version).
+- A plugin uses core through the host's shared registry, so **renaming or deleting a core file a plugin imports
+  breaks that plugin** at load time (it is skipped and listed on the Plugins page). Check `requires.shared`
+  in the plugin's `plugin.json` before moving core files.
+- Registry readers run after boot: use `pluginRoutes()`, `allBackstageNavItems()`, `getFeatureCatalog()` —
+  never capture them in a module-level constant.
+- Tests get plugin translations from the setup; a test that needs plugin routes/nav/features imports
+  `src/plugins/testing/withBundledPlugins`.
 
 ## Translations
 

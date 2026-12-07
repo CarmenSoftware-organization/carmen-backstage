@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, ToggleLeft,
+  LayoutDashboard, Puzzle, ToggleLeft,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { TKey } from '../../i18n/types';
@@ -32,6 +32,9 @@ const CORE_BACKSTAGE_NAV_ITEMS: NavItem[] = [
   // ไม่มี feature โดยเจตนา — สวิตช์ที่ปิดตัวเองได้จะเปิดกลับไม่ได้อีกจากหน้าจอ
   // Deliberately ungated: a switch that could hide itself could never be restored from the UI.
   { path: '/backstage/features', labelKey: 'nav.featureFlags', icon: ToggleLeft, permission: 'feature_flag.manage', groupKey: 'navGroup.backstage', order: 70 },
+  // core เหมือน Feature Flags: ถ้าอยู่ใน plugin จะถอด plugin ตัวที่ใช้เปิด plugin อื่นทิ้งได้
+  // Core for the same reason: the page that turns plugins on cannot itself be a plugin.
+  { path: '/backstage/plugins', labelKey: 'nav.plugins', icon: Puzzle, superAdminOnly: true, groupKey: 'navGroup.backstage', order: 75 },
 ];
 
 /**

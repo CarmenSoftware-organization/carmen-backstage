@@ -12,7 +12,7 @@ const NAV_ORDER = [
   '/report-templates', '/report-form-groups', '/dashboard-templates', '/news', '/broadcasts',
   '/analytics', '/activity-events', '/cronjobs',
   '/backstage/configs', '/backstage/email-settings', '/applications', '/backstage/roles', '/backstage/user-backstage',
-  '/backstage/super-admins', '/backstage/features', '/purchase-request-ai-providers',
+  '/backstage/super-admins', '/backstage/features', '/backstage/plugins', '/purchase-request-ai-providers',
   '/backstage/migrations', '/sql-workbench', '/db-objects', '/backstage/database-pools',
 ];
 

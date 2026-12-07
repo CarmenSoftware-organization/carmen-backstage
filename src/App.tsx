@@ -25,6 +25,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Changelog = lazy(() => import("./pages/Changelog"));
 const FeatureFlagManagement = lazy(() => import("./pages/FeatureFlagManagement"));
+const PluginManagement = lazy(() => import("./pages/PluginManagement"));
 
 const RouteLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
@@ -73,6 +74,14 @@ function AppContent() {
               element={
                 <PrivateRoute requiredPermission="feature_flag.manage">
                   <FeatureFlagManagement />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/backstage/plugins"
+              element={
+                <PrivateRoute requireSuperAdmin>
+                  <PluginManagement />
                 </PrivateRoute>
               }
             />
