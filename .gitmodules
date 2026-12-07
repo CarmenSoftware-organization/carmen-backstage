@@ -22,3 +22,18 @@
 [submodule "src/plugins/tenantOps"]
 	path = src/plugins/tenantOps
 	url = https://github.com/CarmenSoftware-organization/backstage-plugin-tenant-ops.git
+[submodule "src/plugins/reporting"]
+	path = src/plugins/reporting
+	url = https://github.com/CarmenSoftware-organization/backstage-plugin-reporting.git
+[submodule "src/plugins/usersAccess"]
+	path = src/plugins/usersAccess
+	url = https://github.com/CarmenSoftware-organization/backstage-plugin-users-access.git
+[submodule "src/plugins/organization"]
+	path = src/plugins/organization
+	url = https://github.com/CarmenSoftware-organization/backstage-plugin-organization.git
+[submodule "src/plugins/licensing"]
+	path = src/plugins/licensing
+	url = https://github.com/CarmenSoftware-organization/backstage-plugin-licensing.git
+[submodule "src/plugins/clusterAdmin"]
+	path = src/plugins/clusterAdmin
+	url = https://github.com/CarmenSoftware-organization/backstage-plugin-cluster-admin.git

@@ -1,3 +1,0 @@
-<Dialog>
-  <Label Text="A"/><Date Name="AFrom"/><Date Name="ATo"/>
-</Dialog>

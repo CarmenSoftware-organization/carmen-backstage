@@ -65,3 +65,8 @@ Not yet per plugin: i18n strings (still in `src/i18n/en.ts` / `th.ts`) and share
 | `settings` | `backstage-plugin-settings` | `/backstage/configs` |
 | `database` | `backstage-plugin-database` | `/backstage/migrations`, `/sql-workbench`, `/db-objects`, `/backstage/database-pools*` |
 | `tenantOps` | `backstage-plugin-tenant-ops` | `/tenant-migrations`, `/tenant-seeds`, `/tenant-imports` |
+| `reporting` | `backstage-plugin-reporting` | `/report-templates*`, `/report-form-groups`, `/dashboard-templates` (+ report designer) |
+| `usersAccess` | `backstage-plugin-users-access` | `/users*`, `/backstage/roles*`, `/backstage/category-permissions`, `/backstage/super-admins`, `/backstage/user-backstage*` |
+| `organization` | `backstage-plugin-organization` | `/clusters*`, `/business-units*`, `/customers*` |
+| `licensing` | `backstage-plugin-licensing` | `/licenses*`, `/license-modules*`, `/license-features`, `/license-intakes*`, `/storage-usage` |
+| `clusterAdmin` | `backstage-plugin-cluster-admin` | `/cluster-admin/*` |
