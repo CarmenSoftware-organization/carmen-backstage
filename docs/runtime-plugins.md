@@ -71,10 +71,10 @@ carmen-backstage-plugin-<slug>-<version>.zip
 
 ```json
 {
-  "id": "ai_providers",
-  "slug": "ai-providers",
-  "name": "AI Providers",
-  "version": "1.0.0",
+  "id": "ai_purchase_request_price_finder",
+  "slug": "ai-purchase-request-price-finder",
+  "name": "AI Purchase Request Price Finder",
+  "version": "2.0.0",
   "entry": "plugin.js",
   "css": [],
   "requires": { "host": ">=1.2.0 <2.0.0", "shared": ["npm/react", "core/hooks/useTranslation"] },
@@ -122,7 +122,7 @@ signed code, never data.
 
 ```bash
 bun run plugin:keygen carmen-2026        # once: Ed25519 key in ~/.carmen/ (private key never in git)
-bun run plugin:pack aiProviders          # → dist/plugins/carmen-backstage-plugin-ai-providers-1.0.0.zip
+bun run plugin:pack aiPurchaseRequestPriceFinder  # → dist/plugins/carmen-backstage-plugin-ai-purchase-request-price-finder-2.0.0.zip
 bun run plugin:pack --all
 bun run test:plugins                     # build/sign/zip tooling tests
 

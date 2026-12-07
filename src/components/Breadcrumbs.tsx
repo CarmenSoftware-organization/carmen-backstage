@@ -22,7 +22,7 @@ const SEGMENT_KEYS: Record<string, TKey> = {
   'report-templates': 'breadcrumb.reportTemplates',
   'report-form-groups': 'breadcrumb.formGroups',
   'dashboard-templates': 'breadcrumb.dashboardTemplates',
-  'purchase-request-ai-providers': 'breadcrumb.aiProviders',
+  'ai-purchase-request-price-finder': 'breadcrumb.aiProviders',
   'license-modules': 'breadcrumb.licenseFeatureGroups',
   'license-features': 'breadcrumb.licenseFeatures',
   news: 'breadcrumb.news',

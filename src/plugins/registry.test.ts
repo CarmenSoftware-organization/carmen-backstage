@@ -12,14 +12,14 @@ const NAV_ORDER = [
   '/report-templates', '/report-form-groups', '/dashboard-templates', '/news', '/broadcasts',
   '/analytics', '/activity-events', '/cronjobs',
   '/backstage/configs', '/backstage/email-settings', '/applications', '/backstage/roles', '/backstage/user-backstage',
-  '/backstage/super-admins', '/backstage/features', '/backstage/plugins', '/purchase-request-ai-providers',
+  '/backstage/super-admins', '/backstage/features', '/backstage/plugins', '/ai-purchase-request-price-finder',
   '/backstage/migrations', '/sql-workbench', '/db-objects', '/backstage/database-pools',
 ];
 
 const CATALOG_ORDER = [
   'clusters', 'business_units', 'tenant_migrations', 'tenant_seeds', 'tenant_imports', 'users', 'customers',
   'licenses', 'license_feature_groups', 'license_features', 'license_intakes', 'license_ai_credit', 'license_storage_quota',
-  'report_templates', 'report_form_groups', 'dashboard_templates', 'news', 'broadcasts', 'ai_providers',
+  'report_templates', 'report_form_groups', 'dashboard_templates', 'news', 'broadcasts', 'ai_purchase_request_price_finder',
   'usage_analytics', 'activity_events', 'cronjobs',
   // Backstage: Feature Flags page now follows the sidebar order (config, email, applications)
   'backstage_config', 'email_settings', 'applications', 'backstage_roles', 'super_admins', 'user_backstage',

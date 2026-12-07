@@ -85,7 +85,7 @@ for Organization, Licensing and Cluster Admin). Full rules: [`src/plugins/README
 | `scheduling` | Cron jobs |
 | `settings` | Backstage configuration |
 | `applications` | Applications (`x-app-id`) |
-| `aiProviders` | Purchase Request AI providers |
+| `aiPurchaseRequestPriceFinder` | AI Purchase Request Price Finder (AI providers for purchase requests) |
 | `database` | SQL workbench, DB object fleet, database pools, Backstage migrations |
 | `clusterAdmin` | Customer-side cluster admin view (`/cluster-admin/*`) |
 
