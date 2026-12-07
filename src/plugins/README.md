@@ -19,7 +19,7 @@ from the host root, commit and push **in the submodule first**, then commit the 
 A host commit whose pointer was never pushed breaks every other clone.
 
 New plugin: create `backstage-plugin-<slug>`, `git submodule add <url> src/plugins/<folder>`,
-then add its manifest to `INSTALLED_PLUGINS` in `registry.ts`.
+then add its manifest to `INSTALLED_PLUGINS` in `registry.ts` and its `i18n` to `translations.ts`.
 
 ## Lifecycle
 
@@ -35,6 +35,7 @@ then add its manifest to `INSTALLED_PLUGINS` in `registry.ts`.
 ```
 src/plugins/<id>/
   plugin.ts      manifest (BackstagePlugin): routes, nav, features
+  i18n/          en.ts + th.ts: strings only this plugin uses
   pages/         route components (lazy-loaded from plugin.ts)
   components/    UI used only by this plugin
   services/      API calls used only by this plugin
@@ -51,7 +52,18 @@ src/plugins/<id>/
 - Placement is like WordPress menu position: rows sort by group (`NAV_GROUP_ORDER` / `CATALOG_GROUP_ORDER`), then by `order` inside the group (`orderRows`). A group therefore stays contiguous, and `INSTALLED_PLUGINS` order does not matter. Orders use gaps of 10 so a new row can slot in.
 - `registry.test.ts` pins the sidebar and feature-page order. Extracting a feature must not move a row; adding a new one updates that list on purpose.
 
-Not yet per plugin: i18n strings (still in `src/i18n/en.ts` / `th.ts`) and shared types (`src/types/index.ts`).
+## Translations
+
+Each plugin ships its own strings in `i18n/en.ts` and `i18n/th.ts` (re-exported by `i18n/index.ts`).
+`src/plugins/translations.ts` merges them into the core catalog, so keys keep their full path
+(`pages.users.title`) and every `t('…')` call stays type-checked. The plugin's `th.ts` is typed as its
+`en`, so a missing Thai key is a compile error; a key defined twice (core and plugin, or two plugins)
+throws at import.
+
+A subtree moves into a plugin only when that plugin alone uses it. Shared strings (`nav`, `common`,
+`entity`, pickers used by core, `pages.licenses`, `pages.businessUnits`, …) stay in `src/i18n/`.
+
+Not yet per plugin: shared types (`src/types/index.ts`).
 
 ## Installed
 
