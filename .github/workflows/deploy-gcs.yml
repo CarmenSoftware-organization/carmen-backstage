@@ -25,6 +25,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # plugins are private submodule repos (src/plugins/*); PLUGINS_READ_TOKEN = PAT that can read them
+          submodules: recursive
+          token: ${{ secrets.PLUGINS_READ_TOKEN }}
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2

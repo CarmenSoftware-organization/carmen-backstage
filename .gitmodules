@@ -1,0 +1,15 @@
+[submodule "src/plugins/analytics"]
+	path = src/plugins/analytics
+	url = https://github.com/CarmenSoftware-organization/backstage-plugin-analytics.git
+[submodule "src/plugins/aiProviders"]
+	path = src/plugins/aiProviders
+	url = https://github.com/CarmenSoftware-organization/backstage-plugin-ai-providers.git
+[submodule "src/plugins/scheduling"]
+	path = src/plugins/scheduling
+	url = https://github.com/CarmenSoftware-organization/backstage-plugin-scheduling.git
+[submodule "src/plugins/applications"]
+	path = src/plugins/applications
+	url = https://github.com/CarmenSoftware-organization/backstage-plugin-applications.git
+[submodule "src/plugins/communications"]
+	path = src/plugins/communications
+	url = https://github.com/CarmenSoftware-organization/backstage-plugin-communications.git
