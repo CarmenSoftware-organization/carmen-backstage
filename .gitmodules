@@ -13,3 +13,12 @@
 [submodule "src/plugins/communications"]
 	path = src/plugins/communications
 	url = https://github.com/CarmenSoftware-organization/backstage-plugin-communications.git
+[submodule "src/plugins/settings"]
+	path = src/plugins/settings
+	url = https://github.com/CarmenSoftware-organization/backstage-plugin-settings.git
+[submodule "src/plugins/database"]
+	path = src/plugins/database
+	url = https://github.com/CarmenSoftware-organization/backstage-plugin-database.git
+[submodule "src/plugins/tenantOps"]
+	path = src/plugins/tenantOps
+	url = https://github.com/CarmenSoftware-organization/backstage-plugin-tenant-ops.git

@@ -47,6 +47,7 @@ src/plugins/<id>/
 - Core never imports a plugin's files, except `registry.ts` importing each `plugin.ts`.
 - `plugin.ts` may only `import type` from `components/nav/backstageNav` and `constants/featureFlags`; those read the registry, so a runtime import would be a cycle.
 - Pages are `lazy()` so a plugin adds nothing to the first bundle.
+- Anchor `after`/`before` on **core** rows only (a plugin may be uninstalled; a missing anchor falls back to group placement). When several plugins anchor on the same row, their order in `INSTALLED_PLUGINS` decides.
 - Nav rows and features name a `groupKey`; core merges them with `mergeByGroup`, so a group stays contiguous. A group with no core rows is placed by `NAV_GROUP_ORDER` / `CATALOG_GROUP_ORDER`.
 - `registry.test.ts` pins the sidebar and feature-page order. Extracting a feature must not move a row; adding a new one updates that list on purpose.
 
@@ -61,3 +62,6 @@ Not yet per plugin: i18n strings (still in `src/i18n/en.ts` / `th.ts`) and share
 | `scheduling` | `backstage-plugin-scheduling` | `/cronjobs*` |
 | `applications` | `backstage-plugin-applications` | `/applications*` |
 | `communications` | `backstage-plugin-communications` | `/news*`, `/broadcasts*`, `/backstage/email-settings` |
+| `settings` | `backstage-plugin-settings` | `/backstage/configs` |
+| `database` | `backstage-plugin-database` | `/backstage/migrations`, `/sql-workbench`, `/db-objects`, `/backstage/database-pools*` |
+| `tenantOps` | `backstage-plugin-tenant-ops` | `/tenant-migrations`, `/tenant-seeds`, `/tenant-imports` |
