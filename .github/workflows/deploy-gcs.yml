@@ -25,6 +25,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # plugins are public submodule repos at src/plugins/* (backstage-plugin-*)
+          submodules: recursive
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2

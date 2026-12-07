@@ -5,9 +5,10 @@ sees a door that opens onto Access Denied.
 
 ## Checklist
 
-- [ ] **Route** — `<PrivateRoute requiredPermission="x">` in `src/App.tsx`
-- [ ] **Nav item** — `ALL_BACKSTAGE_NAV_ITEMS` in `src/components/nav/backstageNav.ts`
-      (*not* `Layout.tsx` — the list moved)
+- [ ] **Route** — `requiredPermission: 'x'` on the route in the plugin's manifest
+      (`src/plugins/<id>/plugin.ts`); core-owned pages only: `<PrivateRoute requiredPermission="x">` in `src/App.tsx`
+- [ ] **Nav item** — `permission: 'x'` on the row in the same manifest's `nav`
+      (core-owned rows: `CORE_BACKSTAGE_NAV_ITEMS` in `src/components/nav/backstageNav.ts`)
 - [ ] **Every link/button that navigates there** — wrap in `<Can permission="x">`.
       `grep` the path string; a page with no nav item is reached from somewhere.
 

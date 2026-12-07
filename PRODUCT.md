@@ -36,7 +36,7 @@ It is the one place where Carmen's multi-tenant fleet is administered end to end
 
 ## Capabilities and Constraints
 
-- **Bilingual TH/EN.** Every string goes through i18n (`src/i18n/en.ts`, `src/i18n/th.ts`). Layouts must hold the longer Thai labels.
+- **Bilingual TH/EN.** Every string goes through i18n (`src/i18n/en.ts`, `src/i18n/th.ts`, plus each plugin's `src/plugins/<id>/i18n/`). Layouts must hold the longer Thai labels.
 - **Light and dark parity.** Every surface and token must work in both themes.
 - **Mobile-capable at 390px.** Admins really do open it on a phone. The `md` breakpoint is where the sidebar appears.
 - **Destructive operations on real customer data.** They must be confirmed (`ConfirmDialog`, never `window.confirm`). Status must always show the true state: no optimistic "done" for work that ran per BU and may have partly failed.

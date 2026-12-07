@@ -3,7 +3,7 @@
 > จัดทำ 2026-12-02 · เพื่อวาง roadmap ว่า Carmen Report Designer ต้องทำอะไรเพิ่ม
 > **ตรวจล่าสุด 2026-12-03 เทียบ main `123f4f68` (หลัง #536, #539, #540)** — แถวที่ #536 (group หลายชั้น) และ #539 (ฟังก์ชัน/mask วันที่) แตะถูกตรวจซ้ำกับโค้ด; แถวอื่นยังเป็นผลตรวจเทียบ `851bc9c3` (2026-12-02) ซึ่ง #536/#539/#540 ไม่ได้แก้ไฟล์ที่แถวเหล่านั้นอ้าง · B1–B14 ปิดครบแล้ว
 > Spec: `docs/superpowers/specs/2026-12-02-report-designer-fastreport-gap-matrix-design.md`
-> path ในตารางนับจาก `src/carmenReportDesigner/` (ย่อ `R/`)
+> path ในตารางนับจาก `src/plugins/reporting/carmenReportDesigner/` (ย่อ `R/`)
 
 **สัญลักษณ์** — Carmen: ✅ มีและใช้ได้ · 🟡 มีบางส่วน / ตั้งค่าได้แต่ผลลัพธ์ไม่ตรง · ❌ ไม่มี
 FastReport: **demo** = เห็นใน Online Designer demo · **OS** = มีใน FastReport Open Source · **.NET** = มีเฉพาะ FastReport .NET ตัวเต็ม (ตาม COMPARISON table)
@@ -13,7 +13,7 @@ FastReport: **demo** = เห็นใน Online Designer demo · **OS** = ม�
 
 ## 1. สรุป
 
-เทียบ Carmen Report Designer (`src/carmenReportDesigner`, ~21k บรรทัด ts/tsx รวมเทสต์) กับ FastReport Online Designer demo และ FastReport .NET รวม **100 แถวใน 8 หมวด** — Carmen ✅ 38 · 🟡 39 · ❌ 23 (นับจากคอลัมน์ Carmen ของ 2.1–2.8 ไม่รวมบั๊ก B1–B14; รอบ 2026-12-02 เป็น ✅ 26 · 🟡 42 · ❌ 32 — ฟังก์ชัน Date, Date format และ Group header/footer ขยับเป็น ✅; รอบ Validate report (#547) ขยับ ❌ → ✅ เป็น ✅ 30 · 🟡 41 · ❌ 29; รอบนี้ Expression editor ขยับ ❌ → ✅ จึงเป็น ✅ 31 · 🟡 41 · ❌ 28; รอบ UI เงื่อนไขของ band (2026-12-03) Print-if และ Filter/sort ต่อ band ขยับ 🟡 → ✅ เป็น ✅ 33 · 🟡 39 · ❌ 28; รอบ Can shrink / Print on bottom / Keep group together (2026-12-03) Can shrink และ Print on bottom ขยับ ❌ → 🟡 เป็น ✅ 33 · 🟡 41 · ❌ 26; รอบ Excel ตาม layout / เฉพาะข้อมูล / CSV (2026-12-03) Excel 🟡 → ✅ และ CSV ❌ → ✅ เป็น ✅ 38 · 🟡 39 · ❌ 23)
+เทียบ Carmen Report Designer (`src/plugins/reporting/carmenReportDesigner`, ~21k บรรทัด ts/tsx รวมเทสต์) กับ FastReport Online Designer demo และ FastReport .NET รวม **100 แถวใน 8 หมวด** — Carmen ✅ 38 · 🟡 39 · ❌ 23 (นับจากคอลัมน์ Carmen ของ 2.1–2.8 ไม่รวมบั๊ก B1–B14; รอบ 2026-12-02 เป็น ✅ 26 · 🟡 42 · ❌ 32 — ฟังก์ชัน Date, Date format และ Group header/footer ขยับเป็น ✅; รอบ Validate report (#547) ขยับ ❌ → ✅ เป็น ✅ 30 · 🟡 41 · ❌ 29; รอบนี้ Expression editor ขยับ ❌ → ✅ จึงเป็น ✅ 31 · 🟡 41 · ❌ 28; รอบ UI เงื่อนไขของ band (2026-12-03) Print-if และ Filter/sort ต่อ band ขยับ 🟡 → ✅ เป็น ✅ 33 · 🟡 39 · ❌ 28; รอบ Can shrink / Print on bottom / Keep group together (2026-12-03) Can shrink และ Print on bottom ขยับ ❌ → 🟡 เป็น ✅ 33 · 🟡 41 · ❌ 26; รอบ Excel ตาม layout / เฉพาะข้อมูล / CSV (2026-12-03) Excel 🟡 → ✅ และ CSV ❌ → ✅ เป็น ✅ 38 · 🟡 39 · ❌ 23)
 
 **สิ่งที่ยังขาดมากที่สุด (เรียงตามผลกระทบ, ทบทวน 2026-12-04)**
 1. **roadmap ไม่เหลือ P1 ที่ template FRX บน DEV ใช้จริง** — P1 ที่เปิดอยู่ (#7, #16, #17) ใช้ 0 จาก 56 template จึงย้ายเป็น P2 (ดูหัวข้อ 3); ยกกลับขึ้นมาเมื่อพบ template ที่ใช้ (prod ยังไม่ได้วัด, .frx จากลูกค้า)
@@ -250,7 +250,7 @@ ThaiBahtText (เดิม P1 #7), Master-detail หลาย key/หลาย�
 ## 5. ภาคผนวก — วิธีทำและข้อจำกัด
 
 **แหล่งข้อมูล**
-- Carmen: อ่านโค้ด `src/carmenReportDesigner` ณ commit `20ec8a4f` ครั้งแรก ตรวจซ้ำทุกแถว + path เทียบ main `851bc9c3` เมื่อ 2026-12-02 (หลัง #533, #535, #537, #538) — ตรวจซ้ำครบทั้ง B1–B14; และเทียบ main `123f4f68` เมื่อ 2026-12-03 เฉพาะแถวที่ #536/#539 แตะ (group, filter/sort, ฟังก์ชันและ format วันที่, ตัวแปลง Date/C#); แถวที่เป็นของ designer UX/Viewer/Export อ้างจากการอ่านโค้ดและ grep ไม่ได้รันบน UI
+- Carmen: อ่านโค้ด `src/plugins/reporting/carmenReportDesigner` ณ commit `20ec8a4f` ครั้งแรก ตรวจซ้ำทุกแถว + path เทียบ main `851bc9c3` เมื่อ 2026-12-02 (หลัง #533, #535, #537, #538) — ตรวจซ้ำครบทั้ง B1–B14; และเทียบ main `123f4f68` เมื่อ 2026-12-03 เฉพาะแถวที่ #536/#539 แตะ (group, filter/sort, ฟังก์ชันและ format วันที่, ตัวแปลง Date/C#); แถวที่เป็นของ designer UX/Viewer/Export อ้างจากการอ่านโค้ดและ grep ไม่ได้รันบน UI
 - FastReport demo: https://demo.fast-report.com/net-core/designer อ่าน DOM ของ designer (อยู่ใน iframe same-origin) วันที่ 2026-12-02 — แท็บ Preview แสดงผลว่าง จึงยืนยันฟีเจอร์ viewer จาก demo ไม่ได้
 - FastReport docs: https://fastreports.github.io/FastReport.Documentation/ (หน้า COMPARISON, Bands, ReportObjects, Script, Totals, Exporting) — เว็บ fastreport.com ขึ้นหน้า parked domain ใช้ไม่ได้ ฟีเจอร์เฉพาะ .NET จึงอ้างจากตาราง COMPARISON เท่านั้น; รายชื่อฟังก์ชันย่อยแต่ละหมวดยืนยันจากเอกสารไม่ได้
 

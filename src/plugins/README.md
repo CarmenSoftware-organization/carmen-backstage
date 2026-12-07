@@ -1,0 +1,84 @@
+# Plugins
+
+A feature can live in `src/plugins/<id>/` as a plugin, the way a WordPress plugin sits beside core.
+Core owns the shell, auth, guards, design system and i18n. A plugin adds itself through a manifest.
+
+Each plugin is its own repo, `CarmenSoftware-organization/backstage-plugin-<slug>`, mounted
+here as a git submodule at `src/plugins/<folder>` (see `.gitmodules`).
+
+## Working with submodules
+
+```bash
+git clone --recurse-submodules https://github.com/CarmenSoftware-organization/carmen-backstage.git
+git submodule update --init --recursive        # existing clone, after pulling
+git submodule update --remote src/plugins/<folder>   # take a plugin's latest main
+```
+
+Change a plugin: edit inside `src/plugins/<folder>`, run `bun run typecheck && bun run lint && bun run test`
+from the host root, commit and push **in the submodule first**, then commit the new pointer in the host.
+A host commit whose pointer was never pushed breaks every other clone.
+
+New plugin: create `backstage-plugin-<slug>`, `git submodule add <url> src/plugins/<folder>`,
+then add its manifest to `INSTALLED_PLUGINS` in `registry.ts` and its `i18n` to `translations.ts`.
+
+## Lifecycle
+
+| WordPress | Backstage |
+|---|---|
+| Install / uninstall | `git submodule add` / `git rm` the plugin repo, and add or remove its manifest in `registry.ts` |
+| Activate / deactivate | Feature flag at `/backstage/features` (`active` / `inactive` / `hide`) |
+| `add_menu_page` + menu position | `nav` rows in the manifest, each with a `groupKey` and an `order` |
+| Rewrite rules | `routes` in the manifest; core wraps each in the `guard` it names (`private` default, `clusterAdmin`, `authed`, `public`) |
+
+## Layout
+
+```
+src/plugins/<id>/
+  plugin.ts      manifest (BackstagePlugin): routes, nav, features
+  i18n/          en.ts + th.ts: strings only this plugin uses
+  pages/         route components (lazy-loaded from plugin.ts)
+  components/    UI used only by this plugin
+  services/      API calls used only by this plugin
+  hooks/, utils/ helpers used only by this plugin
+```
+
+## Rules
+
+- A plugin imports from core (`components/`, `hooks/`, `utils/`, `services/`, `shared/`, `types`, `i18n`) and may lazy-load a core page such as `pages/Profile`. It never imports another plugin.
+- Code two plugins both need lives in core. `src/shared/tenancy/` holds what Organization, Licensing and Cluster Admin share (BU/licence widgets and hooks).
+- Core never imports a plugin's files, except `registry.ts` importing each `plugin.ts`.
+- `plugin.ts` may only `import type` from `components/nav/backstageNav` and `constants/featureFlags`; those read the registry, so a runtime import would be a cycle.
+- Pages are `lazy()` so a plugin adds nothing to the first bundle. Per-route props go in `props`.
+- Placement is like WordPress menu position: rows sort by group (`NAV_GROUP_ORDER` / `CATALOG_GROUP_ORDER`), then by `order` inside the group (`orderRows`). A group therefore stays contiguous, and `INSTALLED_PLUGINS` order does not matter. Orders use gaps of 10 so a new row can slot in.
+- `registry.test.ts` pins the sidebar and feature-page order. Extracting a feature must not move a row; adding a new one updates that list on purpose.
+
+## Translations
+
+Each plugin ships its own strings in `i18n/en.ts` and `i18n/th.ts` (re-exported by `i18n/index.ts`).
+`src/plugins/translations.ts` merges them into the core catalog, so keys keep their full path
+(`pages.users.title`) and every `t('…')` call stays type-checked. The plugin's `th.ts` is typed as its
+`en`, so a missing Thai key is a compile error; a key defined twice (core and plugin, or two plugins)
+throws at import.
+
+A subtree moves into a plugin only when that plugin alone uses it. Shared strings (`nav`, `common`,
+`entity`, pickers used by core, `pages.licenses`, `pages.businessUnits`, …) stay in `src/i18n/`.
+
+Not yet per plugin: shared types (`src/types/index.ts`).
+
+## Installed
+
+| Folder | Repo | Routes |
+|---|---|---|
+| `analytics` | `backstage-plugin-analytics` | `/analytics`, `/activity-events` |
+| `aiProviders` | `backstage-plugin-ai-providers` | `/purchase-request-ai-providers` |
+| `scheduling` | `backstage-plugin-scheduling` | `/cronjobs*` |
+| `applications` | `backstage-plugin-applications` | `/applications*` |
+| `communications` | `backstage-plugin-communications` | `/news*`, `/broadcasts*`, `/backstage/email-settings` |
+| `settings` | `backstage-plugin-settings` | `/backstage/configs` |
+| `database` | `backstage-plugin-database` | `/backstage/migrations`, `/sql-workbench`, `/db-objects`, `/backstage/database-pools*` |
+| `tenantOps` | `backstage-plugin-tenant-ops` | `/tenant-migrations`, `/tenant-seeds`, `/tenant-imports` |
+| `reporting` | `backstage-plugin-reporting` | `/report-templates*`, `/report-form-groups`, `/dashboard-templates` (+ report designer) |
+| `usersAccess` | `backstage-plugin-users-access` | `/users*`, `/backstage/roles*`, `/backstage/category-permissions`, `/backstage/super-admins`, `/backstage/user-backstage*` |
+| `organization` | `backstage-plugin-organization` | `/clusters*`, `/business-units*`, `/customers*` |
+| `licensing` | `backstage-plugin-licensing` | `/licenses*`, `/license-modules*`, `/license-features`, `/license-intakes*`, `/storage-usage` |
+| `clusterAdmin` | `backstage-plugin-cluster-admin` | `/cluster-admin/*` |

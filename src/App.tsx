@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./hooks/useDarkMode";
 import { I18nProvider } from "./hooks/useI18n";
@@ -16,70 +16,15 @@ import Login from "./pages/Login";
 import AuthCallback from "./pages/AuthCallback";
 import Forbidden from "./pages/Forbidden";
 import NotFound from "./pages/NotFound";
-import { SEAT_CONFIG, BU_QUOTA_CONFIG, INTERFACE_CONFIG } from "./pages/licenses/licenseKindConfig";
+import { pluginRedirects, pluginRoutes } from "./plugins/registry";
+import type { PluginRoute } from "./plugins/types";
 import "./App.css";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
-const ClusterManagement = lazy(() => import("./pages/ClusterManagement"));
-const ClusterEdit = lazy(() => import("./pages/ClusterEdit"));
-const ApplicationManagement = lazy(() => import("./pages/ApplicationManagement"));
-const ApplicationEdit = lazy(() => import("./pages/ApplicationEdit"));
-const BusinessUnitManagement = lazy(() => import("./pages/BusinessUnitManagement"));
-const BusinessUnitEdit = lazy(() => import("./pages/BusinessUnitEdit"));
-const LicenseCenter = lazy(() => import("./pages/licenses/LicenseCenter"));
-const StorageUsageList = lazy(() => import("./pages/licenses/StorageUsageList"));
-const ClusterLicenseDetail = lazy(() => import("./pages/licenses/ClusterLicenseDetail"));
-const ClusterAdminLicenses = lazy(() => import("./pages/clusterAdmin/ClusterAdminLicenses"));
-const SubscriptionForm = lazy(() => import("./pages/licenses/SubscriptionForm"));
-const LicensePurchaseForm = lazy(() => import("./pages/licenses/LicensePurchaseForm"));
-const StorageLicenseForm = lazy(() => import("./pages/licenses/StorageLicenseForm"));
 // หน้าเดียวสอง tab แต่ยังสองเส้นทาง — ด่านสิทธิ์/flag ของแต่ละ tab จึงยังเป็นของ route ตัวเอง
-const LicenseCatalog = lazy(() => import("./pages/LicenseCatalog"));
-const LicenseFeatureGroupEdit = lazy(() => import("./pages/LicenseFeatureGroupEdit"));
-const TenantMigrationManagement = lazy(() => import("./pages/TenantMigrationManagement"));
-const TenantSeedManagement = lazy(() => import("./pages/TenantSeedManagement"));
-const BackstageMigrationManagement = lazy(() => import("./pages/BackstageMigrationManagement"));
-const TenantImportWizard = lazy(() => import("./pages/TenantImportWizard"));
-const UserManagement = lazy(() => import("./pages/UserManagement"));
-const UserEdit = lazy(() => import("./pages/UserEdit"));
-const ReportTemplateManagement = lazy(() => import("./pages/ReportTemplateManagement"));
-const ReportTemplateEdit = lazy(() => import("./pages/ReportTemplateEdit"));
-const ReportFormGroupManagement = lazy(() => import("./pages/ReportFormGroupManagement"));
-const DashboardTemplateManagement = lazy(() => import("./pages/DashboardTemplateManagement"));
-const AiProviderManagement = lazy(() => import("./pages/AiProviderManagement"));
-const NewsManagement = lazy(() => import("./pages/NewsManagement"));
-const NewsEdit = lazy(() => import("./pages/NewsEdit"));
-const BroadcastManagement = lazy(() => import("./pages/BroadcastManagement"));
-const BroadcastCompose = lazy(() => import("./pages/BroadcastCompose"));
-const BroadcastEdit = lazy(() => import("./pages/BroadcastEdit"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Changelog = lazy(() => import("./pages/Changelog"));
-const RoleManagement = lazy(() => import("./pages/RoleManagement"));
-const RoleEdit = lazy(() => import("./pages/RoleEdit"));
-const PermissionCatalog = lazy(() => import("./pages/PermissionCatalog"));
-const SuperAdminManagement = lazy(() => import("./pages/SuperAdminManagement"));
-const UserBackstageManagement = lazy(() => import("./pages/UserBackstageManagement"));
-const UserBackstageEdit = lazy(() => import("./pages/UserBackstageEdit"));
-const SqlWorkbench = lazy(() => import("./pages/sqlWorkbench/SqlWorkbench"));
-const DbObjectFleet = lazy(() => import("./pages/dbObjectFleet/DbObjectFleet"));
-const UsageAnalytics = lazy(() => import("./pages/UsageAnalytics"));
-const ActivityEventManagement = lazy(() => import("./pages/ActivityEventManagement"));
-const EmailSettingManagement = lazy(() => import("./pages/EmailSettingManagement"));
-const BackstageConfigManagement = lazy(() => import("./pages/BackstageConfigManagement"));
-const DatabasePoolManagement = lazy(() => import("./pages/DatabasePoolManagement"));
-const DatabasePoolEdit = lazy(() => import("./pages/DatabasePoolEdit"));
-const CustomerManagement = lazy(() => import("./pages/CustomerManagement"));
-const CustomerEdit = lazy(() => import("./pages/CustomerEdit"));
-const LicenseIntakeManagement = lazy(() => import("./pages/LicenseIntakeManagement"));
-const LicenseIntakeDetail = lazy(() => import("./pages/LicenseIntakeDetail"));
-const CronJobManagement = lazy(() => import("./pages/cronjobs/CronJobManagement"));
-const CronJobEdit = lazy(() => import("./pages/cronjobs/CronJobEdit"));
 const FeatureFlagManagement = lazy(() => import("./pages/FeatureFlagManagement"));
-const ClusterAdminEntry = lazy(() => import("./pages/clusterAdmin/ClusterAdminEntry"));
-const ClusterProfile = lazy(() => import("./pages/clusterAdmin/ClusterProfile"));
-const ClusterAdminBusinessUnitList = lazy(() => import("./pages/clusterAdmin/BusinessUnitList"));
-const ClusterAdminBusinessUnitForm = lazy(() => import("./pages/clusterAdmin/BusinessUnitForm"));
-const ClusterAdminUsers = lazy(() => import("./pages/clusterAdmin/ClusterUsers"));
 
 const RouteLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
@@ -121,564 +66,8 @@ function AppContent() {
                 </PrivateRoute>
               }
             />
-            <Route
-              path="/clusters"
-              element={
-                <PrivateRoute requiredPermission="cluster.read" feature="clusters">
-                  <ClusterManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/clusters/new"
-              element={
-                <PrivateRoute requiredPermission="cluster.create" feature="clusters">
-                  <ClusterEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/clusters/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="cluster.update" feature="clusters">
-                  <ClusterEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/applications"
-              element={
-                <PrivateRoute requiredPermission="application.read" feature="applications">
-                  <ApplicationManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/applications/new"
-              element={
-                <PrivateRoute requiredPermission="application.create" feature="applications">
-                  <ApplicationEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/applications/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="application.update" feature="applications">
-                  <ApplicationEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/business-units"
-              element={
-                <PrivateRoute requiredPermission="cluster.read" feature="business_units">
-                  <BusinessUnitManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/business-units/new"
-              element={
-                <PrivateRoute requiredPermission="cluster.create" feature="business_units">
-                  <BusinessUnitEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/business-units/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="cluster.update" feature="business_units">
-                  <BusinessUnitEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/licenses"
-              element={
-                <PrivateRoute requiredPermission="subscription.read" feature="licenses">
-                  <LicenseCenter />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/licenses/:clusterId"
-              element={
-                <PrivateRoute requiredPermission="subscription.read" feature="licenses">
-                  <ClusterLicenseDetail />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/licenses/subscriptions/new"
-              element={
-                <PrivateRoute requiredPermission="subscription.manage" feature="licenses">
-                  <SubscriptionForm />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/licenses/subscriptions/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="subscription.read" feature="licenses">
-                  <SubscriptionForm />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/licenses/seats/new"
-              element={
-                <PrivateRoute requiredPermission="subscription.manage" feature="licenses">
-                  <LicensePurchaseForm config={SEAT_CONFIG} mode="create" />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/licenses/seats/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="subscription.read" feature="licenses">
-                  <LicensePurchaseForm config={SEAT_CONFIG} mode="edit" />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/licenses/bu-quota/new"
-              element={
-                <PrivateRoute requiredPermission="subscription.manage" feature="licenses">
-                  <LicensePurchaseForm config={BU_QUOTA_CONFIG} mode="create" />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/licenses/bu-quota/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="subscription.read" feature="licenses">
-                  <LicensePurchaseForm config={BU_QUOTA_CONFIG} mode="edit" />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/licenses/interface/new"
-              element={
-                <PrivateRoute requiredPermission="subscription.manage" feature="licenses">
-                  <LicensePurchaseForm config={INTERFACE_CONFIG} mode="create" />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/licenses/interface/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="subscription.read" feature="licenses">
-                  <LicensePurchaseForm config={INTERFACE_CONFIG} mode="edit" />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/licenses/storage/new"
-              element={
-                <PrivateRoute requiredPermission="subscription.manage" feature="licenses">
-                  <StorageLicenseForm mode="create" />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/licenses/storage/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="subscription.read" feature="licenses">
-                  <StorageLicenseForm mode="edit" />
-                </PrivateRoute>
-              }
-            />
             {/* ลิงก์และบุ๊กมาร์กเก่าต้องไม่ตาย — `/subscriptions/:id/edit` แปลงเป็นปลายทางใหม่ที่มี id เดิม */}
-            <Route path="/subscriptions" element={<Navigate to="/licenses" replace />} />
-            <Route path="/subscriptions/new" element={<Navigate to="/licenses/subscriptions/new" replace />} />
-            <Route path="/subscriptions/:id/edit" element={<SubscriptionEditRedirect />} />
-            <Route
-              path="/tenant-migrations"
-              element={
-                <PrivateRoute requiredPermission="tenant_migration.read" feature="tenant_migrations">
-                  <TenantMigrationManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/tenant-seeds"
-              element={
-                <PrivateRoute requiredPermission="tenant_seed.read" feature="tenant_seeds">
-                  <TenantSeedManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/tenant-imports"
-              element={
-                <PrivateRoute requiredPermission="data_import.manage" feature="tenant_imports">
-                  <TenantImportWizard />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/users"
-              element={
-                <PrivateRoute requiredPermission="user.read" feature="users">
-                  <UserManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/users/new"
-              element={
-                <PrivateRoute requiredPermission="user.create" feature="users">
-                  <UserEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/users/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="user.update" feature="users">
-                  <UserEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/storage-usage"
-              element={
-                <PrivateRoute requiredPermission="storage_quota.read" widePermission>
-                  <StorageUsageList />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/license-features"
-              element={
-                <PrivateRoute requiredPermission="license_feature.read" feature="license_features">
-                  <LicenseCatalog tab="features" />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/license-modules"
-              element={
-                <PrivateRoute requiredPermission="license_feature_group.read" feature="license_feature_groups">
-                  <LicenseCatalog tab="bundles" />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/license-modules/new"
-              element={
-                <PrivateRoute requiredPermission="license_feature_group.manage" feature="license_feature_groups">
-                  <LicenseFeatureGroupEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/license-modules/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="license_feature_group.read" feature="license_feature_groups">
-                  <LicenseFeatureGroupEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/report-form-groups"
-              element={
-                <PrivateRoute requiredPermission="report_template.read" feature="report_form_groups">
-                  <ReportFormGroupManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/report-templates"
-              element={
-                <PrivateRoute requiredPermission="report_template.read" feature="report_templates">
-                  <ReportTemplateManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/report-templates/new"
-              element={
-                <PrivateRoute requiredPermission="report_template.create" feature="report_templates">
-                  <ReportTemplateEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/report-templates/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="report_template.update" feature="report_templates">
-                  <ReportTemplateEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/dashboard-templates"
-              element={
-                <PrivateRoute requiredPermission="dashboard_template.read" feature="dashboard_templates">
-                  <DashboardTemplateManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/purchase-request-ai-providers"
-              element={
-                <PrivateRoute requiredPermission="ai_provider.read" feature="ai_providers">
-                  <AiProviderManagement />
-                </PrivateRoute>
-              }
-            />
             {/* ชื่อเดิมก่อนผูกกับใบขอซื้อ — บุ๊กมาร์กเก่าต้องไม่ตาย */}
-            <Route path="/ai-providers" element={<Navigate to="/purchase-request-ai-providers" replace />} />
-            <Route
-              path="/news"
-              element={
-                <PrivateRoute requiredPermission="news.read" feature="news">
-                  <NewsManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/news/new"
-              element={
-                <PrivateRoute requiredPermission="news.create" feature="news">
-                  <NewsEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/news/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="news.update" feature="news">
-                  <NewsEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/broadcasts"
-              element={
-                <PrivateRoute requiredPermission="broadcast.read" feature="broadcasts">
-                  <BroadcastManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/broadcasts/new"
-              element={
-                <PrivateRoute requiredPermission="broadcast.send" feature="broadcasts">
-                  <BroadcastCompose />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/broadcasts/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="broadcast.read" feature="broadcasts">
-                  <BroadcastEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/roles"
-              element={
-                <PrivateRoute requiredPermission="backstage_role.read" feature="backstage_roles">
-                  <RoleManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/roles/new"
-              element={
-                <PrivateRoute requiredPermission="backstage_role.create" feature="backstage_roles">
-                  <RoleEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/roles/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="backstage_role.update" feature="backstage_roles">
-                  <RoleEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/category-permissions"
-              element={
-                <PrivateRoute>
-                  <PermissionCatalog />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/migrations"
-              element={
-                <PrivateRoute requireSuperAdmin feature="backstage_migrations">
-                  <BackstageMigrationManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/super-admins"
-              element={
-                <PrivateRoute requireSuperAdmin feature="super_admins">
-                  <SuperAdminManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/user-backstage"
-              element={
-                <PrivateRoute requiredPermission="user_backstage.read" feature="user_backstage">
-                  <UserBackstageManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/user-backstage/:userId"
-              element={
-                <PrivateRoute requiredPermission="user_backstage.read" feature="user_backstage">
-                  <UserBackstageEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/sql-workbench"
-              element={
-                <PrivateRoute requiredPermission="sql_workbench.read" feature="sql_workbench">
-                  <SqlWorkbench />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/db-objects"
-              element={
-                <PrivateRoute requiredPermission="sql_workbench.read" feature="sql_workbench">
-                  <DbObjectFleet />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/analytics"
-              element={
-                <PrivateRoute requiredPermission="activity_event.read" feature="usage_analytics">
-                  <UsageAnalytics />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/activity-events"
-              element={
-                <PrivateRoute requiredPermission="activity_event.detail" feature="activity_events">
-                  <ActivityEventManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/email-settings"
-              element={
-                <PrivateRoute requiredPermission="email_setting.read" feature="email_settings">
-                  <EmailSettingManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/configs"
-              element={
-                <PrivateRoute requiredPermission="backstage_config.read" feature="backstage_config">
-                  <BackstageConfigManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/customers"
-              element={
-                <PrivateRoute requiredPermission="customer.read" feature="customers">
-                  <CustomerManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/customers/new"
-              element={
-                <PrivateRoute requiredPermission="customer.manage" feature="customers">
-                  <CustomerEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/customers/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="customer.read" feature="customers">
-                  <CustomerEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/license-intakes"
-              element={
-                <PrivateRoute requiredPermission="subscription.read" feature="license_intakes">
-                  <LicenseIntakeManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/license-intakes/:id"
-              element={
-                <PrivateRoute requiredPermission="subscription.read" feature="license_intakes">
-                  <LicenseIntakeDetail />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/database-pools"
-              element={
-                <PrivateRoute requiredPermission="database_pool.read" feature="database_pools">
-                  <DatabasePoolManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/database-pools/new"
-              element={
-                <PrivateRoute requiredPermission="database_pool.read" feature="database_pools">
-                  <DatabasePoolEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/database-pools/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="database_pool.read" feature="database_pools">
-                  <DatabasePoolEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/cronjobs"
-              element={
-                <PrivateRoute requiredPermission="cronjob.read" feature="cronjobs">
-                  <CronJobManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/cronjobs/new"
-              element={
-                <PrivateRoute requiredPermission="cronjob.read" feature="cronjobs">
-                  <CronJobEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/cronjobs/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="cronjob.read" feature="cronjobs">
-                  <CronJobEdit />
-                </PrivateRoute>
-              }
-            />
             <Route
               path="/backstage/features"
               element={
@@ -703,38 +92,15 @@ function AppContent() {
                 </PrivateRoute>
               }
             />
-            <Route
-              path="/cluster-admin"
-              element={<AuthedRoute><ClusterAdminEntry /></AuthedRoute>}
-            />
-            <Route
-              path="/cluster-admin/:clusterId/cluster"
-              element={<ClusterAdminRoute feature="cluster_admin_cluster"><ClusterProfile /></ClusterAdminRoute>}
-            />
-            <Route
-              path="/cluster-admin/:clusterId/business-units"
-              element={<ClusterAdminRoute feature="cluster_admin_business_units"><ClusterAdminBusinessUnitList /></ClusterAdminRoute>}
-            />
-            <Route
-              path="/cluster-admin/:clusterId/business-units/:buId/edit"
-              element={<ClusterAdminRoute feature="cluster_admin_business_units"><ClusterAdminBusinessUnitForm /></ClusterAdminRoute>}
-            />
-            <Route
-              path="/cluster-admin/:clusterId/users"
-              element={<ClusterAdminRoute feature="cluster_admin_users"><ClusterAdminUsers /></ClusterAdminRoute>}
-            />
-            <Route
-              path="/cluster-admin/:clusterId/licenses"
-              element={<ClusterAdminRoute feature="cluster_admin_licenses"><ClusterAdminLicenses /></ClusterAdminRoute>}
-            />
-            <Route
-              path="/cluster-admin/:clusterId/profile"
-              element={<ClusterAdminRoute><Profile /></ClusterAdminRoute>}
-            />
             {/* Console เดิมชื่อ Platform — path เก่า /platform/* (บุ๊กมาร์ก, e2e) ส่งต่อไป /backstage/* */}
             <Route path="/platform/*" element={<LegacyPlatformRedirect />} />
-            {/* "feature group" เปลี่ยนชื่อบนจอเป็น "module" — บุ๊กมาร์ก /license-feature-groups/* เดิมยังต้องเปิดได้ */}
-            <Route path="/license-feature-groups/*" element={<LegacyLicenseModuleRedirect />} />
+            {/* เส้นทางจาก plugin ที่ติดตั้ง (src/plugins/registry.ts) · Routes contributed by installed plugins */}
+            {pluginRedirects().map(({ from, to }) => (
+              <Route key={from} path={from} element={<Navigate to={to} replace />} />
+            ))}
+            {pluginRoutes().map((route) => (
+              <Route key={route.path} path={route.path} element={renderPluginRoute(route)} />
+            ))}
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
@@ -749,12 +115,6 @@ function AppContent() {
   );
 }
 
-/** เก็บ id จาก path เก่าแล้วส่งต่อไป path ใหม่ — บุ๊กมาร์กหน้าแก้ใบสัญญาจึงยังใช้ได้ */
-const SubscriptionEditRedirect: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-  return <Navigate to={`/licenses/subscriptions/${id}/edit`} replace />;
-};
-
 /** เปลี่ยนชื่อ prefix /platform → /backstage (และ segment user-platform → user-backstage) พร้อมคง query/hash */
 const LegacyPlatformRedirect: React.FC = () => {
   const { pathname, search, hash } = useLocation();
@@ -762,11 +122,28 @@ const LegacyPlatformRedirect: React.FC = () => {
   return <Navigate to={`${next}${search}${hash}`} replace />;
 };
 
-/** /license-feature-groups/* → /license-modules/* พร้อมคง segment ที่เหลือ (new, :id/edit) และ query/hash */
-const LegacyLicenseModuleRedirect: React.FC = () => {
-  const { pathname, search, hash } = useLocation();
-  const next = pathname.replace(/^\/license-feature-groups(?=\/|$)/, "/license-modules");
-  return <Navigate to={`${next}${search}${hash}`} replace />;
-};
+/** ห่อ route ของ plugin ด้วยตัวคุมทางเข้าที่ manifest เลือก · Wrap a plugin route in the guard its manifest names */
+function renderPluginRoute({ component: Page, props, guard = "private", requiredPermission, widePermission, requireSuperAdmin, feature }: PluginRoute) {
+  const page = <Page {...props} />;
+  switch (guard) {
+    case "public":
+      return page;
+    case "authed":
+      return <AuthedRoute>{page}</AuthedRoute>;
+    case "clusterAdmin":
+      return <ClusterAdminRoute feature={feature}>{page}</ClusterAdminRoute>;
+    default:
+      return (
+        <PrivateRoute
+          requiredPermission={requiredPermission}
+          widePermission={widePermission}
+          requireSuperAdmin={requireSuperAdmin}
+          feature={feature}
+        >
+          {page}
+        </PrivateRoute>
+      );
+  }
+}
 
 export default App;

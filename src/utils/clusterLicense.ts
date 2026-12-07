@@ -1,5 +1,5 @@
 import type { ClusterLicense, ClusterLicenseStatus } from '../types';
-import { isPerpetual, PERPETUAL_END_DATE } from '../pages/licenses/licenseDates';
+import { isPerpetual, PERPETUAL_END_DATE } from '../shared/tenancy/licenses/licenseDates';
 import { normalizeAudit } from './audit';
 
 // re-export เพื่อไม่ให้ผู้เรียกเดิม (BuQuotaSection, ClusterEdit) และเทสต์เดิมพัง

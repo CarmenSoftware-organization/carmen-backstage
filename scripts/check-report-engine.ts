@@ -22,19 +22,19 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { withRenderClock } from "../src/carmenReportDesigner/engine/clock";
-import { catalogMismatch } from "../src/carmenReportDesigner/utils/formulaCatalog";
-import { defaultsSnapshot } from "../src/carmenReportDesigner/engine/xml/defaults";
+import { withRenderClock } from "../src/plugins/reporting/carmenReportDesigner/engine/clock";
+import { catalogMismatch } from "../src/plugins/reporting/carmenReportDesigner/utils/formulaCatalog";
+import { defaultsSnapshot } from "../src/plugins/reporting/carmenReportDesigner/engine/xml/defaults";
 import {
   normalizeReport, parseReportContent, parseReportXml, ReportXmlError, serializeReportXml,
-} from "../src/carmenReportDesigner/engine/xml";
+} from "../src/plugins/reporting/carmenReportDesigner/engine/xml";
 
 const NOW = "2026-01-15T03:04:05Z";
 const TIME_ZONE = "Asia/Bangkok";
 const EPSILON = 1e-9;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const fixtures = join(root, "src/carmenReportDesigner/engine/fixtures");
+const fixtures = join(root, "src/plugins/reporting/carmenReportDesigner/engine/fixtures");
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 
@@ -67,7 +67,7 @@ function firstDiff(expected: Json, actual: Json, path: string): string | null {
 }
 
 const args = process.argv.slice(2);
-const frozenPath = join(root, "src/carmenReportDesigner/engine/xml/defaults.frozen.json");
+const frozenPath = join(root, "src/plugins/reporting/carmenReportDesigner/engine/xml/defaults.frozen.json");
 if (args.includes("--update-defaults")) {
   writeFileSync(frozenPath, JSON.stringify(defaultsSnapshot(), null, 2) + "\n");
   console.log(`wrote ${frozenPath}`);
@@ -80,7 +80,7 @@ if (updateIdx >= 0) {
     console.log("--update needs at least one fixture name");
     process.exit(1);
   }
-  const { paginateReport } = await import("../src/carmenReportDesigner/engine/paginate");
+  const { paginateReport } = await import("../src/plugins/reporting/carmenReportDesigner/engine/paginate");
   for (const name of requested) {
     const report = JSON.parse(readFileSync(join(fixtures, `${name}.report.json`), "utf8"));
     const dataFile = join(fixtures, `${name}.data.json`);
@@ -98,7 +98,7 @@ const names = readdirSync(fixtures)
   .filter((n) => requested.length === 0 || requested.includes(n))
   .sort();
 
-const { paginateReport } = await import("../src/carmenReportDesigner/engine/paginate");
+const { paginateReport } = await import("../src/plugins/reporting/carmenReportDesigner/engine/paginate");
 
 let failed = 0;
 for (const name of names) {
