@@ -1,15 +1,32 @@
 import {
-  LayoutDashboard, Network, Building2, Users, FileText, Newspaper, Megaphone, AppWindow,
-  ShieldCheck, ShieldAlert, UserCog, DatabaseZap, Database, DatabaseBackup, LayoutGrid, Mail, FileSpreadsheet,
-  BarChart3, MousePointerClick, Settings, Server, KeyRound, ToggleLeft, Tags, Clock, Sprout, Sparkles, Receipt, Inbox, HardDrive, Layers
+  LayoutDashboard, Network, Building2, Users, FileText,
+  ShieldCheck, ShieldAlert, UserCog, DatabaseZap, Database, DatabaseBackup, LayoutGrid, FileSpreadsheet,
+  Settings, Server, KeyRound, ToggleLeft, Tags, Sprout, Receipt, Inbox, HardDrive, Layers
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { TKey } from '../../i18n/types';
 import type { NavItem } from '../Sidebar';
 import type { FeatureState } from '../../constants/featureFlags';
 import { BACKSTAGE_SCOPED_RECORD } from '../../utils/permissions';
+import { pluginNavItems } from '../../plugins/registry';
+import { mergeByGroup } from '../../plugins/mergeByGroup';
 
-const ALL_BACKSTAGE_NAV_ITEMS: NavItem[] = [
+/**
+ * ลำดับกลุ่มเมนู — plugin ที่นำกลุ่มใหม่มาจะถูกวางตามลำดับนี้ กลุ่มที่ไม่อยู่ในรายการจะต่อท้ายสุด
+ * Sidebar group order. A plugin bringing a group with no core rows is placed by this list.
+ */
+export const NAV_GROUP_ORDER: readonly TKey[] = [
+  'navGroup.organization',
+  'navGroup.licenseManagement',
+  'navGroup.content',
+  'navGroup.analytics',
+  'navGroup.scheduling',
+  'navGroup.backstage',
+  'navGroup.ai',
+  'navGroup.database',
+];
+
+const CORE_BACKSTAGE_NAV_ITEMS: NavItem[] = [
   { path: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
   // Organization
   { path: '/clusters', labelKey: 'nav.clusters', icon: Network, permission: 'cluster.read', groupKey: 'navGroup.organization', feature: 'clusters' },
@@ -32,21 +49,10 @@ const ALL_BACKSTAGE_NAV_ITEMS: NavItem[] = [
   { path: '/report-templates', labelKey: 'nav.reportTemplates', icon: FileText, permission: 'report_template.read', groupKey: 'navGroup.content', feature: 'report_templates' },
   { path: '/report-form-groups', labelKey: 'nav.formGroups', icon: LayoutGrid, permission: 'report_template.read', groupKey: 'navGroup.content', feature: 'report_form_groups' },
   { path: '/dashboard-templates', labelKey: 'nav.dashboardTemplates', icon: LayoutDashboard, permission: 'dashboard_template.read', groupKey: 'navGroup.content', feature: 'dashboard_templates' },
-  // เส้นคั่น: เหนือเส้นคือแม่แบบรายงาน ใต้เส้นคือเนื้อหาที่ส่งถึงผู้ใช้
-  { path: '/news', labelKey: 'nav.news', icon: Newspaper, permission: 'news.read', groupKey: 'navGroup.content', feature: 'news', dividerBefore: true },
-  { path: '/broadcasts', labelKey: 'nav.broadcasts', icon: Megaphone, permission: 'broadcast.read', groupKey: 'navGroup.content', feature: 'broadcasts' },
-
-  // Analytics — must stay contiguous: Sidebar groups by consecutive runs of the same
-  // `groupKey`, so splitting these two would render two separate "Analytics" headings.
-  { path: '/analytics', labelKey: 'nav.usageAnalytics', icon: BarChart3, permission: 'activity_event.read', groupKey: 'navGroup.analytics', feature: 'usage_analytics' },
-  { path: '/activity-events', labelKey: 'nav.activityEvents', icon: MousePointerClick, permission: 'activity_event.detail', groupKey: 'navGroup.analytics', feature: 'activity_events' },
-  // Scheduling — งานตามเวลา ไม่ใช่การตั้งค่าระบบ จึงเป็นกลุ่มของตัวเอง
-  // Sidebar จัดกลุ่มจากแถวที่ groupKey ซ้ำกันติดกัน แถวนี้ต้องไม่ถูกคั่น
-  { path: '/cronjobs', labelKey: 'nav.cronjobs', icon: Clock, permission: 'cronjob.read', groupKey: 'navGroup.scheduling', feature: 'cronjobs' },
-  // Backstage
+  // News / Broadcasts — plugin `communications` ต่อท้ายกลุ่มนี้ (มีเส้นคั่นของตัวเอง)
+  // Analytics, Scheduling — plugin `analytics`, `scheduling` (กลุ่มของตัวเอง วางตาม NAV_GROUP_ORDER)
+  // Backstage — plugin `communications` (Email) และ `applications` แทรกถัดจาก /backstage/configs
   { path: '/backstage/configs', labelKey: 'nav.backstageConfig', icon: Settings, permission: 'backstage_config.read', groupKey: 'navGroup.backstage', feature: 'backstage_config' },
-  { path: '/backstage/email-settings', labelKey: 'nav.emailSettings', icon: Mail, permission: 'email_setting.read', groupKey: 'navGroup.backstage', feature: 'email_settings' },
-  { path: '/applications', labelKey: 'nav.applications', icon: AppWindow, permission: 'application.read', groupKey: 'navGroup.backstage', feature: 'applications' },
   // เส้นคั่น: เหนือเส้นคือการตั้งค่าตัวระบบ ใต้เส้นคือการกำหนดว่าใครทำอะไรได้
   { path: '/backstage/roles', labelKey: 'nav.backstageRoles', icon: ShieldCheck, permission: 'backstage_role.read', groupKey: 'navGroup.backstage', feature: 'backstage_roles', dividerBefore: true },
   { path: '/backstage/user-backstage', labelKey: 'nav.userBackstage', icon: UserCog, permission: 'user_backstage.read', groupKey: 'navGroup.backstage', feature: 'user_backstage' },
@@ -56,9 +62,7 @@ const ALL_BACKSTAGE_NAV_ITEMS: NavItem[] = [
   // ไม่มี feature โดยเจตนา — สวิตช์ที่ปิดตัวเองได้จะเปิดกลับไม่ได้อีกจากหน้าจอ
   // Deliberately ungated: a switch that could hide itself could never be restored from the UI.
   { path: '/backstage/features', labelKey: 'nav.featureFlags', icon: ToggleLeft, permission: 'feature_flag.manage', groupKey: 'navGroup.backstage' },
-  // AI — ต้องอยู่ติดกัน และอยู่ก่อนกลุ่ม Database ที่ต้องเป็นท้ายสุด
-  // ชื่อเต็ม "Purchase Request AI Providers" ล้นความกว้าง sidebar — หัวกลุ่ม AI บอกส่วนที่เหลือแล้ว
-  { path: '/purchase-request-ai-providers', labelKey: 'nav.aiProvidersShort', icon: Sparkles, permission: 'ai_provider.read', groupKey: 'navGroup.ai', feature: 'ai_providers' },
+  // AI — plugin `ai_providers` (กลุ่มของตัวเอง วางก่อน Database ตาม NAV_GROUP_ORDER)
   // Database — ต้องอยู่ท้ายสุด: ทั้งสองแถวเคยอยู่กลางกลุ่ม Backstage การแยกออกเป็นกลุ่มของตัวเอง
   // โดยทิ้งไว้ตำแหน่งเดิมจะทำให้กลุ่ม Backstage ขาดเป็นสองท่อนและวาดหัวข้อซ้ำสองครั้ง
   // Must stay last: pulling these out mid-group would split Backstage's heading in two.
@@ -67,6 +71,9 @@ const ALL_BACKSTAGE_NAV_ITEMS: NavItem[] = [
   { path: '/db-objects', labelKey: 'nav.dbObjectFleet', icon: Layers, permission: 'sql_workbench.read', groupKey: 'navGroup.database', feature: 'sql_workbench' },
   { path: '/backstage/database-pools', labelKey: 'nav.databasePools', icon: Server, permission: 'database_pool.read', groupKey: 'navGroup.database', feature: 'database_pools' },
 ];
+
+/** เมนูของ core + เมนูจาก plugin ที่ติดตั้ง · Core rows plus every installed plugin's rows. */
+export const ALL_BACKSTAGE_NAV_ITEMS: NavItem[] = mergeByGroup(CORE_BACKSTAGE_NAV_ITEMS, pluginNavItems(), NAV_GROUP_ORDER, (i) => i.path);
 
 /**
  * The order the sidebar puts resources in, derived from the nav itself so the two can

@@ -17,13 +17,12 @@ import AuthCallback from "./pages/AuthCallback";
 import Forbidden from "./pages/Forbidden";
 import NotFound from "./pages/NotFound";
 import { SEAT_CONFIG, BU_QUOTA_CONFIG, INTERFACE_CONFIG } from "./pages/licenses/licenseKindConfig";
+import { pluginRedirects, pluginRoutes } from "./plugins/registry";
 import "./App.css";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const ClusterManagement = lazy(() => import("./pages/ClusterManagement"));
 const ClusterEdit = lazy(() => import("./pages/ClusterEdit"));
-const ApplicationManagement = lazy(() => import("./pages/ApplicationManagement"));
-const ApplicationEdit = lazy(() => import("./pages/ApplicationEdit"));
 const BusinessUnitManagement = lazy(() => import("./pages/BusinessUnitManagement"));
 const BusinessUnitEdit = lazy(() => import("./pages/BusinessUnitEdit"));
 const LicenseCenter = lazy(() => import("./pages/licenses/LicenseCenter"));
@@ -46,12 +45,6 @@ const ReportTemplateManagement = lazy(() => import("./pages/ReportTemplateManage
 const ReportTemplateEdit = lazy(() => import("./pages/ReportTemplateEdit"));
 const ReportFormGroupManagement = lazy(() => import("./pages/ReportFormGroupManagement"));
 const DashboardTemplateManagement = lazy(() => import("./pages/DashboardTemplateManagement"));
-const AiProviderManagement = lazy(() => import("./pages/AiProviderManagement"));
-const NewsManagement = lazy(() => import("./pages/NewsManagement"));
-const NewsEdit = lazy(() => import("./pages/NewsEdit"));
-const BroadcastManagement = lazy(() => import("./pages/BroadcastManagement"));
-const BroadcastCompose = lazy(() => import("./pages/BroadcastCompose"));
-const BroadcastEdit = lazy(() => import("./pages/BroadcastEdit"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Changelog = lazy(() => import("./pages/Changelog"));
 const RoleManagement = lazy(() => import("./pages/RoleManagement"));
@@ -62,9 +55,6 @@ const UserBackstageManagement = lazy(() => import("./pages/UserBackstageManageme
 const UserBackstageEdit = lazy(() => import("./pages/UserBackstageEdit"));
 const SqlWorkbench = lazy(() => import("./pages/sqlWorkbench/SqlWorkbench"));
 const DbObjectFleet = lazy(() => import("./pages/dbObjectFleet/DbObjectFleet"));
-const UsageAnalytics = lazy(() => import("./pages/UsageAnalytics"));
-const ActivityEventManagement = lazy(() => import("./pages/ActivityEventManagement"));
-const EmailSettingManagement = lazy(() => import("./pages/EmailSettingManagement"));
 const BackstageConfigManagement = lazy(() => import("./pages/BackstageConfigManagement"));
 const DatabasePoolManagement = lazy(() => import("./pages/DatabasePoolManagement"));
 const DatabasePoolEdit = lazy(() => import("./pages/DatabasePoolEdit"));
@@ -72,8 +62,6 @@ const CustomerManagement = lazy(() => import("./pages/CustomerManagement"));
 const CustomerEdit = lazy(() => import("./pages/CustomerEdit"));
 const LicenseIntakeManagement = lazy(() => import("./pages/LicenseIntakeManagement"));
 const LicenseIntakeDetail = lazy(() => import("./pages/LicenseIntakeDetail"));
-const CronJobManagement = lazy(() => import("./pages/cronjobs/CronJobManagement"));
-const CronJobEdit = lazy(() => import("./pages/cronjobs/CronJobEdit"));
 const FeatureFlagManagement = lazy(() => import("./pages/FeatureFlagManagement"));
 const ClusterAdminEntry = lazy(() => import("./pages/clusterAdmin/ClusterAdminEntry"));
 const ClusterProfile = lazy(() => import("./pages/clusterAdmin/ClusterProfile"));
@@ -142,30 +130,6 @@ function AppContent() {
               element={
                 <PrivateRoute requiredPermission="cluster.update" feature="clusters">
                   <ClusterEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/applications"
-              element={
-                <PrivateRoute requiredPermission="application.read" feature="applications">
-                  <ApplicationManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/applications/new"
-              element={
-                <PrivateRoute requiredPermission="application.create" feature="applications">
-                  <ApplicationEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/applications/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="application.update" feature="applications">
-                  <ApplicationEdit />
                 </PrivateRoute>
               }
             />
@@ -421,64 +385,7 @@ function AppContent() {
                 </PrivateRoute>
               }
             />
-            <Route
-              path="/purchase-request-ai-providers"
-              element={
-                <PrivateRoute requiredPermission="ai_provider.read" feature="ai_providers">
-                  <AiProviderManagement />
-                </PrivateRoute>
-              }
-            />
             {/* ชื่อเดิมก่อนผูกกับใบขอซื้อ — บุ๊กมาร์กเก่าต้องไม่ตาย */}
-            <Route path="/ai-providers" element={<Navigate to="/purchase-request-ai-providers" replace />} />
-            <Route
-              path="/news"
-              element={
-                <PrivateRoute requiredPermission="news.read" feature="news">
-                  <NewsManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/news/new"
-              element={
-                <PrivateRoute requiredPermission="news.create" feature="news">
-                  <NewsEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/news/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="news.update" feature="news">
-                  <NewsEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/broadcasts"
-              element={
-                <PrivateRoute requiredPermission="broadcast.read" feature="broadcasts">
-                  <BroadcastManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/broadcasts/new"
-              element={
-                <PrivateRoute requiredPermission="broadcast.send" feature="broadcasts">
-                  <BroadcastCompose />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/broadcasts/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="broadcast.read" feature="broadcasts">
-                  <BroadcastEdit />
-                </PrivateRoute>
-              }
-            />
             <Route
               path="/backstage/roles"
               element={
@@ -560,30 +467,6 @@ function AppContent() {
               }
             />
             <Route
-              path="/analytics"
-              element={
-                <PrivateRoute requiredPermission="activity_event.read" feature="usage_analytics">
-                  <UsageAnalytics />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/activity-events"
-              element={
-                <PrivateRoute requiredPermission="activity_event.detail" feature="activity_events">
-                  <ActivityEventManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/backstage/email-settings"
-              element={
-                <PrivateRoute requiredPermission="email_setting.read" feature="email_settings">
-                  <EmailSettingManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
               path="/backstage/configs"
               element={
                 <PrivateRoute requiredPermission="backstage_config.read" feature="backstage_config">
@@ -656,30 +539,6 @@ function AppContent() {
               }
             />
             <Route
-              path="/cronjobs"
-              element={
-                <PrivateRoute requiredPermission="cronjob.read" feature="cronjobs">
-                  <CronJobManagement />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/cronjobs/new"
-              element={
-                <PrivateRoute requiredPermission="cronjob.read" feature="cronjobs">
-                  <CronJobEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/cronjobs/:id/edit"
-              element={
-                <PrivateRoute requiredPermission="cronjob.read" feature="cronjobs">
-                  <CronJobEdit />
-                </PrivateRoute>
-              }
-            />
-            <Route
               path="/backstage/features"
               element={
                 <PrivateRoute requiredPermission="feature_flag.manage">
@@ -735,6 +594,26 @@ function AppContent() {
             <Route path="/platform/*" element={<LegacyPlatformRedirect />} />
             {/* "feature group" เปลี่ยนชื่อบนจอเป็น "module" — บุ๊กมาร์ก /license-feature-groups/* เดิมยังต้องเปิดได้ */}
             <Route path="/license-feature-groups/*" element={<LegacyLicenseModuleRedirect />} />
+            {/* เส้นทางจาก plugin ที่ติดตั้ง (src/plugins/registry.ts) · Routes contributed by installed plugins */}
+            {pluginRedirects().map(({ from, to }) => (
+              <Route key={from} path={from} element={<Navigate to={to} replace />} />
+            ))}
+            {pluginRoutes().map(({ path, component: Page, requiredPermission, widePermission, requireSuperAdmin, feature }) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <PrivateRoute
+                    requiredPermission={requiredPermission}
+                    widePermission={widePermission}
+                    requireSuperAdmin={requireSuperAdmin}
+                    feature={feature}
+                  >
+                    <Page />
+                  </PrivateRoute>
+                }
+              />
+            ))}
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>

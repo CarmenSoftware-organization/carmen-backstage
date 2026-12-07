@@ -871,7 +871,7 @@ export const th: Translations = {
     // DateRangeFilter.tsx กลับทิศ: ไม่มีภาษาอังกฤษเดิมเลย ป้ายเป็นภาษาไทยล้วน ผู้ใช้ที่ตั้ง
     // ภาษาอังกฤษเห็นภาษาไทยอยู่ทุกวันนี้ ค่าภาษาไทยข้างล่างจึงคงไว้ตรงกับซอร์สทุกตัวอักษร
     // (ไม่ใช่การแปลใหม่) ส่วนภาษาอังกฤษเป็นข้อความที่เขียนขึ้นใหม่ทั้งหมด — ดู task-1-report.md
-    // รายการ 'custom' ใน RANGE_PRESETS (src/utils/analyticsRange.ts ผู้เรียกใช้รายเดียวของ
+    // รายการ 'custom' ใน RANGE_PRESETS (src/plugins/analytics/utils/analyticsRange.ts ผู้เรียกใช้รายเดียวของ
     // ไฟล์นี้) ใช้ common.option.custom แทนคีย์ใหม่ที่นี่ เพราะภาษาไทยของคีย์นั้นตรงกับ
     // ข้อความต้นฉบับเป๊ะอยู่แล้ว ('กำหนดเอง')
     dateRangeFilter: {

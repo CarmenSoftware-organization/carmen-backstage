@@ -1,4 +1,6 @@
 import type { TKey } from '../i18n/types';
+import { pluginFeatures } from '../plugins/registry';
+import { mergeByGroup } from '../plugins/mergeByGroup';
 
 /**
  * สถานะของฟีเจอร์หนึ่งตัว
@@ -53,7 +55,7 @@ export interface FeatureDefinition {
  * ด้วยเหตุผลเดียวกับ Sidebar — การจัดกลุ่มดูจากแถวที่ซ้ำกันติด ๆ ไม่ใช่จากค่าที่เท่ากันทั้งหมด
  * Same contiguity rule as the sidebar: rows sharing a groupKey must stay adjacent.
  */
-export const FEATURE_CATALOG: readonly FeatureDefinition[] = [
+const CORE_FEATURE_CATALOG: readonly FeatureDefinition[] = [
   // Organization
   { key: 'clusters', labelKey: 'nav.clusters', groupKey: 'navGroup.organization', defaultState: 'active' },
   { key: 'business_units', labelKey: 'nav.businessUnits', groupKey: 'navGroup.organization', defaultState: 'active' },
@@ -75,18 +77,10 @@ export const FEATURE_CATALOG: readonly FeatureDefinition[] = [
   { key: 'report_templates', labelKey: 'nav.reportTemplates', groupKey: 'navGroup.content', defaultState: 'active' },
   { key: 'report_form_groups', labelKey: 'nav.formGroups', groupKey: 'navGroup.content', defaultState: 'active' },
   { key: 'dashboard_templates', labelKey: 'nav.dashboardTemplates', groupKey: 'navGroup.content', defaultState: 'active' },
-  { key: 'news', labelKey: 'nav.news', groupKey: 'navGroup.content', defaultState: 'active' },
-  { key: 'broadcasts', labelKey: 'nav.broadcasts', groupKey: 'navGroup.content', defaultState: 'active' },
   // AI
-  { key: 'ai_providers', labelKey: 'nav.aiProviders', groupKey: 'navGroup.ai', defaultState: 'active' },
-  // Analytics
-  { key: 'usage_analytics', labelKey: 'nav.usageAnalytics', groupKey: 'navGroup.analytics', defaultState: 'active' },
-  { key: 'activity_events', labelKey: 'nav.activityEvents', groupKey: 'navGroup.analytics', defaultState: 'active' },
+  // Analytics — มาจาก plugin `src/plugins/analytics` · contributed by the analytics plugin
   // Scheduling
-  { key: 'cronjobs', labelKey: 'nav.cronjobs', groupKey: 'navGroup.scheduling', defaultState: 'active' },
   // Backstage
-  { key: 'applications', labelKey: 'nav.applications', groupKey: 'navGroup.backstage', defaultState: 'active' },
-  { key: 'email_settings', labelKey: 'nav.emailSettings', groupKey: 'navGroup.backstage', defaultState: 'active' },
   { key: 'backstage_config', labelKey: 'nav.backstageConfig', groupKey: 'navGroup.backstage', defaultState: 'active' },
   { key: 'backstage_roles', labelKey: 'nav.backstageRoles', groupKey: 'navGroup.backstage', defaultState: 'active' },
   { key: 'super_admins', labelKey: 'nav.superAdmins', groupKey: 'navGroup.backstage', defaultState: 'active' },
@@ -101,6 +95,25 @@ export const FEATURE_CATALOG: readonly FeatureDefinition[] = [
   { key: 'cluster_admin_licenses', labelKey: 'nav.licenses', groupKey: 'navGroup.clusterAdmin', defaultState: 'active' },
   { key: 'cluster_admin_users', labelKey: 'nav.users', groupKey: 'navGroup.clusterAdmin', defaultState: 'active' },
 ];
+
+/**
+ * ลำดับกลุ่มในหน้าสวิตช์ฟีเจอร์ — ใช้วางกลุ่มที่ plugin นำมาใหม่ (ต่างจากลำดับ sidebar โดยเจตนา: เป็นลำดับเดิมของหน้านี้)
+ * Group order of the Feature Flags page, used to place a group that only a plugin brings.
+ */
+const CATALOG_GROUP_ORDER: readonly TKey[] = [
+  'navGroup.organization',
+  'navGroup.licenseManagement',
+  'navGroup.content',
+  'navGroup.ai',
+  'navGroup.analytics',
+  'navGroup.scheduling',
+  'navGroup.backstage',
+  'navGroup.database',
+  'navGroup.clusterAdmin',
+];
+
+/** แค็ตตาล็อกเต็ม: ของ core + ของ plugin ที่ติดตั้ง · Core features plus every installed plugin's features. */
+export const FEATURE_CATALOG: readonly FeatureDefinition[] = mergeByGroup(CORE_FEATURE_CATALOG, pluginFeatures(), CATALOG_GROUP_ORDER, (f) => f.key);
 
 const CATALOG_KEYS = new Set<string>(FEATURE_CATALOG.map((f) => f.key));
 

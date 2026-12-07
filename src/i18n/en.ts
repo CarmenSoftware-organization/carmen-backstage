@@ -1109,7 +1109,7 @@ export const en = {
     // DateRangeFilter.tsx runs the opposite direction: no prior English at all — its
     // labels are Thai and English users read Thai today. Every value below is NEW COPY,
     // not a translation — see task-1-report.md. RANGE_PRESETS' 'custom' entry (in
-    // src/utils/analyticsRange.ts, DateRangeFilter's only importer) reuses
+    // src/plugins/analytics/utils/analyticsRange.ts, DateRangeFilter's only importer) reuses
     // common.option.custom instead of a key here: its Thai already reads byte-identical
     // to this file's own literal ('กำหนดเอง').
     dateRangeFilter: {
