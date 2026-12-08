@@ -5,7 +5,10 @@
  * The host's shared-module registry. A runtime plugin's build turns every import that leaves the
  * plugin folder into `await __carmen.load(id)`:
  *
- * - `core/<path>` → the host module `src/<path>` (no extension; `index` kept), loaded lazily
+ * - `sdk`, `sdk/<sub>` → `@carmen/backstage-plugin-sdk[/<sub>]` (`src/sdk/`) — the only host modules
+ *                   a plugin may import; see docs/plugin-sdk.md
+ * - `core/<path>` → the host module `src/<path>` (no extension; `index` kept), loaded lazily. Only
+ *                   plugins still listed in `scripts/plugins/sdk-legacy.json` use these
  * - `npm/<pkg>`   → the host's copy of a package that must be a singleton (React, router, toasts,
  *                   CodeMirror state, …). Packages not listed here are bundled into the plugin itself.
  *
@@ -13,6 +16,8 @@
  * `plugin.json` lists the ids it needs (`requires.shared`); the loader checks them with `has()` before
  * running any plugin code.
  */
+
+import { SDK_VERSION } from '../../sdk/version';
 
 type Loader = () => Promise<unknown>;
 
@@ -49,6 +54,8 @@ const npmModules: Record<string, Loader> = {
 const coreFiles = import.meta.glob<unknown>([
   '/src/**/*.{ts,tsx}',
   '!/src/plugins/*/**',
+  // the SDK is shared under its own ids (`sdk/…`), not twice
+  '!/src/sdk/**',
   // the bundled-mode registration imports every submodule; a runtime build must not reach it
   '!/src/plugins/bundled.ts',
   '!/src/plugins/bundledCatalogs.ts',
@@ -62,8 +69,18 @@ export function coreIdFromPath(path: string): string {
   return 'core/' + path.replace(/^\/src\//, '').replace(/\.(tsx?|jsx?)$/, '');
 }
 
+/** `@carmen/backstage-plugin-sdk` and its subpaths. */
+const sdkFiles = import.meta.glob<unknown>(['/src/sdk/*.ts', '!/src/sdk/*.test.ts']);
+
+/** `/src/sdk/ui.ts` → `sdk/ui`, `/src/sdk/index.ts` → `sdk` */
+export function sdkIdFromPath(path: string): string {
+  const name = path.replace(/^\/src\/sdk\//, '').replace(/\.ts$/, '');
+  return name === 'index' ? 'sdk' : `sdk/${name}`;
+}
+
 const loaders = new Map<string, Loader>();
 for (const [name, load] of Object.entries(npmModules)) loaders.set(`npm/${name}`, load);
+for (const [path, load] of Object.entries(sdkFiles)) loaders.set(sdkIdFromPath(path), load);
 for (const [path, load] of Object.entries(coreFiles)) loaders.set(coreIdFromPath(path), load);
 
 const cache = new Map<string, Promise<unknown>>();
@@ -71,6 +88,8 @@ const cache = new Map<string, Promise<unknown>>();
 export interface CarmenShared {
   /** API version of this contract; bump the major on a breaking change to ids or `load()`. */
   readonly apiVersion: 1;
+  /** `SDK_VERSION` of `@carmen/backstage-plugin-sdk`; plugins check `requires.sdk` against it. */
+  readonly sdkVersion: string;
   /** The host's `import.meta.env`; plugin builds rewrite their `import.meta.env` to this. */
   readonly env: ImportMetaEnv;
   has(id: string): boolean;
@@ -80,6 +99,7 @@ export interface CarmenShared {
 
 export const carmenShared: CarmenShared = {
   apiVersion: 1,
+  sdkVersion: SDK_VERSION,
   env: import.meta.env,
   has: (id) => loaders.has(id),
   ids: () => Array.from(loaders.keys()),

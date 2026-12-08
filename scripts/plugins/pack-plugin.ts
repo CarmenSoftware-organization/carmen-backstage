@@ -13,6 +13,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPlugin } from './build-plugin';
+import { SDK_VERSION } from '../../src/sdk/version';
 import { sha256, signManifest, verifyPackage, type PluginManifestJson } from './lib/manifest';
 import { writeZip, type ZipEntry } from './lib/zip';
 
@@ -36,6 +37,12 @@ function hostRange(): string {
   return `>=${major}.${minor}.0 <${major + 1}.0.0`;
 }
 
+/** `1.4.2` → `>=1.4.0 <2.0.0`: any later SDK with the same major (minor adds exports, never removes). */
+function sdkRange(): string {
+  const [major, minor] = SDK_VERSION.split('.').map(Number);
+  return `>=${major}.${minor}.0 <${major + 1}.0.0`;
+}
+
 function walk(dir: string, base = dir): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = path.join(dir, name);
@@ -54,7 +61,11 @@ export async function packPlugin(folder: string, outRoot = path.join(ROOT, 'dist
     version: built.info.version,
     entry: 'plugin.js',
     css: built.css,
-    requires: { host: hostRange(), shared: built.shared },
+    requires: {
+      host: hostRange(),
+      shared: built.shared,
+      ...(built.shared.some((id) => id === 'sdk' || id.startsWith('sdk/')) ? { sdk: sdkRange() } : {}),
+    },
     files: Object.fromEntries(entries.map((e) => [e.name, sha256(e.data)])),
   };
   const manifest = signManifest(unsigned, pem, keyId);

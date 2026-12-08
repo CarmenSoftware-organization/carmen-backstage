@@ -25,8 +25,8 @@ flowchart LR
 | `bundled` | the git submodules under `src/plugins/<folder>`, compiled into the host | `bun run dev`, tests, typecheck, plugin development (HMR) |
 | `runtime` | `.zip` files uploaded to the backend, loaded with `import()` at boot | production builds (`REACT_APP_PLUGIN_MODE=runtime`) |
 
-Plugin source is **the same** in both modes: a plugin keeps importing core by relative path
-(`../../components/ui/button`). The plugin build turns every import that leaves the plugin folder into a
+Plugin source is **the same** in both modes: a plugin imports the host through
+`@carmen/backstage-plugin-sdk` ([plugin-sdk.md](plugin-sdk.md)). The plugin build turns every import that leaves the plugin folder into a
 lookup in the host's shared-module registry, so the plugin uses the host's own React, router, contexts and
 services (one instance of each — required for hooks and React context to work).
 
@@ -36,26 +36,29 @@ services (one instance of each — required for hooks and React context to work)
 
 | Id | Resolves to |
 |---|---|
-| `core/<path>` | the host module `src/<path>` (lazy, via `import.meta.glob`) — e.g. `core/components/ui/button` |
+| `sdk`, `sdk/<sub>` | `@carmen/backstage-plugin-sdk[/<sub>]` (`src/sdk/`) — the only host modules a plugin should use ([plugin-sdk.md](plugin-sdk.md)) |
+| `core/<path>` | the host module `src/<path>` (lazy, via `import.meta.glob`) — e.g. `core/components/ui/button`. Legacy: only plugins listed in `scripts/plugins/sdk-legacy.json` |
 | `npm/<package>` | the host's copy of an npm package — e.g. `npm/react`, `npm/react-router-dom`, `npm/lucide-react` |
 
 `__carmen.load(id)` returns the module namespace (cached). `__carmen.has(id)` checks existence without loading.
 
-The plugin build (`scripts/plugins/build-plugin.mjs`) marks every import outside the plugin folder as
+The plugin build (`scripts/plugins/build-plugin.ts`) marks every import outside the plugin folder as
 external `carmen:<id>`, then rewrites the emitted chunks:
 
 ```js
-import { Button as B } from "carmen:core/components/ui/button";
+import { Button as B } from "carmen:sdk/ui";   // from '@carmen/backstage-plugin-sdk/ui'
 // becomes
-const { Button: B } = await __carmen.load("core/components/ui/button");
+const { Button: B } = await __carmen.load("sdk/ui");
 ```
+
+A plugin not listed in `sdk-legacy.json` that imports a host file by path fails the build.
 
 npm packages the host does not ship are bundled into the plugin itself.
 
 **Compatibility.** `plugin.json` lists every shared id the plugin needs (`requires.shared`) and the host
-range (`requires.host`). At boot the host refuses a plugin whose ids it does not have and shows it as
-*incompatible* on the Plugins page instead of crashing. Removing or renaming a core module that a plugin
-uses is a breaking change for that plugin — the Plugins page lists who needs what.
+range (`requires.host`), and, when it uses the SDK, the SDK range (`requires.sdk`). At boot the host refuses a plugin whose ids it does not have and shows it as
+*incompatible* on the Plugins page instead of crashing. Removing or renaming an SDK export is a breaking
+change (SDK major); core files behind the SDK can move freely.
 
 ## Package format
 
@@ -77,7 +80,7 @@ carmen-backstage-plugin-<slug>-<version>.zip
   "version": "2.0.0",
   "entry": "plugin.js",
   "css": [],
-  "requires": { "host": ">=1.2.0 <2.0.0", "shared": ["npm/react", "core/hooks/useTranslation"] },
+  "requires": { "host": ">=1.2.0 <2.0.0", "shared": ["npm/react", "sdk/hooks", "sdk/ui"], "sdk": ">=1.0.0 <2.0.0" },
   "files": { "plugin.js": "sha256-…", "chunks/AiProviderManagement-x1y2.js": "sha256-…" },
   "signature": { "alg": "Ed25519", "keyId": "carmen-2026", "value": "base64…" }
 }

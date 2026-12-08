@@ -6,6 +6,8 @@ export default defineConfig({
   // ไม่งั้น test ของ component ที่ shadcn CLI สร้าง (import '@/lib/utils') จะ resolve ไม่เจอ
   resolve: {
     alias: {
+      // plugins import the host only through the SDK (src/sdk, docs/plugin-sdk.md)
+      '@carmen/backstage-plugin-sdk': fileURLToPath(new URL('./src/sdk', import.meta.url)),
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },

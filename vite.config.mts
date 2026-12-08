@@ -67,6 +67,8 @@ export default defineConfig(({ mode }) => {
     // ไฟล์เดิมทั้ง repo ยังใช้ relative path ตามเดิม alias นี้ไม่บังคับให้ใครย้าย
     resolve: {
       alias: {
+        // plugins import the host only through the SDK (src/sdk, docs/plugin-sdk.md)
+        '@carmen/backstage-plugin-sdk': fileURLToPath(new URL('./src/sdk', import.meta.url)),
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
