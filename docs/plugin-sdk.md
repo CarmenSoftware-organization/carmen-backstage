@@ -59,7 +59,8 @@ import type { AiProvider } from '@carmen/backstage-plugin-sdk/types';
 | ESLint `carmen/plugin-sdk-only` (`eslint.config.mjs`) | `bun run lint`, `bun run build`, editor | error เมื่อ plugin import ไฟล์ host ด้วย path (`../…` หรือ `@/…`) |
 | `scripts/plugins/build-plugin.ts` | `plugin:build` / `plugin:pack` | build zip ล้มเมื่อเจอ import แบบเดียวกัน |
 
-plugin ที่ยังไม่ได้ย้ายมาใช้ SDK อยู่ในรายการ `scripts/plugins/sdk-legacy.json` ตัวตรวจทั้งสองจะยกเว้นให้ plugin ในรายการนี้ชั่วคราว
+plugin ทั้ง 13 ตัวย้ายมาใช้ SDK ครบแล้ว รายการ `scripts/plugins/sdk-legacy.json` จึงว่าง
+ไฟล์นี้มีไว้ใส่ชื่อ plugin ที่รับมาจากภายนอกและยังไม่ได้ย้าย ตัวตรวจทั้งสองจะยกเว้นให้ plugin ที่อยู่ในรายการนี้ชั่วคราว
 `vi.mock('../../../services/api')` ในไฟล์เทสต์ยังใช้ได้ตามเดิม เพราะ mock ที่ไฟล์ host ซึ่งอยู่หลัง SDK ก็ยังได้ผล
 
 ## ย้าย plugin มาใช้ SDK
@@ -91,5 +92,5 @@ host จะเทียบค่านี้กับ `SDK_VERSION` ของต
 ใน plugin zip ทุก import ของ SDK จะถูกแปลงเป็น `await __carmen.load("sdk/ui")` (`sdk` สำหรับ root)
 host ลงทะเบียนไฟล์ `src/sdk/*.ts` ไว้ภายใต้ id เหล่านี้ (`src/plugins/runtime/shared.ts`)
 ดังนั้น `requires.shared` ของ plugin ที่ย้ายแล้วจะเหลือแค่ id ไม่กี่ตัว
-เช่น AI Purchase Request Price Finder ลดจาก 20 id `core/…` เหลือ 4 id `sdk/…`
+เช่น Organization ลดจาก 116 id `core/…` เหลือไม่กี่ id `sdk/…` และ AI Purchase Request Price Finder ลดจาก 20 เหลือ 4
 รายละเอียดอื่นของระบบ runtime ดู [runtime-plugins.md](runtime-plugins.md)
