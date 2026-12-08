@@ -93,6 +93,7 @@ The signature covers the canonical JSON of `plugin.json` **without** `signature`
 - Public keys live in the backend config (`BACKSTAGE_PLUGIN_PUBLIC_KEYS`, keyed by `keyId`), so a key can be
   rotated by adding a new `keyId` before retiring the old one.
 - The backend rejects an upload when the signature, any hash, or the file list does not match.
+- Setting up a new server or another packing machine: see [plugin-signing-setup.md](plugin-signing-setup.md).
 
 ## Backend API (`/api-system/plugins`, super admin only unless noted)
 
