@@ -1,17 +1,4 @@
 {
   "$comment": "Plugins not yet moved to @carmen/backstage-plugin-sdk: they may still import host files by path. Remove a folder once it imports only the SDK. Read by eslint.config.mjs (carmen/plugin-sdk-only) and scripts/plugins/build-plugin.ts. See docs/plugin-sdk.md.",
-  "legacy": [
-    "analytics",
-    "applications",
-    "clusterAdmin",
-    "communications",
-    "database",
-    "licensing",
-    "organization",
-    "reporting",
-    "scheduling",
-    "settings",
-    "tenantOps",
-    "usersAccess"
-  ]
+  "legacy": []
 }

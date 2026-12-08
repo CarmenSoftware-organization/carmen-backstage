@@ -67,6 +67,30 @@ export function sdkExports(): Map<string, Map<string, SdkExport>> {
   return map;
 }
 
+/**
+ * Where the SDK exports `name` of host file `file`. Follows `export { name } from './x'` in core
+ * (a name the SDK takes from the file that defines it, reached here through a re-export).
+ */
+function lookup(sdk: Map<string, Map<string, SdkExport>>, file: string, name: string, depth = 0): SdkExport | undefined {
+  const names = sdk.get(file);
+  const hit = names?.get(name) ?? (name !== 'default' ? names?.get('*') : undefined);
+  if (hit || depth > 3) return hit;
+  const sf = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+  for (const st of sf.statements) {
+    if (!ts.isExportDeclaration(st) || !st.moduleSpecifier || !ts.isStringLiteral(st.moduleSpecifier)) continue;
+    const from = resolveFile(st.moduleSpecifier.text, file);
+    if (!from) continue;
+    if (!st.exportClause) {
+      const r = lookup(sdk, from, name, depth + 1);
+      if (r) return r;
+    } else if (ts.isNamedExports(st.exportClause)) {
+      const e = st.exportClause.elements.find((x) => x.name.text === name);
+      if (e) return lookup(sdk, from, (e.propertyName ?? e.name).text, depth + 1);
+    }
+  }
+  return undefined;
+}
+
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {
     if (n === '.git' || n === 'node_modules') return [];
@@ -112,7 +136,7 @@ export function migrateFile(file: string, pluginDir: string, sdk: Map<string, Ma
       }
     }
     const mapped = wanted.map((w) => {
-      const hit = names?.get(w.imported) ?? (w.imported !== 'default' ? names?.get('*') : undefined);
+      const hit = lookup(sdk, target, w.imported);
       return hit && { ...w, sub: hit.sub, exported: hit.name === '*' ? w.imported : hit.name };
     });
     const missing = wanted.filter((_, i) => !mapped[i]);
