@@ -30,6 +30,9 @@ export function incompatibility(entry: ActivePlugin, hostVersion = HOST_VERSION)
   if (!satisfies(hostVersion, entry.requires?.host ?? '*')) {
     return `needs host ${entry.requires.host}, this host is ${hostVersion}`;
   }
+  if (entry.requires?.sdk && !satisfies(carmenShared.sdkVersion, entry.requires.sdk)) {
+    return `needs plugin SDK ${entry.requires.sdk}, this host has ${carmenShared.sdkVersion}`;
+  }
   const missing = (entry.requires?.shared ?? []).filter((id) => !carmenShared.has(id));
   if (missing.length) return `host is missing ${missing.length} module(s): ${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ', …' : ''}`;
   return null;

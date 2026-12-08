@@ -5,8 +5,10 @@
  *   bun scripts/plugins/build-plugin.ts <folder> [--out dist/plugins]
  *
  * Every import that leaves the plugin folder becomes a lookup in the host's shared registry:
- *   ../../components/ui/button  → await __carmen.load("core/components/ui/button")
- *   react                       → await __carmen.load("npm/react")
+ *   @carmen/backstage-plugin-sdk/ui → await __carmen.load("sdk/ui")
+ *   react                           → await __carmen.load("npm/react")
+ *   ../../components/ui/button      → await __carmen.load("core/components/ui/button")
+ *                                     (only plugins listed in sdk-legacy.json; others fail the build)
  * npm packages not in SHARED_NPM are bundled into the plugin. `import.meta.env` reads the host's env.
  */
 import { build, type Plugin as VitePlugin } from 'vite';
@@ -27,6 +29,24 @@ export const SHARED_NPM = [
   '@codemirror/language', '@codemirror/merge', '@codemirror/search', '@codemirror/state', '@codemirror/view',
   '@lezer/highlight',
 ];
+
+export const SDK_PACKAGE = '@carmen/backstage-plugin-sdk';
+
+/** Plugins still allowed to import host files by path (scripts/plugins/sdk-legacy.json). */
+export function legacyPlugins(): string[] {
+  return JSON.parse(readFileSync(path.join(ROOT, 'scripts/plugins/sdk-legacy.json'), 'utf8')).legacy;
+}
+
+/** `@carmen/backstage-plugin-sdk` → `sdk`, `…/ui` → `sdk/ui`; null for any other source. */
+export function sdkId(source: string): string | null {
+  if (source === SDK_PACKAGE) return 'sdk';
+  if (!source.startsWith(SDK_PACKAGE + '/')) return null;
+  const sub = source.slice(SDK_PACKAGE.length + 1);
+  if (!/^[a-z][a-z0-9-]*$/.test(sub) || sub === 'index' || sub === 'version' || !existsSync(path.join(SRC, 'sdk', `${sub}.ts`))) {
+    throw new Error(`${SDK_PACKAGE} has no subpath "${sub}"`);
+  }
+  return `sdk/${sub}`;
+}
 
 const ENTRY_ID = '\0carmen-plugin-entry';
 const PREFIX = 'carmen:';
@@ -133,6 +153,7 @@ export function rewriteSharedImports(code: string): string {
 
 function carmenPlugin(info: PluginInfo, shared: Set<string>): VitePlugin {
   const inside = (file: string) => file === info.dir || file.startsWith(info.dir + path.sep);
+  const legacy = legacyPlugins().includes(info.folder);
   return {
     name: 'carmen-plugin',
     enforce: 'pre',
@@ -140,6 +161,11 @@ function carmenPlugin(info: PluginInfo, shared: Set<string>): VitePlugin {
       if (source === ENTRY_ID) return ENTRY_ID;
       if (source.startsWith(PREFIX)) return { id: source, external: true };
       if (!importer) return null;
+      const sdk = sdkId(source);
+      if (sdk) {
+        shared.add(sdk);
+        return { id: PREFIX + sdk, external: true };
+      }
       const npm = sharedNpmId(source);
       if (npm) {
         shared.add(npm);
@@ -153,6 +179,11 @@ function carmenPlugin(info: PluginInfo, shared: Set<string>): VitePlugin {
       if (resolved.id.includes('?')) throw new Error(`a plugin cannot import a host file with a query: ${source}`);
       if (file.startsWith(path.join(SRC, 'plugins') + path.sep) && path.dirname(file) !== path.join(SRC, 'plugins')) {
         throw new Error(`${path.relative(ROOT, importer)} imports another plugin (${path.relative(ROOT, file)})`);
+      }
+      if (!legacy) {
+        throw new Error(
+          `${path.relative(ROOT, importer)} imports host file ${path.relative(ROOT, file)} — import it from ${SDK_PACKAGE} instead (docs/plugin-sdk.md)`,
+        );
       }
       const id = coreId(file);
       shared.add(id);

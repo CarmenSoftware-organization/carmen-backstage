@@ -1,7 +1,10 @@
 // bun test scripts/plugins
 import { describe, expect, it } from 'bun:test';
 import { generateKeyPairSync } from 'node:crypto';
-import { rewriteSharedImports } from './build-plugin';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { legacyPlugins, rewriteSharedImports, sdkId } from './build-plugin';
+import { sdkExports } from './migrate-to-sdk';
 import { canonicalJson, sha256, signManifest, verifyPackage, type PluginManifestJson } from './lib/manifest';
 import { readZip, writeZip } from './lib/zip';
 
@@ -78,5 +81,36 @@ describe('signed package', () => {
 
   it('signs canonical JSON regardless of key order', () => {
     expect(canonicalJson({ b: 1, a: { d: [2, 1], c: null } })).toBe('{"a":{"c":null,"d":[2,1]},"b":1}');
+  });
+});
+
+describe('@carmen/backstage-plugin-sdk', () => {
+  it('maps the package and its subpaths to shared ids', () => {
+    expect(sdkId('@carmen/backstage-plugin-sdk')).toBe('sdk');
+    expect(sdkId('@carmen/backstage-plugin-sdk/ui')).toBe('sdk/ui');
+    expect(sdkId('react')).toBeNull();
+    expect(sdkId('@carmen/backstage-plugin-sdkx')).toBeNull();
+  });
+
+  it('refuses a subpath the SDK does not have', () => {
+    expect(() => sdkId('@carmen/backstage-plugin-sdk/nope')).toThrow(/no subpath/);
+    expect(() => sdkId('@carmen/backstage-plugin-sdk/version')).toThrow(/no subpath/);
+    expect(() => sdkId('@carmen/backstage-plugin-sdk/ui/button')).toThrow(/no subpath/);
+  });
+
+  it('lists only plugin folders that exist as legacy', () => {
+    for (const folder of legacyPlugins()) {
+      expect(existsSync(path.join(import.meta.dir, '../../src/plugins', folder, 'plugin.ts'))).toBe(true);
+    }
+  });
+
+  it('knows where the SDK exports each host symbol (migrate-to-sdk)', () => {
+    const map = sdkExports();
+    const src = path.join(import.meta.dir, '../../src');
+    expect(map.get(path.join(src, 'components/ui/button.tsx'))?.get('Button')).toEqual({ sub: 'ui', name: 'Button' });
+    expect(map.get(path.join(src, 'components/Layout.tsx'))?.get('default')).toEqual({ sub: 'ui', name: 'Layout' });
+    expect(map.get(path.join(src, 'utils/buLicense.ts'))?.get('licenseStatus')).toEqual({ sub: 'utils', name: 'buLicenseStatus' });
+    expect(map.get(path.join(src, 'types/index.ts'))?.get('*')).toEqual({ sub: 'types', name: '*' });
+    expect(map.get(path.join(src, 'plugins/types.ts'))?.get('BackstagePlugin')).toEqual({ sub: '', name: 'BackstagePlugin' });
   });
 });

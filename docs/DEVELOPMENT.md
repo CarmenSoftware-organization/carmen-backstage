@@ -180,8 +180,8 @@ See [../SITEMAP.md](../SITEMAP.md) for the authoritative route list.
 ## Plugins and submodules
 
 Each plugin is its own public repo, `CarmenSoftware-organization/carmen-backstage-plugin-<slug>`, mounted at
-`src/plugins/<folder>` (see `.gitmodules`). Plugins ship TypeScript source and import core by relative path,
-so they build, lint and test only inside this host.
+`src/plugins/<folder>` (see `.gitmodules`). Plugins ship TypeScript source and import core through
+`@carmen/backstage-plugin-sdk` (`src/sdk/`, see [plugin-sdk.md](plugin-sdk.md)), so they build, lint and test only inside this host.
 
 ```bash
 git submodule sync && git submodule update --init --recursive   # after pulling a pointer or URL change

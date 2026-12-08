@@ -45,10 +45,10 @@ src/plugins/<id>/
 
 ## Rules
 
-- A plugin imports from core (`components/`, `hooks/`, `utils/`, `services/`, `shared/`, `types`, `i18n`) and may lazy-load a core page such as `pages/Profile`. It never imports another plugin.
+- A plugin imports the host **only** through `@carmen/backstage-plugin-sdk` (`/ui`, `/hooks`, `/api`, `/utils`, `/tenancy`, `/types`, `/i18n`, `/pages`), npm packages and its own files. Never a host file by path, never another plugin. ESLint `carmen/plugin-sdk-only` and the zip build enforce it; plugins listed in `scripts/plugins/sdk-legacy.json` are not moved yet. See [`docs/plugin-sdk.md`](../../docs/plugin-sdk.md).
 - Code two plugins both need lives in core. `src/shared/tenancy/` holds what Organization, Licensing and Cluster Admin share (BU/licence widgets and hooks).
 - Core never imports a plugin's files, except `bundled.ts` / `bundledCatalogs.ts` (bundled mode only) and type-only imports in `translations.ts`.
-- `plugin.ts` may only `import type` from `components/nav/backstageNav` and `constants/featureFlags`; those read the registry, so a runtime import would be a cycle.
+- `plugin.ts` may only `import type` from the SDK root (`BackstagePlugin`, `NavItem`, `FeatureDefinition`); the modules behind them read the registry, so a runtime import would be a cycle.
 - Pages are `lazy()` so a plugin adds nothing to the first bundle. Per-route props go in `props`.
 - Placement is like WordPress menu position: rows sort by group (`NAV_GROUP_ORDER` / `CATALOG_GROUP_ORDER`), then by `order` inside the group (`orderRows`). A group therefore stays contiguous, and registration order does not matter. Orders use gaps of 10 so a new row can slot in.
 - `registry.test.ts` pins the sidebar and feature-page order. Extracting a feature must not move a row; adding a new one updates that list on purpose.

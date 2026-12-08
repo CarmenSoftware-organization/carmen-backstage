@@ -12,7 +12,7 @@ export interface PluginManifestJson {
   version: string;
   entry: string;
   css: string[];
-  requires: { host: string; shared: string[] };
+  requires: { host: string; shared: string[]; sdk?: string };
   /** path → `sha256-<base64>` for every file in the zip except plugin.json */
   files: Record<string, string>;
   signature?: { alg: 'Ed25519'; keyId: string; value: string };

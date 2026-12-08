@@ -94,7 +94,8 @@
     "test:plugins": "bun test scripts/plugins",
     "plugin:pack": "bun scripts/plugins/pack-plugin.ts",
     "plugin:keygen": "bun scripts/plugins/pack-plugin.ts keygen",
-    "plugin:serve": "bun scripts/plugins/serve-local.ts"
+    "plugin:serve": "bun scripts/plugins/serve-local.ts",
+    "plugin:migrate-sdk": "bun scripts/plugins/migrate-to-sdk.ts"
   },
   "browserslist": {
     "production": [

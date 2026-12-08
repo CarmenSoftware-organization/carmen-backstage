@@ -70,7 +70,7 @@ The repo is a **host** in the WordPress sense; each feature area is a **plugin**
 - **i18n** — its own `i18n/en.ts` + `th.ts`, merged into the core catalog with unchanged keys.
 
 `src/plugins/registry.ts` installs the manifests and `src/plugins/translations.ts` merges their strings. A plugin
-imports core but never another plugin; code that several plugins share lives in core (`src/shared/tenancy/`
+imports core only through `@carmen/backstage-plugin-sdk` ([plugin-sdk.md](plugin-sdk.md)) and never another plugin; code that several plugins share lives in core (`src/shared/tenancy/`
 for Organization, Licensing and Cluster Admin). Full rules: [`src/plugins/README.md`](../src/plugins/README.md).
 
 | Folder | Covers |

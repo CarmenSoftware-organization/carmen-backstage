@@ -11,6 +11,8 @@ export interface PluginRequires {
   host: string;
   /** id ใน `globalThis.__carmen` ที่ plugin ใช้ เช่น `npm/react`, `core/hooks/useTranslation` */
   shared: string[];
+  /** ช่วงเวอร์ชันของ `@carmen/backstage-plugin-sdk` เช่น `>=1.0.0 <2.0.0` (ไม่มีใน zip ที่ยังไม่ใช้ SDK) */
+  sdk?: string;
 }
 
 /** แถวที่ host ใช้ตอนบูต · One entry of the boot list. */

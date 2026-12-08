@@ -4,6 +4,53 @@ import tsPlugin from '@typescript-eslint/eslint-plugin';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), 'src');
+const PLUGINS = path.join(SRC, 'plugins');
+const SDK_LEGACY = JSON.parse(
+  readFileSync(new URL('./scripts/plugins/sdk-legacy.json', import.meta.url), 'utf8'),
+).legacy;
+
+// plugin ต้องคุยกับ host ผ่าน @carmen/backstage-plugin-sdk เท่านั้น (docs/plugin-sdk.md)
+// A plugin reaches the host only through @carmen/backstage-plugin-sdk: a host file imported by path
+// becomes part of the plugin's contract, and a rename in core breaks every installed zip.
+const pluginSdkOnly = {
+  meta: {
+    type: 'problem',
+    messages: {
+      host: 'A plugin imports the host only through @carmen/backstage-plugin-sdk — "{{source}}" is a host file (docs/plugin-sdk.md).',
+    },
+    schema: [],
+  },
+  create(context) {
+    const file = context.filename;
+    if (!file.startsWith(PLUGINS + path.sep)) return {};
+    const folder = path.relative(PLUGINS, file).split(path.sep)[0];
+    const dir = path.join(PLUGINS, folder);
+    if (!existsSync(path.join(dir, 'plugin.ts')) || SDK_LEGACY.includes(folder)) return {};
+    const check = (node) => {
+      const source = node.source;
+      if (!source || source.type !== 'Literal' || typeof source.value !== 'string') return;
+      const spec = source.value;
+      let target = null;
+      if (spec.startsWith('@/')) target = path.join(SRC, spec.slice(2));
+      else if (spec.startsWith('.')) target = path.resolve(path.dirname(file), spec);
+      if (!target || target === dir || target.startsWith(dir + path.sep)) return;
+      if (target === SRC || target.startsWith(SRC + path.sep)) {
+        context.report({ node: source, messageId: 'host', data: { source: spec } });
+      }
+    };
+    return {
+      ImportDeclaration: check,
+      ExportNamedDeclaration: check,
+      ExportAllDeclaration: check,
+      ImportExpression: check,
+    };
+  },
+};
 
 // แปลงหนึ่งต่อหนึ่งจากบล็อก `eslintConfig` ที่เคยอยู่ใน package.json
 // กฎทุกข้อและค่า severity ทุกตัวต้องเหมือนเดิมเป๊ะ — ดูสเปกหัวข้อ 4
@@ -26,8 +73,9 @@ export default [
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
     settings: { react: { version: 'detect' } },
-    plugins: { 'react-hooks': reactHooks },
+    plugins: { 'react-hooks': reactHooks, carmen: { rules: { 'plugin-sdk-only': pluginSdkOnly } } },
     rules: {
+      'carmen/plugin-sdk-only': 'error',
       // ค่าเดิมจาก plugin:react-hooks/recommended ของ v4 — v7 ไม่มี preset ที่ให้แค่สองกฎนี้
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
