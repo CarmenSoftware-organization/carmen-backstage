@@ -10,6 +10,7 @@ import * as tenantOpsI18n from './tenantOps/i18n';
 import * as usersAccessI18n from './usersAccess/i18n';
 import * as licensingI18n from './licensing/i18n';
 import * as reportingI18n from './reporting/i18n';
+import * as dashboardTemplatesI18n from './dashboardTemplates/i18n';
 import * as communicationsI18n from './communications/i18n';
 import * as analyticsI18n from './analytics/i18n';
 import * as schedulingI18n from './scheduling/i18n';
@@ -25,6 +26,7 @@ export function registerBundledCatalogs(): void {
   registerCatalogs(usersAccessI18n.en, usersAccessI18n.th);
   registerCatalogs(licensingI18n.en, licensingI18n.th);
   registerCatalogs(reportingI18n.en, reportingI18n.th);
+  registerCatalogs(dashboardTemplatesI18n.en, dashboardTemplatesI18n.th);
   registerCatalogs(communicationsI18n.en, communicationsI18n.th);
   registerCatalogs(analyticsI18n.en, analyticsI18n.th);
   registerCatalogs(schedulingI18n.en, schedulingI18n.th);

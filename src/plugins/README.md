@@ -94,7 +94,8 @@ Not yet per plugin: shared types (`src/types/index.ts`).
 | `settings` | `carmen-backstage-plugin-settings` | `/backstage/configs` |
 | `database` | `carmen-backstage-plugin-database` | `/backstage/migrations`, `/sql-workbench`, `/db-objects`, `/backstage/database-pools*` |
 | `tenantOps` | `carmen-backstage-plugin-tenant-ops` | `/tenant-migrations`, `/tenant-seeds`, `/tenant-imports` |
-| `reporting` | `carmen-backstage-plugin-reporting` | `/report-templates*`, `/report-form-groups`, `/dashboard-templates` (+ report designer) |
+| `reporting` | `carmen-backstage-plugin-reporting` | `/report-templates*`, `/report-form-groups` (+ report designer) |
+| `dashboardTemplates` | `carmen-backstage-plugin-dashboard-templates` | `/dashboard-templates` (split from `reporting` in 1.2.0) |
 | `usersAccess` | `carmen-backstage-plugin-users-access` | `/users*`, `/backstage/roles*`, `/backstage/category-permissions`, `/backstage/super-admins`, `/backstage/user-backstage*` |
 | `organization` | `carmen-backstage-plugin-organization` | `/clusters*`, `/business-units*`, `/customers*` |
 | `licensing` | `carmen-backstage-plugin-licensing` | `/licenses*`, `/license-modules*`, `/license-features`, `/license-intakes*`, `/storage-usage` |

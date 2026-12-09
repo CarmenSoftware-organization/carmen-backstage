@@ -4,7 +4,7 @@ Product and architecture overview. For setup and operations, see [DEVELOPMENT.md
 
 ## What it is
 
-Carmen Blue Backstage is a frontend-only React + TypeScript back-office console for clusters, business units, licences, users, report templates and fleet-wide tenant operations. It is built as a **host plus 13 plugins** (see [Plugins](#plugins)). It talks to a separate NestJS/Prisma backend over HTTPS. The frontend is deployed as a static build to a GCS bucket behind Cloud CDN + a global HTTPS load balancer (Terraform in `infra/gcp/`), published by GitHub Actions via Workload Identity Federation.
+Carmen Blue Backstage is a frontend-only React + TypeScript back-office console for clusters, business units, licences, users, report templates and fleet-wide tenant operations. It is built as a **host plus 14 plugins** (see [Plugins](#plugins)). It talks to a separate NestJS/Prisma backend over HTTPS. The frontend is deployed as a static build to a GCS bucket behind Cloud CDN + a global HTTPS load balancer (Terraform in `infra/gcp/`), published by GitHub Actions via Workload Identity Federation.
 
 ## Users and roles
 
@@ -136,7 +136,7 @@ src/
 Top-level:
 
 ```
-.gitmodules               # The 13 plugin submodules
+.gitmodules               # The 14 plugin submodules
 vite.config.mts           # Vite config: React plugin, proxy, envPrefix, outDir
 vitest.config.mts         # Vitest (jsdom) config
 scripts/                  # Release, report-engine check, report-render build
