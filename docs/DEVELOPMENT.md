@@ -18,7 +18,7 @@ bun install        # or: npm install
 bun start          # or: npm start
 ```
 
-The 13 plugins are git submodules under `src/plugins/`; without `--recurse-submodules` the build fails on missing
+The 14 plugins are git submodules under `src/plugins/`; without `--recurse-submodules` the build fails on missing
 plugin files — run `git submodule update --init --recursive`. See [Plugins and submodules](#plugins-and-submodules).
 
 Dev server runs on `http://localhost:3304` (port set in `vite.config.mts`). `bun start` only needs `.env.localhost`; if you'll also run against the deployed DEV or prod backends, copy `.env.example` to `.env.dev` / `.env.prod` too — see [Commands](#commands) for which script uses which file, and the `.env.example` header for each mode's URL and app id.

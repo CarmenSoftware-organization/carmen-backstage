@@ -15,6 +15,8 @@ import licensingPlugin from './licensing/plugin';
 import * as licensingI18n from './licensing/i18n';
 import reportingPlugin from './reporting/plugin';
 import * as reportingI18n from './reporting/i18n';
+import dashboardTemplatesPlugin from './dashboardTemplates/plugin';
+import * as dashboardTemplatesI18n from './dashboardTemplates/i18n';
 import communicationsPlugin from './communications/plugin';
 import * as communicationsI18n from './communications/i18n';
 import analyticsPlugin from './analytics/plugin';
@@ -43,6 +45,7 @@ export function registerBundledPlugins(options: { catalogs?: boolean } = {}): vo
   registerPlugin(usersAccessPlugin, withCatalogs ? usersAccessI18n : undefined);
   registerPlugin(licensingPlugin, withCatalogs ? licensingI18n : undefined);
   registerPlugin(reportingPlugin, withCatalogs ? reportingI18n : undefined);
+  registerPlugin(dashboardTemplatesPlugin, withCatalogs ? dashboardTemplatesI18n : undefined);
   registerPlugin(communicationsPlugin, withCatalogs ? communicationsI18n : undefined);
   registerPlugin(analyticsPlugin, withCatalogs ? analyticsI18n : undefined);
   registerPlugin(schedulingPlugin, withCatalogs ? schedulingI18n : undefined);

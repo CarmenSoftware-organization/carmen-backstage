@@ -37,3 +37,6 @@
 [submodule "src/plugins/clusterAdmin"]
 	path = src/plugins/clusterAdmin
 	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-cluster-admin.git
+[submodule "src/plugins/dashboardTemplates"]
+	path = src/plugins/dashboardTemplates
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-dashboard-templates.git
