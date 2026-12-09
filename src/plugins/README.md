@@ -98,5 +98,6 @@ Not yet per plugin: shared types (`src/types/index.ts`).
 | `dashboardTemplates` | `carmen-backstage-plugin-dashboard-templates` | `/dashboard-templates` (split from `reporting` in 1.2.0) |
 | `usersAccess` | `carmen-backstage-plugin-users-access` | `/users*`, `/backstage/roles*`, `/backstage/category-permissions`, `/backstage/super-admins`, `/backstage/user-backstage*` |
 | `organization` | `carmen-backstage-plugin-organization` | `/clusters*`, `/business-units*`, `/customers*` |
-| `licensing` | `carmen-backstage-plugin-licensing` | `/licenses*`, `/license-modules*`, `/license-features`, `/license-intakes*`, `/storage-usage` |
+| `licensing` | `carmen-backstage-plugin-licensing` | `/licenses*`, `/license-modules*`, `/license-features`, `/license-intakes*` |
+| `storageUsage` | `carmen-backstage-plugin-storage-usage` | `/storage-usage` (split from `licensing` in 1.1.0) |
 | `clusterAdmin` | `carmen-backstage-plugin-cluster-admin` | `/cluster-admin/*` |
