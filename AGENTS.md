@@ -24,7 +24,7 @@ Everything below applies **everywhere** in the repo.
 
 ## Plugins (host + submodules)
 
-The app is a **host** (core shell: auth, layout, dashboard, feature flags, `src/shared/`) plus **14 plugins**, like
+The app is a **host** (core shell: auth, layout, dashboard, feature flags, `src/shared/`) plus **15 plugins**, like
 WordPress core + `wp-content/plugins`. Each plugin is its own public repo
 `CarmenSoftware-organization/carmen-backstage-plugin-<slug>`, mounted as a **git submodule** at
 `src/plugins/<folder>` and listed in `src/plugins/registry.ts`. Most pages, services and translations now live in

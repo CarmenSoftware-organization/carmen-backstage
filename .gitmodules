@@ -40,3 +40,6 @@
 [submodule "src/plugins/dashboardTemplates"]
 	path = src/plugins/dashboardTemplates
 	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-dashboard-templates.git
+[submodule "src/plugins/storageUsage"]
+	path = src/plugins/storageUsage
+	url = https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-storage-usage.git
